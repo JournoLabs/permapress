@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the head on manage (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Decision 0214. The authoring app's shell with a prototype guide strip above it. Imprint ships light
+   (0078), so this page commits to the light paper in both themes. */
+:root {
+  color-scheme: light;
+  --paper: #ffffff; --rule: #eff3f4; --wash: #f7f9f9; --field: #c5cdd3; --line: #7f8d9a;
+  --ink: #0f1419; --ink-2: #536471; --ink-3: #6a7783;
+  --seal: #0f6fde; --press: #c026d3; --press-2: #a21caf;
+  --chip: rgba(15,20,25,.78);
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 14.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: -0.01em; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* guide: prototype chrome, not product */
+.guide { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 16px; border-bottom: 1px solid var(--rule); background: var(--wash); font-size: 12.5px; color: var(--ink-2); }
+.guide b { color: var(--ink); margin-right: 4px; }
+.guide .sep { width: 1px; height: 16px; background: var(--field); margin: 0 6px; }
+.guide button { padding: 4px 11px; border-radius: 9999px; border: 1px solid var(--field); background: var(--paper); font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.guide button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); font-weight: 700; }
+.guide label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink-2); }
+.guide input { accent-color: var(--ink); margin: 0; }
+.hintbar { padding: 9px 16px; border-bottom: 1px solid var(--rule); font-size: 12.5px; color: var(--ink-2); display: flex; gap: 10px; align-items: baseline; }
+.hintbar .step { font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+/* app shell */
+.topbar { display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--rule); }
+.wordmark { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: -0.02em; }
+.wm-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.crumbs { font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.crumbs b { color: var(--ink); }
+.shell { display: flex; min-height: calc(100vh - 140px); }
+.side { width: 200px; flex: 0 0 auto; border-right: 1px solid var(--rule); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+.navitem { display: block; width: 100%; padding: 7px 9px; border: none; border-radius: 6px; background: none; color: var(--ink-2); text-align: left; }
+.navitem[aria-current="page"] { background: var(--wash); color: var(--ink); font-weight: 700; }
+.main { flex: 1; min-width: 0; position: relative; }
+.main.narrowed { margin-right: 420px; }
+
+/* the reader's head (PublicationHeader / IdentityHeader / PortfolioPage geometry) */
+.head { position: relative; }
+.band { position: relative; width: 100%; overflow: hidden; background: var(--wash); }
+.band svg.art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.band img.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
+.col { max-width: 720px; margin: 0 auto; padding: 0 32px 24px; }
+.markrow { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+.markrow .actions { margin-left: auto; }
+.mark { position: relative; flex: 0 0 auto; box-shadow: 0 0 0 4px var(--paper); display: grid; place-items: center; color: #fff; font-weight: 700; line-height: 1; overflow: visible; }
+.mark img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.mark.pub { width: 56px; height: 56px; border-radius: 14px; font-size: 24px; }
+.mark.id { width: 96px; height: 96px; border-radius: 50%; font-size: 40px; }
+.mark.port { width: 64px; height: 64px; border-radius: 50%; font-size: 27px; }
+.head h1 { margin: 16px 0 0; font-size: 27px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.head.k-id h1 { margin-top: 14px; }
+.head .desc { margin: 9px 0 0; max-width: 60ch; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+.head .facts { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 4px 7px; align-items: center; font-size: 12.5px; color: var(--ink-3); min-height: 19px; }
+.head .facts b { color: var(--ink); font-weight: 700; }
+.head .empty { color: var(--ink-3); }
+.seal { width: 22px; height: 22px; color: var(--seal); flex: 0 0 auto; }
+/* phone setting */
+.head.s-phone .col { padding: 0 20px 20px; }
+.head.s-phone h1 { font-size: 22px; }
+
+/* manage only: what the head is selected from, and the tools on it */
+.pick { cursor: text; border-bottom: 1px solid transparent; }
+.pick:hover { border-bottom-color: var(--field); }
+.tools { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; z-index: 2; }
+.tool { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 9999px; border: none; background: var(--chip); color: #fff; font-size: 12.5px; font-weight: 600; backdrop-filter: blur(4px); white-space: nowrap; }
+.tool:hover, .tool[aria-expanded="true"] { background: var(--ink); }
+.tool svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.tool:focus-visible { outline-color: #fff; box-shadow: 0 0 0 4px var(--ink); }
+.marktool { position: absolute; right: -6px; bottom: -6px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--paper); background: var(--chip); color: #fff; display: grid; place-items: center; padding: 0; z-index: 3; }
+.mark.id .marktool { right: 2px; bottom: 2px; }
+.marktool:hover, .marktool[aria-expanded="true"] { background: var(--ink); }
+.marktool svg { width: 14px; height: 14px; }
+.menu { position: absolute; z-index: 20; min-width: 168px; background: var(--paper); border-radius: 10px; box-shadow: 0 10px 30px rgba(15,20,25,.16), 0 0 0 1px var(--rule); padding: 6px; display: grid; }
+.menu button { border: none; background: none; text-align: left; padding: 7px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.menu button:hover, .menu button:focus-visible { background: var(--wash); outline: none; }
+
+.pop { position: absolute; right: 12px; z-index: 20; width: min(440px, calc(100% - 24px)); background: var(--paper); border-radius: 12px; box-shadow: 0 10px 30px rgba(15,20,25,.16), 0 0 0 1px var(--rule); padding: 12px; display: grid; gap: 10px; }
+.pop .lab { font-size: 12px; font-weight: 600; color: var(--ink-2); display: flex; justify-content: space-between; gap: 12px; }
+.sws { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sw { padding: 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--paper); text-align: left; }
+.sw .th { height: 40px; position: relative; overflow: hidden; }
+.sw .th svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sw span { display: block; padding: 4px 7px 5px; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+.sw[aria-checked="true"] { box-shadow: 0 0 0 2px var(--ink); border-color: var(--ink); }
+.sw[aria-checked="true"] span { color: var(--ink); }
+.pop .note { font-size: 12px; color: var(--ink-3); margin: 0; }
+.pop hr { border: none; border-top: 1px solid var(--rule); margin: 2px 0; }
+.cws { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cw { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); text-align: left; font-size: 11.5px; font-weight: 600; color: var(--ink-2); min-width: 0; }
+.cw .dot { width: 16px; height: 16px; border-radius: 50%; flex: 0 0 auto; }
+.cw span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw[aria-checked="true"] { box-shadow: 0 0 0 2px var(--ink); border-color: var(--ink); color: var(--ink); }
+
+.adjusting { cursor: grab; touch-action: none; }
+.adjusting:active { cursor: grabbing; }
+.adjusting::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--ink); pointer-events: none; }
+.adjlabel { position: absolute; left: 12px; top: 10px; z-index: 2; background: var(--chip); color: #fff; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 9999px; pointer-events: none; }
+
+.actions { display: flex; align-items: center; gap: 14px; padding-bottom: 2px; }
+.quiet { display: inline-flex; align-items: center; gap: 6px; border: none; background: none; padding: 4px 2px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.quiet:hover { color: var(--ink); }
+.quiet svg { width: 15px; height: 15px; }
+.est { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 9999px; background: var(--press); color: #fff; font-size: 13.5px; font-weight: 700; border: none; white-space: nowrap; }
+.btn:hover { background: var(--press-2); }
+.btn:disabled { background: var(--field); cursor: default; }
+.mfact { margin: 10px 0 0; min-height: 19px; font-size: 12.5px; color: var(--ink-3); }
+.mfact a { color: var(--ink); text-decoration: none; font-family: var(--mono); font-size: 11.5px; }
+.mfact a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* the form under the head: text only */
+.form { max-width: 720px; margin: 0 auto; padding: 24px 32px 140px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 22px; }
+.fl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.fi { display: block; width: 100%; border: none; border-bottom: 1px solid var(--field); background: none; padding: 6px 0 7px; outline: none; font: inherit; font-size: 15px; resize: vertical; border-radius: 0; }
+.fi:focus { border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+.sub { font-size: 12.5px; color: var(--ink-3); margin: 6px 0 0; }
+
+/* portfolio manage (0201, 0208): the work, in the head's column */
+.tabs { max-width: 720px; margin: 8px auto 0; padding: 0 32px; display: flex; gap: 22px; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+.tab { border: none; background: none; padding: 10px 0; font-size: 13.5px; font-weight: 600; color: var(--ink-2); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tab .n { color: var(--ink-3); font-weight: 500; margin-left: 4px; }
+.rows { max-width: 720px; margin: 0 auto; padding: 6px 32px 140px; }
+.row { display: flex; gap: 14px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.row .t { font-weight: 700; flex: 1; min-width: 0; }
+.row .o { color: var(--ink-3); font-size: 12.5px; white-space: nowrap; }
+
+.sheet { position: fixed; right: 0; top: 0; bottom: 0; width: 420px; background: var(--paper); border-left: 1px solid var(--rule); z-index: 25; display: flex; flex-direction: column; box-shadow: -8px 0 24px rgba(15,20,25,.06); }
+.sheet[hidden] { display: none !important; }
+.sheet .sh { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--rule); font-weight: 700; }
+.sheet .x { border: none; background: none; font-size: 20px; line-height: 1; color: var(--ink-2); padding: 2px 6px; }
+.sheet .sb { overflow: auto; flex: 1; }
+.sheet .head .col { padding: 0 20px 4px; }
+.sheet .sfields { padding: 20px 20px 40px; display: flex; flex-direction: column; gap: 22px; }
+
+/* toast (0159) */
+.toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; background: var(--ink); color: #fff; border-radius: 10px; padding: 10px 14px; font-size: 13px; z-index: 60; max-width: calc(100% - 32px); }
+.toast[hidden] { display: none !important; }
+
+/* Preview guest (0179, 0188) */
+.guest { position: fixed; inset: 0; z-index: 50; background: var(--wash); display: flex; flex-direction: column; }
+.guest[hidden] { display: none !important; }
+.gbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; height: 56px; padding: 0 16px; border-bottom: 1px solid var(--rule); background: var(--paper); font-size: 13px; color: var(--ink-2); }
+.gbar .l { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.gbar .l b { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gbar .r { display: flex; justify-content: flex-end; }
+.seg { display: inline-flex; padding: 3px; border: 1px solid var(--rule); border-radius: 9999px; background: var(--paper); }
+.seg button { height: 28px; padding: 0 13px; border: none; border-radius: 9999px; background: none; color: var(--ink-3); font-size: 12.5px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.gbody { flex: 1; overflow: auto; padding: 24px 16px; }
+.gnote { text-align: center; font-size: 12px; color: var(--ink-3); margin: 0 0 12px; }
+.gpage { margin: 0 auto; background: var(--paper); border: 1px solid var(--rule); overflow: hidden; }
+.mast { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 20px; border-bottom: 1px solid var(--rule); font-weight: 700; letter-spacing: -0.02em; font-size: 14px; }
+.archive { max-width: 720px; margin: 0 auto; padding: 8px 32px 48px; }
+.s-phone .archive, .gpage.s-phone .archive { padding: 8px 20px 40px; }
+.archive h2 { font-size: 13px; font-weight: 700; margin: 18px 0 4px; color: var(--ink-2); }
+.arow { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.arow .t { font-weight: 700; font-size: 15.5px; letter-spacing: -0.01em; }
+.arow .d { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+
+@media (max-width: 760px) {
+  .side { display: none; }
+  .main.narrowed { margin-right: 0; }
+  .sheet { width: 100%; }
+  .tabs, .rows { padding-left: 20px; padding-right: 20px; }
+}
+@media (max-width: 639px) {
+  .col { padding: 0 20px 20px; }
+  .form { padding: 20px 20px 120px; }
+  .head h1 { font-size: 22px; }
+  .sws { grid-template-columns: repeat(3, 1fr); }
+  .cws { grid-template-columns: repeat(2, 1fr); }
+  .actions .est { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="guide" role="group" aria-label="Prototype controls">
+  <b>Click-through</b>
+  <button id="g-pub">Publication</button>
+  <button id="g-id">Identity</button>
+  <button id="g-port">Portfolio</button>
+  <span class="sep"></span>
+  <label><input type="checkbox" id="g-caps"> Seed can seal a focal point and clear an image</label>
+  <span class="sep"></span>
+  <button id="g-photo">Sample photo</button>
+  <button id="g-logo">Sample logo</button>
+  <button id="g-uid">New seed uid</button>
+  <button id="g-reset">Start over</button>
+  <span class="sep"></span>
+  <span>Decisions 0214 and 0215 (proposed). Narrow the window to see the 120 and 100 bands.</span>
+</div>
+<div class="hintbar" id="hint"></div>
+
+<div class="topbar">
+  <div class="wordmark"><span class="wm-dot"></span>PermaPress</div>
+  <div class="crumbs" id="crumbs"></div>
+</div>
+<div class="shell">
+  <nav class="side" aria-label="App">
+    <button class="navitem">Posts</button>
+    <button class="navitem" id="nav-pub">Publications</button>
+    <button class="navitem" id="nav-id">Identities</button>
+    <button class="navitem" id="nav-port">Portfolios</button>
+    <button class="navitem">Settings</button>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<aside class="sheet" id="sheet" aria-label="This portfolio" hidden></aside>
+
+<div class="guest" id="guest" hidden>
+  <div class="gbar">
+    <div class="l"><button class="quiet" id="g-edit">← Edit</button><b id="g-name"></b></div>
+    <div class="seg" role="group" aria-label="Width">
+      <button id="w-desk">Desktop</button><button id="w-tab">Tablet</button><button id="w-phone">Phone</button>
+    </div>
+    <div class="r"><button class="btn" id="g-publish">Publish</button></div>
+  </div>
+  <div class="gbody"><p class="gnote" id="g-note"></p><div class="gpage" id="gpage"></div></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<input type="file" accept="image/*" id="file" class="vh" tabindex="-1" aria-hidden="true">
+
+<script>
+/* ---- seed, colour and noise (as in the empty-banner prototypes and @permapress/imprint) ---- */
+const PUB = ['#0D7E57','#C81E5A','#5A45D6','#A8620E','#3F5414','#4E4B45'];
+const hueOf = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
+const reserved = h => (h >= 190 && h <= 225) || (h >= 275 && h <= 310);
+const skip = h => { h = ((h % 360) + 360) % 360; let g = 0; while (reserved(h) && g++ < 24) h = (h + 30) % 360; return h; };
+const identityColor = name => `hsl(${skip(hueOf(name || '?'))} 62% 40%)`;
+const fnv = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const mulberry = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const norm = u => u.trim().toLowerCase().replace(/^0x/, '');
+const newUid = () => '0x' + Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
+const mix = (c, p) => `color-mix(in srgb, ${c} ${p}%, #ffffff)`;
+const f1 = n => Math.round(n * 10) / 10;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+
+function makeNoise(seed) {
+  const hash = (ix, iy) => { let h = seed ^ Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  const sm = t => t * t * (3 - 2 * t);
+  const noise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = sm(x - ix), fy = sm(y - iy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
+  return (x, y, oct = 4) => { let s = 0, amp = 0.5, f = 1, n = 0; for (let o = 0; o < oct; o++) { s += amp * noise(x * f + o * 17.3, y * f - o * 9.1); n += amp; amp *= 0.5; f *= 2.03; } return s / n; };
+}
+
+/* ---- the band styles, on a 1200 x 160 frame (0204, 0212) ---- */
+const W = 1200, H = 160;
+const P = p => f1(p[0]) + ' ' + f1(p[1]);
+const path = (pts, close) => 'M' + pts.map(P).join('L') + (close ? 'Z' : '');
+const rotP = ([x, y], cx, cy, t) => { const c = Math.cos(t), s = Math.sin(t), dx = x - cx, dy = y - cy; return [cx + dx * c - dy * s, cy + dx * s + dy * c]; };
+const clipHalf = (poly, a, b, c) => { const out = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length];
+  const fp = a * p[0] + b * p[1] - c, fq = a * q[0] + b * q[1] - c;
+  if (fp <= 0) out.push(p); if (fp * fq < 0) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); } } return out; };
+const area = poly => { let s = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; s += p[0] * q[1] - q[0] * p[1]; } return Math.abs(s) / 2; };
+const centroid = poly => poly.reduce((m, p) => [m[0] + p[0] / poly.length, m[1] + p[1] / poly.length], [0, 0]);
+const clipSeg = (p0, p1, poly) => { let t0 = 0, t1 = 1; const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+  let sgn = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; sgn += p[0] * q[1] - q[0] * p[1]; }
+  for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length];
+    let nx = q[1] - p[1], ny = p[0] - q[0]; if (sgn < 0) { nx = -nx; ny = -ny; }
+    const num = nx * (p0[0] - p[0]) + ny * (p0[1] - p[1]), den = nx * dx + ny * dy;
+    if (Math.abs(den) < 1e-9) { if (num > 0) return null; continue; }
+    const t = -num / den; if (den < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); if (t0 > t1) return null; }
+  return [[p0[0] + dx * t0, p0[1] + dy * t0], [p0[0] + dx * t1, p0[1] + dy * t1]]; };
+const FRAME = [[-12, -12], [W + 12, -12], [W + 12, H + 12], [-12, H + 12]];
+
+// Publication set
+function guilloche({ a, r }) {
+  const period = 150 + r() * 120, k = Math.PI * 2 / period;
+  const slow = 0.0023 + r() * 0.0015, ps = r() * 6.28, amp = 16 + r() * 10;
+  const fam = (n, sign, ph) => { const dph = sign * (0.42 + r() * 0.2); let d = '';
+    for (let i = 0; i < n; i++) { const base = -24 + (H + 48) * i / (n - 1);
+      for (let x = -10, j = 0; x <= W + 10; x += 6, j++) { const swell = 0.55 + 0.45 * Math.sin(slow * x + ps + i * 0.05);
+        const y = base + amp * swell * Math.sin(k * x + ph + i * dph) + 5 * Math.sin(k * 2.618 * x - i * 0.3); d += (j ? 'L' : 'M') + x + ' ' + f1(y); } }
+    return d; };
+  return `<path d="${fam(20, 1, r() * 6.28)}" fill="none" stroke="${a}" stroke-width="0.7" opacity="0.55"/><path d="${fam(20, -1, r() * 6.28)}" fill="none" stroke="${a}" stroke-width="0.7" opacity="0.4"/>`;
+}
+function truchet({ a, r }) {
+  const leaves = [];
+  const split = (x, y, s, depth) => { const p = [0.75, 0.55, 0.4, 0][depth];
+    if (s > 20 && r() < p) { const h = s / 2; split(x, y, h, depth + 1); split(x + h, y, h, depth + 1); split(x, y + h, h, depth + 1); split(x + h, y + h, h, depth + 1); }
+    else leaves.push([x, y, s, depth]); };
+  for (let x = 0; x < W; x += 160) split(x, 0, 160, 0);
+  let fills = '', arcs = '';
+  for (const [x, y, s, depth] of leaves) { const h = s / 2, flip = r() < 0.5;
+    if ((Math.round(x / s) + Math.round(y / s) + depth) % 2) fills += `M${x} ${y}h${s}v${s}h${-s}Z`;
+    const sw = f1(Math.max(1.2, s * 0.09));
+    arcs += flip ? `<path d="M${x + h} ${y}A${h} ${h} 0 0 1 ${x} ${y + h}M${x + s} ${y + h}A${h} ${h} 0 0 0 ${x + h} ${y + s}" stroke-width="${sw}"/>`
+                 : `<path d="M${x + h} ${y}A${h} ${h} 0 0 0 ${x + s} ${y + h}M${x} ${y + h}A${h} ${h} 0 0 1 ${x + h} ${y + s}" stroke-width="${sw}"/>`; }
+  return `<path d="${fills}" fill="${a}" opacity="0.07"/><g fill="none" stroke="${a}" opacity="0.5">${arcs}</g>`;
+}
+function penrose({ a, r }) {
+  const phi = (1 + Math.sqrt(5)) / 2;
+  const cx = r() * W, cy = H / 2 + (r() - 0.5) * 400, R = 1500, rot = r() * Math.PI * 2;
+  let tris = [];
+  for (let i = 0; i < 10; i++) { let b = [cx + R * Math.cos(rot + (2 * i - 1) * Math.PI / 10), cy + R * Math.sin(rot + (2 * i - 1) * Math.PI / 10)];
+    let c = [cx + R * Math.cos(rot + (2 * i + 1) * Math.PI / 10), cy + R * Math.sin(rot + (2 * i + 1) * Math.PI / 10)];
+    if (i % 2 === 0) [b, c] = [c, b]; tris.push([0, [cx, cy], b, c]); }
+  const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const touches = ([, A, B, C]) => { const xs = [A[0], B[0], C[0]], ys = [A[1], B[1], C[1]]; return Math.max(...xs) > -20 && Math.min(...xs) < W + 20 && Math.max(...ys) > -20 && Math.min(...ys) < H + 20; };
+  for (let gen = 0; gen < 8; gen++) { const next = [];
+    for (const [k, A, B, C] of tris) { if (k === 0) { const Pp = lerp(A, B, 1 / phi); next.push([0, C, Pp, B], [1, Pp, C, A]); }
+      else { const Q = lerp(B, A, 1 / phi), Rr = lerp(B, C, 1 / phi); next.push([1, Rr, C, A], [1, Q, Rr, B], [0, Rr, Q, A]); } }
+    tris = next.filter(touches); }
+  let thin = '', thick = '', edges = '';
+  for (const [k, A, B, C] of tris) { const d = `M${P(A)}L${P(B)}L${P(C)}Z`; if (k === 0) thin += d; else thick += d; edges += `M${P(C)}L${P(A)}L${P(B)}`; }
+  return `<path d="${thin}" fill="${a}" opacity="0.2"/><path d="${thick}" fill="${a}" opacity="0.06"/><path d="${edges}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.4" stroke-linejoin="round"/>`;
+}
+function halftone({ a, n }) {
+  const pitch = 9, c = Math.SQRT1_2, bins = Array.from({ length: 9 }, () => '');
+  for (let v = -W; v < W + H; v += pitch) for (let u = -H; u < W + H; u += pitch) { const x = (u - v) * c, y = (u + v) * c;
+    if (x < -6 || x > W + 6 || y < -6 || y > H + 6) continue;
+    let t = n(x / 260, y / 260, 4); t = Math.min(1, Math.max(0, (t - 0.28) / 0.46)); const b = Math.round(t * 8); if (b) bins[b] += `M${f1(x)} ${f1(y)}h0`; }
+  return bins.map((d, b) => d ? `<path d="${d}" stroke="${a}" stroke-width="${f1(b / 8 * pitch * 0.95)}" stroke-linecap="round" opacity="0.42"/>` : '').join('');
+}
+function voronoi({ a, r, n }) {
+  const sites = [];
+  for (let y = -10; y < H + 10; y += 11) for (let x = -10; x < W + 10; x += 11) { const px = x + r() * 11, py = y + r() * 11; if (r() < 0.25 + n(px / 300, py / 300) * 0.75) sites.push([px, py]); }
+  let edges = '', fills = ['', '', ''];
+  for (const s of sites) { let poly = [[s[0] - 40, s[1] - 40], [s[0] + 40, s[1] - 40], [s[0] + 40, s[1] + 40], [s[0] - 40, s[1] + 40]];
+    for (const t of sites) { if (t === s) continue; const dx = t[0] - s[0], dy = t[1] - s[1]; if (dx * dx + dy * dy > 3200) continue;
+      poly = clipHalf(poly, dx, dy, (dx * (s[0] + t[0]) + dy * (s[1] + t[1])) / 2); if (poly.length < 3) break; }
+    if (poly.length < 3) continue; const d = 'M' + poly.map(P).join('L') + 'Z'; edges += d;
+    const tone = Math.floor(n(s[0] / 160 + 50, s[1] / 160) * 3.2); if (tone < 3) fills[tone] += d; }
+  return fills.map((f, i) => `<path d="${f}" fill="${a}" opacity="${[0.04, 0.12, 0.22][i]}"/>`).join('') + `<path d="${edges}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.45"/>`;
+}
+function lsystem({ a, r }) {
+  let d = ''; const rule = 'F[+F]F[-F][F]';
+  for (let x0 = 20 + r() * 40; x0 < W; x0 += 70 + r() * 90) { let s = 'F'; for (let g = 0; g < 4; g++) s = s.replace(/F/g, rule);
+    const ang = (20 + r() * 9) * Math.PI / 180, step = 2.2 + r() * 1.6; let x = x0, y = H + 4, t = -Math.PI / 2 + (r() - 0.5) * 0.4; const st = [];
+    d += `M${f1(x)} ${f1(y)}`;
+    for (const c of s) { if (c === 'F') { x += Math.cos(t) * step; y += Math.sin(t) * step; d += `L${f1(x)} ${f1(y)}`; }
+      else if (c === '+') t += ang; else if (c === '-') t -= ang; else if (c === '[') st.push([x, y, t]); else if (c === ']') { [x, y, t] = st.pop(); d += `M${f1(x)} ${f1(y)}`; } } }
+  return `<path d="${d}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.55" stroke-linecap="round"/>`;
+}
+
+// Identity set
+const vortex = (pts, cx, cy, z, lam) => { for (const p of pts) { const dx = p[0] - cx, dy = p[1] - cy, d = Math.hypot(dx, dy), t = z * Math.exp(-((d / lam) ** 2)), c = Math.cos(t), s = Math.sin(t); p[0] = cx + dx * c - dy * s; p[1] = cy + dx * s + dy * c; } };
+const drop = (pts, cx, cy, rad) => { const r2 = rad * rad; for (const p of pts) { const dx = p[0] - cx, dy = p[1] - cy, d2 = dx * dx + dy * dy || 1e-6, s = Math.sqrt(1 + r2 / d2); p[0] = cx + dx * s; p[1] = cy + dy * s; } };
+function swirl({ a, r }) {
+  const L = []; for (let i = 0; i < 26; i++) { const y = -40 + i * 10, row = []; for (let x = -60; x <= W + 60; x += 3.5) row.push([x, y]); L.push(row); }
+  const pts = L.flat();
+  for (let q = 0, n = 4 + Math.floor(r() * 3); q < n; q++) vortex(pts, (q + 0.3 + r() * 0.4) / n * W, 30 + r() * (H - 60), (r() < 0.5 ? -1 : 1) * (2.2 + r() * 2), 45 + r() * 40);
+  let out = ''; for (let i = 0; i < L.length - 1; i += 2) { const d = 'M' + L[i].map(P).join('L') + 'L' + L[i + 1].slice().reverse().map(P).join('L') + 'Z';
+    out += `<path d="${d}" fill="${a}" opacity="${[0.22, 0.12, 0.32][(i / 2) % 3]}"/>`; }
+  return out;
+}
+function contour({ a, n }) {
+  const g = 8, cols = W / g + 1, rowsN = H / g + 1, v = [];
+  for (let j = 0; j < rowsN; j++) for (let i = 0; i < cols; i++) v.push(n(i * g / 230, j * g / 230, 5));
+  let lo = 1, hi = 0; for (const x of v) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  const levels = 22, at = (i, j) => v[j * cols + i]; let thin = '', thick = '';
+  const SEG = { 1: [[3, 0]], 2: [[0, 1]], 3: [[3, 1]], 4: [[1, 2]], 5: [[3, 0], [1, 2]], 6: [[0, 2]], 7: [[3, 2]], 8: [[2, 3]], 9: [[0, 2]], 10: [[0, 1], [2, 3]], 11: [[1, 2]], 12: [[1, 3]], 13: [[0, 1]], 14: [[0, 3]] };
+  for (let l = 1; l < levels; l++) { const t = lo + (hi - lo) * l / levels; let d = '';
+    for (let j = 0; j < rowsN - 1; j++) for (let i = 0; i < cols - 1; i++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+      const c = (q[0] > t) | (q[1] > t) << 1 | (q[2] > t) << 2 | (q[3] > t) << 3; if (c === 0 || c === 15) continue;
+      const x = i * g, y = j * g, lerp = (p, q2) => (t - p) / (q2 - p) * g;
+      const e = [[x + lerp(q[0], q[1]), y], [x + g, y + lerp(q[1], q[2])], [x + lerp(q[3], q[2]), y + g], [x, y + lerp(q[0], q[3])]];
+      for (const [s0, s1] of SEG[c]) d += `M${f1(e[s0][0])} ${f1(e[s0][1])}L${f1(e[s1][0])} ${f1(e[s1][1])}`; }
+    if (l % 5 === 0) thick += d; else thin += d; }
+  return `<path d="${thin}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.4" stroke-linecap="round"/><path d="${thick}" fill="none" stroke="${a}" stroke-width="1.6" opacity="0.55" stroke-linecap="round"/>`;
+}
+function ridgelines({ a, n, r, ground }) {
+  const rows = 17, gap = 9.5; let out = ''; const centre = 0.25 + r() * 0.5;
+  for (let i = 0; i < rows; i++) { const base = 16 + i * gap; let d = `M-10 ${H + 10}`;
+    for (let x = -10; x <= W + 10; x += 6) { const env = Math.exp(-Math.pow((x / W - centre) / 0.28, 2)) * 0.8 + n(x / 400, i * 0.5 + 40, 2) * 0.5;
+      const pk = Math.pow(n(x / 70, i * 0.9, 4), 3) * 150 * env; d += `L${x} ${f1(base - pk + 24)}`; }
+    d += `L${W + 10} ${H + 10}Z`; out += `<path d="${d}" style="fill:${ground}" stroke="${a}" stroke-width="0.9" stroke-opacity="0.6"/>`; }
+  return out;
+}
+function stipple({ a, n, r }) {
+  const pitch = 4.2, light = [-0.6, -0.8], e = 3; let d = '';
+  for (let y = 0; y < H; y += pitch) for (let x = 0; x < W; x += pitch) { const px = x + (r() - 0.5) * pitch, py = y + (r() - 0.5) * pitch;
+    const h = q => n(q[0] / 210, q[1] / 210, 4);
+    const gx = (h([px + e, py]) - h([px - e, py])) * 260, gy = (h([px, py + e]) - h([px, py - e])) * 260;
+    const len = Math.hypot(gx, gy, 1), shade = (light[0] * -gx + light[1] * -gy + 0.35) / len;
+    const dens = Math.min(1, Math.max(0, 0.5 - shade * 1.1 + (0.5 - h([px, py])) * 0.6)) ** 1.2; if (r() < dens) d += `M${f1(px)} ${f1(py)}h0`; }
+  return `<path d="${d}" stroke="${a}" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>`;
+}
+function stone({ a, r }) {
+  const shapes = [], n = 26 + Math.floor(r() * 10);
+  for (let k = 0; k < n; k++) { const cx = r() * W, cy = r() * H, rings = 2 + Math.floor(r() * 3), r0 = 10 + r() * 22;
+    for (let j = rings; j >= 1; j--) { const rad = r0 * j / rings; drop(shapes.flatMap(sh => sh.pts), cx, cy, rad);
+      const pts = []; for (let t = 0; t < 72; t++) { const th = t / 72 * Math.PI * 2; pts.push([cx + rad * Math.cos(th), cy + rad * Math.sin(th)]); }
+      shapes.push({ pts, o: [0.3, 0.12, 0.22][(k + j) % 3] }); } }
+  return `<rect width="${W}" height="${H}" fill="${a}" opacity="0.1"/>` + shapes.map(sh => `<path d="M${sh.pts.map(P).join('L')}Z" fill="${a}" opacity="${sh.o}"/>`).join('');
+}
+function packing({ a, r, n }) {
+  const cs = [], cell = 24, grid = new Map(), key = (i, j) => i + ',' + j;
+  for (let t = 0; t < 9000; t++) { const x = r() * W, y = r() * H, maxR = 4 + Math.pow(n(x / 260, y / 260), 2) * 46;
+    let rad = maxR; const gi = Math.floor(x / cell), gj = Math.floor(y / cell);
+    for (let i = gi - 3; i <= gi + 3 && rad > 1.5; i++) for (let j = gj - 3; j <= gj + 3; j++) for (const c of grid.get(key(i, j)) || []) rad = Math.min(rad, Math.hypot(c[0] - x, c[1] - y) - c[2] - 1.5);
+    if (rad < 2) continue; const c = [x, y, rad]; cs.push(c);
+    for (let i = Math.floor((x - rad) / cell); i <= Math.floor((x + rad) / cell); i++) for (let j = Math.floor((y - rad) / cell); j <= Math.floor((y + rad) / cell); j++) { const k = key(i, j); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c); } }
+  let d = '', f = '';
+  cs.forEach((c, i) => { const s = `M${f1(c[0] - c[2])} ${f1(c[1])}a${f1(c[2])} ${f1(c[2])} 0 1 0 ${f1(2 * c[2])} 0a${f1(c[2])} ${f1(c[2])} 0 1 0 ${f1(-2 * c[2])} 0`; d += s; if (i % 3 === 0) f += s; });
+  return `<path d="${f}" fill="${a}" opacity="0.16"/><path d="${d}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.5"/>`;
+}
+
+// Portfolio set
+function clippings({ a, r, n }) {
+  const tear = (p, q, rough) => { const pts = [p]; const steps = Math.max(2, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3.5));
+    const nx = -(q[1] - p[1]), ny = q[0] - p[0], L = Math.hypot(nx, ny) || 1; let off = 0;
+    for (let i = 1; i < steps; i++) { off = off * 0.55 + (r() - 0.5) * rough; const t = i / steps; pts.push([p[0] + (q[0] - p[0]) * t + nx / L * off, p[1] + (q[1] - p[1]) * t + ny / L * off]); }
+    return pts; };
+  let out = ''; const count = 34 + Math.floor(r() * 12);
+  for (let k = 0; k < count; k++) { const cx = -40 + r() * (W + 80), cy = -10 + r() * (H + 20);
+    const s = 0.35 + Math.pow(n(cx / 300, cy / 300 + 7), 1.6) * 2.2, w = (50 + r() * 90) * s, h = (34 + r() * 50) * s, t = (r() - 0.5) * 0.28;
+    const c = [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2]].map(p => rotP(p, cx, cy, t));
+    const torn = Math.floor(r() * 4); let pts = [], tornPts = [];
+    for (let e = 0; e < 4; e++) { const p = c[e], q = c[(e + 1) % 4], isTorn = e === torn || e === (torn + 1) % 4;
+      const seg = isTorn ? tear(p, q, 3.2) : [p]; pts.push(...seg); if (isTorn) tornPts.push(seg.concat([q])); }
+    const o = [10, 16, 24, 33][Math.floor(r() * 4)];
+    out += `<path d="${path(pts, true)}" style="fill:${mix(a, o)}"/><path d="${tornPts.map(s2 => path(s2)).join('')}" fill="none" stroke="${a}" stroke-width=".8" opacity=".55"/>`; }
+  return `<rect width="${W}" height="${H}" fill="${a}" opacity=".05"/>` + out;
+}
+function patchwork({ a, r, n }) {
+  const leaves = [], seams = [];
+  const split = (poly, depth) => { const [cx, cy] = centroid(poly), A = area(poly), want = 900 + Math.pow(n(cx / 320, cy / 320 + 3), 2) * 9000;
+    if (depth > 9 || A < want) { leaves.push(poly); return; }
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9; for (const p of poly) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+    const across = maxX - minX > (maxY - minY) * 1.1 ? 0 : Math.PI / 2, th = across + (r() - 0.5) * 0.98;
+    const px = cx + (r() - 0.5) * (maxX - minX) * 0.3, py = cy + (r() - 0.5) * (maxY - minY) * 0.3;
+    const na = Math.cos(th), nb = Math.sin(th), nc = na * px + nb * py;
+    const L = clipHalf(poly, na, nb, nc), R = clipHalf(poly, -na, -nb, -nc);
+    if (L.length < 3 || R.length < 3) { leaves.push(poly); return; }
+    const seg = clipSeg([px - nb * 3000, py + na * 3000], [px + nb * 3000, py - na * 3000], poly); if (seg) seams.push(seg);
+    split(L, depth + 1); split(R, depth + 1); };
+  split(FRAME, 0);
+  let fills = ['', '', ''], hatch = ''; const hatchAng = r() * Math.PI;
+  for (const poly of leaves) { const kind = Math.floor(r() * 4);
+    if (kind < 3) { fills[kind] += path(poly, true); continue; }
+    const th = hatchAng + (r() < 0.5 ? 0 : Math.PI / 2), ux = Math.cos(th), uy = Math.sin(th), [cx, cy] = centroid(poly);
+    for (let o = -160; o <= 160; o += 4.5) { const s = clipSeg([cx - uy * o - ux * 400, cy + ux * o - uy * 400], [cx - uy * o + ux * 400, cy + ux * o + uy * 400], poly); if (s) hatch += path(s); } }
+  return `<path d="${fills[0]}" fill="${a}" opacity=".06"/><path d="${fills[1]}" fill="${a}" opacity=".15"/><path d="${fills[2]}" fill="${a}" opacity=".26"/>`
+    + `<path d="${hatch}" stroke="${a}" stroke-width=".8" opacity=".4"/><path d="${seams.map(s => path(s)).join('')}" fill="none" stroke="${a}" stroke-width=".9" stroke-dasharray="3 2.2" opacity=".6"/>`;
+}
+function hatching({ a, n, r }) {
+  const th = (25 + r() * 40) * Math.PI / 180, tone = (x, y) => Math.min(1, Math.max(0, (n(x / 250, y / 250, 4) - 0.25) / 0.5));
+  const layer = (ang, thr, gap) => { const ux = Math.cos(ang), uy = Math.sin(ang), vx = -uy, vy = ux;
+    const oMax = (W * Math.abs(vx) + H * Math.abs(vy)) / 2 + 6, tMax = (W * Math.abs(ux) + H * Math.abs(uy)) / 2 + 6; let d = '';
+    for (let o = -oMax; o <= oMax; o += gap) { let run = null;
+      for (let t = -tMax; t <= tMax; t += 4) { const x = W / 2 + vx * o + ux * t, y = H / 2 + vy * o + uy * t;
+        const on = x > -6 && x < W + 6 && y > -6 && y < H + 6 && tone(x, y) > thr;
+        if (on && !run) run = [x, y]; if (!on && run) { d += `M${f1(run[0])} ${f1(run[1])}L${f1(x)} ${f1(y)}`; run = null; } }
+      if (run) d += `M${f1(run[0])} ${f1(run[1])}L${f1(run[0] + ux * 4)} ${f1(run[1] + uy * 4)}`; }
+    return d; };
+  return `<path d="${layer(th, 0.18, 5)}" stroke="${a}" stroke-width=".75" opacity=".45"/><path d="${layer(th + Math.PI / 2, 0.45, 5)}" stroke="${a}" stroke-width=".75" opacity=".45"/><path d="${layer(th + Math.PI / 4, 0.7, 5)}" stroke="${a}" stroke-width=".75" opacity=".5"/>`;
+}
+function folio({ a, r }) {
+  let out = ''; const fans = 5 + Math.floor(r() * 3);
+  for (let f = 0; f < fans; f++) { const px = ((f + 0.15 + r() * 0.7) / fans) * W, py = H + 30 + r() * 70, lw = 70 + r() * 70, lh = 190 + r() * 90;
+    const leaves = 7 + Math.floor(r() * 8), step = (2.5 + r() * 4) * Math.PI / 180, start = (r() - 0.5) * 1.1 - (leaves * step) / 2;
+    for (let i = 0; i < leaves; i++) { const t = start + i * step, c = [[px, py], [px + lw, py], [px + lw, py - lh], [px, py - lh]].map(p => rotP(p, px, py, t));
+      out += `<path d="${path(c, true)}" style="fill:${mix(a, 6 + ((i * 3 + f) % 4) * 4)}" stroke="${a}" stroke-width=".7" stroke-opacity=".4"/>`; } }
+  return `<rect width="${W}" height="${H}" fill="${a}" opacity=".05"/>` + out;
+}
+function pastepaper({ a, r, n, ground }) {
+  let out = `<rect width="${W}" height="${H}" fill="${a}" opacity=".16"/>`; const sweeps = 14 + Math.floor(r() * 9);
+  for (let k = 0; k < sweeps; k++) { const teeth = 5 + Math.floor(r() * 8), sp = 3.5 + r() * 2.5, sw = f1(1.2 + r() * 0.8); let band = '', lines = '';
+    if (r() < 0.7) { const cx = -40 + r() * (W + 80), cy = -30 + r() * (H + 60), r0 = 14 + Math.pow(n(cx / 300, cy / 300 + 2), 1.5) * 150, r1 = r0 + teeth * sp;
+      const t0 = r() * Math.PI * 2, dt = 0.9 + r() * 2.2, t1 = t0 + dt, big = dt > Math.PI ? 1 : 0, pt = (rad, t) => P([cx + rad * Math.cos(t), cy + rad * Math.sin(t)]);
+      band = `M${pt(r1, t0)}A${f1(r1)} ${f1(r1)} 0 ${big} 1 ${pt(r1, t1)}L${pt(r0, t1)}A${f1(r0)} ${f1(r0)} 0 ${big} 0 ${pt(r0, t0)}Z`;
+      for (let i = 0; i <= teeth; i++) { const rad = r0 + i * sp; lines += `M${pt(rad, t0)}A${f1(rad)} ${f1(rad)} 0 ${big} 1 ${pt(rad, t1)}`; } }
+    else { const x0 = -20 + r() * W * 0.8, len = 260 + r() * 700, y0 = -10 + r() * (H - 20), k1 = (Math.PI * 2) / (60 + r() * 110), ph = r() * 6.28, amp = 6 + r() * 16;
+      const row = off => { const pts = []; for (let x = x0; x <= x0 + len; x += 12) pts.push([x, y0 + off + amp * Math.sin(k1 * x + ph)]); return pts; };
+      band = path(row(0).concat(row(teeth * sp).reverse()), true); for (let i = 0; i <= teeth; i++) lines += path(row(i * sp)); }
+    out += `<path d="${band}" fill="${a}" opacity=".14"/><path d="${lines}" fill="none" style="stroke:${ground}" stroke-width="${sw}" stroke-linecap="round" opacity=".95"/>`; }
+  return out;
+}
+function cutouts({ a, r, n }) {
+  const smooth = pts => { let d = 'M' + P(pts[0]);
+    for (let i = 0; i < pts.length; i++) { const p0 = pts[(i - 1 + pts.length) % pts.length], p1 = pts[i], p2 = pts[(i + 1) % pts.length], p3 = pts[(i + 2) % pts.length];
+      d += 'C' + P([p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6]) + ' ' + P([p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]) + ' ' + P(p2); }
+    return d + 'Z'; };
+  let out = ''; const count = 24 + Math.floor(r() * 10);
+  for (let k = 0; k < count; k++) { const cx = -30 + r() * (W + 60), cy = -10 + r() * (H + 20), R = 12 + Math.pow(n(cx / 260, cy / 260 + 5), 1.4) * 70;
+    const rotT = r() * Math.PI * 2, o = [12, 19, 27, 36][Math.floor(r() * 4)];
+    if (r() < 0.7) { const lobes = 2 + Math.floor(r() * 4), pts = [], step = (Math.PI * 2) / lobes;
+      for (let i = 0; i < lobes; i++) { const t = rotT + i * step, outR = R * (0.7 + r() * 0.45), notch = R * (0.2 + r() * 0.3);
+        for (const [dt, rad] of [[step * 0.2, outR], [step * 0.62, outR * (0.85 + r() * 0.2)], [step * 0.97, notch]]) pts.push([cx + rad * Math.cos(t + dt) * 1.2, cy + rad * Math.sin(t + dt) * 0.9]); }
+      out += `<path d="${smooth(pts)}" style="fill:${mix(a, o)}"/>`; }
+    else { const m = 3 + Math.floor(r() * 2), pts = []; for (let i = 0; i < m; i++) { const t = rotT + (i / m) * Math.PI * 2 + (r() - 0.5) * 0.8; pts.push([cx + R * 0.7 * Math.cos(t), cy + R * 0.7 * Math.sin(t)]); }
+      out += `<path d="${path(pts, true)}" style="fill:${mix(a, o)}"/>`; } }
+  return `<rect width="${W}" height="${H}" fill="${a}" opacity=".04"/>` + out;
+}
+
+/* ---- publication colour families (0215): fixed OKLCH L and C over a hue range; the uid picks the hue ---- */
+const toLin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const fromLin = c => { const v = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; return Math.round(Math.min(1, Math.max(0, v)) * 255); };
+function oklchHex(L, C, H) {
+  const a = C * Math.cos(H * Math.PI / 180), b = C * Math.sin(H * Math.PI / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s];
+  return '#' + rgb.map(v => fromLin(v).toString(16).padStart(2, '0')).join('');
+}
+const FAMILIES = [['crimson', 'Crimson', .545, .20, 4, 16], ['rust', 'Rust', .53, .14, 27, 41], ['amber', 'Amber', .54, .11, 55, 71],
+  ['olive', 'Olive', .414, .092, 114, 138], ['green', 'Green', .526, .10, 150, 170], ['teal', 'Teal', .52, .08, 178, 194],
+  ['violet', 'Violet', .504, .20, 274, 290], ['plum', 'Plum', .50, .15, 340, 352], ['stone', 'Stone', .414, .012, 45, 125]];
+const familyHex = (uid, key) => { const f = FAMILIES.find(x => x[0] === key); const u = fnv(norm(uid) + ':' + key) / 4294967296; return oklchHex(f[2], f[3], f[4] + u * (f[5] - f[4])); };
+const familyName = key => key ? FAMILIES.find(x => x[0] === key)[1] : 'This title’s colour';
+
+const FN = { guilloche, truchet, penrose, halftone, voronoi, lsystem, swirl, contour, ridgelines, stipple, stone, packing, clippings, patchwork, hatching, pastepaper, cutouts, folio };
+const STYLES = {
+  pub: ['tint', 'guilloche', 'truchet', 'penrose', 'halftone', 'voronoi', 'lsystem'],
+  id: ['tint', 'swirl', 'contour', 'ridgelines', 'stipple', 'stone', 'packing'],
+  port: ['tint', 'clippings', 'patchwork', 'hatching', 'pastepaper', 'cutouts', 'folio'],
+};
+const LABEL = { tint: 'Tint', guilloche: 'Guilloche', truchet: 'Truchet', penrose: 'Penrose', halftone: 'Halftone', voronoi: 'Voronoi', lsystem: 'L-system plants',
+  swirl: 'Swirl', contour: 'Contour', ridgelines: 'Ridgelines', stipple: 'Stipple', stone: 'Stone', packing: 'Circle packing',
+  clippings: 'Clippings', patchwork: 'Patchwork', hatching: 'Hatching', pastepaper: 'Paste paper', cutouts: 'Cut-outs', folio: 'Folio' };
+
+const artCache = new Map(); let gradN = 0;
+function art(kind, uid, accent, style) {
+  const u = norm(uid), key = [kind, u, accent, style].join('|');
+  if (artCache.has(key)) return artCache.get(key);
+  let body;
+  if (style === 'tint' || !FN[style]) body = `<rect width="${W}" height="${H}" style="fill:${mix(accent, 14)}"/>`;
+  else {
+    const seed = fnv(u + ':' + style), ground = mix(accent, 7), id = 'calm' + (gradN++);
+    body = `<rect width="${W}" height="${H}" style="fill:${ground}"/>` + FN[style]({ a: accent, r: mulberry(seed), n: makeNoise(seed), ground })
+      + `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" style="stop-color:${ground}" stop-opacity="0"/><stop offset="1" style="stop-color:${ground}" stop-opacity="0.92"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>`;
+  }
+  const svg = `<svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMid slice" aria-hidden="true">${body}</svg>`;
+  artCache.set(key, svg);
+  return svg;
+}
+
+/* ---- sample images. The photograph has its subject off centre and high, so the centre crop cuts it. ---- */
+const svgUrl = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+const SAMPLE_PHOTO = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c9a0"/><stop offset=".55" stop-color="#f7e3c8"/><stop offset="1" stop-color="#e9d6bf"/></linearGradient>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8c86"/><stop offset="1" stop-color="#2f4a4a"/></linearGradient></defs>
+<rect width="1600" height="1000" fill="url(#s)"/><circle cx="420" cy="430" r="70" fill="#f2a46b" opacity=".8"/>
+<path d="M0 640 L240 600 L420 625 L620 590 L800 640 Z" fill="#8a7b67"/>
+<rect y="640" width="1600" height="360" fill="url(#w)"/>
+<g stroke="#ffffff" stroke-opacity=".25" stroke-width="3"><path d="M80 700h220M520 740h300M980 690h260M220 800h340M1100 820h300M640 880h260"/></g>
+<path d="M1120 640 L1500 640 L1460 600 L1180 590 Z" fill="#4c4237"/>
+<path d="M1262 600 L1288 250 L1352 250 L1378 600 Z" fill="#fbfaf7"/>
+<path d="M1272 470 L1368 470 L1373 540 L1267 540 Z M1281 330 L1359 330 L1362 390 L1278 390 Z" fill="#c24a3a"/>
+<rect x="1278" y="200" width="84" height="50" fill="#2e2a26"/><rect x="1290" y="208" width="60" height="34" fill="#ffe7a3"/>
+<path d="M1270 200 L1320 160 L1370 200 Z" fill="#c24a3a"/>
+<path d="M1320 225 L1600 150 L1600 300 Z" fill="#fff6d6" opacity=".35"/>
+<g fill="#3b3b3b"><path d="M610 520 q14 -10 28 0 q14 -10 28 0" stroke="#3b3b3b" stroke-width="4" fill="none"/><path d="M700 470 q10 -8 20 0 q10 -8 20 0" stroke="#3b3b3b" stroke-width="3" fill="none"/></g>
+</svg>`);
+const SAMPLE_LOGO = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<rect width="400" height="400" fill="#1f3b36"/><path d="M40 250 q40 -40 80 0 t80 0 t80 0 t80 0" stroke="#f2c36b" stroke-width="22" fill="none" stroke-linecap="round"/>
+<path d="M40 315 q40 -40 80 0 t80 0 t80 0 t80 0" stroke="#f2c36b" stroke-width="22" fill="none" stroke-linecap="round" opacity=".55"/>
+<circle cx="285" cy="130" r="48" fill="#f2c36b"/></svg>`);
+
+/* ---- state ---- */
+const RECORDS = () => ({
+  pub: { uid: '0x5a1e0c27a4b35d6e8f7012c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c45', name: 'Salt Line', desc: 'Reporting on the working waterfront, from the Gulf to the Bay of Fundy.', web: 'https://saltline.example.com',
+    style: 'tint', accent: null, photo: null, focal: [50, 50], logo: null, address: 'saltline.permapress.pub', posts: 14, published: 'Oct 9' },
+  id: { uid: '0x6a3f1c90b2e44d7a8f05c3e19d2b7a6e40c8f1d3925e7b0a4c6d81f2e3b5a902', name: 'Ines Okafor', desc: 'Freelance. Fisheries, ports and the people who keep them running.', web: '',
+    style: 'tint', photo: null, focal: [50, 50], logo: null, address: 'permapress.pub/identities/ines-okafor-6a3f1c90', posts: 31, published: 'Oct 2' },
+  port: { uid: '0xc0ffee5eed00d1ab2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f6a7b8c9d', name: 'Ines Okafor, clips', desc: 'Selected reporting, 2019–2026.', web: 'https://inesokafor.example.com',
+    style: 'tint', photo: null, focal: [50, 50], logo: null, address: 'permapress.pub/portfolios/ines-okafor-clips-c0ffee5e', posts: null, published: 'Oct 12' },
+});
+const FIELDS = ['name', 'desc', 'web', 'style', 'accent', 'photo', 'focal', 'logo'];
+const KIND = {
+  pub: { nav: 'Publications', mark: 'pub', imageWord: 'logo', nameLabel: 'Name', descLabel: 'Description', namePh: 'Publication name' },
+  id: { nav: 'Identities', mark: 'id', imageWord: 'portrait', nameLabel: 'Display name', descLabel: 'Profile', namePh: 'Your name as it appears on bylines' },
+  port: { nav: 'Portfolios', mark: 'port', imageWord: 'logo', nameLabel: 'Name', descLabel: 'Description', namePh: 'Portfolio name' },
+};
+
+function freshState(kind = 'pub', caps = false) {
+  const rec = RECORDS();
+  const live = {}; for (const k in rec) live[k] = snap(rec[k]);
+  return { kind, caps, rec, live, popOpen: false, hover: null, hoverAccent: undefined, adjusting: false, focalBefore: null, menu: null,
+    preview: false, width: 'desk', toast: null, details: false, touched: {} };
+}
+function snap(r) { const o = {}; for (const f of FIELDS) o[f] = Array.isArray(r[f]) ? r[f].slice() : r[f]; return o; }
+let S = freshState();
+const R = () => S.rec[S.kind];
+// `fam` previews a colour: undefined is the picked one, '' is this title's 0087 colour.
+const accentOf = (kind, r, fam) => {
+  if (kind !== 'pub') return identityColor(r.name);
+  const a = fam === undefined ? r.accent : fam;
+  return a ? familyHex(r.uid, a) : PUB[hueOf(norm(r.uid)) % 6];
+};
+const dirty = kind => { const r = S.rec[kind], l = S.live[kind]; return FIELDS.some(f => JSON.stringify(r[f]) !== JSON.stringify(l[f])); };
+const changes = kind => { const r = S.rec[kind], l = S.live[kind]; return FIELDS.filter(f => JSON.stringify(r[f]) !== JSON.stringify(l[f])).length; };
+const $ = id => document.getElementById(id);
+
+/* ---- icons ---- */
+const I = {
+  style: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 9h12M6 3v10"/></svg>',
+  photo: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 11l3.5-3.5 3 3 2-2L14 12"/><circle cx="10.5" cy="6" r="1"/></svg>',
+  move: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M8 1.5L6 3.5M8 1.5l2 2M8 14.5l-2-2M8 14.5l2-2M1.5 8l2-2M1.5 8l2 2M14.5 8l-2-2M14.5 8l-2 2"/></svg>',
+  cam: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5.5h2.5L6 3.5h4l1.5 2H14V13H2z"/><circle cx="8" cy="9" r="2.3"/></svg>',
+  colour: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><circle cx="5.6" cy="6.4" r="1" fill="currentColor"/><circle cx="9.4" cy="5.2" r="1" fill="currentColor"/><circle cx="11" cy="8.8" r="1" fill="currentColor"/></svg>',
+  eye: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>',
+};
+const SEAL = `<svg class="seal" viewBox="0 0 15 15" role="img" aria-label="Attested on network"><path d="M7.5 1L13.5 4.2V10.8L7.5 14L1.5 10.8V4.2L7.5 1Z" fill="currentColor"/><circle cx="7.5" cy="7.5" r="1.65" fill="#fff"/></svg>`;
+
+/* ---- the head, as the reader draws it. `manage` adds the tools; `size` is a breakpoint or 'auto'. ---- */
+const BAND_H = { desk: 160, tab: 120, phone: 100 };
+const autoSize = () => innerWidth < 640 ? 'phone' : innerWidth < 768 ? 'tab' : 'desk';
+
+function bandInner(kind, r, styleOverride, fam) {
+  if (r.photo) return `<img class="cover" src="${r.photo}" alt="" style="object-position:${S.caps ? r.focal[0] : 50}% ${S.caps ? r.focal[1] : 50}%">`;
+  return art(kind, r.uid, accentOf(kind, r, fam), styleOverride || r.style);
+}
+function markHTML(kind, r, tool, fam) {
+  const k = KIND[kind], a = accentOf(kind, r, fam);
+  const label = kind === 'pub' ? (r.name.trim()[0] || '?').toUpperCase() : initials(r.name);
+  const word = k.imageWord;
+  const t = tool ? `<button class="marktool" id="t-mark" aria-label="${r.logo ? 'Change' : 'Add'} ${word}"${S.caps && r.logo ? ` aria-haspopup="menu" aria-expanded="${S.menu === 'mark'}"` : ''}>${I.cam}</button>` : '';
+  return `<div class="mark ${k.mark}" style="background:${r.logo ? 'var(--wash)' : a}">${r.logo ? `<img src="${r.logo}" alt="">` : `<span aria-hidden="true">${esc(label)}</span>`}${t}</div>`;
+}
+function bandTools(r) {
+  if (S.adjusting) return `<div class="adjlabel">Drag, or use the arrow keys</div><div class="tools"><button class="tool" id="t-reset">Reset</button><button class="tool" id="t-done">Done</button></div>`;
+  // With a photograph the band has no Style, but a publication's colour still shows (0215).
+  const colour = S.kind === 'pub' ? `<button class="tool" id="t-colour" aria-haspopup="dialog" aria-expanded="${S.popOpen}">${I.colour}Colour</button>` : '';
+  // At the phone setting three photo chips would run into the mark, so they fold into one menu.
+  if (r.photo && S.caps && autoSize() === 'phone') return `<div class="tools">${colour}<button class="tool" id="t-photomenu" aria-haspopup="menu" aria-expanded="${S.menu === 'photo'}">${I.photo}Photo</button></div>`;
+  if (r.photo) return `<div class="tools">${colour}${S.caps ? `<button class="tool" id="t-adjust">${I.move}Adjust</button>` : ''}<button class="tool" id="t-photo">${I.photo}Change photo</button>${S.caps ? `<button class="tool" id="t-remove">Remove</button>` : ''}</div>`;
+  return `<div class="tools"><button class="tool" id="t-style" aria-haspopup="dialog" aria-expanded="${S.popOpen}">${I.style}Style</button><button class="tool" id="t-photo">${I.photo}Add photo</button></div>`;
+}
+const photoMenuHTML = top => S.menu === 'photo' ? `<div class="menu" role="menu" id="photomenu" style="right:12px; top:${top + 8}px"><button role="menuitem" id="t-adjust">Adjust</button><button role="menuitem" id="t-photo">Change photo</button><button role="menuitem" id="t-remove">Remove photo</button></div>` : '';
+function popHTML(kind, r, top) {
+  const live = S.live[kind];
+  const note = live.photo ? 'Readers see your photograph until you publish.' : r.style === live.style ? `${LABEL[r.style]} is what readers see now.` : `Readers see ${LABEL[live.style]} until you publish.`;
+  const uid = `<span class="mono">uid ${norm(r.uid).slice(0, 8)}</span>`;
+  // The Colour row: this title's 0087 colour, then its own shade of each family. Publications only (0215).
+  const colour = kind !== 'pub' ? '' : `<div class="lab"><span>Colour</span>${uid}</div>
+    <div class="cws" role="radiogroup" aria-label="Colour" id="cws">${[''].concat(FAMILIES.map(f => f[0])).map(v => {
+      const on = (r.accent || '') === v, hx = accentOf('pub', r, v);
+      return `<button class="cw" role="radio" aria-checked="${on}" data-ac="${v}" tabindex="${on ? 0 : -1}" title="${hx}"><span class="dot" style="background:${hx}"></span><span>${v ? familyName(v) : 'This title’s'}</span></button>`; }).join('')}</div>
+    <p class="note">The exact shade comes from this title’s uid.${(r.accent || null) !== (live.accent || null) ? ` Readers see ${familyName(live.accent).replace('This title’s colour', 'this title’s colour')} until you publish.` : ''}</p>`;
+  const styles = r.photo ? '' : `${colour ? '<hr>' : ''}<div class="lab"><span>Banner style · drawn while there’s no photograph</span>${colour ? '' : uid}</div>
+    <div class="sws" role="radiogroup" aria-label="Banner style" id="sws">${STYLES[kind].map(st => `<button class="sw" role="radio" aria-checked="${r.style === st}" data-st="${st}" tabindex="${r.style === st ? 0 : -1}"><div class="th">${art(kind, r.uid, accentOf(kind, r), st)}</div><span>${LABEL[st]}${st === 'tint' ? ' (default)' : ''}</span></button>`).join('')}</div>
+    <p class="note">${note}</p>`;
+  return `<div class="pop" id="pop" role="dialog" aria-label="${r.photo ? 'Colour' : 'Style'}" style="top:${top + 8}px">${colour}${styles}</div>`;
+}
+function headHTML(kind, r, { size, manage, sealed, facts = true }) {
+  const h = BAND_H[size];
+  const k = KIND[kind];
+  const nameT = r.name.trim() ? esc(r.name) : `<span class="empty">Untitled</span>`;
+  const descT = r.desc.trim() ? esc(r.desc) : '';
+  const name = manage ? `<span class="pick" data-focus="f-name">${nameT}</span>` : nameT;
+  const desc = descT ? (manage ? `<span class="pick" data-focus="f-desc">${descT}</span>` : descT) : '';
+  const fam = manage ? S.hoverAccent : undefined;
+  const markRow = `<div class="markrow" style="margin-top:-${kind === 'pub' ? 28 : kind === 'id' ? 48 : 32}px">${markHTML(kind, r, manage, fam)}${manage ? actionsHTML(kind) : ''}</div>`;
+  // Publication facts lead with the address; identity facts start at the count (the reader's rows).
+  const factsRow = facts ? `<div class="facts">${kind === 'pub' ? `<span class="mono">${esc(r.address)}</span><span aria-hidden="true">·</span>` : ''}${r.posts != null ? `<span><b>${r.posts}</b> posts</span>` : ''}</div>` : '';
+  return `<section class="head k-${kind} s-${size}">
+    <div class="band${S.adjusting && manage ? ' adjusting' : ''}" id="${manage ? 'band' : ''}" style="height:${h}px"${S.adjusting && manage ? ' tabindex="0" aria-label="Photo position. Arrow keys move it."' : ''}>${bandInner(kind, r, manage ? S.hover : null, fam)}${manage ? bandTools(r) : ''}</div>
+    ${manage && S.popOpen ? popHTML(kind, r, h) : ''}${manage ? photoMenuHTML(h) : ''}
+    <div class="col">${markRow}
+      <h1>${name}${sealed ? SEAL : ''}</h1>
+      ${desc ? `<p class="desc">${desc}</p>` : ''}
+      ${factsRow}
+      ${manage ? `<p class="mfact">${manageFact(kind)}</p>` : ''}
+    </div>
+    ${manage && S.menu === 'mark' ? markMenuHTML(kind) : ''}
+  </section>`;
+}
+function actionsHTML(kind) {
+  const d = dirty(kind);
+  return `<div class="actions"><button class="quiet" id="b-preview">${I.eye}Preview</button>${kind === 'port' ? '<button class="quiet" id="b-details">Details</button>' : ''}${d ? '<span class="est">about $0.02</span>' : ''}<button class="btn" id="b-publish"${d ? '' : ' disabled'}>Publish</button></div>`;
+}
+function manageFact(kind) {
+  const r = S.rec[kind];
+  const link = `<a href="#" onclick="return false" title="Opens the live page in a new tab">${esc(r.address)} ↗</a>`;
+  return dirty(kind) ? `Published ${r.published}. Edited since; ${link} still shows the published version.` : `Published ${r.published} · ${link}`;
+}
+function markMenuHTML(kind) {
+  const word = KIND[kind].imageWord;
+  return `<div class="menu" role="menu" id="markmenu" style="left:${{ pub: 64, id: 104, port: 72 }[kind]}px; top:${(BAND_H[autoSize()]) + 40}px"><button role="menuitem" id="m-change">Change ${word}</button><button role="menuitem" id="m-remove">Remove ${word}</button></div>`;
+}
+
+/* ---- pages ---- */
+function renderMain() {
+  const main = $('main'), kind = S.kind, r = R(), k = KIND[kind];
+  main.classList.toggle('narrowed', kind === 'port' && S.details);
+  if (kind === 'port') { main.innerHTML = `<div id="headwrap"></div>${portfolioHTML()}`; renderSheet(); renderHead(); return; }
+  $('sheet').hidden = true;
+  main.innerHTML = `<div id="headwrap"></div>
+    <form class="form" onsubmit="return false" aria-label="${kind === 'pub' ? 'Publication' : 'Identity'} fields">
+      <div><label class="fl" for="f-name">${k.nameLabel}</label><input class="fi" id="f-name" placeholder="${k.namePh}"></div>
+      <div><label class="fl" for="f-desc">${k.descLabel}</label><textarea class="fi" id="f-desc" rows="2"></textarea></div>
+      ${kind === 'pub' ? `<div><label class="fl" for="f-web">Website</label><input class="fi" id="f-web" placeholder="https://example.com"><p class="sub">This stores a website URL. It is not the public path.</p></div>` : ''}
+    </form>`;
+  bindFields(main);
+  renderHead();
+}
+function bindFields(root) {
+  const r = R();
+  const map = { 'f-name': 'name', 'f-desc': 'desc', 'f-web': 'web' };
+  for (const id in map) { const el = root.querySelector('#' + id); if (!el) continue; el.value = r[map[id]];
+    el.addEventListener('input', () => { R()[map[id]] = el.value; S.touched.text = true; renderHead(); renderHint(); }); }
+}
+function renderHead() {
+  const focused = document.activeElement?.id;
+  const kind = S.kind, r = R(), wrap = $('headwrap');
+  if (wrap) wrap.innerHTML = headHTML(kind, r, { size: autoSize(), manage: true, sealed: !dirty(kind), facts: kind !== 'port' });
+  if (focused && $(focused) && !$(focused).matches('input, textarea')) $(focused).focus();
+  $('crumbs').innerHTML = `${KIND[kind].nav} / <b>${esc(r.name.trim() || 'Untitled')}</b>`;
+}
+
+/* portfolio manage: the head, then the work (0208, 0214); the text fields are in Details */
+const WORK = [
+  ['Reporting', [['The last cannery in Lunenburg', 'The Globe and Mail', 'Aug 2026'], ['Who owns the quota now', 'Hakai Magazine', 'May 2026'], ['A harbour after the herring', 'The Walrus', 'Feb 2026'], ['Night shift at the fish plant', 'CBC News', 'Nov 2025']]],
+  ['Essays', [['On writing about places you leave', 'Longreads', 'Jan 2026'], ['Tides, tables and deadlines', 'Nieman Storyboard', 'Jun 2025']]],
+];
+function portfolioHTML() {
+  return `<div class="tabs" role="tablist">${WORK.map(([n, rows], i) => `<button class="tab" role="tab" aria-selected="${i === 0}">${n}<span class="n">${rows.length}</span></button>`).join('')}<button class="tab" role="tab" aria-selected="false">+ New section</button></div>
+    <div class="rows">${WORK[0][1].map(([t, o, d]) => `<div class="row"><span class="t">${t}</span><span class="o">${o} · ${d}</span></div>`).join('')}</div>`;
+}
+function renderSheet() {
+  const sh = $('sheet');
+  sh.hidden = !S.details;
+  if (!S.details) { sh.innerHTML = ''; return; }
+  sh.innerHTML = `<div class="sh">This portfolio<button class="x" id="sheet-x" aria-label="Close">×</button></div>
+    <div class="sb">
+      <div class="sfields">
+        <div><label class="fl" for="f-name">Name</label><input class="fi" id="f-name" placeholder="Portfolio name"></div>
+        <div><label class="fl" for="f-desc">Description</label><textarea class="fi" id="f-desc" rows="2"></textarea></div>
+        <div><label class="fl" for="f-web">Website</label><input class="fi" id="f-web" placeholder="https://example.com"></div>
+      </div></div>`;
+  bindFields(sh);
+}
+
+/* ---- Preview guest ---- */
+const ARCHIVE = {
+  pub: [['Who owns the quota now', 'Ines Okafor · Oct 14'], ['The last cannery in Lunenburg', 'Ines Okafor · Sep 30'], ['Tides, tables and deadlines', 'Marta Kowalczyk · Sep 18']],
+  id: [['Who owns the quota now', 'Salt Line · Oct 14'], ['The last cannery in Lunenburg', 'Salt Line · Sep 30'], ['Night shift at the fish plant', 'Oct 2']],
+};
+function renderGuest() {
+  const g = $('guest'); g.hidden = !S.preview; if (!S.preview) return;
+  const kind = S.kind, r = R(), d = dirty(kind);
+  $('g-name').textContent = r.name.trim() || 'Untitled';
+  for (const w of ['desk', 'tab', 'phone']) $('w-' + w).setAttribute('aria-pressed', S.width === w);
+  $('g-publish').disabled = !d;
+  $('g-note').textContent = (d ? `Your edits, not published · live page is ${r.address}` : `This version is live at ${r.address}`) + ' · Links do not open from a preview.';
+  const gp = $('gpage');
+  gp.className = 'gpage s-' + S.width;
+  gp.style.maxWidth = S.width === 'desk' ? '1100px' : S.width === 'tab' ? '768px' : '390px';
+  let body;
+  if (kind === 'port') {
+    body = headHTML('port', r, { size: S.width, manage: false, sealed: false, facts: false })
+      + `<div class="archive">${WORK.map(([n, rows]) => `<h2>${n}</h2>${rows.map(([t, o, dt]) => `<div class="arow"><div class="t">${t}</div><div class="d">${o} · ${dt}</div></div>`).join('')}`).join('')}</div>`;
+  } else {
+    body = headHTML(kind, r, { size: S.width, manage: false, sealed: false })
+      + `<div class="archive">${ARCHIVE[kind].map(([t, dt]) => `<div class="arow"><div class="t">${t}</div><div class="d">${dt}</div></div>`).join('')}</div>`;
+  }
+  gp.innerHTML = `<div class="mast"><span class="wm-dot"></span>PermaPress</div>${body}`;
+}
+
+/* ---- hint, guide, toast ---- */
+function hint() {
+  const r = R(), kind = S.kind, word = KIND[kind].imageWord;
+  if (S.preview) return ['Preview', 'The host page over your edits, at three widths. Phone shows the 100px band. Press <b>Edit</b> or Escape to go back.'];
+  if (S.adjusting) return ['Adjust', 'Drag the photograph, or use the arrow keys (Shift for bigger steps). The mark and name stay put. <b>Done</b> keeps the point; it is sealed at Publish.'];
+  if (S.popOpen && kind === 'pub') return ['Colour', 'Colour on top, then the banner style. Hover or focus a swatch to see it on the band and the mark; leaving puts the picked one back. Each swatch is this title’s shade of that family: press <b>New seed uid</b> and the shades move.'];
+  if (S.popOpen) return ['Style', `Hover or focus a thumbnail to see it in the band; leaving the popover puts the picked one back. No Colour row: ${kind === 'port' ? 'a portfolio' : 'an identity'}’s colour comes from its name until open question 36 is settled (0215).`];
+  if (r.photo && !S.caps) return ['Photo', 'The band shows the centre of the photo, which is what readers get without a focal point. Turn on <b>Seed can seal a focal point…</b> in the strip to see Adjust and Remove.'];
+  if (r.photo) return ['Photo', '<b>Adjust</b> picks what stays in view; <b>Remove</b> brings back the style.'];
+  if (dirty(kind)) return ['Publish', 'The head shows your edits; the seal is off until they are published. <b>Preview</b> shows other widths, <b>Publish</b> seals them.'];
+  if (kind === 'port') return ['Start', 'The public portfolio’s head, above the work. The chips edit the images; select the name or description, or <b>Details</b>, to edit the text in the sheet.'];
+  return ['Start', `This is the reader’s head, drawn from the form. Try <b>Style</b> on the band for the colour and pattern, <b>Add photo</b> (or <b>Sample photo</b> above), the camera on the mark to add a ${word}, or type in the fields below.`];
+}
+function renderHint() { const [s, t] = hint(); $('hint').innerHTML = `<span class="step">${s}</span><span>${t}</span>`; }
+function renderGuide() {
+  for (const k of ['pub', 'id', 'port']) { $('g-' + k).setAttribute('aria-pressed', S.kind === k); const n = $('nav-' + k); if (S.kind === k) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current'); }
+  $('g-caps').checked = S.caps;
+}
+let toastTimer;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 5000); }
+function renderAll() { $('toast').hidden = true; renderGuide(); renderMain(); renderGuest(); renderHint(); }
+function update() { renderHead(); renderGuest(); renderHint(); }
+
+/* ---- actions ---- */
+let fileTarget = null;
+function pickFile(target) { fileTarget = target; $('file').value = ''; $('file').click(); }
+$('file').addEventListener('change', () => {
+  const f = $('file').files[0]; if (!f || !fileTarget) return;
+  const url = URL.createObjectURL(f);
+  if (fileTarget === 'photo') { R().photo = url; R().focal = [50, 50]; } else R().logo = url;
+  fileTarget = null; S.popOpen = false; S.menu = null; update();
+});
+
+function publish() {
+  const kind = S.kind; if (!dirty(kind)) return;
+  const n = changes(kind);
+  S.live[kind] = snap(R()); S.popOpen = false; S.adjusting = false;
+  toast(`Published ${n} change${n === 1 ? '' : 's'} to ${R().name.trim() || 'Untitled'}.`);
+  update();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, [data-focus]');
+  const inPop = e.target.closest('#pop'), inMenu = e.target.closest('.menu');
+  if (!t) { if (S.popOpen && !inPop) { S.popOpen = false; S.hover = null; update(); } if (S.menu && !inMenu) { S.menu = null; update(); } return; }
+  const id = t.id;
+  if (t.dataset.focus) { if (S.kind === 'port' && !S.details) { S.details = true; renderMain(); renderHint(); } $(t.dataset.focus)?.focus(); return; }
+  if (t.classList.contains('cw')) { R().accent = t.dataset.ac || null; S.hoverAccent = undefined; update(); $('cws')?.querySelector(`[data-ac="${t.dataset.ac}"]`)?.focus(); return; }
+  if (t.classList.contains('sw')) { R().style = t.dataset.st; S.hover = null; update(); $('sws')?.querySelector(`[data-st="${t.dataset.st}"]`)?.focus(); return; }
+  if (id !== 't-style' && id !== 't-colour' && S.popOpen && !inPop) { S.popOpen = false; S.hover = null; S.hoverAccent = undefined; }
+  if (id !== 't-mark' && id !== 't-photomenu' && S.menu) S.menu = null;
+  switch (id) {
+    case 'g-pub': case 'nav-pub': S = { ...freshUI(), kind: 'pub' }; renderAll(); return;
+    case 'g-id': case 'nav-id': S = { ...freshUI(), kind: 'id' }; renderAll(); return;
+    case 'g-port': case 'nav-port': S = { ...freshUI(), kind: 'port' }; renderAll(); return;
+    case 'g-reset': S = freshState(S.kind, S.caps); renderAll(); return;
+    case 'g-uid': R().uid = newUid(); S.live[S.kind] = snap(R()); update(); return;
+    case 'g-photo': R().photo = SAMPLE_PHOTO; R().focal = [50, 50]; S.popOpen = false; update(); return;
+    case 'g-logo': R().logo = SAMPLE_LOGO; update(); return;
+    case 't-style': case 't-colour': S.popOpen = !S.popOpen; S.hover = null; S.hoverAccent = undefined; update();
+      if (S.popOpen) ($('cws') || $('sws'))?.querySelector('[aria-checked="true"]')?.focus(); else $(id)?.focus(); return;
+    case 't-photomenu': S.menu = S.menu === 'photo' ? null : 'photo'; update(); if (S.menu) $('t-adjust')?.focus(); return;
+    case 't-photo': update(); pickFile('photo'); return;
+    case 't-remove': R().photo = null; update(); $('t-photo')?.focus(); return;
+    case 't-adjust': S.adjusting = true; S.focalBefore = R().focal.slice(); update(); $('band')?.focus(); return;
+    case 't-reset': R().focal = [50, 50]; update(); return;
+    case 't-done': S.adjusting = false; update(); ($('t-adjust') || $('t-photomenu'))?.focus(); return;
+    case 't-mark': if (S.caps && R().logo) { S.menu = S.menu === 'mark' ? null : 'mark'; update(); $('m-change')?.focus(); } else pickFile('logo'); return;
+    case 'm-change': S.menu = null; update(); pickFile('logo'); return;
+    case 'm-remove': R().logo = null; S.menu = null; update(); $('t-mark')?.focus(); return;
+    case 'b-preview': S.preview = true; S.width = 'desk'; S.popOpen = false; renderGuest(); renderHint(); $('g-edit').focus(); return;
+    case 'b-details': S.details = !S.details; renderMain(); renderHint(); if (S.details) $('f-name')?.focus(); return;
+    case 'sheet-x': S.details = false; S.popOpen = false; S.adjusting = false; renderMain(); renderHint(); return;
+    case 'g-edit': S.preview = false; renderGuest(); renderHint(); $('b-preview')?.focus(); return;
+    case 'w-desk': S.width = 'desk'; renderGuest(); return;
+    case 'w-tab': S.width = 'tab'; renderGuest(); return;
+    case 'w-phone': S.width = 'phone'; renderGuest(); return;
+    case 'b-publish': case 'g-publish': publish(); return;
+  }
+  update();
+});
+$('g-caps').addEventListener('change', e => { S.caps = e.target.checked; S.adjusting = false; S.menu = null; update(); });
+const freshUI = () => ({ ...S, popOpen: false, hover: null, adjusting: false, menu: null, preview: false, details: false });
+
+// Hovering a style draws it in the band; leaving the popover puts the picked one back.
+// Hovering a colour redraws the band and the mark in it (0215).
+function preview(el) {
+  const sw = el.closest?.('.sw'), cw = el.closest?.('.cw');
+  if (sw && S.hover !== sw.dataset.st) { S.hover = sw.dataset.st; paintBand(); }
+  if (cw && S.hoverAccent !== cw.dataset.ac) { S.hoverAccent = cw.dataset.ac; paintBand(); }
+}
+document.addEventListener('pointerover', e => preview(e.target));
+document.addEventListener('focusin', e => preview(e.target));
+document.addEventListener('pointerout', e => { if (e.target.closest?.('#pop') && !e.relatedTarget?.closest?.('#pop') && (S.hover || S.hoverAccent !== undefined)) { S.hover = null; S.hoverAccent = undefined; paintBand(); } });
+function paintBand() {
+  const band = $('band'); if (!band) return;
+  band.querySelector('svg.art, img.cover')?.remove();
+  band.insertAdjacentHTML('afterbegin', bandInner(S.kind, R(), S.hover, S.hoverAccent));
+  const mark = document.querySelector('#headwrap .mark');
+  if (mark && !R().logo) mark.style.background = accentOf(S.kind, R(), S.hoverAccent);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (S.preview) { S.preview = false; renderGuest(); renderHint(); $('b-preview')?.focus(); return; }
+    if (S.popOpen) { S.popOpen = false; S.hover = null; S.hoverAccent = undefined; update(); ($('t-style') || $('t-colour'))?.focus(); return; }
+    if (S.menu) { const was = S.menu; S.menu = null; update(); $(was === 'photo' ? 't-photomenu' : 't-mark')?.focus(); return; }
+    if (S.adjusting) { R().focal = S.focalBefore || [50, 50]; S.adjusting = false; update(); $('t-adjust')?.focus(); return; }
+    if (S.details) { S.details = false; renderMain(); renderHint(); return; }
+  }
+  if (S.preview && ['1', '2', '3'].includes(e.key) && !e.target.matches('input, textarea')) { S.width = ['desk', 'tab', 'phone'][+e.key - 1]; renderGuest(); return; }
+  if (S.popOpen && e.target.closest?.('#cws') && ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) {
+    e.preventDefault(); const list = [''].concat(FAMILIES.map(f => f[0])), i = list.indexOf(R().accent || ''), step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+    const v = list[(i + step + list.length) % list.length]; R().accent = v || null; S.hoverAccent = undefined; update(); $('cws')?.querySelector(`[data-ac="${v}"]`)?.focus(); return;
+  }
+  if (S.popOpen && e.target.closest?.('#sws') && ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) {
+    e.preventDefault(); const list = STYLES[S.kind], i = list.indexOf(R().style), step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+    R().style = list[(i + step + list.length) % list.length]; S.hover = null; update(); $('sws')?.querySelector('[aria-checked="true"]')?.focus(); return;
+  }
+  if (S.adjusting && e.target.id === 'band' && e.key.startsWith('Arrow')) {
+    e.preventDefault(); const d = e.shiftKey ? 10 : 2, f = R().focal;
+    if (e.key === 'ArrowLeft') f[0] = Math.max(0, f[0] - d); if (e.key === 'ArrowRight') f[0] = Math.min(100, f[0] + d);
+    if (e.key === 'ArrowUp') f[1] = Math.max(0, f[1] - d); if (e.key === 'ArrowDown') f[1] = Math.min(100, f[1] + d);
+    update(); $('band')?.focus();
+  }
+});
+
+// Drag to pan: moving the photograph right shows more of its left side, so the point moves left.
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  if (!S.adjusting) return; const band = e.target.closest('#band'); if (!band || e.target.closest('.tool')) return;
+  const img = band.querySelector('img.cover'); if (!img) return;
+  const bw = band.clientWidth, bh = band.clientHeight, s = Math.max(bw / img.naturalWidth, bh / img.naturalHeight);
+  drag = { x: e.clientX, y: e.clientY, f: R().focal.slice(), ox: img.naturalWidth * s - bw, oy: img.naturalHeight * s - bh, img };
+  band.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return; const f = R().focal;
+  if (drag.ox > 0) f[0] = Math.min(100, Math.max(0, drag.f[0] - (e.clientX - drag.x) / drag.ox * 100));
+  if (drag.oy > 0) f[1] = Math.min(100, Math.max(0, drag.f[1] - (e.clientY - drag.y) / drag.oy * 100));
+  drag.img.style.objectPosition = `${f[0]}% ${f[1]}%`;
+});
+document.addEventListener('pointerup', () => { if (drag) { drag = null; update(); } });
+
+let lastSize = autoSize();
+addEventListener('resize', () => { const s = autoSize(); if (s !== lastSize) { lastSize = s; renderHead(); } });
+
+renderAll();
+</script>
+</body>
+</html>

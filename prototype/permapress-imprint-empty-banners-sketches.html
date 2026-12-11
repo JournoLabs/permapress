@@ -1,0 +1,353 @@
+<title>Banner Style Sketches</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;800&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column of full-width 160px bands, each with two more seeds and a short verdict. Imprint is light-only, so this page commits to paper in both themes. */
+:root {
+  color-scheme: light;
+  --paper: #ffffff; --rule: #eff3f4; --field: #c5cdd3;
+  --ink: #0f1419; --ink-2: #536471; --ink-3: #6a7783;
+  --seal: #0f6fde; --press: #c026d3; --warn: #b3261e; --ok: #0d7e57;
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-inline: 20px; padding-block: 44px 96px; }
+h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+h3 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+p { margin: 0; max-width: 70ch; }
+.lede { color: var(--ink-2); font-size: 16px; }
+.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; background: var(--paper); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 10px; }
+.chip { height: 30px; padding: 0 13px; border-radius: 9999px; border: 1px solid var(--field); background: var(--paper); font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.uid { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.group { display: grid; gap: 4px; padding-top: 20px; border-top: 2px solid var(--ink); margin-top: 64px; }
+.group p { color: var(--ink-2); font-size: 14px; }
+.list { display: grid; gap: 44px; margin-top: 28px; }
+.opt { display: grid; gap: 10px; min-width: 0; }
+.opt header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.tag { font: 500 11px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+.tag.yes { color: var(--ok); }
+.tag.maybe { color: var(--press); }
+.tag.no { color: var(--warn); }
+.weight { margin-left: auto; font: 500 11.5px var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.band { position: relative; height: 160px; overflow: hidden; border-radius: 8px; border: 1px solid var(--rule); }
+.band svg, .seed svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mark { position: absolute; left: 32px; bottom: 14px; width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 0 0 4px var(--paper); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 24px; }
+.mark.id { border-radius: 50%; width: 72px; height: 72px; font-size: 30px; }
+.seeds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.seed { height: 72px; position: relative; overflow: hidden; border-radius: 6px; border: 1px solid var(--rule); }
+.opt p { font-size: 14px; color: var(--ink-2); }
+@media (max-width: 720px) { .band { height: 100px; } .mark { width: 44px; height: 44px; font-size: 19px; left: 16px; bottom: 10px; } .mark.id { width: 52px; height: 52px; } h1 { font-size: 27px; } .weight { margin-left: 0; } }
+</style>
+
+<div class="wrap">
+  <h1>Banner style sketches</h1>
+  <p class="lede">Six variations on Marbled, and drawings of the nine approaches the generative page set aside. Each is seeded from the seed uid and drawn in one accent. The mark sits on each band so you can judge the edge it lands on.</p>
+  <div class="controls" role="group" aria-label="Controls">
+    <button class="chip" id="reroll">New seed uid</button>
+    <span class="uid" id="uid"></span>
+  </div>
+
+  <div class="group"><h2>Marbled, six ways</h2>
+    <p>The spikes in the current Marbled come from its combs. Each comb pushes the ink by an amount that falls off as <span style="font-family:var(--mono);font-size:13px">λ/(d+λ)</span>, which has a sharp point at distance zero, so every wave crest is a cusp. Variations 2 to 6 use a Gaussian falloff, which is smooth there, and sample the stripes about twice as finely. That doubles the weight to about 110 KB; a real renderer would sample by curvature instead.</p>
+  </div>
+  <div class="list" id="marble"></div>
+
+  <div class="group"><h2>Also considered, drawn</h2>
+    <p>Each with a verdict. Green is worth taking further, fuchsia is possible with work, red confirms the reason it was set aside.</p>
+  </div>
+  <div class="list" id="also"></div>
+</div>
+
+<script>
+/* ---- seed, colour, noise ---- */
+const PUB = ['#0D7E57','#C81E5A','#5A45D6','#A8620E','#3F5414','#4E4B45'];
+const hueOf = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
+const reserved = h => (h >= 190 && h <= 225) || (h >= 275 && h <= 310);
+const skip = h => { h = ((h % 360) + 360) % 360; let g = 0; while (reserved(h) && g++ < 24) h = (h + 30) % 360; return h; };
+const fnv = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const mulberry = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const norm = u => u.trim().toLowerCase().replace(/^0x/, '');
+const newUid = () => '0x' + Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
+const tint = (c, p) => `color-mix(in srgb, ${c} ${p}%, #ffffff)`;
+const f1 = n => Math.round(n * 10) / 10;
+function makeNoise(seed) {
+  const hash = (ix, iy) => { let h = seed ^ Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  const sm = t => t * t * (3 - 2 * t);
+  const noise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = sm(x - ix), fy = sm(y - iy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
+  return (x, y, oct = 4) => { let s = 0, amp = 0.5, f = 1, n = 0; for (let o = 0; o < oct; o++) { s += amp * noise(x * f + o * 17.3, y * f - o * 9.1); n += amp; amp *= 0.5; f *= 2.03; } return s / n; };
+}
+const W = 1200, H = 160;
+const P = p => f1(p[0]) + ' ' + f1(p[1]);
+
+/* ---- marbling ---- */
+// Ink drop (Jaffer): P' = C + (P - C) * sqrt(1 + r^2 / |P - C|^2)
+const drop = (pts, cx, cy, rad) => { const r2 = rad * rad; for (const p of pts) { const dx = p[0] - cx, dy = p[1] - cy, d2 = dx * dx + dy * dy || 1e-6, s = Math.sqrt(1 + r2 / d2); p[0] = cx + dx * s; p[1] = cy + dy * s; } };
+// Tine line through (bx,by) along unit (mx,my). Cusp falloff is λ/(d+λ); smooth is a Gaussian.
+const tine = (pts, bx, by, mx, my, z, lam, smooth) => { const nx = -my, ny = mx;
+  for (const p of pts) { const d = Math.abs((p[0] - bx) * nx + (p[1] - by) * ny); const m = smooth ? z * Math.exp(-((d / lam) ** 2)) : z * lam / (d + lam); p[0] += m * mx; p[1] += m * my; } };
+const vortex = (pts, cx, cy, z, lam) => { for (const p of pts) { const dx = p[0] - cx, dy = p[1] - cy, d = Math.hypot(dx, dy), t = z * Math.exp(-((d / lam) ** 2)), c = Math.cos(t), s = Math.sin(t); p[0] = cx + dx * c - dy * s; p[1] = cy + dx * s + dy * c; } };
+const stripes = step => { const lines = []; for (let i = 0; i < 26; i++) { const y = -40 + i * 10, L = []; for (let x = -60; x <= W + 60; x += step) L.push([x, y]); lines.push(L); } return lines; };
+const fillStripes = (lines, a) => { let out = ''; for (let i = 0; i < lines.length - 1; i += 2) {
+  const d = 'M' + lines[i].map(P).join('L') + 'L' + lines[i + 1].slice().reverse().map(P).join('L') + 'Z';
+  out += `<path d="${d}" fill="${a}" opacity="${[0.22, 0.12, 0.32][(i / 2) % 3]}"/>`; } return out; };
+
+const MARBLE = [
+  { name: 'As drawn now', tag: 'Spiky', cls: 'no', kind: 'id',
+    note: 'The current recipe: drops, then a vertical and a horizontal comb with the cusp falloff, sampled every 7px. The crests come to points.',
+    fn: ({ a, r }) => { const L = stripes(7), pts = L.flat();
+      for (let k = 0, n = 5 + Math.floor(r() * 4); k < n; k++) drop(pts, r() * W, 20 + r() * (H - 40), 22 + r() * 46);
+      const vg = 90 + r() * 70; for (let x = r() * vg, s = 1; x < W + vg; x += vg, s = -s) tine(pts, x, 0, 0, s, 26 + r() * 18, 14, false);
+      const hg = 34 + r() * 14; for (let y = r() * hg, s = 1; y < H + hg; y += hg, s = -s) tine(pts, 0, y, s, 0, 24 + r() * 24, 9, false);
+      return fillStripes(L, a); } },
+  { name: 'Smoothed', tag: 'Fix', cls: 'yes', kind: 'id',
+    note: 'The same recipe with a Gaussian falloff and 3.5px sampling. Same character, no points. The smallest change that fixes what you saw.',
+    fn: ({ a, r }) => { const L = stripes(3.5), pts = L.flat();
+      for (let k = 0, n = 5 + Math.floor(r() * 4); k < n; k++) drop(pts, r() * W, 20 + r() * (H - 40), 22 + r() * 46);
+      const vg = 90 + r() * 70; for (let x = r() * vg, s = 1; x < W + vg; x += vg, s = -s) tine(pts, x, 0, 0, s, 26 + r() * 18, 30, true);
+      const hg = 34 + r() * 14; for (let y = r() * hg, s = 1; y < H + hg; y += hg, s = -s) tine(pts, 0, y, s, 0, 24 + r() * 24, 16, true);
+      return fillStripes(L, a); } },
+  { name: 'Stone', tag: 'Option', cls: 'maybe', kind: 'id',
+    note: 'Ebru\'s oldest pattern (battal, or stone): ink dropped in rings that push earlier rings aside, and nothing combed. Calm, but at some seeds the ringed drops read as cells or eyes.',
+    fn: ({ a, r }) => {
+      const shapes = [];
+      const n = 26 + Math.floor(r() * 10);
+      for (let k = 0; k < n; k++) {
+        const cx = r() * W, cy = r() * H, rings = 2 + Math.floor(r() * 3), r0 = 10 + r() * 22;
+        for (let j = rings; j >= 1; j--) {
+          const rad = r0 * j / rings;
+          const all = shapes.flatMap(s => s.pts); drop(all, cx, cy, rad);
+          const pts = []; for (let t = 0; t < 72; t++) { const th = t / 72 * Math.PI * 2; pts.push([cx + rad * Math.cos(th), cy + rad * Math.sin(th)]); }
+          shapes.push({ pts, o: [0.3, 0.12, 0.22][(k + j) % 3] });
+        }
+      }
+      return `<rect width="${W}" height="${H}" fill="${a}" opacity="0.1"/>` + shapes.map(s => `<path d="M${s.pts.map(P).join('L')}Z" fill="${a}" opacity="${s.o}"/>`).join(''); } },
+  { name: 'Wave', tag: 'Strongest', cls: 'yes', kind: 'id',
+    note: 'Stripes bent by one long sine wave, then a soft horizontal comb. The gel-git pattern in Turkish marbling: smooth, rhythmic, and the one most like what Marbled was meant to be. Every seed has a different wavelength and lean.',
+    fn: ({ a, r }) => { const L = stripes(3.5), pts = L.flat();
+      const k = Math.PI * 2 / (220 + r() * 160), A = 14 + r() * 10, ph = r() * 6.3;
+      for (const p of pts) p[1] += A * Math.sin(k * p[0] + ph);
+      for (let q = 0, n = 3 + Math.floor(r() * 3); q < n; q++) drop(pts, r() * W, 30 + r() * (H - 60), 14 + r() * 24);
+      const hg = 26 + r() * 10; for (let y = r() * hg, s = 1; y < H + hg; y += hg, s = -s) tine(pts, 0, y, s, 0, 30 + r() * 30, 10, true);
+      return fillStripes(L, a); } },
+  { name: 'Swirl', tag: 'Option', cls: 'maybe', kind: 'id',
+    note: 'Stripes turned by four to six vortices, the way a stylus drawn in circles marbles the bath. Most expressive of the set; it can look like smoke at some seeds.',
+    fn: ({ a, r }) => { const L = stripes(3.5), pts = L.flat();
+      for (let q = 0, n = 4 + Math.floor(r() * 3); q < n; q++) vortex(pts, (q + 0.3 + r() * 0.4) / n * W, 30 + r() * (H - 60), (r() < 0.5 ? -1 : 1) * (2.2 + r() * 2), 45 + r() * 40);
+      return fillStripes(L, a); } },
+  { name: 'Feathered', tag: 'Repeats', cls: 'no', kind: 'id',
+    note: 'A fine comb dragged one way, then a coarser comb back the other way across it, both smooth. The nonpareil and feather patterns on old ledger endpapers. The combs are regular, so it reads as a knit chevron that repeats every few centimetres, which is the thing to avoid.',
+    fn: ({ a, r }) => { const L = stripes(3), pts = L.flat();
+      const vg = 18 + r() * 8; for (let x = r() * vg, s = 1; x < W + vg; x += vg, s = -s) tine(pts, x, 0, 0, s, 9 + r() * 5, 6, true);
+      const hg = 40 + r() * 20; for (let y = r() * hg; y < H + hg; y += hg) tine(pts, 0, y, 1, 0, 40 + r() * 30, 9, true);
+      return fillStripes(L, a); } },
+];
+
+/* ---- also considered ---- */
+function apollonian({ a, r }) {
+  // Descartes' theorem, using k·z to get the fourth circle: kz4 = 2(k1z1 + k2z2 + k3z3) - kz_prev.
+  const R = 700 + r() * 500, rot = r() * Math.PI * 2, cs = Math.cos(rot), sn = Math.sin(rot);
+  // Centre the band on a tangency point, where circles of every size crowd together.
+  const [px, py] = [[0, 0], [-0.2, 0.4], [0.2, 0.4], [-1, 0]][Math.floor(r() * 4)];
+  const tx = W * (0.2 + r() * 0.6), ty = H / 2;
+  const ox = tx - R * (px * cs - py * sn), oy = ty - R * (px * sn + py * cs);
+  const mk = (k, x, y) => ({ k, kx: k * x, ky: k * y });
+  const O = mk(-1, 0, 0), A = mk(2, -0.5, 0), B = mk(2, 0.5, 0), C = mk(3, 0, 2 / 3);
+  const out = [O, A, B, C], minK = R / 1.4;
+  const next = (p, q, s, prev) => ({ k: 2 * (p.k + q.k + s.k) - prev.k, kx: 2 * (p.kx + q.kx + s.kx) - prev.kx, ky: 2 * (p.ky + q.ky + s.ky) - prev.ky });
+  const stack = [[O, A, B, C], [O, A, C, B], [O, B, C, A], [A, B, C, O]];
+  while (stack.length && out.length < 20000) {
+    const [p, q, s, prev] = stack.pop(); const n = next(p, q, s, prev);
+    if (n.k > minK) continue;
+    const x = n.kx / n.k, y = n.ky / n.k, rad = 1 / n.k;
+    const X = ox + R * (x * cs - y * sn), Y = oy + R * (x * sn + y * cs);
+    if (X + R * rad < 0 || X - R * rad > W || Y + R * rad < 0 || Y - R * rad > H) { if (rad * R < 40) continue; }
+    out.push(n); stack.push([p, q, n, s], [p, s, n, q], [q, s, n, p]);
+  }
+  let d = '', fill = '';
+  for (const c of out.slice(1)) {
+    const x = c.kx / c.k, y = c.ky / c.k, rr = R / c.k, X = ox + R * (x * cs - y * sn), Y = oy + R * (x * sn + y * cs);
+    if (X + rr < 0 || X - rr > W || Y + rr < 0 || Y - rr > H) continue;
+    const arc = `M${f1(X - rr)} ${f1(Y)}a${f1(rr)} ${f1(rr)} 0 1 0 ${f1(2 * rr)} 0a${f1(rr)} ${f1(rr)} 0 1 0 ${f1(-2 * rr)} 0`;
+    d += arc; if (c.k % 2 < 1) fill += arc;
+  }
+  return `<path d="${fill}" fill="${a}" opacity="0.1"/><path d="${d}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.5"/>`;
+}
+
+function sierpinski({ a, r }) {
+  const S = 900 + r() * 700, ox = -r() * S * 0.6, oy = H - r() * 40 + S * 0.05, hgt = S * Math.sqrt(3) / 2;
+  let d = '';
+  const go = (x, y, s, depth) => {
+    const h = s * Math.sqrt(3) / 2;
+    if (x > W || x + s < 0 || y - h > H || y < 0) return;
+    if (s < 7) { d += `M${f1(x)} ${f1(y)}l${f1(s)} 0l${f1(-s / 2)} ${f1(-h)}Z`; return; }
+    go(x, y, s / 2, depth + 1); go(x + s / 2, y, s / 2, depth + 1); go(x + s / 4, y - h / 2, s / 2, depth + 1);
+  };
+  go(ox, oy, S, 0);
+  return `<path d="${d}" fill="${a}" opacity="0.32"/>`;
+}
+
+function voronoi({ a, r, n }) {
+  // Sites thinned by noise, cells clipped by bisector half-planes, filled by noise tone.
+  const sites = [];
+  for (let y = -10; y < H + 10; y += 11) for (let x = -10; x < W + 10; x += 11) {
+    const px = x + r() * 11, py = y + r() * 11; if (r() < 0.25 + n(px / 300, py / 300) * 0.75) sites.push([px, py]);
+  }
+  const clip = (poly, a0, b0, c0) => { const out = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length];
+    const fp = a0 * p[0] + b0 * p[1] - c0, fq = a0 * q[0] + b0 * q[1] - c0;
+    if (fp <= 0) out.push(p); if (fp * fq < 0) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); } } return out; };
+  let edges = '', fills = ['', '', ''];
+  for (const s of sites) {
+    let poly = [[s[0] - 40, s[1] - 40], [s[0] + 40, s[1] - 40], [s[0] + 40, s[1] + 40], [s[0] - 40, s[1] + 40]];
+    for (const t of sites) { if (t === s) continue; const dx = t[0] - s[0], dy = t[1] - s[1]; if (dx * dx + dy * dy > 3200) continue;
+      poly = clip(poly, dx, dy, (dx * (s[0] + t[0]) + dy * (s[1] + t[1])) / 2); if (poly.length < 3) break; }
+    if (poly.length < 3) continue;
+    const d = 'M' + poly.map(P).join('L') + 'Z'; edges += d;
+    const tone = Math.floor(n(s[0] / 160 + 50, s[1] / 160) * 3.2); if (tone < 3) fills[tone] += d;
+  }
+  return fills.map((f, i) => `<path d="${f}" fill="${a}" opacity="${[0.04, 0.12, 0.22][i]}"/>`).join('') + `<path d="${edges}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.45"/>`;
+}
+
+function packing({ a, r, n }) {
+  const cs = [], cell = 24, grid = new Map(), key = (i, j) => i + ',' + j;
+  for (let t = 0; t < 9000; t++) {
+    const x = r() * W, y = r() * H, maxR = 4 + Math.pow(n(x / 260, y / 260), 2) * 46;
+    let rad = maxR; const gi = Math.floor(x / cell), gj = Math.floor(y / cell);
+    for (let i = gi - 3; i <= gi + 3 && rad > 1.5; i++) for (let j = gj - 3; j <= gj + 3; j++) for (const c of grid.get(key(i, j)) || []) { rad = Math.min(rad, Math.hypot(c[0] - x, c[1] - y) - c[2] - 1.5); }
+    if (rad < 2) continue;
+    const c = [x, y, rad]; cs.push(c);
+    for (let i = Math.floor((x - rad) / cell); i <= Math.floor((x + rad) / cell); i++) for (let j = Math.floor((y - rad) / cell); j <= Math.floor((y + rad) / cell); j++) { const k = key(i, j); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c); }
+  }
+  let d = '', f = '';
+  cs.forEach((c, i) => { const s = `M${f1(c[0] - c[2])} ${f1(c[1])}a${f1(c[2])} ${f1(c[2])} 0 1 0 ${f1(2 * c[2])} 0a${f1(c[2])} ${f1(c[2])} 0 1 0 ${f1(-2 * c[2])} 0`; d += s; if (i % 3 === 0) f += s; });
+  return `<path d="${f}" fill="${a}" opacity="0.16"/><path d="${d}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.5"/>`;
+}
+
+function reaction({ a, r }) {
+  // Gray-Scott on a 3px grid, 2600 steps, contoured with marching squares.
+  const g = 4, cw = Math.ceil(W / g) + 1, ch = Math.ceil(H / g) + 1, N = cw * ch;
+  let U = new Float32Array(N).fill(1), V = new Float32Array(N), U2 = new Float32Array(N), V2 = new Float32Array(N);
+  for (let s = 0; s < 40; s++) { const cx = Math.floor(r() * cw), cy = Math.floor(r() * ch); for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const x = (cx + i + cw) % cw, y = (cy + j + ch) % ch; V[y * cw + x] = 1; U[y * cw + x] = 0.5; } }
+  const F = 0.034 + r() * 0.012, K = 0.0625, Du = 0.2097, Dv = 0.105;
+  for (let it = 0; it < 2600; it++) {
+    for (let y = 0; y < ch; y++) { const ym = ((y - 1 + ch) % ch) * cw, yp = ((y + 1) % ch) * cw, yc = y * cw;
+      for (let x = 0; x < cw; x++) { const xm = (x - 1 + cw) % cw, xp = (x + 1) % cw, i = yc + x, u = U[i], v = V[i];
+        const lu = U[yc + xm] + U[yc + xp] + U[ym + x] + U[yp + x] - 4 * u, lv = V[yc + xm] + V[yc + xp] + V[ym + x] + V[yp + x] - 4 * v, uvv = u * v * v;
+        U2[i] = u + Du * lu - uvv + F * (1 - u); V2[i] = v + Dv * lv + uvv - (F + K) * v; } }
+    [U, U2] = [U2, U]; [V, V2] = [V2, V];
+  }
+  const t = 0.22; let d = '';
+  for (let j = 0; j < ch - 1; j++) for (let i = 0; i < cw - 1; i++) {
+    const q = [V[j * cw + i], V[j * cw + i + 1], V[(j + 1) * cw + i + 1], V[(j + 1) * cw + i]];
+    const c = (q[0] > t) | (q[1] > t) << 1 | (q[2] > t) << 2 | (q[3] > t) << 3; if (c === 0 || c === 15) continue;
+    const x = i * g, y = j * g, lp = (p, q2) => (t - p) / (q2 - p) * g;
+    const e = [[x + lp(q[0], q[1]), y], [x + g, y + lp(q[1], q[2])], [x + lp(q[3], q[2]), y + g], [x, y + lp(q[0], q[3])]];
+    const segs = { 1: [[3, 0]], 2: [[0, 1]], 3: [[3, 1]], 4: [[1, 2]], 5: [[3, 0], [1, 2]], 6: [[0, 2]], 7: [[3, 2]], 8: [[2, 3]], 9: [[0, 2]], 10: [[0, 1], [2, 3]], 11: [[1, 2]], 12: [[1, 3]], 13: [[0, 1]], 14: [[0, 3]] }[c];
+    for (const [s0, s1] of segs) d += `M${P(e[s0])}L${P(e[s1])}`;
+  }
+  return `<path d="${d}" fill="none" stroke="${a}" stroke-width="1.6" opacity="0.55" stroke-linecap="round"/>`;
+}
+
+function interruptions({ a, r, n }) {
+  let d = ''; const len = 13;
+  for (let y = 4; y < H; y += 8) for (let x = 4; x < W; x += 8) {
+    if (n(x / 90, y / 90, 3) < 0.4) continue;
+    const t = Math.PI / 2 + (r() - 0.5) * 2.4, dx = Math.cos(t) * len / 2, dy = Math.sin(t) * len / 2;
+    d += `M${f1(x - dx)} ${f1(y - dy)}l${f1(2 * dx)} ${f1(2 * dy)}`;
+  }
+  return `<path d="${d}" stroke="${a}" stroke-width="0.9" opacity="0.6"/>`;
+}
+
+function schotter({ a, r, n }) {
+  let d = ''; const s = 16;
+  for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) {
+    const chaos = Math.pow(n(x / 300, y / 300, 2), 2.2) * 2.4;
+    const t = (r() - 0.5) * chaos, ox = (r() - 0.5) * chaos * 8, oy = (r() - 0.5) * chaos * 8, cx = x + s / 2 + ox, cy = y + s / 2 + oy, h = s * 0.46;
+    const pts = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([u, v]) => [cx + u * Math.cos(t) - v * Math.sin(t), cy + u * Math.sin(t) + v * Math.cos(t)]);
+    d += 'M' + pts.map(P).join('L') + 'Z';
+  }
+  return `<path d="${d}" fill="none" stroke="${a}" stroke-width="0.9" opacity="0.55"/>`;
+}
+
+function lsystem({ a, r }) {
+  // Bracketed L-system plants rising from the lower edge.
+  let d = '';
+  const rule = 'F[+F]F[-F][F]';
+  for (let x0 = 20 + r() * 40; x0 < W; x0 += 70 + r() * 90) {
+    let s = 'F'; const gens = 4; for (let g = 0; g < gens; g++) s = s.replace(/F/g, rule);
+    const ang = (20 + r() * 9) * Math.PI / 180, step = 2.2 + r() * 1.6;
+    let x = x0, y = H + 4, t = -Math.PI / 2 + (r() - 0.5) * 0.4; const st = [];
+    d += `M${f1(x)} ${f1(y)}`;
+    for (const c of s) {
+      if (c === 'F') { x += Math.cos(t) * step; y += Math.sin(t) * step; d += `L${f1(x)} ${f1(y)}`; }
+      else if (c === '+') t += ang; else if (c === '-') t -= ang;
+      else if (c === '[') st.push([x, y, t]); else if (c === ']') { [x, y, t] = st.pop(); d += `M${f1(x)} ${f1(y)}`; }
+    }
+  }
+  return `<path d="${d}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.55" stroke-linecap="round"/>`;
+}
+
+function hilbert({ a, r, n }) {
+  // A Hilbert curve per 160px square, its order (3 to 5) chosen by noise. Still reads as blocks.
+  let d = '';
+  const d2xy = (nn, t) => { let x = 0, y = 0; for (let s = 1; s < nn; s *= 2) { const rx = 1 & (t / 2), ry = 1 & (t ^ rx); if (ry === 0) { if (rx === 1) { x = s - 1 - x; y = s - 1 - y; } [x, y] = [y, x]; } x += s * rx; y += s * ry; t = Math.floor(t / 4); } return [x, y]; };
+  for (let bx = 0; bx < W; bx += 160) {
+    const order = 3 + Math.floor(n(bx / 400, 3) * 3), nn = 1 << order, cell = 160 / nn;
+    for (let t = 0; t < nn * nn; t++) { const [x, y] = d2xy(nn, t); d += (t ? 'L' : 'M') + f1(bx + (x + 0.5) * cell) + ' ' + f1((y + 0.5) * cell); }
+  }
+  return `<path d="${d}" fill="none" stroke="${a}" stroke-width="1" opacity="0.5" stroke-linejoin="round"/>`;
+}
+
+const ALSO = [
+  { name: 'Apollonian gasket', kind: 'pub', tag: 'Promising, needs work', cls: 'maybe', fn: apollonian,
+    note: 'Better than expected. The band is centred on a point where two circles touch, so tangent circles crowd in at every scale and there is no visible centre. A true fractal, and constructed, so it belongs with publications. Some seeds land on one or two very large circles and look empty; the crop rule needs one more pass.' },
+  { name: 'Circle packing', kind: 'id', tag: 'Possible', cls: 'maybe', fn: packing,
+    note: 'Random packing with circle size set by noise. Reads as bubbles or cells, as expected, but at low contrast it is a pleasant texture. Close to Stipple in feel and heavier.' },
+  { name: 'Voronoi', kind: 'pub', tag: 'Possible', cls: 'maybe', fn: voronoi,
+    note: 'Cells with site density and tone from noise. Reads as cracked glaze or a leaf. Distinct from everything chosen so far, but nothing about it says print, and at 130 KB or more it is the heaviest here.' },
+  { name: 'Reaction-diffusion', kind: 'id', tag: 'Possible, costly', cls: 'maybe', fn: reaction,
+    note: 'Gray-Scott, 2,600 steps on a 4px grid. The labyrinth is striking and organic, closer to coral than to anything printed, which suits identities. It takes hundreds of milliseconds per band, which a cached render can afford and a live editor preview cannot.' },
+  { name: 'Interruptions', kind: 'id', tag: 'Possible', cls: 'maybe', fn: interruptions,
+    note: 'After Vera Molnár: short strokes, near-vertical with random tilt, with holes where noise is low. Holes break up the grid more than I expected. Reads as hatching or grass.' },
+  { name: 'Schotter', kind: 'pub', tag: 'Set aside', cls: 'no', fn: schotter,
+    note: 'After Georg Nees: squares that tilt and drift where noise is high. The grid still dominates, which was the original objection.' },
+  { name: 'Sierpinski triangle', kind: 'pub', tag: 'Set aside', cls: 'no', fn: sierpinski,
+    note: 'Cut from a large triangle. Fractal, but the band shows one or two big triangular voids, and it reads as a logo or a warning sign.' },
+  { name: 'L-system plants', kind: 'id', tag: 'Set aside', cls: 'no', fn: lsystem,
+    note: 'Bracketed L-system shrubs along the lower edge. Plants read as decoration, crowd the edge the mark sits on, and weigh about 140 KB.' },
+  { name: 'Hilbert curve', kind: 'pub', tag: 'Set aside', cls: 'no', fn: hilbert,
+    note: 'One curve per 160px square at order 3 to 5. Each square is visibly a block, so the band repeats in steps.' },
+];
+
+/* ---- page ---- */
+const state = { uid: '0x6a3f1c90b2e44d7a8f05c3e19d2b7a6e40c8f1d3925e7b0a4c6d81f2e3b5a902' };
+const OTHER = ['0x1f9e0c27a4b35d6e8f7012c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d', '0xc0ffee5eed00d1ab2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f6a7b8c9d'];
+const draw = (st, uid, key) => {
+  const u = norm(uid), a = st.kind === 'pub' ? PUB[hueOf(u) % 6] : `hsl(${skip(hueOf(u))} 62% 40%)`;
+  const seed = fnv(u + ':' + key);
+  const ground = tint(a, 7);
+  const body = st.fn({ a, r: mulberry(seed), n: makeNoise(seed) });
+  return { a, svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${ground}"/>${body}</svg>` };
+};
+const kb = s => (new Blob([s]).size / 1024).toFixed(0) + ' KB';
+const card = (st, key, seeds = true) => {
+  const m = draw(st, state.uid, key);
+  return `<article class="opt"><header><span class="tag ${st.cls}">${st.tag}</span><h3>${st.name}</h3><span class="weight">${st.kind === 'pub' ? 'Publication' : 'Identity'} · ${kb(m.svg)} SVG</span></header>
+    <div class="band">${m.svg}<div class="mark${st.kind === 'id' ? ' id' : ''}" style="background:${m.a}">${st.kind === 'id' ? 'I' : 'S'}</div></div>
+    ${seeds ? `<div class="seeds">${OTHER.map(u => `<div class="seed">${draw(st, u, key).svg}</div>`).join('')}</div>` : ''}
+    <p>${st.note}</p></article>`;
+};
+function render() {
+  document.getElementById('uid').textContent = 'seed uid ' + state.uid;
+  document.getElementById('marble').innerHTML = MARBLE.map(st => card(st, 'marbled')).join('');
+  document.getElementById('also').innerHTML = ALSO.map(st => card(st, st.name, st.fn !== reaction)).join('');
+}
+document.getElementById('reroll').onclick = () => { state.uid = newUid(); render(); };
+render();
+</script>

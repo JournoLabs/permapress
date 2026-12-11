@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the post list item</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --rule:#EFF3F4;
+  --rule-2:#F7F9F9;
+  --hover:#F7F9F9;
+  --chrome-2:#EFF3F4;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --line:#7F8D9A;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+/* ---------- document chrome (this study, not the product) ---------- */
+.doc-head{padding:88px 0 0;max-width:660px;}
+.doc-head .eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
+  color:var(--ink-2);margin-bottom:22px;
+}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{
+  font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;
+}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:62ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+
+/* ---------- token strip ---------- */
+.tokens{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--rule);}
+.tokens > div{padding:22px 24px;border-right:1px solid var(--rule);}
+.tokens > div:last-child{border-right:none;}
+.tok-h{font-size:13px;font-weight:700;margin-bottom:16px;}
+.tok-note{font-size:13px;color:var(--ink-2);line-height:1.55;margin:14px 0 0;}
+
+.swatches{display:flex;flex-direction:column;gap:9px;}
+.sw{display:flex;align-items:center;gap:11px;font-size:12.5px;}
+.sw i{width:26px;height:26px;border-radius:6px;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(15,20,25,.09);}
+.sw b{font-family:var(--mono);font-weight:400;color:var(--ink-3);font-size:11.5px;}
+.sw span{color:var(--ink-2);}
+
+.typerow{display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--rule-2);}
+.typerow:last-of-type{border-bottom:none;}
+.typerow em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink-3);
+  margin-left:auto;flex:0 0 auto;}
+
+.geo{display:flex;gap:10px;align-items:flex-end;margin-bottom:8px;}
+.geo figure{margin:0;text-align:center;}
+.geo .box{width:52px;height:34px;background:var(--chrome-2);margin-bottom:7px;}
+.geo .b-pill{border-radius:9999px;}
+.geo .b-media{border-radius:16px;}
+.geo .b-flat{border-radius:0;border-bottom:1px solid var(--ink-3);background:transparent;height:34px;}
+.geo figcaption{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);}
+
+/* =================================================================
+   PRODUCT COMPONENTS — Imprint
+   ================================================================= */
+
+/* -- shared atoms -- */
+.pp{font-family:var(--font);color:var(--ink);}
+.pp .av{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:9px;font-weight:700;color:#fff;flex:0 0 auto;}
+.pp .avstack{display:flex;}
+.pp .avstack .av{margin-left:-6px;box-shadow:0 0 0 2px var(--paper);}
+.pp .avstack .av:first-child{margin-left:0;}
+.pp .mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.pp .tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:9999px;
+  font-size:11.5px;font-weight:600;white-space:nowrap;}
+.pp .tag-sealed{background:var(--seal-soft);color:var(--seal);}
+.pp .tag-draft{background:var(--chrome-2);color:var(--ink-2);}
+
+/* -- media stand-ins (photo crops) -- */
+.ph{background:#DDE3E6;position:relative;overflow:hidden;flex:0 0 auto;}
+.ph::after{content:'';position:absolute;inset:0;}
+.ph-lot::after{background:linear-gradient(155deg,#A8B4BC 0%,#8C9AA4 42%,#6E7B85 100%);}
+.ph-scan::after{background:linear-gradient(160deg,#E4E0D6 0%,#CFC9BA 55%,#AFA894 100%);}
+.ph-harbour::after{background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+
+/* =================================================================
+   DENSE WORKSPACE ROW
+   ================================================================= */
+.rows{border-top:1px solid var(--rule);}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:11px 12px 11px 20px;border-bottom:1px solid var(--rule);
+  background:none;border-left:none;border-right:none;border-top:none;
+  font:inherit;color:inherit;cursor:pointer;position:relative;}
+.row:hover{background:var(--hover);}
+.row-slot{width:40px;height:40px;border-radius:10px;flex:0 0 auto;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:17px;letter-spacing:-0.03em;}
+.row-body{min-width:0;flex:1;}
+.row-title{font-weight:700;letter-spacing:-0.012em;font-size:14.5px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.row-meta{display:flex;align-items:center;gap:6px;margin-top:2px;
+  color:var(--ink-3);font-size:12.5px;overflow:hidden;white-space:nowrap;}
+.row-meta .pubname{font-weight:600;}
+.row-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+
+/* =================================================================
+   READER FEED CARD
+   ================================================================= */
+.feed{border-top:1px solid var(--rule);max-width:640px;}
+.pcard{display:block;width:100%;text-align:left;padding:16px 12px;
+  border-bottom:1px solid var(--rule);background:none;border-left:none;
+  border-right:none;border-top:none;font:inherit;color:inherit;cursor:pointer;}
+.pcard:hover{background:var(--hover);}
+.pcard-k{display:flex;align-items:center;gap:7px;font-size:12.5px;
+  color:var(--ink-3);margin-bottom:6px;}
+.pcard-k .pubdot{width:8px;height:8px;border-radius:2px;flex:0 0 auto;}
+.pcard-k .pubname{font-weight:600;}
+.pcard h3{font-size:17px;font-weight:700;letter-spacing:-0.015em;line-height:1.3;margin:0 0 6px;}
+.pcard p{margin:0;color:var(--ink-2);line-height:1.5;font-size:14.5px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.pcard .byline{display:flex;align-items:center;gap:8px;font-size:12.5px;
+  color:var(--ink-3);margin-top:12px;}
+.pcard-media{margin-top:12px;border-radius:16px;overflow:hidden;
+  aspect-ratio:16/9;box-shadow:inset 0 0 0 1px rgba(15,20,25,.07);}
+
+/* variant scaffolding for the four approaches */
+.v-reserve .row-slot.is-fill{background:linear-gradient(135deg,#C9D3D9,#AEBBC4);}
+.v-collapse .row-slot{display:none;}
+.v-collapse .row.has-media .row-slot{display:flex;}
+.v-lock .row-slot.is-empty{background:transparent;}
+
+/* stacked-media dense variant */
+.v-stack .row{align-items:flex-start;flex-wrap:wrap;padding-bottom:14px;}
+.v-stack .row-stackmedia{width:100%;margin:11px 0 0 52px;max-width:420px;
+  aspect-ratio:16/9;border-radius:16px;overflow:hidden;}
+
+/* ---------- verdict blocks ---------- */
+.variant{margin-bottom:64px;}
+.variant-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+.variant-h h3{font-size:17px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.variant-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.variant > p{max-width:60ch;color:var(--ink-2);font-size:14.5px;line-height:1.6;margin:0 0 22px;}
+.verdict{display:flex;gap:0;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.01em;}
+
+/* ---------- anatomy ---------- */
+.anat{position:relative;border:1px solid var(--rule);padding:44px 40px 40px;background:var(--rule-2);}
+.anat-inner{background:var(--paper);}
+.dim{display:flex;gap:0;margin-top:26px;border-top:1px solid var(--rule);}
+.dim > div{flex:1;padding:14px 0 0;border-right:1px solid var(--rule);padding-right:18px;margin-right:18px;}
+.dim > div:last-child{border-right:none;padding-right:0;margin-right:0;}
+.dim dt{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-bottom:5px;}
+.dim dd{margin:0;font-size:13px;line-height:1.5;color:var(--ink-2);}
+.dim dd b{color:var(--ink);font-weight:700;}
+
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 40px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:52ch;}
+
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;}
+
+@media (max-width:820px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .tokens,.verdict,.dim{grid-template-columns:1fr;display:block;}
+  .tokens > div,.verdict > div{border-right:none;border-bottom:1px solid var(--rule);}
+  .tokens > div:last-child,.verdict > div:last-child{border-bottom:none;}
+  .dim > div{border-right:none;padding-right:0;margin-right:0;border-bottom:1px solid var(--rule);
+    padding-bottom:14px;margin-bottom:14px;}
+  .anat{padding:24px 16px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 01</div>
+  <h1>The post list item</h1>
+  <p>Four ways to build one list out of posts that don't all have pictures — and an argument for
+  handling it differently in the workspace than in the reader.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>What Imprint is actually made of</h2></div>
+  <p class="sec-lede">Imprint starts from X's tokens but not X's discipline, and the discipline is the
+  part worth having. X gets away with an extremely dense feed because it spends almost nothing: one
+  loud colour, one typeface, hairline dividers, no cards, no shadows. The v5 theme currently runs two
+  loud colours — a blue for accent and <span class="mono">#00BA7C</span> for publish — which is the
+  single change I'd make before building anything else on top of it.</p>
+
+  <div class="tokens">
+    <div>
+      <div class="tok-h">Colour</div>
+      <div class="swatches">
+        <div class="sw"><i style="background:#0F1419"></i><span>Ink</span><b>#0F1419</b></div>
+        <div class="sw"><i style="background:#536471"></i><span>Secondary</span><b>#536471</b></div>
+        <div class="sw"><i style="background:#6A7783"></i><span>Meta</span><b>#6A7783</b></div>
+        <div class="sw"><i style="background:#EFF3F4"></i><span>Hairline</span><b>#EFF3F4</b></div>
+        <div class="sw"><i style="background:#0F6FDE"></i><span>Sealed</span><b>#0F6FDE</b></div>
+      </div>
+      <p class="tok-note">One loud colour, and it means one thing: this exists on the network and can
+      be verified. Not "primary button", not "link". Buttons stay ink-black. Retire the green — and note
+      that v5 has this exactly backwards, tinting <b>Draft</b> blue and leaving <b>Sealed</b> grey,
+      which spends the reserved accent on the one state with no record behind it.</p>
+    </div>
+    <div>
+      <div class="tok-h">Type</div>
+      <div class="typerow"><span style="font-size:20px;font-weight:800;letter-spacing:-0.032em">Salt Line</span><em>800 / −.032</em></div>
+      <div class="typerow"><span style="font-size:15px;font-weight:700;letter-spacing:-0.015em">The harbour that moved</span><em>700 / −.015</em></div>
+      <div class="typerow"><span style="font-size:14.5px;color:var(--ink-2)">Every winter the town measures</span><em>400</em></div>
+      <div class="typerow"><span style="font-size:12.5px;color:var(--ink-3)">Rosa Bandini · 12 Mar 2026</span><em>400 / 12.5</em></div>
+      <div class="typerow"><span class="mono">0xa731…5e2d</span><em>Plex Mono</em></div>
+      <p class="tok-note">Inter for everything readable; Plex Mono earns its place only on hashes and
+      addresses, where character-level accuracy is the point. Tight negative tracking on headings is
+      the theme's loudest typographic move — keep it, don't add a second one.</p>
+    </div>
+    <div>
+      <div class="tok-h">Geometry</div>
+      <div class="geo">
+        <figure><span class="box b-pill"></span><figcaption>9999px</figcaption></figure>
+        <figure><span class="box b-media"></span><figcaption>16px</figcaption></figure>
+        <figure><span class="box b-flat"></span><figcaption>0px</figcaption></figure>
+      </div>
+      <p class="tok-note">Radius carries meaning rather than taste. Pills are things you press. 16px is
+      reserved for media. Zero is structure — lists, dividers, the edges of the page. A post row is
+      never a card and never gets a shadow.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>The mixed-media problem</h2></div>
+  <p class="sec-lede">Your real content guarantees this is permanent, not an edge case. A records-request
+  log has no picture and never will. A story about a fenced empty lot does. Any layout that treats the
+  image as the anchor breaks on half the feed; any layout that ignores images wastes the half that has
+  them. Below are the four shapes worth considering, each rendered on the same six posts from the v5
+  seed data.</p>
+
+  <!-- ---------- A ---------- -->
+  <div class="variant v-reserve">
+    <div class="variant-h"><h3>Reserve and fill</h3><span class="k">A</span></div>
+    <p>The slot is always there. Posts without a photo get a generated fill — a gradient, a pattern, a
+    letterform. Rows are perfectly uniform and the grid never flinches.</p>
+
+    <div class="pp"><div class="rows">
+      <button class="row has-media">
+        <span class="row-slot ph ph-lot"></span>
+        <span class="row-body">
+          <span class="row-title">The bond that built nothing</span>
+          <span class="row-meta"><span class="pubname" style="color:#0F8A5F">The Ledger</span>
+            <span>·</span><span>Mara Ellison</span><span>·</span><span>2 days ago</span></span>
+        </span>
+        <span class="row-right"><span class="tag tag-sealed">Sealed</span></span>
+      </button>
+      <button class="row">
+        <span class="row-slot is-fill"></span>
+        <span class="row-body">
+          <span class="row-title">Records request log — Q1</span>
+          <span class="row-meta"><span class="pubname" style="color:#0F8A5F">The Ledger</span>
+            <span>·</span><span>Mara Ellison, Dev Okonkwo</span><span>·</span><span>4 hours ago</span></span>
+        </span>
+        <span class="row-right"><span class="tag tag-draft">Draft</span></span>
+      </button>
+      <button class="row has-media">
+        <span class="row-slot ph ph-harbour"></span>
+        <span class="row-body">
+          <span class="row-title">The harbour that moved</span>
+          <span class="row-meta"><span class="pubname" style="color:#5A45D6">Salt Line</span>
+            <span>·</span><span>Rosa Bandini</span><span>·</span><span>12 Mar 2026</span></span>
+        </span>
+        <span class="row-right"><span class="tag tag-sealed">Sealed</span></span>
+      </button>
+      <button class="row">
+        <span class="row-slot is-fill"></span>
+        <span class="row-body">
+          <span class="row-title">Notes from the vacancy hearing</span>
+          <span class="row-meta"><span class="pubname" style="color:#C81E5A">Field Notes</span>
+            <span>·</span><span>Dev Okonkwo</span><span>·</span><span>11 minutes ago</span></span>
+        </span>
+        <span class="row-right"><span class="tag tag-draft">Draft</span></span>
+      </button>
+    </div></div>
+
+    <div class="verdict">
+      <div class="yes"><h4>Works</h4><p>Uniform 62px rows. The eye locks onto one left edge and one
+      baseline rhythm and never has to re-find them.</p></div>
+      <div class="no"><h4>Doesn't</h4><p>It manufactures visual weight for content that has none. In a
+      tool whose entire pitch is a verifiable record, decorative filler is the wrong instinct — and the
+      fills compete with the real photographs beside them.</p></div>
+    </div>
+  </div>
+
+  <!-- ---------- B ---------- -->
+  <div class="variant v-collapse">
+    <div class="variant-h"><h3>Collapse and reflow</h3><span class="k">B</span></div>
+    <p>No image, no slot. Text starts at the left padding and runs the full width. The most honest
+    option and the one that takes the least code.</p>
+
+    <div class="pp"><div class="rows">
+      <button class="row has-media">
+        <span class="row-slot ph ph-lot"></span>
+        <span class="row-body">
+          <span class="row-title">The bond that built nothing</span>
+          <span class="row-meta"><span class="pubname" style="color:#0F8A5F">The Ledger</span>
+            <span>·</span><span>Mara Ellison</span><span>·</span><span>2 days ago</span></span>
+        </span>
+        <span class="row-right"><span class="tag tag-sealed">Sealed</span></span>
+      </button>
+      <button class="row">
+        <span class="row-slot"></span>
+        <span class="row-body">
+          <span class="row-title">Records request log — Q1</span>
+          <span class="row-meta"><span class="pubname" style="color:#0F8A5F">The Ledger</span>
+            <span>·</span><span>Mara Ellison, Dev Okonkwo</span><span>·</span><span>4 hours ago</span></span>
+        </span>
+        <span class="row-right"><span class="tag tag-draft">Draft</span></span>
+      </button>
+      <button class="row has-media">
+        <span class="row-slot ph ph-harbour"></span>
+        <span class="row-body">
+          <span class="row-title">The harbour that moved</span>
+          <span class="row-meta"><span class="pubname" style="color:#5A45D6">Salt Line</span>
+            <span>·</span><span>Rosa Bandini</span><span>·</span><span>12 Mar 2026</span></span>
+        </span>
+        <span class="row-right"><span class="tag tag-sealed">Sealed</span></span>
+      </button>
+      <button class="row">
+        <span class="row-slot"></span>
+        <span class="row-body">
+          <span class="row-title">Notes from the vacancy hearing</span>
+          <span class="row-meta"><span class="pubname" style="color:#C81E5A">Field Notes</span>
+            <span>·</span><span>Dev Okonkwo</span><span>·</span><span>11 minutes ago</span></span>
+        </span>
+        <span class="row-right"><span class="tag tag-draft">Draft</span></span>
+      </button>
+    </div></div>
+
+    <div class="verdict">
+      <div class="yes"><h4>Works</h4><p>Nothing is invented. Text-only posts get more room, which they
+      can genuinely use for longer titles.</p></div>
+      <div class="no"><h4>Doesn't</h4><p>The left edge of the title moves by 52px between adjacent rows
+      and the row height changes with it. Scanning a list of forty drafts, the eye re-anchors on every
+      single item. This is the option that feels fine at four rows and falls apart at forty.</p></div>
+    </div>
+  </div>
+
+  <!-- ---------- C ---------- -->
+  <div class="variant v-lock">
+    <div class="variant-h"><h3>Locked slot, true fallback</h3><span class="k">C</span>
+      <span class="pick">Recommended — workspace</span></div>
+    <p>The slot is always 40&times;40 and the text always starts at the same x. But when there's no
+    photograph, the slot doesn't fake one — it shows the publication mark, which is a different true
+    thing at the same size, and the same mark used everywhere else in the app.</p>
+
+    <div class="pp"><div class="rows">
+      <button class="row">
+        <span class="row-slot ph ph-lot"></span>
+        <span class="row-body">
+          <span class="row-title">The bond that built nothing</span>
+          <span class="row-meta"><span class="pubname" style="color:#0F8A5F">The Ledger</span>
+            <span>·</span><span>Mara Ellison</span><span>·</span><span>2 days ago</span></span>
+        </span>
+        <span class="row-right"><span class="mono" style="color:var(--ink-3)">v4</span>
+          <span class="tag tag-sealed">Sealed</span></span>
+      </button>
+      <button class="row">
+        <span class="row-slot" style="background:#0F8A5F">L</span>
+        <span class="row-body">
+          <span class="row-title">Records request log — Q1</span>
+          <span class="row-meta"><span class="pubname" style="color:#0F8A5F">The Ledger</span>
+            <span>·</span><span>Mara Ellison, Dev Okonkwo</span><span>·</span><span>4 hours ago</span></span>
+        </span>
+        <span class="row-right"><span class="mono" style="color:var(--ink-3)">v1</span>
+          <span class="tag tag-draft">Draft</span></span>
+      </button>
+      <button class="row">
+        <span class="row-slot ph ph-harbour"></span>
+        <span class="row-body">
+          <span class="row-title">The harbour that moved</span>
+          <span class="row-meta"><span class="pubname" style="color:#5A45D6">Salt Line</span>
+            <span>·</span><span>Rosa Bandini</span><span>·</span><span>12 Mar 2026</span></span>
+        </span>
+        <span class="row-right"><span class="mono" style="color:var(--ink-3)">v3</span>
+          <span class="tag tag-sealed">Sealed</span></span>
+      </button>
+      <button class="row">
+        <span class="row-slot" style="background:#C81E5A">F</span>
+        <span class="row-body">
+          <span class="row-title">Notes from the vacancy hearing</span>
+          <span class="row-meta"><span class="pubname" style="color:#C81E5A">Field Notes</span>
+            <span>·</span><span>Dev Okonkwo</span><span>·</span><span>11 minutes ago</span></span>
+        </span>
+        <span class="row-right"><span class="mono" style="color:var(--ink-3)">v1</span>
+          <span class="tag tag-draft">Draft</span></span>
+      </button>
+      <button class="row">
+        <span class="row-slot ph ph-scan">
+        </span>
+        <span class="row-body">
+          <span class="row-title">What the assessor knew</span>
+          <span class="row-meta"><span class="pubname" style="color:#0F8A5F">The Ledger</span>
+            <span>·</span><span>Mara Ellison, The Ledger Desk</span><span>·</span><span>3 weeks ago</span></span>
+        </span>
+        <span class="row-right"><span class="mono" style="color:var(--ink-3)">v2</span>
+          <span class="tag tag-sealed">Sealed</span></span>
+      </button>
+      <button class="row">
+        <span class="row-slot" style="background:#5A45D6">S</span>
+        <span class="row-body">
+          <span class="row-title">Substations at sea level</span>
+          <span class="row-meta"><span class="pubname" style="color:#5A45D6">Salt Line</span>
+            <span>·</span><span>Rosa Bandini, Kaito Vance</span><span>·</span><span>2 Mar 2026</span></span>
+        </span>
+        <span class="row-right"><span class="mono" style="color:var(--ink-3)">v1</span>
+          <span class="tag tag-sealed">Sealed</span></span>
+      </button>
+    </div></div>
+    <p class="caption">Six posts, three with photographs. The grid never moves and nothing is invented.</p>
+
+    <div class="verdict">
+      <div class="yes"><h4>Works</h4><p>Uniform rows without fabricated imagery. The fallback carries
+      real information — which publication owns this post — so the slot is useful whether or not a
+      photo exists. It also solves an inconsistency in v5, where Publications and Identities rows have
+      a left mark and Posts rows don't.</p></div>
+      <div class="no"><h4>Costs</h4><p>Photographs are small at 40px and read as texture more than
+      image. That's the right trade in a management list, and the wrong one in a reader.</p></div>
+    </div>
+  </div>
+
+  <!-- ---------- D ---------- -->
+  <div class="variant">
+    <div class="variant-h"><h3>Stacked inset media</h3><span class="k">D</span>
+      <span class="pick">Recommended — reader</span></div>
+    <p>Media moves out of the horizontal grid entirely and sits below the excerpt at content width.
+    Its presence adds height and nothing else — the left edge and the text measure are untouched. This
+    is what X itself actually does, and the reason its feed survives mixed content.</p>
+
+    <div class="pp"><div class="feed">
+      <button class="pcard">
+        <span class="pcard-k"><span class="pubdot" style="background:#0F8A5F"></span>
+          <span class="pubname" style="color:#0F8A5F">The Ledger</span><span>·</span>
+          <span>14 Mar 2026</span><span>·</span><span>2 min read</span></span>
+        <h3>The bond that built nothing</h3>
+        <p>The county approved forty-one million dollars in 2019 for a transit center that has, as of
+        this month, produced one retaining wall and a fenced lot.</p>
+        <span class="pcard-media ph ph-lot" style="display:block"></span>
+        <span class="byline"><span class="avstack"><span class="av" style="background:hsl(212 62% 46%)">ME</span></span>
+          <span>Mara Ellison</span></span>
+      </button>
+      <button class="pcard">
+        <span class="pcard-k"><span class="pubdot" style="background:#0F8A5F"></span>
+          <span class="pubname" style="color:#0F8A5F">The Ledger</span><span>·</span>
+          <span>21 Feb 2026</span><span>·</span><span>1 min read</span></span>
+        <h3>What the assessor knew</h3>
+        <p>Internal valuations circulated eight months before the sale closed, and they were not close
+        to the number that ended up on the deed.</p>
+        <span class="byline"><span class="avstack">
+          <span class="av" style="background:hsl(212 62% 46%)">ME</span>
+          <span class="av" style="background:hsl(48 62% 46%)">TL</span></span>
+          <span>Mara Ellison, The Ledger Desk</span></span>
+      </button>
+      <button class="pcard">
+        <span class="pcard-k"><span class="pubdot" style="background:#5A45D6"></span>
+          <span class="pubname" style="color:#5A45D6">Salt Line</span><span>·</span>
+          <span>12 Mar 2026</span><span>·</span><span>2 min read</span></span>
+        <h3>The harbour that moved</h3>
+        <p>Every winter the town of Cesenatico measures the distance from the church steps to the
+        waterline. In 1994 it was ninety-one metres.</p>
+        <span class="pcard-media ph ph-harbour" style="display:block"></span>
+        <span class="byline"><span class="avstack"><span class="av" style="background:hsl(320 62% 46%)">RB</span></span>
+          <span>Rosa Bandini</span></span>
+      </button>
+      <button class="pcard">
+        <span class="pcard-k"><span class="pubdot" style="background:#5A45D6"></span>
+          <span class="pubname" style="color:#5A45D6">Salt Line</span><span>·</span>
+          <span>2 Mar 2026</span><span>·</span><span>1 min read</span></span>
+        <h3>Substations at sea level</h3>
+        <p>The grid was designed for a coastline that no longer exists. Seventeen substations along this
+        stretch sit below the hundred-year flood line as it was drawn in 1978.</p>
+        <span class="byline"><span class="avstack">
+          <span class="av" style="background:hsl(320 62% 46%)">RB</span>
+          <span class="av" style="background:hsl(96 62% 46%)">KV</span></span>
+          <span>Rosa Bandini, Kaito Vance</span></span>
+      </button>
+    </div></div>
+    <p class="caption">Scroll past the second and fourth items: the text block is identical in shape
+    whether or not an image follows it.</p>
+
+    <div class="verdict">
+      <div class="yes"><h4>Works</h4><p>Photographs get real size, which matters for a fenced lot or a
+      scanned invoice — they're evidence, not garnish. And because media is stacked, the horizontal grid
+      is literally incapable of shifting.</p></div>
+      <div class="no"><h4>Costs</h4><p>An image post is roughly twice the height of a text post, so
+      you fit far fewer items per screen. Fine when reading; wrong when triaging forty drafts.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>The rule underneath both</h2></div>
+
+  <p class="law">Media may change a row's height. It may never change where the text starts or how
+  wide the text runs.</p>
+
+  <p class="sec-lede">Approaches C and D are the two ways to obey that rule, and they fail in opposite
+  directions, which is why the answer is to use both — C wherever the job is triage, D wherever the
+  job is reading. Everything else in v5 already splits along that line; this just makes it explicit.</p>
+
+  <div class="anat">
+    <div class="anat-inner pp"><div class="rows" style="border-top:none">
+      <button class="row">
+        <span class="row-slot ph ph-lot"></span>
+        <span class="row-body">
+          <span class="row-title">The bond that built nothing</span>
+          <span class="row-meta"><span class="pubname" style="color:#0F8A5F">The Ledger</span>
+            <span>·</span><span>Mara Ellison</span><span>·</span><span>2 days ago</span></span>
+        </span>
+        <span class="row-right"><span class="mono" style="color:var(--ink-3)">v4</span>
+          <span class="tag tag-sealed">Sealed</span></span>
+      </button>
+      <button class="row" style="border-bottom:none">
+        <span class="row-slot" style="background:#C81E5A">F</span>
+        <span class="row-body">
+          <span class="row-title">Notes from the vacancy hearing</span>
+          <span class="row-meta"><span class="pubname" style="color:#C81E5A">Field Notes</span>
+            <span>·</span><span>Dev Okonkwo</span><span>·</span><span>11 minutes ago</span></span>
+        </span>
+        <span class="row-right"><span class="mono" style="color:var(--ink-3)">v1</span>
+          <span class="tag tag-draft">Draft</span></span>
+      </button>
+    </div></div>
+
+    <div class="dim">
+      <div><dt>slot</dt><dd><b>40 × 40</b>, radius 10px. Photo crop at
+        <code>object-fit:cover</code>, or publication mark — 800 weight, 17px, first letter,
+        publication accent as ground.</dd></div>
+      <div><dt>rhythm</dt><dd>Row height <b>62px</b> fixed. Padding 11px vertical, 20px left,
+        12px right. Gap 12px. Divider is a 1px <span class="mono">#EFF3F4</span> hairline, no card,
+        no shadow.</dd></div>
+      <div><dt>title</dt><dd><b>14.5px / 700 / −0.012em</b>, single line, ellipsis. Meta at 12.5px in
+        <span class="mono">#6A7783</span>, publication name at 600 in its own accent.</dd></div>
+      <div><dt>right</dt><dd>Version in Plex Mono, then state. <b>Sealed</b> is the only place
+        <span class="mono">#0F6FDE</span> appears in the row, so the blue always means the same thing.</dd></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>One thing to resolve</h2></div>
+  <p class="sec-lede">Salt Line's publication colour in the v5 palette was
+  <span class="mono">#1D9BF0</span> — the same blue reserved for sealed state. A value can't be both a
+  brand accent and a status signal, or the signal stops working the moment someone names a publication
+  in blue.</p>
+  <p class="sec-lede" style="margin-bottom:0"><b>Resolved in study 04.</b> Hues
+  <span class="mono">190–225</span> are now fenced off for the seal alone, the publication palette
+  skips the band, and the generated avatar hues wrap around it. Salt Line takes indigo
+  <span class="mono">#5A45D6</span>, and the sealed accent moved to
+  <span class="mono">#0F6FDE</span> for legibility at glyph sizes. The rows above are drawn with the
+  resolved palette.</p>
+</section>
+
+</div>
+</body>
+</html>

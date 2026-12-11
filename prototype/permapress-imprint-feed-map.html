@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the feed map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --field:#C5CDD3;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --press:#C026D3;
+  --press-2:#A21CAF;
+  --press-soft:#F9E9FB;
+  --danger:#B3261E;
+  --danger-soft:#FBEDEB;
+  --pub-1:#0D7E57; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#3F5414; --pub-6:#4E4B45;
+  --map-1:#A24F00; --map-2:#008008; --map-3:#A600B8; --map-4:#0D7E57;
+  --map-5:#C81E5A; --map-6:#5A45D6; --map-7:#3F5414; --map-8:#A8620E;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono',var(--mono);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px 140px;}
+
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:64ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:64ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:56ch;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.01em;}
+
+.grid2{display:flex;border:1px solid var(--rule);}
+.grid2 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child{border-right:none;}
+.grid2 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:196px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:148px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+.cut{color:#C3372F;font-weight:700;}
+.keep{color:#007A52;font-weight:700;}
+
+.bug{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug:last-child{margin-bottom:0;}
+.bug.hot{border-left-color:var(--danger);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.bug .where{display:block;margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--ink-3);}
+
+.cand{border:1px solid var(--rule);margin-bottom:22px;}
+.cand:last-child{margin-bottom:0;}
+.cand-h{display:flex;align-items:baseline;gap:12px;padding:16px 20px 0;flex-wrap:wrap;}
+.cand-h h3{font-size:16px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.cand-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.cand > p{margin:8px 20px 16px;font-size:13.5px;line-height:1.6;color:var(--ink-2);max-width:70ch;}
+.cand-stage{border-top:1px solid var(--rule);background:var(--paper);padding:22px 24px;}
+.cand-note{border-top:1px solid var(--rule);margin:0;padding:14px 20px;
+  font-size:13px;line-height:1.6;color:var(--ink-2);}
+.cand-note b{color:var(--ink);}
+.cand.win{border-color:var(--ink);}
+.cand.lose{opacity:.94;}
+
+.twoup{display:flex;gap:26px;flex-wrap:wrap;}
+.twoup > div{flex:1;min-width:300px;}
+.demo{border:1px solid var(--rule);overflow:hidden;background:var(--paper);}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;}
+
+/* =================================================================
+   PRODUCT ATOMS
+   ================================================================= */
+.pp{font-family:var(--geist);color:var(--ink);}
+.pp input,.pp textarea,.pp button,.pp select{font:inherit;color:inherit;}
+.pp button{cursor:pointer;}
+.pp .btn{color:#fff;}
+.pp .btn:hover{color:#fff;}
+
+.fld{margin:0 0 22px;max-width:36rem;}
+.fld:last-child{margin-bottom:0;}
+.fld-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:7px;}
+.fld-h{font-size:12.5px;color:var(--ink-3);margin-top:7px;line-height:1.45;}
+.fld-h.err{color:var(--danger);}
+
+.inp{
+  display:block;width:100%;
+  border:none;border-radius:0;
+  border-bottom:1px solid var(--field);
+  background:none;font-family:inherit;color:var(--ink);
+  padding:0 0 6px;outline:none;
+}
+.inp:hover{border-bottom-color:var(--line);}
+.inp:focus{border-bottom-color:var(--ink);border-bottom-width:2px;padding-bottom:5px;}
+.inp:focus-visible{outline:none;}
+.inp::placeholder{color:var(--ink-3);}
+.inp:disabled{color:var(--ink-3);border-bottom-color:var(--rule);cursor:not-allowed;}
+.inp.mono{font-family:var(--geist-mono);font-size:13px;letter-spacing:-0.01em;}
+button.inp{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  text-align:left;cursor:pointer;width:100%;}
+
+.sec-lab{display:flex;align-items:center;gap:12px;margin:0 0 14px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;}
+.act:hover{background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;
+  cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn:hover{background:var(--press-2);}
+.btn:disabled,.btn.is-off{background:var(--rule);color:var(--ink-3);cursor:not-allowed;pointer-events:none;}
+.btn.quiet{background:var(--paper);color:var(--ink);border:1px solid var(--line);}
+.btn.quiet:hover{background:var(--wash);}
+.btn.sm{padding:6px 14px;font-size:12.5px;}
+.linkish{display:inline;border:none;background:none;padding:0;font:inherit;
+  color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--line);
+  text-underline-offset:3px;cursor:pointer;}
+.linkish:hover{text-decoration-color:var(--ink);}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.5;}
+.fact b{color:var(--ink);font-weight:700;}
+
+.pmk{width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:800;font-size:11px;flex:0 0 auto;}
+
+.row2{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;}
+.row2 .fld{flex:1;min-width:220px;margin:0;max-width:none;}
+
+/* shipped mapper */
+.ship-map{
+  font-family:'DM Sans',system-ui,sans-serif;
+  color:#e2e8f0;background:#0f172a;border-radius:12px;padding:16px;
+}
+.ship-map .tb{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;}
+.ship-map .b{background:#1e293b;border:1px solid #334155;color:#e2e8f0;
+  border-radius:8px;padding:6px 12px;font-size:13px;}
+.ship-map .bp{background:#2563eb;border-color:#3b82f6;}
+.ship-map .meta{font-size:12px;color:#94a3b8;margin-left:auto;}
+.ship-map .g{display:grid;grid-template-columns:1fr 1fr;gap:48px;position:relative;}
+.ship-map .ct{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin-bottom:8px;}
+.ship-map .c{border:1px solid #334155;border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#1e293b;}
+.ship-map .c.on{border-color:#3b82f6;box-shadow:0 0 0 1px #3b82f6;}
+.ship-map .lb{font-weight:600;font-size:13px;margin-bottom:4px;}
+.ship-map .vl{font-family:ui-monospace,monospace;font-size:11px;color:#94a3b8;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ship-map .dt{font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid #3b82f6;
+  background:rgba(59,130,246,.12);color:#93c5fd;}
+.ship-map .dt.g{border-color:#10b981;background:rgba(16,185,129,.12);color:#6ee7b7;}
+.ship-map .dt.y{border-color:#fbbf24;background:rgba(251,191,36,.12);color:#fcd34d;}
+.ship-map .pr{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+
+/* imprint mapper */
+.imap{padding:0;}
+.imap .tb{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+.imap .meta{font-size:12.5px;color:var(--ink-3);margin-left:auto;}
+.imap .g{display:grid;grid-template-columns:1fr 1fr;gap:40px;position:relative;}
+.imap .ct{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:8px;}
+.imap .c{
+  border:1px solid var(--rule);border-radius:8px;
+  padding:10px 12px;margin-bottom:8px;background:var(--wash);cursor:pointer;
+  transition:border-color .12s, background .12s;
+}
+.imap .c:hover{border-color:var(--line);}
+.imap .c.mapped{border-color:var(--pair);}
+.imap .c.mapped:hover,.imap .c.mapped.hi{border-color:var(--pair);}
+.imap .c.on{border-color:var(--line);background:var(--wash);}
+.imap .c.on.mapped{border-color:var(--pair);}
+.imap .c.hi:not(.mapped){border-color:var(--line);}
+.map-swatches{display:flex;flex-wrap:wrap;gap:10px 16px;margin:0;padding:0;list-style:none;}
+.map-swatches li{display:flex;align-items:center;gap:8px;font-family:var(--mono);
+  font-size:11px;color:var(--ink-3);letter-spacing:-0.01em;}
+.map-swatches i{width:14px;height:3px;border-radius:1px;background:var(--mc);display:block;}
+.imap .lb{font-weight:700;font-size:13.5px;letter-spacing:-0.015em;margin-bottom:3px;}
+.imap .kd{font-weight:400;color:var(--ink-3);font-size:11.5px;margin-left:6px;}
+.imap .vl{font-family:var(--geist-mono);font-size:11.5px;color:var(--ink-3);
+  letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.imap .dt{font-family:var(--geist-mono);font-size:11px;color:var(--ink-3);
+  letter-spacing:-0.01em;font-weight:400;}
+.imap .pr{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.imap .rm{background:none;border:none;color:var(--ink-3);cursor:pointer;font-size:16px;
+  padding:0 2px;line-height:1;}
+.imap .rm:hover{color:var(--ink);}
+.imap svg{position:absolute;inset:0;pointer-events:none;overflow:visible;}
+
+.pageh h1{font-size:28px;font-weight:700;letter-spacing:-0.02em;margin:0 0 6px;}
+.pageh p{margin:0;font-size:14px;color:var(--ink-2);max-width:46ch;line-height:1.55;}
+
+.runs{margin:0;padding:0;list-style:none;}
+.runs li{display:flex;flex-direction:column;gap:2px;padding:11px 0;
+  border-bottom:1px solid var(--rule);font-size:14px;}
+.runs li:first-child{border-top:1px solid var(--rule);}
+.runs .t{font-weight:700;letter-spacing:-0.015em;}
+.runs .m{font-size:12.5px;color:var(--ink-3);}
+
+.menu{border:1px solid var(--rule);background:var(--paper);padding:6px 0;margin-top:6px;}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:8px 12px;border:none;background:none;cursor:pointer;font-size:14px;}
+.menu button:hover{background:var(--wash);}
+.menu .new{font-weight:700;border-top:1px solid var(--rule);margin-top:4px;padding-top:10px;}
+
+.dlg-scrim{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 40%,transparent);
+  display:flex;align-items:center;justify-content:center;z-index:20;}
+.dlg{width:min(28rem,calc(100vw - 2rem));background:var(--paper);border:1px solid var(--rule);
+  padding:22px 24px 20px;}
+.dlg h3{margin:0 0 8px;font-size:17px;font-weight:700;letter-spacing:-0.02em;}
+.dlg p{margin:0 0 16px;font-size:13.5px;color:var(--ink-2);line-height:1.55;}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.verdict{display:block;}
+  .grid2 > div,.verdict > div{border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.verdict > div:last-child{border-bottom:none;}
+  .imap .g,.ship-map .g{grid-template-columns:1fr;gap:18px;}
+  .tr{flex-wrap:wrap;gap:8px;}
+  .tr .c1,.tr .c2{width:auto;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 17</div>
+  <h1>The feed map</h1>
+  <p>Premium’s first surface was named in review and never drawn. The page that shipped
+  is a form around a dark widget. The widget is the right machine. This study keeps
+  that machine and makes it a page.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>Why this is one study</h2></div>
+
+  <p class="sec-lede">0089 closed the editor as a blocking study and named the first
+  premium surface: a map from RSS XML to the Post schema. Connecting the map is
+  the commit of a pipeline.
+  Each new item is still a snapshot. The in-app editor stays import cleanup.</p>
+
+  <p class="sec-lede">The map exists. <code>@seedprotocol/mapping</code> ships a two-pane
+  FieldMapper — sources on the left, model properties on the right, a click to pair
+  them, a bezier for each pair, Auto-map, a JSON preview. That interaction is the
+  product. This study does not invent a table of dropdowns, a spreadsheet, or a
+  wizard. It decides how that machine sits on paper, what the page around it is
+  allowed to say, and how a publication gets a name without sending the author to
+  another form.</p>
+
+  <p class="law">The two-pane mapper is the machine. Restyle it. Do not replace it.</p>
+
+  <p class="sec-lede">A few rules will have to give, or be written. Chasing the
+  best page is the job. Where a principle blocks a better map, this study records
+  the exception instead of routing around it in CSS.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>What ships</h2></div>
+
+  <p class="sec-lede">The Feeds page is four stacked sections inside a form
+  measure: a native publication <code>&lt;select&gt;</code>, a URL well, the SDK
+  mapper in its own dark theme, and a rounded Runs list. Create publication
+  writes an empty seed and routes to <code>/publications/:id/edit</code>.
+  Unpublished titles are omitted, so the button that is supposed to help you
+  start is the button that takes you off the page.</p>
+
+  <div class="bug hot">
+    <h4>The mapper is a second product</h4>
+    <p>FieldMapper injects its own stylesheet: slate ground, DM Sans, JetBrains
+    Mono, a 12px radius well, a blue Auto-map, blue selection, amber hover,
+    and eight connector hues that include seal-band blue, a publish green, and
+    a warning yellow. The host wraps it in <code>rounded-lg border</code> and
+    hopes. Two themes on one page is not a tool treatment. It is an embed.
+    <span class="where">@seedprotocol/mapping FieldMapper.tsx · FeedsPage.tsx</span></p>
+  </div>
+
+  <div class="bug hot">
+    <h4>Create publication leaves the map</h4>
+    <p><code>createPublication()</code> writes a blank name and
+    <code>navigate</code>s to the publication form. The only required field for
+    a pipeline handle is a name. The other publication fields are a different
+    job, for a different day.
+    <span class="where">FeedsPage.tsx · createPublication.ts</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>The page hides the title you just made</h4>
+    <p>The picker filters <code>Boolean(p.seedUid)</code>. A local publication
+    has no uid until it is sealed. The helper text tells the truth and then
+    offers the wrong action: go publish it on another screen. Principle 13
+    asked for a fact when there is nothing to do. This is a fact that then
+    walks you off the job.
+    <span class="where">FeedsPage.tsx · 0089 pipeline key</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>The form measure strangles the machine</h4>
+    <p><code>PageContainer</code> is <code>max-w-3xl</code>. The mapper is two
+    columns plus a 48px gutter plus connectors. At that width the panes
+    collapse into a cramped pair of wells and the lines lie on the labels.
+    A 36rem form is correct for a name. It is the wrong measure for a map.
+    <span class="where">PageContainer.tsx · FeedsPage.tsx</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>Connect is the verb, and three other buttons sit next to it</h4>
+    <p>Connect is correctly <code>--press</code>. Pause and Disconnect automation
+    are quiet, which is right. Auto-map inside the widget is a blue fill, which
+    is a second primary and a second blue. Load sample is outline. Create
+    publication is outline. The page has a verb. The widget did not get the memo.
+    <span class="where">FeedsPage.tsx · FieldMapper toolbar</span></p>
+  </div>
+
+  <p class="demo-lbl" style="margin-top:36px">as shipped — FieldMapper island</p>
+  <div class="demo">
+    <div class="ship-map">
+      <div class="tb">
+        <span class="b bp">Auto-map</span>
+        <span class="b">Preview JSON</span>
+        <span class="meta">4 / 8 mapped · click a source</span>
+      </div>
+      <div class="g">
+        <div>
+          <div class="ct">Sources</div>
+          <div class="c on">
+            <div class="pr"><div class="lb">title <span style="font-size:10px;color:#64748b">string</span></div><span>×</span></div>
+            <div class="vl">The harbour that moved</div>
+          </div>
+          <div class="c">
+            <div class="lb">link <span style="font-size:10px;color:#64748b">string</span></div>
+            <div class="vl">https://saltline.press/harbour-that-moved</div>
+          </div>
+          <div class="c">
+            <div class="lb">content:encoded <span style="font-size:10px;color:#64748b">html</span></div>
+            <div class="vl">&lt;p&gt;The piles were driven in 1912…</div>
+          </div>
+        </div>
+        <div>
+          <div class="ct">Model properties</div>
+          <div class="c">
+            <div class="pr"><div class="lb">title</div><span class="dt">Text</span></div>
+            <div class="vl">← title</div>
+          </div>
+          <div class="c">
+            <div class="pr"><div class="lb">html</div><span class="dt">Text</span></div>
+            <div class="vl">← content:encoded</div>
+          </div>
+          <div class="c">
+            <div class="pr"><div class="lb">featureImage</div><span class="dt g">String</span></div>
+          </div>
+          <div class="c">
+            <div class="pr"><div class="lb">authors</div><span class="dt y">Json</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">A terminal dropped onto paper. Blue means selected. Green and
+  yellow mean a data type. None of those jobs are the seal, a record, or danger.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>The page around the map</h2></div>
+
+  <p class="sec-lede">0089 already decided the job: name a feed, map its fields,
+  connect the pipeline. 0088 already decided the room: the authoring app is a
+  tool; wash and <code>--press</code> are legal; a published page stays paper.
+  0074 / 0099 / 0100 already decided the fields: hairline on <code>--field</code>,
+  focus thickens to ink, no well, no seal ring. This page does not get to reopen
+  those. It has to apply them to a surface that is not a record form.</p>
+
+  <p class="sec-lede">The sequence is the current one, because it is the true
+  one. A pipeline is keyed by a publication. The feed URL is the source. The
+  map is the work. Connect is the commit. Runs are what the pipeline already
+  did. Do not invert it into a dashboard with a mapper attached.</p>
+
+  <p class="law">The page is Publication, Feed, Map, Connect, Runs. In that
+  order. The map is the picture. Everything else is addressed.</p>
+
+  <div class="grid2">
+    <div>
+      <h4>Keep</h4>
+      <p>One publication per pipeline. Feed URL then Load sample. Two-pane
+      mapper with connectors. Auto-map as a helper. Connect as the commit.
+      Pause and disconnect as quiet facts-with-actions. Runs as a list of
+      items the pipeline already touched.</p>
+    </div>
+    <div>
+      <h4>Refuse</h4>
+      <p>A sync-health dashboard. Traffic lights. A wizard. Equal cards for
+      “pick a publication / paste a URL / start mapping.” Tabs for Map and
+      Runs. A second route to name the title. The dark island.</p>
+    </div>
+  </div>
+
+  <p class="sub">Measure</p>
+  <p class="sec-lede">Study 14 locked addressed fields at 36rem. That is the
+  right width for a name and a URL. The mapper is two columns of sample values
+  plus a gutter the connectors have to cross. Forcing that into the form
+  measure is how the shipped page got a horizontal scroll inside a rounded
+  box.</p>
+
+  <p class="law">Addressed fields stay on the form measure. The mapper may
+  run to 56rem. That is an exception, not a new default for forms.</p>
+
+  <p class="sec-lede">56rem is wide enough for two readable panes and a
+  connector gutter, and still narrower than the chrome. It is not a full-bleed
+  canvas. The exception is recorded so the next form does not copy it.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>Publication: a name is enough</h2></div>
+
+  <p class="sec-lede">The author is on this page to point a feed at a title.
+  If the title does not exist yet, the product currently creates an empty
+  seed and opens the publication form — banner, description, address, staff.
+  That is the manage surface from study 14. It is not a prerequisite for a
+  pipeline handle. A publication can be a sealed blank page (principle 31 is
+  the live-vs-sealed gap; the local cousin is the same idea). A local
+  publication can be a name.</p>
+
+  <p class="law">A publication created from the feed map is a name on that
+  page. The author does not leave.</p>
+
+  <p class="sub">Three ways to ask for a name</p>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>Navigate to manage</h3><span class="k">as shipped</span></div>
+    <p>Create writes <code>name: ''</code> and routes to
+    <code>/publications/:id/edit</code>. Honest about how much a publication
+    can hold. Dishonest about what this page needs.</p>
+    <div class="cand-note"><b>Refused.</b> The map is the job. A blank manage
+    form is a second page for a field this page already has room for.</div>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>A modal</h3><span class="k">one field, overlay</span></div>
+    <p>Paper panel, name hairline, Create. You never lose the map underneath.
+    Principle 20 reserved dialogs for the action that cannot be walked back.
+    Naming a title is not that action — trash still exists. A modal for one
+    string is a confirm dialog wearing a form.</p>
+    <div class="cand-stage">
+      <div class="pp" style="position:relative;min-height:220px;background:var(--wash);padding:28px 24px;">
+        <div class="pageh" style="opacity:.35">
+          <h1>Feeds</h1>
+          <p>Map an RSS feed to posts. Connecting starts the pipeline.</p>
+        </div>
+        <div class="dlg-scrim" style="position:absolute">
+          <div class="dlg">
+            <h3>New publication</h3>
+            <p>A name is enough. You can add a mark and a description later.</p>
+            <label class="fld-l" for="dlg-n">Name</label>
+            <input class="inp" id="dlg-n" value="The Ledger">
+            <div class="acts">
+              <button type="button" class="act">Cancel</button>
+              <button type="button" class="btn sm">Create</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cand-note"><b>Refused.</b> Correct type, wrong container. The
+    overlay implies a decision. This is a field.</div>
+  </div>
+
+  <div class="cand win">
+    <div class="cand-h"><h3>Inline name</h3><span class="k">winner</span> <span class="pick">Pick</span></div>
+    <p>New publication reveals a name hairline on the publication row. Create
+    writes the seed with that name, selects it, and leaves you on the map.
+    Cancel puts the picker back. No route. No overlay. The empty state
+    <em>is</em> this field — a fact, then a name, not a dashed island.</p>
+    <div class="cand-stage">
+      <div class="pp" id="pub-play-root"></div>
+      <div id="pub-play" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+        <button type="button" class="act" data-st="empty">Empty</button>
+        <button type="button" class="act" data-st="naming">Naming</button>
+        <button type="button" class="act" data-st="picked">Picked</button>
+        <button type="button" class="act" data-st="draft">Draft selected</button>
+      </div>
+    </div>
+    <div class="cand-note"><b>Take this.</b> One field, same atom as every
+    other addressed value on the page. Creating is reversible, so there is
+    no dialog. The new title is selected immediately even if it has no seed
+    uid yet.</div>
+  </div>
+
+  <p class="sub">What Connect does with a draft</p>
+  <p class="sec-lede">The pipeline store is keyed by publication seed uid
+  (0089, schema-gaps). A name-only local publication does not have one.
+  Hiding those titles was the shipped way to stay honest about the API.
+  It also made Create a trap.</p>
+
+  <p class="sec-lede">Show every owned publication, including drafts. Mapping
+  and Load sample do not need a uid — they are local. Connect does. When the
+  selection has no uid, do not draw a disabled Connect. State the fact:
+  <em>Publish The Ledger to connect this feed.</em> Quiet link to the
+  publication page, not an automatic navigation. They named it so they could
+  keep mapping. They publish the title when they are ready to commit the
+  pipeline.</p>
+
+  <div class="verdict">
+    <div class="yes">
+      <h4>Do</h4>
+      <p>Name on this page. Select the new title. Let them map. Fact, not a
+      disabled verb, until a seed uid exists.</p>
+    </div>
+    <div class="no">
+      <h4>Don’t</h4>
+      <p>Route to manage. Hide drafts. Auto-publish a name so the API is
+      happy. Offer Connect that cannot write.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>The mapper: keep the machine</h2></div>
+
+  <p class="sec-lede">Click a source, click a property, a line is drawn, the
+  pair is named on both cards, × removes it. Auto-map fills what it can.
+  Preview shows the coerced bag. That is a good tool. The dark island and
+  the blue selection are not part of the machine. They are the SDK’s default
+  skin — the README even says “self-contained dark theme.” Chromatic pairing
+  and contained nodes are the machine. We keep both, and paint them ourselves.</p>
+
+  <p class="law">The host paints the mapper. The SDK keeps the interaction.
+  A dark island is not a tool treatment.</p>
+
+  <p class="sec-lede">0088 allowed colour in the authoring app so the frame
+  could work as software. It did not license a second theme. Wash,
+  <code>--press-soft</code>, and a publication accent on the current title
+  are legal. Slate-900 is a dark rail we already deleted (0023), reconstituted
+  as a widget.</p>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>Keep the island, restyle the page</h3><span class="k">minimum change</span></div>
+    <p>Hairline the URL, pill the buttons, leave FieldMapper alone. The page
+    would look like Imprint until you scroll to the actual work.</p>
+    <div class="cand-note"><b>Refused.</b> The map is the picture. A paper
+    frame around a terminal is the chrome study’s failure mode in miniature.</div>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>Replace it with dropdowns</h3><span class="k">form of forms</span></div>
+    <p>One select per Post property. No connectors. Familiar, accessible,
+    and a worse map. You cannot see the leftover RSS fields. You cannot see
+    two pairs at once. You have turned a matching task into eight disconnected
+    questions.</p>
+    <div class="cand-note"><b>Refused.</b> Structure was the one thing we were
+    asked to keep. This throws it away to satisfy a form rule the mapper
+    is not breaking.</div>
+  </div>
+
+  <div class="cand win">
+    <div class="cand-h"><h3>Paper the machine</h3><span class="k">winner</span> <span class="pick">Pick</span></div>
+    <p>Same grid, same click, same connectors, same Auto-map. Nodes sit in
+    a <code>--wash</code> well, 1px <code>--rule</code>, 8px radius — a
+    unit (label + sample), not a hairline row. A pair is the connector
+    colour on both wells — no fill. The pending source is
+    <code>--line</code>, not ink and not pink. Type is a mono word, not a
+    chip. Geist. Paper.</p>
+    <div class="cand-stage">
+      <div class="pp imap" id="imap-root"></div>
+      <p class="caption" style="margin-top:14px">Click a source, then a property.
+      Hover a pair. Same interaction as the SDK; different paint.</p>
+    </div>
+    <div class="cand-note"><b>Take this.</b> Host CSS overrides
+    <code>.seed-field-mapper</code>. Do not fork the package for a theme.
+    Ask the SDK for CSS variables when we are tired of overriding inline
+    type chips; do not block the page on that.</div>
+  </div>
+
+  <p class="sub">Well, not field</p>
+  <p class="sec-lede">0074 refused wells on addressed fields. These are
+  not addressed fields — they are pickable nodes. A hairline grid makes
+  it hard to see which label goes with which sample, and what the machine
+  is for. 8px was the SDK tasting a node; we keep that radius because the
+  node is a contained unit. 16px is media. Publication, URL, and the
+  inline name stay hairlines.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>Colour on a pairing</h2></div>
+
+  <p class="sec-lede">The SDK paints each connector a different hue so
+  crossed lines stay readable. The set is blue, violet, pink, amber, green,
+  cyan, orange, teal. Four of those collide with rules we already have:</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">SDK hue</span><span class="c2">hex</span><span class="c3">why it cannot ship</span></div>
+    <div class="tr"><span class="c1">blue</span><span class="c2">#3b82f6</span>
+      <span class="c3">Hue ~217. Inside the seal band. Blue means there is a
+      record of this.</span></div>
+    <div class="tr"><span class="c1">cyan</span><span class="c2">#06b6d4</span>
+      <span class="c3">Hue ~189. On the edge of the same band.</span></div>
+    <div class="tr"><span class="c1">green</span><span class="c2">#10b981</span>
+      <span class="c3">A publish green. Retired in 0001. The pipeline is not
+      “healthy.”</span></div>
+    <div class="tr"><span class="c1">amber</span><span class="c2">#f59e0b</span>
+      <span class="c3">Warning yellow, also the hover highlight. No state
+      in the product is a warning.</span></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px">Ink lines were the first pick.
+  After use they fail: crossed pairs cannot be told apart without hovering
+  every line. The cards name the pair; they do not trace it. A pairing may
+  be chromatic if it skips both reserved bands and does not reuse the seal,
+  the verb fill, or danger. That is an exception to “no extra hues,” not
+  to the seal. The hues themselves are not invented here — they are the
+  marketing destination key, minus the record colour, then the publication
+  accents already audited for those bands.</p>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>Ink lines, named pairs</h3><span class="k">first pick · refused after use</span></div>
+    <p>Every connector is <code>--ink-3</code>. The hovered or active pair
+    thickens to <code>--ink</code>. Colour is not how you read the map.
+    Hover is how you isolate a crossing.</p>
+    <div class="cand-note"><b>Refused after use.</b> A grid of black
+    beziers is tedious. The pair’s name on the card is not enough when
+    lines cross. Hover is a check, not the read.</div>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>The SDK rainbow, or a new invented set</h3></div>
+    <p>Keep the package’s eight hues, or swap the illegal four for new
+    hexes of our own. Still type chips in hue. Still a second system
+    specified so a line can be told from its neighbour.</p>
+    <div class="cand-note"><b>Refused.</b> The SDK set enters the seal
+    band and reuses a publish green and a warning yellow. A fresh invented
+    set would then need its own reserved bands. We already have a
+    recorded chromatic language for connectors: the homepage fan-out.</div>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>Publication accents only</h3></div>
+    <p>Cycle <code>--pub-1</code>…<code>--pub-6</code>. Already audited,
+    already skip both reserved bands. Used alone they ignore the fan-out
+    the product already draws, and they still collide with the job those
+    hues have on titles.</p>
+    <div class="cand-note"><b>Refused as the set.</b> Legal as the tail
+    of a longer cycle — pair ids, not a title mark on this page.</div>
+  </div>
+
+  <div class="cand win">
+    <div class="cand-h"><h3>Marketing key minus the seal, then accents</h3>
+      <span class="k">winner</span> <span class="pick">Pick</span></div>
+    <p>The homepage already draws coloured connectors from a four-entry
+    key. Three of those hexes are legal on this page:
+    <code>--c-store</code> <code>#A24F00</code>,
+    <code>--c-client</code> <code>#008008</code>,
+    <code>--c-page</code> <code>#A600B8</code>.
+    <code>--c-record</code> is the seal and stays off the map. The rest
+    of the cycle is <code>--pub-1</code>, <code>--pub-2</code>,
+    <code>--pub-3</code>, moss, ochre. Hover thickens the pair’s own
+    colour. Type stays a mono word.</p>
+    <div class="cand-stage">
+      <ul class="map-swatches">
+        <li><i style="--mc:var(--map-1)"></i>#A24F00 store</li>
+        <li><i style="--mc:var(--map-2)"></i>#008008 client</li>
+        <li><i style="--mc:var(--map-3)"></i>#A600B8 page</li>
+        <li><i style="--mc:var(--map-4)"></i>#0D7E57 pub-1</li>
+        <li><i style="--mc:var(--map-5)"></i>#C81E5A pub-2</li>
+        <li><i style="--mc:var(--map-6)"></i>#5A45D6 pub-3</li>
+        <li><i style="--mc:var(--map-7)"></i>#3F5414 moss</li>
+        <li><i style="--mc:var(--map-8)"></i>#A8620E ochre</li>
+      </ul>
+    </div>
+    <div class="cand-note"><b>Take this.</b> Pairing is a colour. The
+    colour is imported, not invented. <code>#A600B8</code> as a stroke
+    does not license a second <code>--press</code> fill.
+    <code>#008008</code> here is a pair id, not a success state. Do not
+    take the package’s <code>CONNECTION_COLORS</code>.</div>
+  </div>
+
+  <p class="sec-lede">A pair is the connector colour on both wells.
+  There is no <code>--press-soft</code> and no ink edge — those read as
+  “mapped” and flood the target column (FieldMapper marks every property
+  <code>.active</code> while a source waits). The pending source is
+  <code>--line</code> only. Connect remains the only filled verb, and
+  its type is white on <code>--press</code>.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>The verb is Connect</h2></div>
+
+  <p class="sec-lede">0089: connecting the map is the commit of the
+  pipeline. 0092: a screen carries at most one <code>--press</code> fill.
+  Connect is that fill. It does not become <em>Save &amp; reconnect</em>.
+  Every seal is a new record; every connect is still Connect. If the
+  pipeline is already live, a fact above the button says so
+  (<em>Connected · 18 Sep 2026</em>). The pill does not change its name.</p>
+
+  <p class="law">Connect is the page’s one <code>--press</code>. Auto-map,
+  Load sample, New publication, Pause, and Disconnect are quiet.</p>
+
+  <p class="sec-lede">Auto-map is a helper, not a commit. It stays a quiet
+  pill on the mapper toolbar. Preview JSON is a disclosure, not a primary.
+  Load sample is the quiet sibling of the URL field — same row, like Import
+  on bring-in. Pause is offered only while connected. Disconnect automation
+  is offered only while a grant is active. Neither is red. Neither is a
+  confirm unless we later learn revoke cannot be undone from here; today
+  the wallet revoke is the irreversible half, and the page already sends
+  you through it.</p>
+
+  <p class="sec-lede">Interrupted and failed items are sentences, in ink
+  or in <code>--danger</code> when the bytes are actually at risk. They
+  are not yellow. They are not a health dashboard. 0089 already said this;
+  the shipped page mostly obeyed it and then put the sentence in
+  <code>text-red-700</code> next to a status note in <code>ink-2</code>.
+  Keep that split: an error is a sentence under the action that failed,
+  not a banner.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>Runs are facts</h2></div>
+
+  <p class="sec-lede">0077 named history <em>Runs</em> and kept it off EAS
+  sync Activity. This list is the feed cousin: items the pipeline already
+  mapped, with a status and a time. It is not a tab. It is a section with
+  a label and a rule through it (principle 07).</p>
+
+  <p class="sec-lede">The shipped list is a rounded card with a border.
+  Radius 8px on a list is taste. Structure is radius zero. Rows, a
+  hairline between them, title in ink, status and time in
+  <code>--ink-3</code>. A seed uid, when present, is mono and truncated —
+  a string you might transcribe, which is the one job mono has (0019).</p>
+
+  <p class="demo-lbl">runs</p>
+  <div class="demo" style="padding:8px 22px 4px">
+    <div class="pp">
+      <ul class="runs">
+        <li>
+          <span class="t">The harbour that moved</span>
+          <span class="m">Sealed · 0x8f3a1c02… · 18 Sep 2026, 14:02</span>
+        </li>
+        <li>
+          <span class="t">Assessment notices, again</span>
+          <span class="m">Uploading · 18 Sep 2026, 14:04</span>
+        </li>
+        <li>
+          <span class="t">A pier the town does not own</span>
+          <span class="m">Failed — could not fetch enclosure · 18 Sep 2026, 13:51</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <p class="caption">No pills. No green. Failed is a word in the sentence,
+  not a badge. <em>Sealed</em> stays the internal word for an attested
+  item — this is a tool list, not a byline.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>The page, together</h2></div>
+
+  <p class="sec-lede">One drawing. Publication picker with a mark. Feed URL
+  on a hairline. Paper mapper. Connect. Runs. This is the shipping target.</p>
+
+  <div class="demo" style="padding:28px 28px 32px">
+    <div class="pp" style="max-width:56rem">
+      <div class="pageh">
+        <h1>Feeds</h1>
+        <p>Map an RSS feed to posts. Connecting starts the pipeline.</p>
+      </div>
+
+      <div style="margin-top:36px">
+        <div class="sec-lab"><h3>Publication</h3><i></i></div>
+        <div class="row2">
+          <div class="fld">
+            <button type="button" class="inp" aria-label="Publication">
+              <span style="display:flex;align-items:center;gap:8px">
+                <span class="pmk" style="background:var(--pub-1)">L</span>
+                The Ledger
+              </span>
+              <span style="color:var(--ink-3);font-size:12px">▾</span>
+            </button>
+          </div>
+          <button type="button" class="act">New publication</button>
+        </div>
+        <p class="fact" style="margin-top:8px">Pipelines publish into a title you own. A new title needs only a name.</p>
+      </div>
+
+      <div style="margin-top:32px">
+        <div class="sec-lab"><h3>Feed</h3><i></i></div>
+        <div class="row2">
+          <div class="fld">
+            <label class="fld-l" for="url-final">Feed URL</label>
+            <input class="inp mono" id="url-final" value="https://saltline.press/rss">
+          </div>
+          <button type="button" class="act" style="margin-bottom:1px">Load sample</button>
+        </div>
+        <p class="fact" style="margin-top:8px">Connected · 18 Sep 2026, 09:14. Publish automation is on for this account.</p>
+      </div>
+
+      <div style="margin-top:32px">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        <p class="fact" style="margin:0 0 12px">Drag is not required. Click a source, then a property. Publication is the one above.</p>
+        <div class="imap" id="imap-final"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px">
+          <button type="button" class="btn">Connect</button>
+          <button type="button" class="act">Pause pipeline</button>
+          <button type="button" class="act">Disconnect automation</button>
+        </div>
+      </div>
+
+      <div style="margin-top:36px">
+        <div class="sec-lab"><h3>Runs</h3><i></i></div>
+        <ul class="runs">
+          <li>
+            <span class="t">The harbour that moved</span>
+            <span class="m">Sealed · 0x8f3a1c02… · 18 Sep 2026, 14:02</span>
+          </li>
+          <li>
+            <span class="t">Assessment notices, again</span>
+            <span class="m">Uploading · 18 Sep 2026, 14:04</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">10</span><h2>What this deletes</h2></div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">in the app today</span><span class="c2">from</span><span class="c3">what happens to it</span></div>
+    <div class="tr"><span class="c1">dark FieldMapper island</span><span class="c2">SDK default</span>
+      <span class="c3"><span class="cut">Deleted as a theme.</span> Interaction
+      stays. Host CSS paints paper, Geist, wells, marketing-key connectors.</span></div>
+    <div class="tr"><span class="c1">blue Auto-map / selection</span><span class="c2">FieldMapper</span>
+      <span class="c3"><span class="cut">Deleted.</span> Auto-map is a quiet
+      pill. A pair is the connector colour on both wells. Pending source
+      is <code>--line</code>.</span></div>
+    <div class="tr"><span class="c1">SDK rainbow</span><span class="c2">same</span>
+      <span class="c3"><span class="cut">Deleted as a set.</span> Pairing
+      stays chromatic: marketing key minus the seal, then
+      <code>--pub-*</code>. Type chips become a mono word.</span></div>
+    <div class="tr"><span class="c1">hairline mapper rows</span><span class="c2">0109 first pick</span>
+      <span class="c3"><span class="cut">Deleted after use.</span> Nodes
+      are <code>--wash</code> wells at 8px. Addressed fields stay hairlines.</span></div>
+    <div class="tr"><span class="c1">navigate on Create</span><span class="c2">FeedsPage</span>
+      <span class="c3"><span class="cut">Deleted.</span> Inline name.
+      Stay. Select the new title.</span></div>
+    <div class="tr"><span class="c1">hide unpublished titles</span><span class="c2">same</span>
+      <span class="c3">They <span class="keep">appear</span>. Connect is
+      withheld until a seed uid exists; the page states that fact.</span></div>
+    <div class="tr"><span class="c1">native select + wells</span><span class="c2">publication, URL</span>
+      <span class="c3">Hairline on <code>--field</code>. Publication picker
+      shows the square mark.</span></div>
+    <div class="tr"><span class="c1">Save &amp; reconnect</span><span class="c2">Connect label</span>
+      <span class="c3">Stays <span class="keep">Connect</span>. A fact names
+      the live pipeline.</span></div>
+    <div class="tr"><span class="c1">rounded Runs card</span><span class="c2">FeedsPage</span>
+      <span class="c3">Hairline rows. Radius zero.</span></div>
+    <div class="tr"><span class="c1">max-w-3xl on this page</span><span class="c2">PageContainer</span>
+      <span class="c3">Mapper may run to 56rem. Fields stay 36rem.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">11</span><h2>Laws</h2></div>
+
+  <p class="law">The two-pane mapper is the machine. Restyle it. Do not replace it.</p>
+  <p class="law">The page is Publication, Feed, Map, Connect, Runs. In that order. The map is the picture.</p>
+  <p class="law">Addressed fields stay on the form measure. The mapper may run to 56rem.</p>
+  <p class="law">A publication created from the feed map is a name on that page. The author does not leave.</p>
+  <p class="law">The host paints the mapper. A dark island is not a tool treatment.</p>
+  <p class="law">Pairing on the map is chromatic. Nodes are wells. Type is a word, not a hue.</p>
+  <p class="law">Connect is the page’s one <code>--press</code>. Helpers stay quiet.</p>
+
+  <div class="tbl" style="margin-top:34px">
+    <div class="tr h"><span class="c1">also</span><span class="c2">from</span><span class="c3">applied here</span></div>
+    <div class="tr"><span class="c1">blue is the seal</span><span class="c2">08 · 0100</span>
+      <span class="c3">No blue selection, no blue Auto-map, no blue
+      connector. Focus is ink.</span></div>
+    <div class="tr"><span class="c1">no publish green, no warning yellow</span><span class="c2">12</span>
+      <span class="c3">Type chips and hover lose those hues. Failed is a
+      sentence.</span></div>
+    <div class="tr"><span class="c1">one --press fill</span><span class="c2">0092</span>
+      <span class="c3">Connect. Not Auto-map, not Load sample, not New
+      publication, not Connect-the-wallet.</span></div>
+    <div class="tr"><span class="c1">hairline, not well</span><span class="c2">43 · 0099</span>
+      <span class="c3">Publication, URL, the inline name. Mapper nodes are
+      the exception — a well at 8px (0111).</span></div>
+    <div class="tr"><span class="c1">state a fact</span><span class="c2">13</span>
+      <span class="c3">Draft without a uid: a sentence, not a disabled
+      Connect. Live pipeline: a date, not Save &amp; reconnect.</span></div>
+    <div class="tr"><span class="c1">never offer what you cannot do</span><span class="c2">15</span>
+      <span class="c3">Connect is absent until the title has a seed uid.
+      A source the machine cannot map stays omitted.</span></div>
+    <div class="tr"><span class="c1">undo beats confirm</span><span class="c2">20</span>
+      <span class="c3">Naming a publication is not a dialog. Trash still
+      exists.</span></div>
+    <div class="tr"><span class="c1">radius zero is structure</span><span class="c2">04</span>
+      <span class="c3">Runs stay radius zero. Mapper nodes are 8px wells.
+      Pills stay pressed.</span></div>
+    <div class="tr"><span class="c1">the feed map is the first premium surface</span><span class="c2">55 · 0089</span>
+      <span class="c3">This is that surface. Theme tools wait.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">12</span><h2>Open items</h2></div>
+
+  <p class="sec-lede"><b>The pipeline key is still a seed uid.</b> A name-only
+  title cannot Connect until it is sealed. That is honest about today’s API
+  and still a gap: the author can map, then has to publish the publication
+  before the feed writes. Do not silently publish from this page. A later
+  record may let the store accept a local id and swap in the uid at first
+  seal. Until then the fact stays on the page.</p>
+
+  <p class="sec-lede"><b>FieldMapper does not expose a theme.</b> Host CSS
+  can override classes and SVG presentation attributes. Inline type-chip
+  styles need a heavier hand. A <code>theme</code> or CSS-variable hook in
+  <code>@seedprotocol/mapping</code> is the clean fix; it is not a blocker.</p>
+
+  <p class="sec-lede"><b>Property names stay camelCase.</b>
+  <code>featureImage</code> is the schema field. A prettier label would be
+  a host concern if the SDK grows a <code>label</code>. Do not lie about
+  the property in the meantime.</p>
+
+  <p class="sec-lede"><b>Auto-map quality is not this study.</b> Heuristics
+  live in the package. If they miss, the author clicks. We do not draw a
+  “confidence” score.</p>
+
+  <p class="sec-lede"><b>Create publication on the
+  Publications list is unchanged.</b> That page still creates and opens
+  manage. This study only stops the feed map from using that path as a
+  side door.</p>
+
+  <p class="sec-lede" style="margin-bottom:0"><b>Resolving a URL is 0113.</b>
+  HTML permalinks inject <code>page</code> (<code>extract</code> →
+  <code>html</code>). Image / audio / video files inject a
+  <code>file</code> source. Preview is that result, from the sample item.
+  <code>audio</code> / <code>video</code> targets wait on the schema.
+  Do not implement from this paragraph — implement from
+  <code>docs/imprint/decisions/0113-feed-map-resolve-is-a-source.md</code>.</p>
+</section>
+
+</div>
+
+<script>
+(function () {
+  /* ----- publication create states ----- */
+  var pubRoot = document.getElementById('pub-play-root');
+  var pubPlay = document.getElementById('pub-play');
+  if (pubRoot && pubPlay) {
+    function pubShell(inner) {
+      return (
+        '<div class="pageh" style="margin-bottom:22px">' +
+          '<h1>Feeds</h1>' +
+          '<p>Map an RSS feed to posts. Connecting starts the pipeline.</p>' +
+        '</div>' +
+        '<div class="sec-lab"><h3>Publication</h3><i></i></div>' +
+        inner
+      );
+    }
+    var pubs = {
+      empty: function () {
+        return pubShell(
+          '<p class="fact" style="margin:0 0 12px">A feed publishes into a publication you own. A name is enough.</p>' +
+          '<div class="fld" style="max-width:36rem">' +
+            '<label class="fld-l" for="n1">Name</label>' +
+            '<input class="inp" id="n1" placeholder="The Ledger">' +
+          '</div>' +
+          '<button type="button" class="btn sm">Create</button>'
+        );
+      },
+      naming: function () {
+        return pubShell(
+          '<div class="fld" style="max-width:36rem">' +
+            '<label class="fld-l" for="n2">Name</label>' +
+            '<input class="inp" id="n2" value="The Ledger">' +
+            '<p class="fld-h">You can add a mark and a description later.</p>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px">' +
+            '<button type="button" class="btn sm">Create</button>' +
+            '<button type="button" class="act">Cancel</button>' +
+          '</div>'
+        );
+      },
+      picked: function () {
+        return pubShell(
+          '<div class="row2">' +
+            '<div class="fld">' +
+              '<button type="button" class="inp">' +
+                '<span style="display:flex;align-items:center;gap:8px">' +
+                  '<span class="pmk" style="background:var(--pub-1)">L</span>The Ledger' +
+                '</span><span style="color:var(--ink-3);font-size:12px">▾</span>' +
+              '</button>' +
+            '</div>' +
+            '<button type="button" class="act">New publication</button>' +
+          '</div>'
+        );
+      },
+      draft: function () {
+        return pubShell(
+          '<div class="row2">' +
+            '<div class="fld">' +
+              '<button type="button" class="inp">' +
+                '<span style="display:flex;align-items:center;gap:8px">' +
+                  '<span class="pmk" style="background:var(--pub-6)">L</span>The Ledger' +
+                '</span><span style="color:var(--ink-3);font-size:12px">▾</span>' +
+              '</button>' +
+            '</div>' +
+            '<button type="button" class="act">New publication</button>' +
+          '</div>' +
+          '<p class="fact" style="margin-top:10px">Publish <b>The Ledger</b> to connect this feed. Mapping can continue here.</p>'
+        );
+      }
+    };
+    function showPub(st) {
+      pubRoot.innerHTML = pubs[st]();
+      pubPlay.querySelectorAll('button').forEach(function (b) {
+        b.style.background = b.getAttribute('data-st') === st ? 'var(--ink)' : '';
+        b.style.color = b.getAttribute('data-st') === st ? '#fff' : '';
+      });
+    }
+    pubPlay.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      showPub(b.getAttribute('data-st'));
+    });
+    showPub('naming');
+  }
+
+  /* ----- paper mapper ----- */
+  var sources = [
+    { id: 'title', label: 'title', kind: 'string', value: 'The harbour that moved' },
+    { id: 'link', label: 'link', kind: 'string', value: 'https://saltline.press/harbour-that-moved' },
+    { id: 'description', label: 'description', kind: 'text', value: 'The piles were driven in 1912 and the water has not agreed since.' },
+    { id: 'content:encoded', label: 'content:encoded', kind: 'html', value: '<p>The piles were driven in 1912…</p>' },
+    { id: 'pubDate', label: 'pubDate', kind: 'date', value: 'Thu, 18 Sep 2026 09:14:00 +0000' },
+    { id: 'dc:creator', label: 'dc:creator', kind: 'string', value: 'Mara Ellison' }
+  ];
+  var targets = [
+    { name: 'title', type: 'Text' },
+    { name: 'slug', type: 'String' },
+    { name: 'summary', type: 'Text' },
+    { name: 'html', type: 'Text' },
+    { name: 'featureImage', type: 'String' },
+    { name: 'importUrl', type: 'String' },
+    { name: 'datePublished', type: 'String' },
+    { name: 'authors', type: 'Json' }
+  ];
+  var mappings = [
+    { s: 'title', t: 'title' },
+    { s: 'description', t: 'summary' },
+    { s: 'content:encoded', t: 'html' },
+    { s: 'link', t: 'importUrl' }
+  ];
+  var MAP_COLORS = ['#A24F00', '#008008', '#A600B8', '#0D7E57', '#C81E5A', '#5A45D6', '#3F5414', '#A8620E'];
+
+  function renderMapper(el, opts) {
+    if (!el) return;
+    var state = { active: null, hoverS: null, hoverT: null, map: mappings.slice() };
+
+    function pairForS(id) { return state.map.find(function (m) { return m.s === id; }); }
+    function pairForT(name) { return state.map.find(function (m) { return m.t === name; }); }
+    function hiPair() {
+      if (state.hoverT) return pairForT(state.hoverT);
+      if (state.hoverS) return pairForS(state.hoverS);
+      return null;
+    }
+
+    function paint() {
+      var hi = hiPair();
+      var srcHtml = sources.map(function (s) {
+        var mapped = pairForS(s.id);
+        var on = state.active === s.id ? ' on' : '';
+        var h = hi && hi.s === s.id ? ' hi' : '';
+        var pairIdx = state.map.findIndex(function (m) { return m.s === s.id; });
+        var pairAttr = pairIdx >= 0
+          ? ' style="--pair:' + MAP_COLORS[pairIdx % MAP_COLORS.length] + '"'
+          : '';
+        var rm = mapped
+          ? '<button type="button" class="rm" data-rm="' + s.id + '" aria-label="Remove">×</button>'
+          : '';
+        return (
+          '<div class="c' + on + (mapped ? ' mapped' : '') + h + '" data-s="' + s.id + '"' + pairAttr + '>' +
+            '<div class="pr"><div class="lb">' + s.label + '<span class="kd">' + s.kind + '</span></div>' + rm + '</div>' +
+            '<div class="vl">' + s.value + '</div>' +
+          '</div>'
+        );
+      }).join('');
+      var tgtHtml = targets.map(function (t) {
+        var mapped = pairForT(t.name);
+        var h = hi && hi.t === t.name ? ' hi' : '';
+        var pairIdx = state.map.findIndex(function (m) { return m.t === t.name; });
+        var pairAttr = pairIdx >= 0
+          ? ' style="--pair:' + MAP_COLORS[pairIdx % MAP_COLORS.length] + '"'
+          : '';
+        return (
+          '<div class="c' + (mapped ? ' mapped' : '') + h + '" data-t="' + t.name + '"' + pairAttr + '>' +
+            '<div class="pr"><div class="lb">' + t.name + '</div><span class="dt">' + t.type + '</span></div>' +
+            (mapped ? '<div class="vl">← ' + mapped.s + '</div>' : '') +
+          '</div>'
+        );
+      }).join('');
+      el.innerHTML =
+        '<div class="tb">' +
+          '<button type="button" class="act" data-auto>Auto-map</button>' +
+          (opts && opts.preview ? '<button type="button" class="act">Preview JSON</button>' : '') +
+          '<span class="meta">' + state.map.length + ' / ' + targets.length + ' mapped' +
+            (state.active ? ' · click a property' : ' · click a source') + '</span>' +
+        '</div>' +
+        '<div class="g" data-grid>' +
+          '<svg></svg>' +
+          '<div><div class="ct">Sources</div>' + srcHtml + '</div>' +
+          '<div><div class="ct">Post</div>' + tgtHtml + '</div>' +
+        '</div>';
+      drawLines(el.querySelector('[data-grid]'));
+    }
+
+    function drawLines(grid) {
+      var svg = grid.querySelector('svg');
+      var r = grid.getBoundingClientRect();
+      svg.setAttribute('width', r.width);
+      svg.setAttribute('height', r.height);
+      var hi = hiPair();
+      var d = '';
+      state.map.forEach(function (m, idx) {
+        var a = grid.querySelector('[data-s="' + m.s + '"]');
+        var b = grid.querySelector('[data-t="' + m.t + '"]');
+        if (!a || !b) return;
+        var ar = a.getBoundingClientRect();
+        var br = b.getBoundingClientRect();
+        var x1 = ar.right - r.left;
+        var y1 = ar.top + ar.height / 2 - r.top;
+        var x2 = br.left - r.left;
+        var y2 = br.top + br.height / 2 - r.top;
+        var mid = (x1 + x2) / 2;
+        var isHi = hi && hi.s === m.s && hi.t === m.t;
+        var dim = hi && !isHi;
+        var color = MAP_COLORS[idx % MAP_COLORS.length];
+        d += '<path d="M ' + x1 + ' ' + y1 + ' C ' + mid + ' ' + y1 + ', ' + mid + ' ' + y2 + ', ' + x2 + ' ' + y2 +
+          '" fill="none" stroke="' + color +
+          '" stroke-width="' + (isHi ? 2.4 : 1.35) +
+          '" opacity="' + (dim ? '0.22' : '1') + '"></path>';
+      });
+      svg.innerHTML = d;
+    }
+
+    el.addEventListener('click', function (e) {
+      var rm = e.target.closest('[data-rm]');
+      if (rm) {
+        state.map = state.map.filter(function (m) { return m.s !== rm.getAttribute('data-rm'); });
+        paint();
+        return;
+      }
+      if (e.target.closest('[data-auto]')) {
+        state.map = [
+          { s: 'title', t: 'title' },
+          { s: 'description', t: 'summary' },
+          { s: 'content:encoded', t: 'html' },
+          { s: 'link', t: 'importUrl' },
+          { s: 'pubDate', t: 'datePublished' }
+        ];
+        state.active = null;
+        paint();
+        return;
+      }
+      var s = e.target.closest('[data-s]');
+      if (s) {
+        var id = s.getAttribute('data-s');
+        state.active = state.active === id ? null : id;
+        paint();
+        return;
+      }
+      var t = e.target.closest('[data-t]');
+      if (t && state.active) {
+        var name = t.getAttribute('data-t');
+        state.map = state.map.filter(function (m) {
+          return m.s !== state.active && m.t !== name;
+        });
+        state.map.push({ s: state.active, t: name });
+        state.active = null;
+        paint();
+      }
+    });
+    el.addEventListener('mouseover', function (e) {
+      var s = e.target.closest('[data-s]');
+      var t = e.target.closest('[data-t]');
+      var ns = s ? s.getAttribute('data-s') : null;
+      var nt = t ? t.getAttribute('data-t') : null;
+      if (ns !== state.hoverS || nt !== state.hoverT) {
+        state.hoverS = ns;
+        state.hoverT = nt;
+        var grid = el.querySelector('[data-grid]');
+        if (grid) drawLines(grid);
+        el.querySelectorAll('.c').forEach(function (c) {
+          var hs = c.getAttribute('data-s');
+          var ht = c.getAttribute('data-t');
+          var pair = hiPair();
+          c.classList.toggle('hi', !!(pair && (pair.s === hs || pair.t === ht)));
+        });
+      }
+    });
+    paint();
+    window.addEventListener('resize', function () {
+      var grid = el.querySelector('[data-grid]');
+      if (grid) drawLines(grid);
+    });
+  }
+
+  renderMapper(document.getElementById('imap-root'), { preview: true });
+  renderMapper(document.getElementById('imap-final'), { preview: false });
+})();
+</script>
+</body>
+</html>

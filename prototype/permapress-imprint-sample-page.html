@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the sample page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --field:#C5CDD3;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --press:#C026D3;
+  --press-2:#A21CAF;
+  --press-soft:#F9E9FB;
+  --danger:#B3261E;
+  --pub-1:#0D7E57;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono',var(--mono);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px 140px;}
+
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:64ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:64ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:56ch;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.01em;}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:196px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:148px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+.cut{color:#C3372F;font-weight:700;}
+.keep{color:#007A52;font-weight:700;}
+
+.bug{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug:last-child{margin-bottom:0;}
+.bug.hot{border-left-color:var(--danger);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.bug .where{display:block;margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--ink-3);}
+
+.cand{border:1px solid var(--rule);margin-bottom:22px;}
+.cand:last-child{margin-bottom:0;}
+.cand-h{display:flex;align-items:baseline;gap:12px;padding:16px 20px 0;flex-wrap:wrap;}
+.cand-h h3{font-size:16px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.cand-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.cand > p{margin:8px 20px 16px;font-size:13.5px;line-height:1.6;color:var(--ink-2);max-width:70ch;}
+.cand-stage{border-top:1px solid var(--rule);background:var(--paper);padding:22px 24px;}
+.cand-note{border-top:1px solid var(--rule);margin:0;padding:14px 20px;
+  font-size:13px;line-height:1.6;color:var(--ink-2);}
+.cand-note b{color:var(--ink);}
+.cand.win{border-color:var(--ink);}
+.cand.lose{opacity:.94;}
+
+.demo{border:1px solid var(--rule);overflow:hidden;background:var(--paper);}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;}
+
+.pp{font-family:var(--geist);color:var(--ink);}
+.pp input,.pp textarea,.pp button,.pp select{font:inherit;color:inherit;}
+.pp button{cursor:pointer;}
+
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;}
+.act:hover{background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.act.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.act.on:hover{background:var(--ink);color:#fff;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;
+  cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn:hover{background:var(--press-2);color:#fff;}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.5;}
+.fact a{color:var(--ink-2);font-family:var(--geist-mono);font-size:12px;letter-spacing:-0.01em;
+  text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.fact a:hover{color:var(--ink);text-decoration-color:var(--ink);}
+
+.sec-lab{display:flex;align-items:center;gap:12px;margin:0 0 14px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.pageh h1{font-size:28px;font-weight:700;letter-spacing:-0.02em;margin:0 0 6px;}
+.pageh p{margin:0;font-size:14px;color:var(--ink-2);max-width:46ch;line-height:1.55;}
+
+/* shipped snippet */
+.snip-fact{font-size:12.5px;color:var(--ink-3);margin:0 0 12px;}
+.snip-fact .u{font-family:var(--geist-mono);font-size:12px;letter-spacing:-0.01em;color:var(--ink-2);}
+.snip-body{font-size:14px;line-height:1.6;color:var(--ink);max-width:none;}
+.snip-body p{margin:0 0 1em;}
+.snip-body h1{font-size:22px;font-weight:800;letter-spacing:-0.03em;margin:0 0 12px;}
+
+/* public page atoms (study 10 / reader) */
+.mast{height:56px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;border-bottom:1px solid var(--rule);background:var(--paper);}
+.mast-pub{display:flex;align-items:center;gap:10px;min-width:0;
+  font-size:15px;font-weight:700;letter-spacing:-0.01em;color:var(--ink);text-decoration:none;}
+.mast-mk{width:28px;height:28px;border-radius:7px;flex:0 0 auto;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;}
+.mast-right{font-size:13.5px;font-weight:600;color:var(--ink-2);text-decoration:none;}
+.doc{max-width:720px;margin:0 auto;padding:40px 20px 16px;}
+.title{font-size:40px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0;}
+.deck{font-size:19px;font-weight:400;line-height:1.5;color:var(--ink-2);margin:18px 0 0;}
+.byline{display:flex;align-items:center;gap:12px;margin:16px 0 0;}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:800;font-size:12px;flex:0 0 auto;
+  background:#5A45D6;}
+.by-t{min-width:0;}
+.by-names{font-size:14.5px;font-weight:700;letter-spacing:-0.012em;}
+.by-meta{margin-top:3px;font-size:12.5px;color:var(--ink-3);}
+figure.lede{margin:32px 0 0;}
+figure.lede .im{display:block;border-radius:16px;overflow:hidden;aspect-ratio:16/9;
+  background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+.body{font-size:19px;line-height:1.65;color:var(--ink);margin:36px 0 0;}
+.body p{margin:0 0 1.15em;}
+.body a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);
+  text-underline-offset:2px;}
+.hfoot{margin-top:64px;border-top:1px solid var(--rule);padding:48px 20px 56px;}
+.hfoot-in{max-width:64rem;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:40px;}
+.hfoot .wm{font-size:13px;font-weight:700;letter-spacing:-0.02em;}
+.hfoot .col h4{margin:0 0 14px;font-size:13.5px;font-weight:600;}
+.hfoot .col a{display:block;font-size:13.5px;color:var(--ink-2);text-decoration:none;margin:0 0 10px;}
+.hfoot .col a:hover{color:var(--ink);text-decoration:underline;}
+.hfoot .credit{margin:16px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-3);max-width:28ch;}
+
+/* html source */
+.src{margin:0;padding:28px 24px 40px;font-family:var(--geist-mono);font-size:13px;
+  line-height:1.7;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;
+  max-width:52rem;}
+.src-note{padding:18px 24px 0;font-size:12.5px;color:var(--ink-3);line-height:1.5;max-width:52rem;}
+
+/* guest */
+.guest{position:fixed;inset:0;z-index:40;background:var(--paper);display:none;flex-direction:column;}
+.guest.open{display:flex;}
+.gbar{flex:0 0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;
+  padding:10px 16px;min-height:48px;border-bottom:1px solid var(--rule);background:var(--paper);}
+.gbar .views{display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto;}
+.gbar .fact{min-width:0;flex:1 1 18rem;}
+.gscroll{flex:1;min-height:0;overflow:auto;background:var(--paper);}
+body.guest-on{overflow:hidden;}
+
+/* mini frames for losing candidates */
+.mini{border:1px solid var(--rule);height:280px;overflow:hidden;background:var(--paper);position:relative;}
+.mini .zoom{transform:scale(.55);transform-origin:0 0;width:181.8%;}
+.phone{width:100%;max-width:280px;border:1px solid var(--rule);height:360px;overflow:hidden;background:var(--paper);}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.grid3,.verdict,.hfoot-in{display:block;}
+  .grid2 > div,.grid3 > div,.verdict > div{border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.grid3 > div:last-child,
+  .verdict > div:last-child{border-bottom:none;}
+  .tr{flex-wrap:wrap;gap:8px;}
+  .tr .c1,.tr .c2{width:auto;}
+  .title{font-size:32px;}
+  .hfoot{padding:36px 16px 44px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 18</div>
+  <h1>The sample page</h1>
+  <p>0113 answered “did we extract the right page?” with a paper snippet.
+  Connect asks a harder question: will I be happy with this living forever,
+  and will a stranger see what I think they will? Those are two objects.
+  A third typesetting in a disclosure answers neither.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>Why this is a study</h2></div>
+
+  <p class="sec-lede">Principle 59 still holds: a URL on the feed map is
+  resolved, then paired, and the preview is that result. 0113 named the
+  surface — a paper disclosure, sample item only, no iframe of the live
+  URL, no modal. That was the right refusal of the <em>publisher’s</em>
+  site. It was the wrong size for the thing Connect actually risks.</p>
+
+  <p class="sec-lede">Connecting the map starts a pipeline. Each new item
+  is sealed without opening the editor
+  (<a href="../docs/imprint/decisions/0089-compose-elsewhere-rss-is-premium.md">0089</a>,
+  principle 45). The sample is the last moment the author can look.
+  A 14px <code>prose</code> fragment under the mapper is not a look.
+  It is a hint that we fetched something.</p>
+
+  <p class="law">The sample is a specimen of the map, not a sealed
+  record. Show the bytes we would store, and the page we would typeset.
+  Do not invent a third setting of them.</p>
+
+  <p class="sec-lede">This is not an editor study. The guest does not
+  edit. It does not become a “looks good?” gate before Connect
+  (principle 50). It is the named check a tool owes a pipeline that
+  writes permanently.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>What ships</h2></div>
+
+  <p class="sec-lede"><code>Preview page</code> is a quiet pill under the
+  mapper, enabled only when a resolve pair exists. It opens a disclosure:
+  a fact line, then the extract injected with
+  <code>dangerouslySetInnerHTML</code> and a <code>prose</code> class.
+  FieldMapper still has <code>Preview JSON</code> — the coerced bag.
+  Those are different jobs. The disclosure tried to be a page and
+  became neither.</p>
+
+  <div class="bug hot">
+    <h4>The disclosure is a third typesetting</h4>
+    <p>The public compositor owns title, dek, byline, and feature
+    (<a href="../docs/imprint/decisions/0093-compositor-owns-the-head.md">0093</a>).
+    The record is an unstyled fragment
+    (<a href="../docs/imprint/decisions/0046-typesetting-not-in-the-record.md">0046</a>).
+    The snippet is 14px running text in the mapper column, sometimes
+    still carrying a leading <code>h1</code>. It is not the stored
+    bytes and it is not the host page.
+    <span class="where">FeedsPage.tsx · feed-resolve-preview · 0113 §4</span></p>
+  </div>
+
+  <div class="bug hot">
+    <h4>Preview page only opens for an extract pair</h4>
+    <p>A full-text feed maps <code>content:encoded</code> →
+    <code>html</code> and never sees the pill. Those authors are the
+    ones about to Connect. The confidence control is missing on the
+    common path.
+    <span class="where">resolvePreviewKind · hasResolvePair</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>The extract is not the page</h4>
+    <p>Ingest strips leading title / dek / feature twins so the stored
+    <code>html</code> is prose. The public page then puts those fields
+    back in the compositor’s order. A snippet of the fragment looks
+    like a document with its headline missing. Authors who wanted
+    “exactly how it will look” are shown the one view a stranger
+    will never see.
+    <span class="where">0093 · PostArticle · stripLeadingHead</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>There is no way to see the bytes</h4>
+    <p>Permanence is the product. The author who wants to read the
+    fragment we would put on Arweave has Preview JSON — a coerced bag
+    with an escaped string — or View Source on a typeset snippet.
+    Neither is the stored field.
+    <span class="where">FieldMapper showPreview · 0113 §4</span></p>
+  </div>
+
+  <p class="demo-lbl" style="margin-top:36px">as shipped — the snippet</p>
+  <div class="demo" style="padding:22px 24px 8px">
+    <div class="pp">
+      <p class="snip-fact">From the sample item <span class="u">https://saltline.press/harbour-that-moved</span></p>
+      <div class="snip-body">
+        <p>The piles were driven in 1912, when the harbour still belonged to the railway and the town treated the walkway as a fact of weather. On Tuesday the council posted a notice that it would close.</p>
+        <p>Nobody had asked who owned the timber. The notice did not say. It named a contractor and a date and left the rest to the people who walk there before the shops open.</p>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Correct about the sample URL. Wrong measure, wrong
+  type size, no head, no way to read the markup. Enough to suggest
+  we fetched a page. Not enough to Connect.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>Two objects</h2></div>
+
+  <p class="sec-lede">Principle 22 already split them. The record is a
+  signed attestation and a blob of content-addressed bytes. The page
+  is a view of that record. 0046 forbids a colophon that claims the
+  <em>page</em> is permanent. A preview that pretends they are one
+  thing with two skins is the same lie, earlier.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">object</span><span class="c2">question</span><span class="c3">surface</span></div>
+    <div class="tr"><span class="c1">html field</span><span class="c2">what we would store</span>
+      <span class="c3">The fragment after sanitize and the ingest strip.
+      Mono. Selectable. Not pretty-printed — that is a rewrite.</span></div>
+    <div class="tr"><span class="c1">mapped bag, typeset</span><span class="c2">what a stranger would see</span>
+      <span class="c3">The host compositor: masthead, title, dek, byline,
+      feature, body, footer. Same
+      <code>@permapress/reader</code> tree the public route mounts.</span></div>
+    <div class="tr"><span class="c1">Preview JSON</span><span class="c2">did the pairs coerce</span>
+      <span class="c3">FieldMapper’s disclosure. The bag. Keep it.
+      It is not a page.</span></div>
+    <div class="tr"><span class="c1">publisher URL</span><span class="c2">what they wrote</span>
+      <span class="c3">A citation in the fact line, as a link. Not an
+      iframe. 0113’s refusal stands.</span></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px">Two audiences, two objects.
+  Some authors want to read the markup before it is permanent. Some
+  want to see the public post on permapress.xyz. Giving them one
+  control that opens a snippet hopes they wanted a third thing.</p>
+
+  <p class="law">Page and HTML are two named views of the same sample.
+  They are not tabs on one picture.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>What the preview may not claim</h2></div>
+
+  <p class="sec-lede">A sample is not a record. Blue means there is a
+  record of this and you can check it yourself (principle 08). Drawing
+  the seal on a preview is the one lie this product is built not to
+  tell. The rest of the honesty list follows from that.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">on a published page</span><span class="c2">on the sample</span><span class="c3">why</span></div>
+    <div class="tr"><span class="c1">seal on the name</span><span class="c2">name, no seal</span>
+      <span class="c3">Nothing on this specimen is attested. The
+      publication mark may stay — that title can already be real.</span></div>
+    <div class="tr"><span class="c1">Published {date}</span><span class="c2">Sample · {reading time}</span>
+      <span class="c3">The dateline is the record control
+      (<a href="../docs/imprint/decisions/0094-record-is-asked-for.md">0094</a>,
+      <a href="../docs/imprint/decisions/0108-date-published-is-author-dateline.md">0108</a>).
+      A sample has no record panel to open. Reading time is computed
+      from the body, so it is legal (principle 14).</span></div>
+    <div class="tr"><span class="c1">record panel</span><span class="c2">absent</span>
+      <span class="c3">There is nothing to check. A panel of empty
+      hashes would be a costume.</span></div>
+    <div class="tr"><span class="c1">/{slug}-{trunc}</span><span class="c2">no invented address</span>
+      <span class="c3">The pointer does not exist until a run seals.
+      Do not typeset a URL we cannot resolve (principle 15).</span></div>
+    <div class="tr"><span class="c1">images on Arweave</span><span class="c2">may still be the publisher</span>
+      <span class="c3">A permanent record may not depend on a file it
+      doesn’t own (principle 25). The sample has not run. Say so.</span></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px">The masthead can be the
+  real one: publication mark, name, <em>Open PermaPress</em>. That
+  chrome is the host’s, and the publication is often already sealed.
+  The article under it is the specimen. The tool bar above both is
+  the frame, not the picture (principle 05).</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>Where it lives</h2></div>
+
+  <p class="sec-lede">0113 refused a modal. Principle 20 agrees — a
+  dialog is for the one action that cannot be walked back. A preview
+  is not that. Principle 21 and
+  <a href="../docs/imprint/decisions/0073-page-is-the-form.md">0073</a>
+  refused a preview <em>mode</em> on identity and publication manage,
+  because those pages <em>are</em> the public record. A mapped sample
+  is not. The refusal does not transfer.</p>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>A taller disclosure</h3><span class="k">refused</span></div>
+    <p>Stay on the map. Grow the snippet. Add a “view source”
+    <code>&lt;details&gt;</code>. The measure is still the mapper
+    column. A 720px article cannot be honest there, and raw HTML in
+    a 200px well is a snippet again.</p>
+    <div class="cand-note">The current surface, enlarged. The job
+      outgrew it.</div>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>A confirm modal</h3><span class="k">refused</span></div>
+    <p>A scrolling article in a 28rem dialog, dimmed mapper behind.
+    0113 already said no. Principle 20 would have. Connect is the
+    commit; preview is not a blessing step.</p>
+    <div class="cand-note">Also the wrong metaphor: a modal asks you
+      to decide. This surface asks you to look.</div>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>A route in the SPA</h3><span class="k">refused</span></div>
+    <p><code>/feeds/preview</code> with the app sidebar around a
+    public article. That is not how it looks on permapress.xyz.
+    <code>ReaderPostPreviewPage</code> already mounts the reader
+    inside the shell and proves the point: a fixture in a tool
+    chrome is a demo, not a specimen. 0073’s drift warning is
+    about a second layout for the same page. This would be that,
+    for a page that does not exist yet.</p>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>A tab on the host</h3><span class="k">refused for now</span></div>
+    <p>POST the mapped bag to <code>apps/site</code> and open
+    permapress.xyz. Pixel-identical, including layout CSS the
+    package might someday miss. It needs an unsealed preview
+    endpoint, an auth story, and a desktop path that is not a
+    browser tab. The reader package exists so the host and the
+    app do not drift. If they do, that is a bug in the package,
+    not a reason to stand up a second renderer for a sample.</p>
+    <div class="cand-note">Revisit if the reader and the host
+      actually diverge. Do not design as if they will.</div>
+  </div>
+
+  <div class="cand win">
+    <div class="cand-h"><h3>A full-viewport guest</h3>
+      <span class="k">winner</span> <span class="pick">Pick</span></div>
+    <p>Asked for by name from the map. Replaces the viewport. Tool
+    bar on top — fact, Page, HTML, Close — then paper. The page
+    view mounts the same compositor the host uses. The HTML view
+    is the stored fragment. Escape and Close return to the map.
+    Connect is still on that page, unpressed.</p>
+    <div class="cand-stage">
+      <div class="pp" style="border:1px solid var(--rule)">
+        <div class="gbar">
+          <p class="fact" style="margin:0">From the sample item
+            <a href="https://saltline.press/harbour-that-moved">saltline.press/harbour-that-moved</a>
+            · not sealed</p>
+          <div class="views">
+            <span class="act on">Page</span>
+            <span class="act">HTML</span>
+            <span class="act">Close</span>
+          </div>
+        </div>
+        <div style="padding:8px 0 0">
+          <div class="mast">
+            <span class="mast-pub">
+              <span class="mast-mk" style="background:var(--pub-1)">S</span>
+              The Salt Line
+            </span>
+            <span class="mast-right">Open PermaPress</span>
+          </div>
+          <div class="doc" style="padding-top:28px;padding-bottom:28px">
+            <h2 class="title" style="font-size:28px">The harbour that moved</h2>
+            <p class="deck" style="font-size:16px;margin-top:12px">The walkway closed on a Tuesday. Nobody could say who owned the timber.</p>
+            <div class="byline">
+              <span class="av">M</span>
+              <div class="by-t">
+                <div class="by-names">Mara Ellison</div>
+                <div class="by-meta">Sample · 8 min</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cand-note"><b>Take this.</b> Chrome is the frame.
+      The page is the picture. A right-hand sheet cannot hold a
+      720px article; Details can stay a sheet because it is a form.
+      This guest is a document, so it needs the viewport.</div>
+  </div>
+
+  <div class="verdict">
+    <div class="yes">
+      <h4>Guest</h4>
+      <p>Full viewport. Reader compositor. Two named views.
+      Quiet open. Not a gate.</p>
+    </div>
+    <div class="no">
+      <h4>Not</h4>
+      <p>Taller snippet. Modal. SPA route with the sidebar.
+      Iframe of the publisher. Host preview URL — yet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>Page, then HTML</h2></div>
+
+  <p class="sec-lede">Default the guest to <b>Page</b>. That is the
+  question most authors came to ask — how will this look as a public
+  post. <b>HTML</b> is one click. Both are real, so two named views
+  are legal (principle 07 refuses a strip with one real tab, not a
+  strip with two). They are not a developer “Rendered / Raw”
+  toggle. The words are the schema field and the host noun.</p>
+
+  <p class="sub">Page</p>
+  <p class="sec-lede">Compose the mapped sample, not the extract
+  alone. Ordinary pairs through <code>applyMapping</code>. Resolve
+  extract overlays <code>html</code>. Resolve file overlays
+  <code>featureImage</code> from the media proxy. Then the same
+  path the host already runs: sanitize, strip leading twins, mount
+  <code>Masthead</code> + <code>PostArticle</code> +
+  <code>HostFooter</code> from <code>@permapress/reader</code>.</p>
+
+  <p class="demo-lbl">page view — honesty substitutions in the byline</p>
+  <div class="demo">
+    <div class="pp">
+      <div class="mast">
+        <span class="mast-pub">
+          <span class="mast-mk" style="background:var(--pub-1)">S</span>
+          The Salt Line
+        </span>
+        <a class="mast-right" href="#">Open PermaPress</a>
+      </div>
+      <article class="doc">
+        <h2 class="title">The harbour that moved</h2>
+        <p class="deck">The walkway closed on a Tuesday. Nobody could say who owned the timber.</p>
+        <div class="byline">
+          <span class="av">M</span>
+          <div class="by-t">
+            <div class="by-names">Mara Ellison</div>
+            <div class="by-meta">Sample · 8 min</div>
+          </div>
+        </div>
+        <figure class="lede"><div class="im" role="img" aria-label=""></div></figure>
+        <div class="body">
+          <p>The piles were driven in 1912, when the harbour still belonged to the railway and the town treated the walkway as a fact of weather. On Tuesday the council posted a notice that it would close.</p>
+          <p>Nobody had asked who owned the timber. The notice did not say. It named a contractor and a date and left the rest to the people who walk there before the shops open.</p>
+        </div>
+      </article>
+      <footer class="hfoot">
+        <div class="hfoot-in">
+          <div>
+            <div class="wm">PermaPress</div>
+            <p class="credit">Typeset by Imprint 1.0 from the sample above. The words are not sealed; this setting of them isn’t either.</p>
+          </div>
+          <div class="col">
+            <h4>Product</h4>
+            <a href="#">Network</a>
+            <a href="#">Publications</a>
+            <a href="#">Posts</a>
+            <a href="#">Identities</a>
+          </div>
+          <div class="col">
+            <h4>Company</h4>
+            <a href="#">About</a>
+            <a href="#">Pricing</a>
+            <a href="#">Careers</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <p class="caption">No seal. The dateline is the word
+  <em>Sample</em>, not a control. The footer still names the
+  compositor — and must not claim permanence. The published
+  sentence stays on live pages only.</p>
+
+  <p class="sub">HTML</p>
+  <p class="sec-lede">The <code>html</code> we would store. After
+  sanitize and the ingest strip. Geist Mono, paper, wrap, no
+  syntax colour. Pretty-print is refused: it would show bytes we
+  do not write. A fact above the source says the compositor owns
+  the head, so a missing <code>h1</code> is not a failed extract.</p>
+
+  <p class="demo-lbl">html view — the stored fragment</p>
+  <div class="demo">
+    <div class="pp">
+      <p class="src-note">This is the html field. Title, dek, and feature are stored separately.</p>
+      <pre class="src">&lt;p&gt;The piles were driven in 1912, when the harbour still belonged to the railway and the town treated the walkway as a fact of weather. On Tuesday the council posted a notice that it would close.&lt;/p&gt;
+
+&lt;p&gt;Nobody had asked who owned the timber. The notice did not say. It named a contractor and a date and left the rest to the people who walk there before the shops open.&lt;/p&gt;</pre>
+    </div>
+  </div>
+  <p class="caption">This is what “raw HTML” means here: the field,
+  not View Source on the publisher and not the typeset page
+  serialised back to markup.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>The control on the map</h2></div>
+
+  <p class="sec-lede"><b>Preview page</b> stays the opener. Quiet
+  pill, sibling of the mapper, before Connect. Enabled when
+  <code>html</code> is mapped — extract <em>or</em>
+  <code>content:encoded</code> <em>or</em> any other source. That
+  is the change 0113’s enablement got wrong. A full-text feed is
+  the common case and currently has no pill.</p>
+
+  <p class="law">Preview page is offered when <code>html</code> is
+  mapped. It is not a resolve-only control, and it is not a step
+  on the way to Connect.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">control</span><span class="c2">object</span><span class="c3">stays?</span></div>
+    <div class="tr"><span class="c1">Preview JSON</span><span class="c2">coerced bag</span>
+      <span class="c3"><span class="keep">Keep.</span> FieldMapper
+      toolbar. The machine’s output.</span></div>
+    <div class="tr"><span class="c1">Preview page</span><span class="c2">Page + HTML guest</span>
+      <span class="c3"><span class="keep">Keep the name.</span>
+      Opens the guest at Page. HTML lives inside.</span></div>
+    <div class="tr"><span class="c1">Preview file</span><span class="c2">image / audio / video</span>
+      <span class="c3"><span class="keep">Keep the disclosure.</span>
+      A file is not a document. 16px media radius, native
+      controls, observed facts only (0113 §4).</span></div>
+    <div class="tr"><span class="c1">View source</span><span class="c2">third toolbar button</span>
+      <span class="c3"><span class="cut">Do not add.</span> Three
+      preview verbs on the map is a toolbox. HTML is a view of
+      the same sample.</span></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px">If <code>html</code>
+  and a file are both mapped, Preview page is enough — the
+  compositor draws the feature. Preview file remains for a
+  file-only pair. Do not open the guest on Load sample. That
+  would be the “looks good?” step principle 50 refused.</p>
+
+  <p class="demo-lbl">on the map — the pill, then Connect</p>
+  <div class="demo" style="padding:22px 24px">
+    <div class="pp">
+      <div class="sec-lab"><h3>Map</h3><i></i></div>
+      <p class="fact" style="margin:0 0 14px">Click a source, then a property. Publication is the one above.</p>
+      <div style="border:1px solid var(--rule);border-radius:8px;padding:16px 18px;background:var(--wash);color:var(--ink-3);font-size:12.5px;">
+        FieldMapper · Preview JSON stays on the toolbar
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
+        <button type="button" class="act" id="open-from-map">Preview page</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px">
+        <button type="button" class="btn">Connect</button>
+        <button type="button" class="act">Pause pipeline</button>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Connect remains the one <code>--press</code>.
+  Preview page is quiet. The disclosure under the mapper goes
+  away for pages. Files still disclose in place.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>Images, and the publisher URL</h2></div>
+
+  <p class="sec-lede">A sample has not been through a run. Inline
+  <code>&lt;img&gt;</code> and the feature may still point at the
+  publisher. After Connect, the pipeline stores those files with
+  the record. Showing origin URLs without saying so lets an author
+  believe a permanent page may depend on someone else’s CDN
+  (principle 25).</p>
+
+  <p class="law">If any image in the sample still points at the
+  publisher, the tool bar states that fact. Once. Not a warning.</p>
+
+  <p class="sec-lede">The sample URL stays in the bar, as a link.
+  Opening it is an action the product can perform. It is their
+  page, not ours — which is why it is a citation and not the
+  preview. Extracting / Fetching remain the loading facts, same
+  verbs as Bring-in. Failure is a sentence in the guest, ink-3,
+  no yellow.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>What this is not</h2></div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">nearby idea</span><span class="c2">from</span><span class="c3">why it loses</span></div>
+    <div class="tr"><span class="c1">preview mode on a live page</span><span class="c2">21 · 0073</span>
+      <span class="c3">Those pages are already public. A mapped
+      sample is not. The guest does not license a Preview toggle
+      on identity or publication manage.</span></div>
+    <div class="tr"><span class="c1">looks good? before Connect</span><span class="c2">50</span>
+      <span class="c3">Import still opens the editor. The pipeline
+      still Connects from the map. Preview is asked for, never
+      required.</span></div>
+    <div class="tr"><span class="c1">the post editor Preview</span><span class="c2">legacy SPA</span>
+      <span class="c3">A read-only route inside app chrome.
+      0097 already stopped offering it on the editor.
+      Do not revive it here.</span></div>
+    <div class="tr"><span class="c1">an editor study</span><span class="c2">0089 · 54</span>
+      <span class="c3">The guest does not edit the fragment.
+      Cleanup stays on the one-shot import path.</span></div>
+    <div class="tr"><span class="c1">device frames</span><span class="c2">study 10 minis</span>
+      <span class="c3">A scaled page is a lie about measure.
+      The guest is the viewport, at the type size the host uses.</span></div>
+    <div class="tr"><span class="c1">iframe of the live URL</span><span class="c2">0113</span>
+      <span class="c3"><span class="keep">Still refused.</span>
+      That is their site. The pair is extract or a mapped field.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">10</span><h2>The guest, together</h2></div>
+
+  <p class="sec-lede">One drawing. Open it. Switch views. This is
+  the shipping target. The map stays underneath; Close gives it
+  back.</p>
+
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+    <button type="button" class="act" id="open-page">Open Page view</button>
+    <button type="button" class="act" id="open-html">Open HTML view</button>
+  </div>
+  <p class="caption" style="margin-top:0">The overlay is the
+  product, not a sketch of it. Escape closes. The study page
+  underneath is the map you return to.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">11</span><h2>What this deletes</h2></div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">in the app today</span><span class="c2">from</span><span class="c3">what happens to it</span></div>
+    <div class="tr"><span class="c1">paper disclosure for pages</span><span class="c2">0113 §4</span>
+      <span class="c3"><span class="cut">Deleted for html.</span>
+      The guest replaces it. File disclosure stays.</span></div>
+    <div class="tr"><span class="c1">Preview page only if resolve</span><span class="c2">resolvePreviewKind</span>
+      <span class="c3">Offered whenever <code>html</code> is
+      mapped. Resolve is one way to fill that field.</span></div>
+    <div class="tr"><span class="c1">prose class on the extract</span><span class="c2">FeedsPage</span>
+      <span class="c3"><span class="cut">Deleted.</span> Page
+      uses the reader. HTML uses mono source.</span></div>
+    <div class="tr"><span class="c1">no modal</span><span class="c2">0113 §4</span>
+      <span class="c3">Stands for confirm dialogs. The guest is
+      not a modal. No scrim, no 28rem card.</span></div>
+    <div class="tr"><span class="c1">iframe of the live URL</span><span class="c2">0113</span>
+      <span class="c3"><span class="keep">Still refused.</span></span></div>
+    <div class="tr"><span class="c1">Preview JSON</span><span class="c2">FieldMapper</span>
+      <span class="c3"><span class="keep">Stays.</span> Different
+      object.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">12</span><h2>Laws</h2></div>
+
+  <p class="law">The sample is a specimen of the map, not a sealed
+  record. Show the bytes we would store, and the page we would
+  typeset. Do not invent a third setting of them.</p>
+  <p class="law">Page and HTML are two named views of the same
+  sample. They are not tabs on one picture.</p>
+  <p class="law">The preview is a full-viewport guest. Chrome is
+  the frame. The page is the picture.</p>
+  <p class="law">A sample may not wear the seal, say Published, or
+  open a record panel.</p>
+  <p class="law">Preview page is offered when <code>html</code> is
+  mapped. It is not a resolve-only control, and it is not a step
+  on the way to Connect.</p>
+  <p class="law">If any image in the sample still points at the
+  publisher, the tool bar states that fact.</p>
+
+  <div class="tbl" style="margin-top:34px">
+    <div class="tr h"><span class="c1">also</span><span class="c2">from</span><span class="c3">applied here</span></div>
+    <div class="tr"><span class="c1">blue is the seal</span><span class="c2">08 · 0100</span>
+      <span class="c3">No seal on the byline. Focus in the guest
+      is ink. Page / HTML are ink, never <code>--press</code>.</span></div>
+    <div class="tr"><span class="c1">the record is not the page</span><span class="c2">22 · 0046</span>
+      <span class="c3">Two views. The footer on the sample names
+      the compositor and does not claim permanence.</span></div>
+    <div class="tr"><span class="c1">compositor owns the head</span><span class="c2">01 · 0093</span>
+      <span class="c3">Page composes title / dek / feature from
+      the bag. HTML is the fragment after the strip. The fact
+      on HTML says so.</span></div>
+    <div class="tr"><span class="c1">chrome is the frame</span><span class="c2">05 · 0088</span>
+      <span class="c3">Tool bar may exist. It may not tint the
+      article. The reading surface stays paper.</span></div>
+    <div class="tr"><span class="c1">one --press fill</span><span class="c2">12 · 0092</span>
+      <span class="c3">Connect. Preview page is quiet. Active
+      view is ink.</span></div>
+    <div class="tr"><span class="c1">never offer what you cannot do</span><span class="c2">15</span>
+      <span class="c3">No invented slug. No record panel. No
+      Preview page until <code>html</code> is mapped.</span></div>
+    <div class="tr"><span class="c1">undo beats confirm</span><span class="c2">20</span>
+      <span class="c3">The guest is not a dialog. Close gives
+      the map back. Connect is still the commit.</span></div>
+    <div class="tr"><span class="c1">no looks-good step</span><span class="c2">50</span>
+      <span class="c3">Do not open on Load sample. Do not block
+      Connect.</span></div>
+    <div class="tr"><span class="c1">the preview is that result</span><span class="c2">59 · 0113</span>
+      <span class="c3">Still the extract or the mapped field,
+      from the sample. The surface grew. The live URL is still
+      not the preview.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">13</span><h2>Open items</h2></div>
+
+  <p class="sec-lede"><b>A host preview URL is not this study.</b>
+  If the reader package and <code>apps/site</code> ever typeset
+  differently, that is a package bug first. A signed preview
+  route on the host can be argued later for pixel-audit and for
+  sharing a specimen. It is not required to ship the guest.</p>
+
+  <p class="sec-lede"><b>Feed dates in the byline.</b> 0108 lets a
+  sealed post show <code>datePublished</code>. A sample could say
+  <em>In the feed 12 Mar 2026</em> when that field is mapped and
+  parseable. This study leaves the dateline as
+  <em>Sample · {reading time}</em> so Published cannot leak. A
+  later record may add the feed date as a third fact, never as
+  Published.</p>
+
+  <p class="sec-lede"><b>Authors on a sample.</b> The map can carry
+  an authors value that is not an attested identity. Show the
+  name if we have one. Do not draw a circle we invented, and do
+  not draw the seal. Empty authors: omit the name row, keep
+  Sample · reading time.</p>
+
+  <p class="sec-lede" style="margin-bottom:0"><b>Desktop is the same
+  guest.</b> Electron already mounts the SPA. Do not open a system
+  browser for the specimen. If we later want the host URL, that
+  path has to work offline or it is not a Path B feature.</p>
+</section>
+
+</div>
+
+<div class="guest pp" id="guest" role="dialog" aria-modal="true" aria-labelledby="guest-fact">
+  <div class="gbar">
+    <p class="fact" id="guest-fact" style="margin:0">From the sample item
+      <a href="https://saltline.press/harbour-that-moved" target="_blank" rel="noreferrer">saltline.press/harbour-that-moved</a>
+      · not sealed · images still point at the publisher</p>
+    <div class="views">
+      <button type="button" class="act on" id="view-page">Page</button>
+      <button type="button" class="act" id="view-html">HTML</button>
+      <button type="button" class="act" id="close-guest">Close</button>
+    </div>
+  </div>
+  <div class="gscroll" id="guest-page">
+    <div class="mast">
+      <span class="mast-pub">
+        <span class="mast-mk" style="background:var(--pub-1)">S</span>
+        The Salt Line
+      </span>
+      <span class="mast-right">Open PermaPress</span>
+    </div>
+    <article class="doc">
+      <h2 class="title">The harbour that moved</h2>
+      <p class="deck">The walkway closed on a Tuesday. Nobody could say who owned the timber.</p>
+      <div class="byline">
+        <span class="av">M</span>
+        <div class="by-t">
+          <div class="by-names">Mara Ellison</div>
+          <div class="by-meta">Sample · 8 min</div>
+        </div>
+      </div>
+      <figure class="lede"><div class="im" role="img" aria-label=""></div></figure>
+      <div class="body">
+        <p>The piles were driven in 1912, when the harbour still belonged to the railway and the town treated the walkway as a fact of weather. On Tuesday the council posted a notice that it would close.</p>
+        <p>Nobody had asked who owned the timber. The notice did not say. It named a contractor and a date and left the rest to the people who walk there before the shops open.</p>
+        <p>A harbour that moves is usually a metaphor. This one had a survey. The piles had been walking south, an inch a season, for long enough that the benches no longer faced the water they were built to watch.</p>
+      </div>
+    </article>
+    <footer class="hfoot">
+      <div class="hfoot-in">
+        <div>
+          <div class="wm">PermaPress</div>
+          <p class="credit">Typeset by Imprint 1.0 from the sample above. The words are not sealed; this setting of them isn’t either.</p>
+        </div>
+        <div class="col">
+          <h4>Product</h4>
+          <span style="display:block;font-size:13.5px;color:var(--ink-2);margin:0 0 10px">Network</span>
+          <span style="display:block;font-size:13.5px;color:var(--ink-2);margin:0 0 10px">Publications</span>
+          <span style="display:block;font-size:13.5px;color:var(--ink-2);margin:0 0 10px">Posts</span>
+          <span style="display:block;font-size:13.5px;color:var(--ink-2)">Identities</span>
+        </div>
+        <div class="col">
+          <h4>Company</h4>
+          <span style="display:block;font-size:13.5px;color:var(--ink-2);margin:0 0 10px">About</span>
+          <span style="display:block;font-size:13.5px;color:var(--ink-2);margin:0 0 10px">Pricing</span>
+          <span style="display:block;font-size:13.5px;color:var(--ink-2)">Careers</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+  <div class="gscroll" id="guest-html" hidden>
+    <p class="src-note">This is the html field. Title, dek, and feature are stored separately.</p>
+    <pre class="src">&lt;p&gt;The piles were driven in 1912, when the harbour still belonged to the railway and the town treated the walkway as a fact of weather. On Tuesday the council posted a notice that it would close.&lt;/p&gt;
+
+&lt;p&gt;Nobody had asked who owned the timber. The notice did not say. It named a contractor and a date and left the rest to the people who walk there before the shops open.&lt;/p&gt;
+
+&lt;p&gt;A harbour that moves is usually a metaphor. This one had a survey. The piles had been walking south, an inch a season, for long enough that the benches no longer faced the water they were built to watch.&lt;/p&gt;</pre>
+  </div>
+</div>
+
+<script>
+(function () {
+  var guest = document.getElementById('guest');
+  var pageView = document.getElementById('guest-page');
+  var htmlView = document.getElementById('guest-html');
+  var btnPage = document.getElementById('view-page');
+  var btnHtml = document.getElementById('view-html');
+
+  function show(which) {
+    var isPage = which === 'page';
+    pageView.hidden = !isPage;
+    htmlView.hidden = isPage;
+    btnPage.classList.toggle('on', isPage);
+    btnHtml.classList.toggle('on', !isPage);
+    if (isPage) pageView.scrollTop = 0;
+    else htmlView.scrollTop = 0;
+  }
+
+  function openGuest(which) {
+    guest.classList.add('open');
+    document.body.classList.add('guest-on');
+    show(which);
+    btnPage.focus();
+  }
+
+  function closeGuest() {
+    guest.classList.remove('open');
+    document.body.classList.remove('guest-on');
+  }
+
+  document.getElementById('open-page').addEventListener('click', function () { openGuest('page'); });
+  document.getElementById('open-html').addEventListener('click', function () { openGuest('html'); });
+  document.getElementById('open-from-map').addEventListener('click', function () { openGuest('page'); });
+  btnPage.addEventListener('click', function () { show('page'); });
+  btnHtml.addEventListener('click', function () { show('html'); });
+  document.getElementById('close-guest').addEventListener('click', closeGuest);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && guest.classList.contains('open')) closeGuest();
+  });
+})();
+</script>
+</body>
+</html>

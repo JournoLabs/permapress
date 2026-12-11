@@ -1,0 +1,41 @@
+---
+interface Props {
+  current: 'posts' | 'publications' | 'identities'
+}
+
+const { current } = Astro.props
+
+const items = [
+  { id: 'posts' as const, label: 'Posts', href: '/posts' },
+  { id: 'publications' as const, label: 'Publications', href: '/publications' },
+  { id: 'identities' as const, label: 'Identities', href: '/identities' },
+]
+---
+
+<nav class="mb-6 text-[13.5px]" aria-label="Directories">
+  <ul class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    {
+      items.map((item, i) => (
+        <>
+          {i > 0 ? (
+            <li aria-hidden="true" class="text-ink-3">
+              ·
+            </li>
+          ) : null}
+          <li>
+            {item.id === current ? (
+              <span class="font-semibold text-ink" aria-current="page">{item.label}</span>
+            ) : (
+              <a
+                href={item.href}
+                class="font-semibold text-ink-2 no-underline hover:text-ink hover:underline"
+              >
+                {item.label}
+              </a>
+            )}
+          </li>
+        </>
+      ))
+    }
+  </ul>
+</nav>

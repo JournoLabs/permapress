@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --seal-soft:#E9F1FD; --press:#C026D3;
+  --pub-1:#0D7E57; --pub-3:#5A45D6; --pub-4:#A8620E; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono',var(--mono);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,select,input{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:64ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 30px;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:64ch;line-height:1.55;}
+.law{border-left:3px solid var(--ink);padding:6px 0 6px 20px;margin:0 0 28px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:58ch;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+
+.tbl{border:1px solid var(--rule);font-size:13px;}
+.tr{display:grid;grid-template-columns:1.4fr 1fr .9fr 1fr 1.4fr;gap:14px;padding:11px 18px;border-bottom:1px solid var(--rule);align-items:baseline;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;}
+.tr span:first-child{font-weight:600;}
+.tr .c3{color:var(--ink-3);font-size:12.5px;}
+.tr.new{background:var(--wash);}
+.laws{counter-reset:law;list-style:none;padding:0;margin:0;max-width:72ch;}
+.laws li{counter-increment:law;display:grid;grid-template-columns:2.2rem 1fr;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px;color:var(--ink-2);}
+.laws li::before{content:"M" counter(law);font-family:var(--mono);font-size:12px;color:var(--ink-3);padding-top:2px;}
+.laws b{color:var(--ink);}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--rule);}
+.two > div{padding:18px 22px;border-right:1px solid var(--rule);}
+.two > div:last-child{border-right:none;}
+.two h4{margin:0 0 8px;font-size:12.5px;font-weight:700;}
+.two p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.55;}
+
+/* ---- tuner ---- */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 16px;border:1px solid var(--rule);border-bottom:none;background:var(--wash);font-size:12.5px;color:var(--ink-2);}
+.bar .lab{font-weight:600;color:var(--ink-3);margin-right:4px;}
+.seg{display:inline-flex;border:1px solid var(--field);border-radius:9999px;overflow:hidden;background:var(--paper);vertical-align:middle;}
+.seg button{border:none;background:none;padding:3px 10px;font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.seg button.on{background:var(--ink);color:var(--paper);}
+.run{display:inline-flex;align-items:center;padding:6px 16px;border-radius:9999px;border:none;background:var(--ink);color:var(--paper);font-size:13px;font-weight:700;}
+.run:disabled{opacity:.4;cursor:default;}
+.bar label{display:inline-flex;align-items:center;gap:6px;}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);}
+.lane{border-right:1px solid var(--rule);display:flex;flex-direction:column;min-width:0;}
+.lane:last-child{border-right:none;}
+.lane-h{display:flex;align-items:baseline;gap:8px;padding:12px 14px 0;}
+.lane-h b{font-family:var(--mono);font-size:12px;}
+.lane-h .tot{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.ctl{padding:8px 14px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--rule);}
+.ctl select{grid-column:2 / 4;font-size:12px;padding:3px 4px;border:1px solid var(--field);background:var(--paper);border-radius:4px;min-width:0;}
+.ctl input[type=range]{width:100%;accent-color:var(--ink);}
+.ctl .v{font-family:var(--mono);font-size:11px;color:var(--ink);min-width:3.6em;text-align:right;}
+.curve{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--rule);}
+.curve svg{flex:0 0 auto;}
+.curve .ctxt{font-size:11.5px;color:var(--ink-3);line-height:1.45;}
+.stage{padding:0 14px;min-height:340px;}
+.stage .lst{border-top:1px solid var(--rule);margin-top:14px;}
+.css{margin:0;padding:10px 14px;border-top:1px solid var(--rule);background:var(--wash);font-family:var(--mono);font-size:10.5px;line-height:1.6;color:var(--ink-2);white-space:pre-wrap;}
+
+.mrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule);}
+.mrow .mk{width:28px;height:28px;border-radius:10px;flex:0 0 auto;}
+.mrow .bd{flex:1;min-width:0;}
+.mrow .t{font-size:12.5px;font-weight:700;letter-spacing:-0.01em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mrow .m{font-size:11px;color:var(--ink-3);}
+.mrow .tg{font-size:10px;font-weight:600;padding:2px 7px;border-radius:9999px;background:var(--seal-soft);}
+
+/* Make room, then fade. Values come from each lane's custom properties. */
+.slot{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--open-ms) var(--open-ease);}
+.slot.open{grid-template-rows:1fr;}
+.slot > .clip{min-height:0;overflow:hidden;}
+.slot .mrow{opacity:0;transition:opacity var(--fade-ms) var(--fade-ease);}
+.slot.in .mrow{opacity:1;}
+/* Leaving, reversed: fade, then close. */
+.going .mrow{opacity:0;transition:opacity var(--fade-ms) var(--exit-fade-ease);}
+.going{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--open-ms) var(--exit-ease);}
+.going.shut{grid-template-rows:0fr;}
+.going > .clip{min-height:0;overflow:hidden;}
+.reduced .slot,.reduced .slot .mrow,.reduced .going,.reduced .going .mrow{transition:none !important;}
+
+.leave{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);}
+.leave > div{padding:14px 18px;border-right:1px solid var(--rule);}
+.leave > div:last-child{border-right:none;}
+.leave h4{margin:0 0 4px;font-size:12.5px;font-weight:700;}
+.leave .tiny{font-size:11.5px;color:var(--ink-3);margin:0 0 8px;}
+.mini-act{border:1px solid var(--line);background:var(--paper);border-radius:9999px;padding:2px 10px;font-size:11.5px;font-weight:700;}
+
+@media (max-width:900px){
+  .lanes{grid-template-columns:1fr;}
+  .lane{border-right:none;border-bottom:1px solid var(--rule);}
+  .tr{grid-template-columns:1fr 1fr;}
+  .two,.leave{grid-template-columns:1fr;}
+  .two > div,.leave > div{border-right:none;border-bottom:1px solid var(--rule);}
+}
+@media (max-width:600px){ .wrap{padding:0 16px 120px;} .doc-head{padding-top:48px;} .doc-head h1{font-size:34px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i> Imprint · study 23 · harvested · 0165–0167</div>
+  <h1>Motion</h1>
+  <p>When something changes while the author is looking, motion can show where it came from. That
+  is the only job it has. This study takes stock of what moves today, tunes the first case that
+  needs a rule (rows arriving in a list), and proposes the values and laws to harvest.</p>
+</header>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>What moves today</h2></div>
+  <p class="sec-lede">Nobody decided these. They are library defaults and one-off choices, so there are five durations, four curves, no names for any of them, and reduced motion is handled one component at a time.</p>
+  <div class="tbl">
+    <div class="tr h"><span>What</span><span>Motion</span><span>Duration</span><span>Curve</span><span>Where</span></div>
+    <div class="tr"><span>Sheets (post details, Runs, record panel)</span><span>Slide in from the right</span><span>500 ms · 700 ms ≥ sm</span><span>ease-in-out</span><span class="c3"><code>ui/sheet.tsx</code>; 0096, 0098</span></div>
+    <div class="tr"><span>Sheet overlay</span><span>Fade</span><span>500 ms</span><span>ease-in-out</span><span class="c3"><code>ui/sheet.tsx</code></span></div>
+    <div class="tr"><span>Edit and publish panels</span><span>Slide</span><span>500 ms</span><span>ease-in-out</span><span class="c3"><code>PostEditForm</code>, <code>PublishActivity</code></span></div>
+    <div class="tr"><span>Dialogs, popovers</span><span>Fade + zoom from 95%</span><span>150 ms (library default)</span><span>ease</span><span class="c3"><code>DeployModal</code>, <code>ui/popover.tsx</code></span></div>
+    <div class="tr"><span>Hover colours</span><span>Colour</span><span>200 / 300 ms</span><span>ease, ease-in</span><span class="c3"><code>InputFileSelect</code> and others</span></div>
+    <div class="tr"><span>Publish cost fact</span><span>Fade</span><span>300 ms</span><span>ease</span><span class="c3"><code>PublishCostFact</code> (guarded)</span></div>
+    <div class="tr"><span>Spinners</span><span>Rotate</span><span>~1 s loop</span><span>linear</span><span class="c3">12 × <code>animate-spin</code>; static under reduced motion per 0153, not everywhere</span></div>
+    <div class="tr"><span>Pulses (run chip, step dot, Arweave)</span><span>Opacity pulse</span><span>2 s loop</span><span>—</span><span class="c3">6 × <code>animate-pulse</code>; Arweave’s has no guard</span></div>
+    <div class="tr"><span>Toast Undo rule</span><span>Drains</span><span>4 s</span><span>linear</span><span class="c3">0159</span></div>
+    <div class="tr new"><span>Rows arriving in a list</span><span>Nothing: they pop in</span><span>—</span><span>—</span><span class="c3">0164; tuned in §03</span></div>
+  </div>
+  <p class="caption">Two things stand out. Entrances sometimes use <code>ease-in</code>, which starts slowly just as the eye arrives. And the sheet’s 700 ms is the slowest thing in the product by far; it is in §07.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>The job</h2></div>
+  <p class="law">Motion shows where a change came from, at the moment it happens, and then gets out of the way. It never decorates, and it never asks for attention.</p>
+  <div class="two">
+    <div><h4>It explains</h4><p>A row arriving makes room before it appears, so the rows below are seen to move rather than jump. A sheet comes from the side it belongs to. A row leaving fades, then closes the gap it left.</p></div>
+    <div><h4>It does not</h4><p>Bounce, overshoot, shimmer, flash a colour, or cascade a page into view on first load. Nothing animates that the author didn’t just see change. A list that is simply loading is static (0164).</p></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>Tune: rows arriving</h2></div>
+  <p class="sec-lede">The rule from the click-through: <b>make room, then fade</b>. Every slot opens at once, so the list moves once, then the new rows fade in from top to bottom. Rows land where their date puts them (here, interleaved), so the list never inserts at the top and re-sorts later. Three lanes run the same arrival side by side; change any of them and press <b>Run</b>. Slow motion makes the curves visible.</p>
+  <div class="bar" id="bar"></div>
+  <div class="lanes" id="lanes"></div>
+  <p class="caption"><b>Open</b> is the slot growing to the row’s height. <b>Fade</b> is the content appearing. <b>Stagger</b> is the gap between one row’s fade and the next. <b>Overlap</b> moves the first fade earlier (negative) or later (positive) than the moment the slot finishes opening. <b>Budget</b> caps the sum of the gaps: two or three rows keep the full stagger, a dozen tighten so the arrival still ends on time. With the budget off, only six rows get their own step and the rest share the sixth. Lane A is the review’s pick; lane B is the same with the budget off.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>Leaving is the same thing reversed</h2></div>
+  <p class="sec-lede">A row that leaves while you are looking (Move to trash, Unpublish elsewhere, a revoked seed on the next pull) fades first, then closes its gap. Exits accelerate and are shorter, about 70% of the entrance: the author caused it and is already looking at what comes next. This uses lane A’s values at 70%; with lane A as the review picked it, about 180 ms then 220 ms, as built in 0168. The two columns differ only in the fade curve.</p>
+  <div class="leave" id="leave"></div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>Values to harvest</h2></div>
+  <p class="sec-lede">Proposed tokens. The row-arrival numbers follow lane A and will be whatever §03 settles on. Each token has one job; anything that doesn’t fit one of them should ask whether it needs to move at all.</p>
+  <div class="tbl" id="tokens"></div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>Laws, proposed</h2></div>
+  <ol class="laws">
+    <li><span><b>Motion shows where a change came from, while the author is looking.</b> First load, route changes and background refreshes the author didn’t watch are static.</span></li>
+    <li><span><b>Layout first, content second.</b> Arriving: make room, then fade in. Leaving: fade out, then close. Content never slides over other content in a list.</span></li>
+    <li><span><b>Movement decelerates on the way in, accelerates on the way out, and eases in and out on a journey. Opacity eases in.</b> On paper, a row at 30% already reads as there, so an ease-out fade arrives early and then crawls, which looks like a pop. Ease-in spends its time where the eye can see it. Exits are about 70% of the entrance’s duration.</span></li>
+    <li><span><b>Several things arriving move once, then appear in reading order.</b> The gaps between them share a fixed budget, so a dozen rows settle about as fast as three.</span></li>
+    <li><span><b>No overshoot, bounce, scale or colour flash.</b> Imprint is a record. Nothing in it is springy.</span></li>
+    <li><span><b>Reduced motion means nothing moves.</b> Layout changes are instant; spinners, pulses and the Undo rule are static. Fades of 150 ms or less may stay, because they move nothing.</span></li>
+    <li><span><b>Rows that arrive above the viewport neither animate nor move it.</b> The browser’s scroll anchoring keeps the author’s place; we don’t fight it.</span></li>
+    <li><span><b>Durations and curves come from the tokens.</b> A raw <code>duration-300</code> or <code>ease-in</code> in a component is drift.</span></li>
+  </ol>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>Open, and refused on the way past</h2></div>
+  <div class="tbl" style="font-size:13px">
+    <div class="tr h" style="grid-template-columns:1fr 2fr"><span>Item</span><span>Where it stands</span></div>
+    <div class="tr" style="grid-template-columns:1fr 2fr"><span>Sheet at 500 / 700 ms</span><span class="c3">Open. It is accepted (0096), but 700 ms is three times the next slowest thing. Try 320 ms with the journey curve before changing the record.</span></div>
+    <div class="tr" style="grid-template-columns:1fr 2fr"><span>Dialogs zooming from 95%</span><span class="c3">Open. Scale is excluded by M5; a plain 150 ms fade would follow the law. Only the dialog for what can’t be walked back (0035) is affected.</span></div>
+    <div class="tr" style="grid-template-columns:1fr 2fr"><span>Toast entrance</span><span class="c3">Open. 0159 specified the toast’s anatomy, not how it arrives. Proposed: fade in, 200 ms decelerate, no slide.</span></div>
+    <div class="tr" style="grid-template-columns:1fr 2fr"><span>Overshoot / spring</span><span class="c3">Refused (M5). Kept as a curve option in §03 so the refusal can be seen.</span></div>
+    <div class="tr" style="grid-template-columns:1fr 2fr"><span>Skeleton shimmer</span><span class="c3">Refused (0164): it pictures content that doesn’t exist yet and moves for no reason.</span></div>
+    <div class="tr" style="grid-template-columns:1fr 2fr"><span>Highlighting a new row with a wash</span><span class="c3">Refused. The fade already says <i>new</i>; a wash says <i>look here</i>, and fades out as a second animation.</span></div>
+    <div class="tr" style="grid-template-columns:1fr 2fr"><span>A motion library</span><span class="c3">Not needed. Grid rows 0fr → 1fr animate to the real height without measuring, and the rest is opacity.</span></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>What to record once this settles</h2></div>
+  <ul style="max-width:66ch;color:var(--ink-2);font-size:14px;line-height:1.7;padding-left:18px">
+    <li><b>Motion tokens and curves</b>: the §05 table, plus M3 and M8.</li>
+    <li><b>Rows make room, then fade in, and leave in reverse</b>: M2, M4, M7, with the numbers §03 picks.</li>
+    <li><b>Reduced motion means nothing moves</b>: M6. It replaces the per-component guards that 0153 and 0159 each spelled out.</li>
+    <li><b>0164</b> is still Proposed. It gains a line pointing at the row record, rather than holding motion values itself.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+const CURVES = {
+  decel:     { label:'Decelerate (the click-through’s)', css:'cubic-bezier(.2,0,0,1)', p:[.2,0,0,1], note:'Fast start, long settle. Standard for things entering.' },
+  quart:     { label:'Ease-out quart', css:'cubic-bezier(.25,1,.5,1)', p:[.25,1,.5,1], note:'Even sharper start; most of the travel is over in the first third.' },
+  cssEase:   { label:'CSS ease', css:'ease', p:[.25,.1,.25,1], note:'The browser default. Slight hesitation at the start.' },
+  inout:     { label:'Ease-in-out (the sheet’s)', css:'cubic-bezier(.65,0,.35,1)', p:[.65,0,.35,1], note:'Slow, fast, slow. Right for journeys, heavy for arrivals.' },
+  linear:    { label:'Linear', css:'linear', p:[0,0,1,1], note:'Mechanical. Fine for the Undo rule, wrong for layout.' },
+  overshoot: { label:'Overshoot (refused, M5)', css:'cubic-bezier(.34,1.56,.64,1)', p:[.34,1.56,.64,1], note:'Rows stretch past their height and settle back. Springy.' },
+}
+const FADE_CURVES = {
+  easeOut:{label:'ease-out',css:'ease-out'},
+  linear:{label:'linear',css:'linear'},
+  decel:{label:'decelerate',css:'cubic-bezier(.2,0,0,1)'},
+  easeInOut:{label:'ease-in-out',css:'ease-in-out'},
+  easeIn:{label:'ease-in',css:'ease-in'},
+}
+const PRESETS = {
+  brisk:   { label:'Brisk',   open:180, fade:160, stagger:50, overlap:-40, budget:0 },
+  default: { label:'Default', open:240, fade:200, stagger:70, overlap:0, budget:0 },
+  calm:    { label:'Calm',    open:320, fade:260, stagger:90, overlap:0, budget:0 },
+  yours:   { label:'Your custom', open:320, fade:260, stagger:160, overlap:-100, budget:480 },
+}
+const MAX_STEPS = 6
+const LANES = [
+  { id:'A', curve:'inout', fadeCurve:'easeIn',  preset:'yours',   ...PRESETS.yours },
+  { id:'B', curve:'inout', fadeCurve:'easeIn',  preset:'custom',  ...PRESETS.yours, budget:0 },
+  { id:'C', curve:'inout', fadeCurve:'linear',  preset:'calm',    ...PRESETS.calm },
+]
+const G = { count:3, slow:1, reduced:false, loop:false, running:false }
+
+const OLD = [
+  ['The county’s quiet surplus','Oct 2','var(--pub-3)'],
+  ['What the tide left','Sep 28','var(--pub-4)'],
+  ['Low water, high ground','Sep 21','var(--pub-6)'],
+]
+const POOL = [
+  ['Budget week, annotated','Oct 6'],['Notes from the zoning board','Oct 1'],['A map of empty storefronts','Sep 30'],
+  ['What the auditor found','Sep 25'],['Who owns the old mill','Sep 23'],['The bridge vote, explained','Sep 20'],
+  ['Rainfall, then the bills','Sep 19'],['Night shift at the clinic','Sep 18'],
+  ['The ferry that never ran','Sep 17'],['School lunch, priced out','Sep 16'],
+  ['The harbour dredge, again','Sep 15'],['Letters to the editor, sorted','Sep 14'],
+]
+const COLORS = ['var(--pub-1)','var(--pub-3)','var(--pub-4)','var(--pub-6)']
+
+function rowHTML(t, d, c){
+  return `<div class="mrow"><span class="mk" style="background:${c}"></span><div class="bd"><div class="t">${t}</div><div class="m">${d}, 2026</div></div><span class="tg">Published</span></div>`
+}
+function slotHTML(t, d, c, cls='slot'){ return `<div class="${cls}"><div class="clip">${rowHTML(t,d,c)}</div></div>` }
+
+/*
+ The gap between fades. With a budget, the gaps never add up to more than the budget: few rows keep
+ the full stagger, many rows tighten. With no budget (0), rows past MAX_STEPS share the last step.
+*/
+function staggerFor(l, n){
+  if (!l.budget || n < 2) return l.stagger
+  return Math.min(l.stagger, l.budget/(n-1))
+}
+function stepOf(l, i){ return l.budget ? i : Math.min(i, MAX_STEPS-1) }
+function totals(l){
+  const k = stepOf(l, G.count-1)
+  const firstFade = Math.max(0, l.open + l.overlap)
+  return Math.round(Math.max(l.open, firstFade + k*staggerFor(l, G.count) + l.fade))
+}
+function curveSVG(key){
+  const W=96,H=56,P=8, [x1,y1,x2,y2] = CURVES[key].p
+  const X=v=>P+v*(W-2*P), Y=v=>H-P-v*(H-2*P)
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <rect x="${P}" y="${P}" width="${W-2*P}" height="${H-2*P}" fill="none" stroke="var(--rule)"/>
+    <path d="M${X(0)},${Y(0)} C${X(x1)},${Y(y1)} ${X(x2)},${Y(y2)} ${X(1)},${Y(1)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+  </svg>`
+}
+function totText(l){
+  if (G.reduced) return 'instant'
+  const st = Math.round(staggerFor(l, G.count))
+  return `${totals(l)} ms${G.count>1 ? ` · ${st}ms apart` : ''}`
+}
+function cssFor(l){
+  return `--motion-enter: ${l.open}ms ${CURVES[l.curve].css};\n--motion-fade: ${l.fade}ms ${FADE_CURVES[l.fadeCurve].css};\n--motion-stagger: ${l.stagger}ms;\n--motion-stagger-budget: ${l.budget ? l.budget+'ms' : 'none'};\n/* first fade ${l.overlap>=0?'+':''}${l.overlap}ms after open ends${l.budget ? '' : `; ${MAX_STEPS} steps max`} */`
+}
+
+function renderBar(){
+  const seg = (k, opts) => `<span class="seg">${opts.map(([v,lab])=>`<button type="button" class="${G[k]===v?'on':''}" data-g="${k}" data-v="${v}">${lab}</button>`).join('')}</span>`
+  document.getElementById('bar').innerHTML = `
+    <button class="run" type="button" data-act="run" ${G.running?'disabled':''}>Run</button>
+    <span><span class="lab">Rows</span>${seg('count',[[1,'1'],[2,'2'],[3,'3'],[5,'5'],[8,'8'],[12,'12']])}</span>
+    <span><span class="lab">Speed</span>${seg('slow',[[1,'1×'],[4,'¼×']])}</span>
+    <label><input type="checkbox" data-g="loop" ${G.loop?'checked':''}> Loop</label>
+    <label><input type="checkbox" data-g="reduced" ${G.reduced?'checked':''}> Reduced motion</label>`
+}
+function fmtV(k, v){ return k==='budget' && !v ? 'off' : v+'ms' }
+function laneCtl(l){
+  const opt = (obj, cur) => Object.entries(obj).map(([k,v])=>`<option value="${k}" ${k===cur?'selected':''}>${v.label}</option>`).join('')
+  const slider = (k, lab, min, max, step) => `<span>${lab}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${l[k]}" data-l="${l.id}" data-k="${k}"><span class="v">${fmtV(k, l[k])}</span>`
+  return `<div class="ctl">
+    <span>Preset</span><select data-l="${l.id}" data-k="preset">${opt(PRESETS,l.preset)}<option value="custom" ${l.preset==='custom'?'selected':''}>Custom</option></select>
+    <span>Open curve</span><select data-l="${l.id}" data-k="curve">${opt(CURVES,l.curve)}</select>
+    <span>Fade curve</span><select data-l="${l.id}" data-k="fadeCurve">${opt(FADE_CURVES,l.fadeCurve)}</select>
+    ${slider('open','Open',100,800,10)}
+    ${slider('fade','Fade',80,1000,10)}
+    ${slider('stagger','Stagger',0,400,10)}
+    ${slider('budget','Budget',0,1200,20)}
+    ${slider('overlap','Overlap',-400,300,10)}
+  </div>`
+}
+function renderLanes(){
+  document.getElementById('lanes').innerHTML = LANES.map(l=>`
+    <div class="lane ${G.reduced?'reduced':''}" id="lane-${l.id}">
+      <div class="lane-h"><b>${l.id}</b><span style="font-size:12.5px;font-weight:600">${PRESETS[l.preset]?.label||'Custom'}</span><span class="tot">${totText(l)}</span></div>
+      ${laneCtl(l)}
+      <div class="curve">${curveSVG(l.curve)}<span class="ctxt">${CURVES[l.curve].note}</span></div>
+      <div class="stage"><div class="lst" id="lst-${l.id}">${OLD.map(([t,d,c])=>rowHTML(t,d,c)).join('')}</div></div>
+      <pre class="css">${cssFor(l)}</pre>
+    </div>`).join('')
+  applyVars()
+}
+function applyVars(){
+  LANES.forEach(l=>{
+    const el = document.getElementById('lane-'+l.id); if (!el) return
+    el.style.setProperty('--open-ms', l.open*G.slow+'ms')
+    el.style.setProperty('--open-ease', CURVES[l.curve].css)
+    el.style.setProperty('--fade-ms', l.fade*G.slow+'ms')
+    el.style.setProperty('--fade-ease', FADE_CURVES[l.fadeCurve].css)
+  })
+}
+
+let timers = []
+function later(fn, ms){ timers.push(setTimeout(fn, ms)) }
+function run(){
+  timers.forEach(clearTimeout); timers = []
+  G.running = true; renderBar()
+  let longest = 0
+  LANES.forEach(l=>{
+    const lst = document.getElementById('lst-'+l.id)
+    // Interleave by date: new rows land between the old ones.
+    const items = OLD.map(([t,d,c])=>({t,d,c,old:true}))
+    POOL.slice(0, G.count).forEach(([t,d],i)=>items.splice(Math.min(i*2, items.length), 0, {t,d,c:COLORS[i%COLORS.length]}))
+    lst.innerHTML = items.map(it=> it.old ? rowHTML(it.t,it.d,it.c) : slotHTML(it.t,it.d,it.c)).join('')
+    const slots = [...lst.querySelectorAll('.slot')]
+    if (G.reduced) { slots.forEach(s=>s.classList.add('open','in')); return }
+    void lst.offsetHeight
+    const s = G.slow
+    slots.forEach((el,i)=>{
+      const k = stepOf(l, i)
+      el.classList.add('open')
+      later(()=>el.classList.add('in'), (Math.max(0, l.open + l.overlap) + k*staggerFor(l, G.count))*s)
+    })
+    longest = Math.max(longest, totals(l)*s)
+  })
+  later(()=>{
+    G.running = false; renderBar()
+    // Loop reset: dip the stages out and back so the reset doesn't read as part of the motion.
+    if (G.loop) later(()=>{
+      document.querySelectorAll('.stage').forEach(st=>{ st.style.transition='opacity 250ms'; st.style.opacity='0' })
+      later(()=>{ resetLists(); document.querySelectorAll('.stage').forEach(st=>st.style.opacity='1'); later(run, 500) }, 260)
+    }, 1100)
+  }, longest + 60)
+}
+function resetLists(){
+  LANES.forEach(l=>{ const lst = document.getElementById('lst-'+l.id); if (lst) lst.innerHTML = OLD.map(([t,d,c])=>rowHTML(t,d,c)).join('') })
+}
+
+/* ---------- §04 leaving ---------- */
+function renderLeave(){
+  const A = LANES[0]
+  const exitOpen = Math.round(A.open*0.7), exitFade = Math.round(A.fade*0.7)
+  const fades = ['ease-out','ease-in']
+  document.getElementById('leave').innerHTML = ['Fade out (ease-out), then close','Fade out (ease-in), then close'].map((name,i)=>`
+    <div class="${G.reduced?'reduced':''}" id="leave-${i}" style="--open-ms:${exitOpen*G.slow}ms;--fade-ms:${exitFade*G.slow}ms;--exit-ease:cubic-bezier(.4,0,1,1);--exit-fade-ease:${fades[i]}">
+      <h4>${name}${i===0?' <span style="font-weight:600;color:var(--ink-3)">· built (0168)</span>':''}</h4>
+      <p class="tiny">${i===0?`fade ${exitFade}ms, lingering on the faint end, then close ${exitOpen}ms, accelerating`:`fade ${exitFade}ms holding near full, then vanishing; close ${exitOpen}ms`}</p>
+      <div class="lst" id="leave-lst-${i}">${OLD.map(([t,d,c],j)=> j===1 ? slotHTML(t,d,c,'going-wait') : rowHTML(t,d,c)).join('')}</div>
+      <p style="margin:10px 0 0"><button class="mini-act" type="button" data-leave="${i}">Move the middle row to trash</button>
+        <button class="mini-act" type="button" data-leave-reset="${i}" style="border-color:var(--rule)">Reset</button></p>
+    </div>`).join('')
+}
+function leave(i){
+  const el = document.querySelector(`#leave-lst-${i} .going-wait`); if (!el) return
+  const A = LANES[0], s = G.slow
+  el.className = 'going'
+  if (G.reduced) { el.remove(); return }
+  void el.offsetHeight
+  setTimeout(()=>el.classList.add('shut'), Math.round(A.fade*0.7)*s)
+  setTimeout(()=>el.remove(), (Math.round(A.fade*0.7)+Math.round(A.open*0.7))*s + 80)
+}
+
+/* ---------- §05 tokens ---------- */
+function renderTokens(){
+  const A = LANES[0]
+  const rows = [
+    ['--motion-quick','120ms','ease-out','Hover and pressed colour. Nothing moves.'],
+    ['--motion-fade',`${A.fade}ms`,FADE_CURVES[A.fadeCurve].css,'Content appearing in place: a row, a toast, a fact.'],
+    ['--motion-enter',`${A.open}ms`,CURVES[A.curve].css,'Layout making room for something arriving.'],
+    ['--motion-exit-fade',`${Math.round(A.fade*0.7)}ms`,'ease-out','Content leaving: the time-reverse of arriving’s ease-in (0168).'],
+    ['--motion-exit',`${Math.round(A.open*0.7)}ms`,'cubic-bezier(.4,0,1,1)','Its slot closing after the fade. About 70% of enter (0168).'],
+    ['--motion-journey','320ms','cubic-bezier(.65,0,.35,1)','Something travelling across the screen: sheets. Proposed down from 500 / 700 (§07).'],
+    ['--motion-stagger',`${A.stagger}ms`,'—','Between items arriving together.'],
+    ['--motion-stagger-budget',A.budget?`${A.budget}ms`:'none','—',A.budget?'The gaps never add up to more than this: many items tighten, a few keep the full stagger.':`No budget: ${MAX_STEPS} steps at most.`],
+    ['Loops','as today','linear','Spinners, pulses and the Undo rule. Static under reduced motion.'],
+  ]
+  document.getElementById('tokens').innerHTML =
+    `<div class="tr h" style="grid-template-columns:1.2fr .7fr 1.3fr 2fr"><span>Token</span><span>Duration</span><span>Curve</span><span>For</span></div>` +
+    rows.map(r=>`<div class="tr" style="grid-template-columns:1.2fr .7fr 1.3fr 2fr"><span><code>${r[0]}</code></span><span class="c3">${r[1]}</span><span class="c3"><code>${r[2]}</code></span><span class="c3">${r[3]}</span></div>`).join('')
+}
+
+function renderAll(){ renderBar(); renderLanes(); renderLeave(); renderTokens() }
+
+document.addEventListener('click', e=>{
+  const g = e.target.closest('[data-g]')
+  if (g && g.tagName==='BUTTON') { G[g.dataset.g] = Number(g.dataset.v); renderBar(); renderLanes(); renderLeave(); return }
+  if (e.target.closest('[data-act="run"]')) { run(); return }
+  const lv = e.target.closest('[data-leave]'); if (lv) { leave(Number(lv.dataset.leave)); return }
+  const lr = e.target.closest('[data-leave-reset]'); if (lr) { renderLeave(); return }
+})
+document.addEventListener('change', e=>{
+  const t = e.target
+  if (t.dataset.g==='loop' || t.dataset.g==='reduced') { G[t.dataset.g] = t.checked; if (t.dataset.g==='loop' && t.checked && !G.running) run(); renderBar(); renderLanes(); renderLeave(); return }
+  if (t.dataset.l && t.tagName==='SELECT') {
+    const l = LANES.find(x=>x.id===t.dataset.l)
+    if (t.dataset.k==='preset' && PRESETS[t.value]) Object.assign(l, PRESETS[t.value], { preset:t.value })
+    else if (t.dataset.k==='preset') l.preset = 'custom'
+    else l[t.dataset.k] = t.value
+    renderLanes(); renderTokens(); renderLeave()
+  }
+})
+document.addEventListener('input', e=>{
+  const t = e.target
+  if (t.dataset.l && t.type==='range') {
+    const l = LANES.find(x=>x.id===t.dataset.l)
+    l[t.dataset.k] = Number(t.value); l.preset = 'custom'
+    t.nextElementSibling.textContent = fmtV(t.dataset.k, Number(t.value))
+    const lane = document.getElementById('lane-'+l.id)
+    lane.querySelector('.tot').textContent = totText(l)
+    lane.querySelector('.lane-h span').textContent = 'Custom'
+    lane.querySelector('.css').textContent = cssFor(l)
+    applyVars(); renderTokens()
+  }
+})
+renderAll()
+</script>
+</body>
+</html>

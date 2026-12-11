@@ -1,0 +1,222 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (e.g., v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  # Same pin as ci.yml.
+  BUN_VERSION: '1.3.14'
+
+jobs:
+  # 0172: desktop releases come only from main, the commit production runs.
+  # No `environment:` on these jobs: it would record desktop builds as `production` deployments,
+  # which promote and the main-push webhook read as "production runs this commit" (0187).
+  on-main:
+    name: On main
+    # Releases come only from the public repository, never from a fork.
+    if: github.repository == 'JournoLabs/permapress'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The commit is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_SHA isn't on main. Release from main: promote first, then node scripts/release.js tag."
+            exit 1
+          fi
+
+  build:
+    needs: on-main
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]  # ubuntu-latest disabled - Linux build broken
+        include:
+          - os: macos-latest
+            platform: mac
+            artifact-name: mac
+          - os: windows-latest
+            platform: win
+            artifact-name: win
+          # - os: ubuntu-latest
+          #   platform: linux
+          #   artifact-name: linux
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: "Reject local seed-sdk link: deps"
+        run: bun run seed-sdk:check
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build application
+        run: bun run build
+        env:
+          NODE_ENV: production
+          VITE_THIRDWEB_CLIENT_ID: ${{ secrets.VITE_THIRDWEB_CLIENT_ID }}
+          VITE_UPLOAD_API_BASE_URL: ${{ secrets.VITE_UPLOAD_API_BASE_URL }}
+          VITE_MODULAR_ACCOUNT_MODULE_CONTRACT: ${{ secrets.VITE_MODULAR_ACCOUNT_MODULE_CONTRACT }}
+
+      - name: Import Code Signing Certificate (macOS)
+        if: matrix.os == 'macos-latest'
+        uses: Apple-Actions/import-codesign-certs@v2
+        with:
+          p12-file-base64: ${{ secrets.MAC_CERTS }}
+          p12-password: ${{ secrets.MAC_CERTS_PASSWORD }}
+
+      - name: Import Code Signing Certificate (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: |
+          echo "${{ secrets.WINDOWS_CERTS }}" | base64 -d > /tmp/cert.pfx
+
+      - name: List available code signing identities (macOS)
+        if: matrix.os == 'macos-latest'
+        run: |
+          echo "Available code signing identities:"
+          security find-identity -v -p codesigning || true
+
+      - name: Build distributables
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 30
+          max_attempts: 3
+          shell: bash
+          command: |
+            # Set code signing env vars only for the appropriate platform
+            if [ "${{ matrix.os }}" = "windows-latest" ]; then
+              export CSC_LINK="${{ secrets.CSC_LINK }}"
+              export CSC_KEY_PASSWORD="${{ secrets.CSC_KEY_PASSWORD }}"
+            elif [ "${{ matrix.os }}" = "macos-latest" ]; then
+              # macOS uses keychain (imported via import-codesign-certs action)
+              # Only set Apple-specific vars, not CSC_LINK
+              export APPLE_ID="${{ secrets.APPLE_ID }}"
+              export APPLE_APP_SPECIFIC_PASSWORD="${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}"
+              export APPLE_TEAM_ID="${{ secrets.APPLE_TEAM_ID }}"
+              # Specify the Developer ID certificate identity (not Apple Development)
+              if [ -n "${{ secrets.CSC_NAME }}" ]; then
+                export CSC_NAME="${{ secrets.CSC_NAME }}"
+              else
+                echo "⚠️  Warning: CSC_NAME not set. electron-builder will auto-select a certificate."
+                echo "Available identities:"
+                security find-identity -v -p codesigning | grep "Developer ID" || echo "No Developer ID certificate found"
+              fi
+            fi
+            bun run dist:${{ matrix.platform }}
+        env:
+          NODE_ENV: production
+          VITE_THIRDWEB_CLIENT_ID: ${{ secrets.VITE_THIRDWEB_CLIENT_ID }}
+          VITE_UPLOAD_API_BASE_URL: ${{ secrets.VITE_UPLOAD_API_BASE_URL }}
+          VITE_MODULAR_ACCOUNT_MODULE_CONTRACT: ${{ secrets.VITE_MODULAR_ACCOUNT_MODULE_CONTRACT }}
+          # Apple notarization credentials (set conditionally in shell script above)
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Permapress-${{ matrix.artifact-name }}-${{ github.ref_name }}
+          path: |
+            apps/desktop/dist/*.dmg
+            apps/desktop/dist/*.exe
+            apps/desktop/dist/*.AppImage
+            apps/desktop/dist/*.deb
+            apps/desktop/dist/*.rpm
+            apps/desktop/dist/*.zip
+            apps/desktop/dist/*.tar.gz
+          retention-days: 30
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./artifacts
+
+      - name: Prepare release assets
+        run: |
+          mkdir -p release-assets
+          
+          find ./artifacts -name "*.dmg" -exec cp {} ./release-assets/ \;
+          find ./artifacts -name "*.exe" -exec cp {} ./release-assets/ \;
+          find ./artifacts -name "*.AppImage" -exec cp {} ./release-assets/ \;
+          find ./artifacts -name "*.deb" -exec cp {} ./release-assets/ \;
+          find ./artifacts -name "*.rpm" -exec cp {} ./release-assets/ \;
+          find ./artifacts -name "*.zip" -exec cp {} ./release-assets/ \;
+          find ./artifacts -name "*.tar.gz" -exec cp {} ./release-assets/ \;
+          
+          # List all assets for debugging
+          ls -la ./release-assets/
+
+      - name: Get version
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "version=${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
+          else
+            echo "version=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.version }}
+          name: Permapress ${{ steps.version.outputs.version }}
+          body: |
+            ## Permapress ${{ steps.version.outputs.version }}
+            
+            ### Downloads
+            
+            **macOS:**
+            - `.dmg` - macOS installer
+            - `.zip` - macOS app bundle
+            
+            **Windows:**
+            - `.exe` - Windows installer
+            
+            ### Installation Instructions
+            
+            **macOS:** Download the `.dmg` file, mount it, and drag Permapress to your Applications folder.
+            
+            **Windows:** Download the `.exe` file and run it to install Permapress.
+            
+            ### Changes
+            
+            See the [changelog](https://github.com/JournoLabs/permapress-desktop/blob/main/CHANGELOG.md) for detailed changes.
+          files: ./release-assets/*
+          draft: false
+          prerelease: ${{ contains(steps.version.outputs.version, 'alpha') || contains(steps.version.outputs.version, 'beta') || contains(steps.version.outputs.version, 'rc') }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,31 @@
+/* Imprint's Tailwind theme: the token colours as utilities (text-ink-3, bg-paper) and the two
+   faces. Imported by packages/reader/host.css and the app's index.css, each after
+   `@import 'tailwindcss'`; Tailwind inlines an imported @theme into the importing sheet. Each host
+   declares its own @font-face rules for 'Geist' and 'Geist Mono'. */
+@theme inline {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --color-paper: var(--paper);
+  --color-wash: var(--wash);
+  --color-rule: var(--rule);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-seal: var(--seal);
+  --color-seal-soft: var(--seal-soft);
+  --color-press: var(--press);
+  --color-press-2: var(--press-2);
+  --color-press-soft: var(--press-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ok: var(--ok);
+  --color-fail: var(--fail);
+  --color-pub-1: var(--pub-1);
+  --color-pub-2: var(--pub-2);
+  --color-pub-3: var(--pub-3);
+  --color-pub-4: var(--pub-4);
+  --color-pub-5: var(--pub-5);
+  --color-pub-6: var(--pub-6);
+}

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linked Data Click-through</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Imprint is specified against paper (principle 51), so this click-through is light only, by choice.
+   Layout: the repo's -app click-throughs. Guide strip, hint bar, then one surface where the data shows up. */
+:root{
+  color-scheme:light;
+  --paper:#FFFFFF; --wash:#F7F9F9; --rule:#EFF3F4; --field:#C5CDD3;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783; --line:#7F8D9A;
+  --seal:#0F6FDE; --code:#F7F9F9;
+  --geist:'Geist','Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--geist);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button{font:inherit;color:inherit;cursor:pointer;}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-block:8px;border-bottom:1px solid var(--rule);background:var(--wash);font-size:12.5px;color:var(--ink-2);}
+.guide .lab{font-weight:700;color:var(--ink);margin:0 2px 0 6px;}
+.guide .lab:first-child{margin-left:0;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.guide .sep{width:1px;height:18px;background:var(--field);margin:0 6px;}
+.hintbar{padding-block:10px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--ink-2);}
+.hintbar p{margin:0;max-width:62rem;}
+.hintbar b{color:var(--ink);}
+.hintbar .needs{display:block;margin-top:3px;font-size:12px;color:var(--ink-3);}
+
+.stage{max-width:50rem;margin:0 auto;padding-block:32px 120px;}
+.surface-lab{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);display:flex;align-items:center;gap:10px;margin:0 0 12px;}
+.surface-lab::after{content:'';flex:1;height:1px;background:var(--rule);}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+.pair > div{min-width:0;}
+.cap{font-size:12px;font-weight:700;margin:0 0 8px;}
+.cap span{font-weight:500;color:var(--ink-3);}
+.aside{margin:18px 0 0;font-size:13px;color:var(--ink-2);max-width:42rem;}
+
+/* ---- the post page ---- */
+.browser{border:1px solid var(--rule);}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule);background:var(--wash);font-family:var(--mono);font-size:11.5px;color:var(--ink-2);min-width:0;}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mast{display:flex;align-items:center;gap:10px;height:50px;padding:0 20px;border-bottom:1px solid var(--rule);font-weight:700;}
+.sq{width:24px;height:24px;border-radius:6px;background:#0D7E57;color:#fff;font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center;}
+.art{padding:30px 20px 36px;max-width:38rem;}
+.art h1{font-size:clamp(26px,4.5vw,36px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0 0 10px;text-wrap:balance;}
+.dek{font-size:17px;color:var(--ink-2);line-height:1.4;margin:0 0 16px;}
+.byline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--rule);}
+.byline .d{font-size:12.5px;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px;}
+.art p.b{font-size:16px;line-height:1.65;margin:0 0 14px;}
+
+/* ---- a search result (generic, not any one engine) ---- */
+.serp{max-width:36rem;}
+.serp .site{display:flex;align-items:center;gap:10px;}
+.serp .fav{width:26px;height:26px;border-radius:50%;background:var(--wash);border:1px solid var(--rule);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;}
+.serp .sn{font-size:13.5px;line-height:1.25;}
+.serp .su{font-size:12px;color:var(--ink-2);overflow-wrap:anywhere;}
+.serp .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin-top:6px;}
+.serp h3{margin:0 0 3px;font-size:19px;font-weight:500;line-height:1.3;}
+.serp .snip{font-size:13.5px;color:var(--ink-2);line-height:1.5;}
+.serp .snip b{color:var(--ink);font-weight:500;}
+.serp .thumb{width:92px;height:92px;border-radius:8px;background:linear-gradient(135deg,#5B6B78,#2C3A45);}
+.serp .meta{font-size:12.5px;color:var(--ink-3);margin-bottom:2px;}
+
+/* ---- citation ---- */
+.cite{border:1px solid var(--rule);padding:16px 18px;font-size:14px;line-height:1.6;}
+.cite .k{font-family:var(--mono);font-size:11px;color:var(--ink-3);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;}
+.fields{margin-top:12px;border-top:1px solid var(--rule);font-size:12.5px;}
+.fields div{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:10px;padding:5px 0;border-bottom:1px solid var(--rule);}
+.fields dt{color:var(--ink-3);}
+.fields dd{margin:0;overflow-wrap:anywhere;}
+.fields .none{color:var(--ink-3);}
+
+/* ---- link preview ---- */
+.card{border:1px solid var(--rule);border-radius:10px;overflow:hidden;max-width:26rem;}
+.card .img{aspect-ratio:1200/630;max-width:100%;background:linear-gradient(135deg,#5B6B78,#2C3A45);display:flex;align-items:flex-end;padding:14px;color:#fff;font-weight:800;font-size:18px;line-height:1.15;letter-spacing:-.02em;}
+.card .tx{padding:10px 12px;font-size:12.5px;}
+.card .tx b{display:block;font-size:13.5px;}
+.card .tx span{color:var(--ink-3);}
+
+/* ---- code ---- */
+.code{background:var(--code);border:1px solid var(--rule);overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.6;padding:12px 0;}
+.code .ln{display:block;white-space:pre;padding:0 14px 0 30px;position:relative;}
+/* A diff is ink (0254): the sign and the weight carry the change, no green. */
+.code .ln.add{font-weight:600;background:#EEF1F3;}
+.code .ln.add::before{content:'+';position:absolute;left:12px;color:var(--ink);}
+.code .c{color:var(--ink-3);}
+.code .k{color:var(--ink-2);}
+.toggle{display:inline-flex;border:1px solid var(--field);border-radius:9999px;padding:2px;margin-bottom:14px;}
+.toggle button{border:none;background:none;padding:4px 12px;border-radius:9999px;font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.toggle button.on{background:var(--ink);color:var(--paper);}
+
+@media (max-width:720px){
+  .pair{grid-template-columns:1fr;}
+  .guide .sep{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="guide gut" id="guide"></div>
+<div class="hintbar gut"><p id="hint"></p></div>
+<main class="stage gut" id="view"></main>
+
+<script>
+const HOST = 'https://permapress.xyz'
+const TITLE = { name: 'The Tidewater Ledger', path: '/the-tidewater-ledger-3b91e20a' }
+const OTHER = { name: 'Coastal Accountability Review', path: '/coastal-accountability-review-9c04d7e1' }
+const POST_SEG = 'the-harbor-boards-missing-minutes-a04e77f1'
+const AUTHORS = [
+  { name: 'Morgan Reyes', path: '/identities/morgan-reyes-7d10c4b2', short: 'Reyes, M.' },
+  { name: 'Priya Okafor', path: '/identities/priya-okafor-e5a19f03', short: 'Okafor, P.' },
+]
+const HTML_TX = 'hK2vdQm4sR8yLp0aWnE3cT7bXfJ1uG6iZkV9oD5qYs4'
+const FEATURE_TX = 'pR0bnx2KeA7wT3mQ9cL5vH1dY8sF4gJ6uN0iB2oZe7'
+
+const VIEWS = [
+  ['page', 'The page'], ['search', 'Search result'], ['cite', 'Citation'], ['preview', 'Link preview'],
+  ['source', 'Page source'], ['http', 'HTTP response'],
+]
+const POSTS = [['title', 'In its own title'], ['posts', 'No title'], ['two', 'Two authors'], ['via', 'Read in another title']]
+const state = { view: 'page', post: 'title', after: true }
+
+const HINTS = {
+  page: '<b>A reader sees no change.</b> Everything in 0265 lives in the head and the response headers. The byline, the record panel and the body are what they were. Switch to the other views to see where the data surfaces.',
+  search: '<b>A search result, before and after.</b> The engine decides what it prints, so this is what the data makes possible, not a guarantee. The clearest gains are the date and the author, which today an engine has to guess from the page text.',
+  cite: '<b>A citation built from the page.</b> Reference managers and “Cite this” tools read the head. Today they find no author, no date and no publication, and fall back to the host’s name.',
+  preview: '<b>Link previews don’t change.</b> Slack, iMessage and social sites read Open Graph, which pages already send (0206). This view is here so nobody expects 0265 to change cards.',
+  source: '<b>The head of the post page.</b> One added <code>&lt;script type="application/ld+json"&gt;</code>. Bold lines with + are new; the rest is today’s head, trimmed.',
+  http: '<b>The response headers.</b> Signposting adds one <code>Link</code> header naming the citable URL and the authors. Harvesters and archives read it without parsing HTML.',
+}
+const POST_HINTS = {
+  title: '',
+  posts: 'With no title as its home, there is no <code>isPartOf</code>: the post lives at <code>/posts/…</code>.',
+  two: 'Each Identity in <code>authors</code> becomes a <code>Person</code>. The wallet that attested is in neither.',
+  via: 'Read under another title’s masthead. The URL in the address bar differs, but <code>@id</code>, <code>cite-as</code> and the canonical all name the home, so search engines and citations agree on one URL (0135).',
+}
+
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const home = () => state.post === 'posts' ? `${HOST}/posts/${POST_SEG}` : `${HOST}${TITLE.path}/${POST_SEG}`
+const shown = () => state.post === 'via' ? `${HOST}${OTHER.path}/${POST_SEG}` : home()
+const masthead = () => state.post === 'via' ? OTHER : state.post === 'posts' ? null : TITLE
+const authors = () => state.post === 'two' ? AUTHORS : AUTHORS.slice(0, 1)
+
+function jsonLd() {
+  const o = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': home(),
+    url: home(),
+    mainEntityOfPage: home(),
+    headline: 'The harbor board’s missing minutes',
+    description: 'Eleven months of closed sessions, and the one vote nobody can find.',
+    image: `${HOST}/media/${FEATURE_TX}`,
+    datePublished: '2026-10-30T14:16:00.000Z',
+    dateModified: '2026-10-30T14:22:31.000Z',
+    author: authors().map(a => ({ '@type': 'Person', name: a.name, url: HOST + a.path })),
+  }
+  if (state.post !== 'posts') o.isPartOf = { '@type': 'Periodical', name: TITLE.name, url: HOST + TITLE.path }
+  o.archivedAt = `https://arweave.net/${HTML_TX}`
+  return JSON.stringify(o, null, 2)
+}
+
+function code(lines) {
+  return `<div class="code">${lines.map(([t, kind]) => `<span class="ln ${kind || ''}">${t}</span>`).join('')}</div>`
+}
+function toggle() {
+  return `<div class="toggle" role="group" aria-label="Before or after"><button type="button" data-after="0" class="${state.after ? '' : 'on'}">Today</button><button type="button" data-after="1" class="${state.after ? 'on' : ''}">With 0265</button></div>`
+}
+
+function viewPage() {
+  const m = masthead()
+  return `<div class="surface-lab">What a reader sees</div>
+  <div class="browser"><div class="bar"><span>${shown().replace('https://', '')}</span></div>
+    <div class="mast">${m ? `<span class="sq">${m.name[0]}</span>${m.name}` : 'PermaPress'}</div>
+    <article class="art"><h1>The harbor board’s missing minutes</h1>
+      <p class="dek">Eleven months of closed sessions, and the one vote nobody can find.</p>
+      <div class="byline"><b>${authors().map(a => a.name).join(' and ')}</b><span class="d">Published 30 Oct 2026 <svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd" aria-label="Attested on network" role="img"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span></div>
+      <p class="b">The harbor board has met in closed session twenty-three times since last November. State law asks it to keep minutes of each one. The clerk’s office produced twelve.</p>
+    </article></div>
+  <p class="aside">Same page today and with 0265.</p>`
+}
+
+function serp(after) {
+  const m = state.post === 'posts' ? null : TITLE
+  const site = after && m ? m.name : 'PermaPress'
+  const crumbs = home().replace('https://', '').replace(/\//g, ' › ')
+  const by = authors().map(a => a.name).join(', ')
+  return `<div class="serp"><div class="site"><span class="fav">${site[0]}</span><div><div class="sn">${site}</div><div class="su">${crumbs}</div></div></div>
+    <div class="row"><div><h3>The harbor board’s missing minutes</h3>
+      ${after ? `<div class="meta">30 Oct 2026 · ${by}</div>` : ''}
+      <div class="snip">Eleven months of closed sessions, and the one vote nobody can find. The harbor board has met in closed session twenty-three times since last November…</div></div>
+      ${after ? '<div class="thumb" role="img" aria-label="Feature image"></div>' : ''}</div></div>`
+}
+function viewSearch() {
+  return `<div class="surface-lab">A search engine’s result</div><div class="pair">
+    <div><p class="cap">Today <span>guessed from page text</span></p>${serp(false)}</div>
+    <div><p class="cap">With 0265 <span>read from JSON-LD</span></p>${serp(true)}</div></div>
+    <p class="aside">Today an engine prints no date, or one it guessed from the page. With JSON-LD the engine has the author’s dateline, the authors and the title’s name, and it may use them. No engine promises to show any of them.</p>`
+}
+
+function citation(after) {
+  const as = authors()
+  const names = as.map(a => a.short).join(', & ')
+  const part = state.post === 'posts' ? '' : ` <i>${TITLE.name}</i>.`
+  const text = after
+    ? `${names} (2026, October 30). The harbor board’s missing minutes.${part} ${home()}`
+    : `<i>The harbor board’s missing minutes</i>. (n.d.). PermaPress. Retrieved 2 November 2026, from ${shown()}`
+  const row = (k, v) => `<div><dt>${k}</dt><dd>${v || '<span class="none">none found</span>'}</dd></div>`
+  return `<div class="cite"><span class="k">APA</span>${text}
+    <dl class="fields">
+      ${row('Item type', after ? 'Article' : 'Web page')}
+      ${row('Author', after ? as.map(a => a.name).join('; ') : '')}
+      ${row('Date', after ? '2026-10-30' : '')}
+      ${row('Publication', after && state.post !== 'posts' ? TITLE.name : '')}
+      ${row('URL', after ? home() : shown())}
+    </dl></div>`
+}
+function viewCite() {
+  return `<div class="surface-lab">“Cite this” and reference managers</div><div class="pair">
+    <div><p class="cap">Today</p>${citation(false)}</div>
+    <div><p class="cap">With 0265</p>${citation(true)}</div></div>
+    <p class="aside">The URL in the citation is the home, even when the page was read under another title. Each tool reads a different mix of JSON-LD, Highwire and Dublin Core tags. Research posts get Highwire tags once Post can say it’s research.</p>`
+}
+
+function viewPreview() {
+  return `<div class="surface-lab">A shared link</div>
+    <div class="card"><div class="img">The harbor board’s missing minutes</div>
+      <div class="tx"><span>permapress.xyz</span><b>The harbor board’s missing minutes</b><span>Eleven months of closed sessions, and the one vote nobody can find.</span></div></div>
+    <p class="aside">Unchanged. Cards come from the <code>og:</code> tags pages already send (0206, 0239).</p>`
+}
+
+function viewSource() {
+  const lines = [
+    [esc('<head>')],
+    [esc('  <meta charset="UTF-8" />')],
+    [esc('  <title>The harbor board’s missing minutes</title>')],
+    [esc('  <meta name="description" content="Eleven months of closed sessions, and the one vote nobody can find." />')],
+    [esc(`  <link rel="canonical" href="${home()}" />`)],
+    [esc('  <meta property="og:type" content="article" />')],
+    [esc(`  <meta property="og:url" content="${home()}" />`)],
+    [esc('  <meta property="og:image" content="…" />')],
+    ['  <span class="c">' + esc('<!-- twitter:*, the media failover script -->') + '</span>'],
+  ]
+  if (state.after) {
+    lines.push([esc('  <script type="application/ld+json">'), 'add'])
+    jsonLd().split('\n').forEach(l => lines.push([esc('  ' + l), 'add']))
+    lines.push([esc('  <\/script>'), 'add'])
+  }
+  lines.push([esc('</head>')])
+  return `<div class="surface-lab">View source, ${shown().replace('https://', '')}</div>${toggle()}${code(lines)}
+    <p class="aside">Every value comes from the record the page already reads: <code>headline</code> and <code>description</code> from the Post, <code>datePublished</code> from the byline (0108), <code>dateModified</code> from the newest Publish (0257), <code>author</code> from the Identities, <code>archivedAt</code> from the sealed html. No <code>publisher</code>: the host didn’t publish it.</p>`
+}
+
+function viewHttp() {
+  const path = shown().replace(HOST, '')
+  const link = `<${home()}>; rel="cite-as", ` + authors().map(a => `<${HOST + a.path}>; rel="author"`).join(', ')
+  const lines = [
+    ['<span class="c">$ curl -sI ' + esc(shown()) + '</span>'],
+    ['HTTP/2 200'],
+    ['content-type: text/html; charset=utf-8'],
+  ]
+  if (state.after) lines.push([esc('link: ' + link), 'add'])
+  lines.push(['x-vercel-cache: HIT'], ['age: 12'])
+  return `<div class="surface-lab">The response to GET ${esc(path)}</div>${toggle()}${code(lines)}
+    <p class="aside">A harvester that reads this can cite the home and find the authors with one request and no HTML parser. <code>describedby</code> joins when there is a machine-readable description to point at. Cache headers are left out of this example.</p>`
+}
+
+const RENDER = { page: viewPage, search: viewSearch, cite: viewCite, preview: viewPreview, source: viewSource, http: viewHttp }
+
+function render() {
+  const chips = (list, key) => list.map(([k, l]) => `<button type="button" data-${key}="${k}" class="${state[key] === k ? 'on' : ''}">${l}</button>`).join('')
+  document.getElementById('guide').innerHTML = `<span class="lab">Where it shows</span>${chips(VIEWS, 'view')}<span class="sep"></span><span class="lab">Post</span>${chips(POSTS, 'post')}`
+  const extra = POST_HINTS[state.post]
+  document.getElementById('hint').innerHTML = HINTS[state.view] + (extra ? `<span class="needs">${extra}</span>` : '')
+  document.getElementById('view').innerHTML = RENDER[state.view]()
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button')
+  if (!b) return
+  if (b.dataset.view) state.view = b.dataset.view
+  else if (b.dataset.post) state.post = b.dataset.post
+  else if (b.dataset.after) state.after = b.dataset.after === '1'
+  else return
+  render()
+})
+render()
+</script>
+</body>
+</html>

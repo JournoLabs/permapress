@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Many authors on one feed (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --pub-1:#0D7E57;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.45,0,.55,1);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);
+  display:flex;gap:10px;align-items:baseline;}
+.hintbar .step{font-weight:700;color:var(--ink);white-space:nowrap;}
+.hintbar code{font-family:var(--geist-mono);font-size:12px;}
+
+/* ---- app shell ---- */
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;border-bottom:1px solid var(--rule);}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--ink);}
+.crumbs{font-size:13px;color:var(--ink-2);}
+.crumbs b{color:var(--ink);}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9999px;
+  border:1px solid var(--line);font-size:12.5px;font-weight:700;background:var(--paper);}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+.shell{display:flex;min-height:calc(100vh - 48px - 82px);}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border:none;border-radius:6px;
+  background:none;color:var(--ink-2);text-align:left;}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.navitem .n{margin-left:auto;font-size:12.5px;color:var(--ink-3);font-weight:500;}
+.main{flex:1;min-width:0;}
+.page{max-width:56rem;padding:36px 40px 140px;}
+
+.h1{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0 0 8px;}
+.status{margin:0;font-size:13px;color:var(--ink-2);max-width:44rem;}
+.sec-lab{display:flex;align-items:center;gap:12px;margin:34px 0 12px;min-height:30px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.sec-lab .r{display:flex;align-items:center;gap:10px;}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:0;}
+.fact b{color:var(--ink);font-weight:700;}
+.mono{font-family:var(--geist-mono);font-size:12.5px;letter-spacing:-0.01em;}
+.sentence{font-size:14px;margin:0;}
+.sentence .tok{border-bottom:1px solid var(--field);padding:0 2px;font-weight:600;}
+
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;white-space:nowrap;}
+.act:hover:not(:disabled){background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover{background:var(--press-2);}
+.quiet{border:none;background:none;padding:0;font-size:12.5px;font-weight:600;color:var(--ink-3);}
+.quiet:hover{color:var(--ink);}
+.linkish{border:none;background:none;padding:0;font-weight:700;color:var(--ink);text-decoration:underline;
+  text-decoration-color:var(--line);text-underline-offset:3px;font-size:inherit;}
+.linkish:hover{text-decoration-color:var(--ink);}
+.commit{display:flex;gap:8px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--rule);flex-wrap:wrap;}
+.commit .chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:9999px;border:1px solid var(--rule);
+  font-size:13px;font-weight:600;}
+.commit .chip .st{color:var(--ink-3);font-weight:500;font-size:12px;}
+
+.pubname{display:flex;align-items:center;gap:10px;}
+.sq{width:28px;height:28px;border-radius:7px;background:var(--pub-1);color:#fff;font-weight:800;
+  font-size:12px;display:inline-flex;align-items:center;justify-content:center;}
+.seal{display:inline-flex;width:15px;height:15px;flex:0 0 auto;}
+.av{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:9.5px;letter-spacing:.02em;flex:0 0 auto;}
+
+/* ---- mapper rows (abbreviated FieldMapper) ---- */
+.map-lede{font-size:12.5px;color:var(--ink-3);margin:0 0 12px;}
+.mrow{display:grid;grid-template-columns:7.5rem minmax(12rem,1fr) 6.5rem 4.5rem;
+  gap:10px 14px;align-items:end;padding:12px 0;border-bottom:1px solid var(--rule);}
+.mrow.is-authors{border-bottom:none;padding-bottom:6px;}
+.mprop{font-size:13.5px;font-weight:700;letter-spacing:-0.015em;padding-bottom:6px;}
+.mprop span{display:block;font-family:var(--geist-mono);font-size:11px;font-weight:400;color:var(--ink-3);}
+.sel{-webkit-appearance:none;appearance:none;width:100%;border:none;border-bottom:1px solid var(--field);background:transparent;
+  padding:2px 20px 6px 0;font-size:12.5px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236a7783' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 0 center;}
+.prev{border:none;background:none;padding:0 0 8px;font-size:12.5px;color:var(--ink-3);text-align:left;}
+
+/* ---- the authors lookup: one row per name ---- */
+.lk{margin-left:calc(7.5rem + 14px);padding:4px 0 16px;border-bottom:1px solid var(--rule);max-width:44rem;}
+.lk-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;}
+.lk-head .fact{flex:1;min-width:14rem;}
+.names{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.names > li{display:grid;grid-template-columns:minmax(9rem,1fr) 1.2rem minmax(13rem,1.25fr);gap:6px 12px;align-items:center;
+  padding:9px 0;border-bottom:1px solid var(--rule);position:relative;}
+.names .src .v{font-weight:700;letter-spacing:-0.015em;line-height:1.3;}
+.names .src .m{font-size:12px;color:var(--ink-3);}
+.names .src .m b{color:var(--ink);font-weight:700;}
+.names .is{font-size:12.5px;color:var(--ink-3);text-align:center;}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  border:none;border-bottom:1px solid var(--field);background:none;padding:4px 0 6px;text-align:left;font-size:13.5px;}
+.pick:hover:not(:disabled){border-bottom-color:var(--line);}
+.pick[aria-expanded="true"]{border-bottom-color:var(--ink);}
+.pick .who{display:flex;align-items:center;gap:8px;min-width:0;}
+.pick .who .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pick .k{font-size:12px;color:var(--ink-3);font-weight:500;}
+.pick .none{color:var(--ink-3);}
+.sugg{grid-column:3;font-size:12px;color:var(--ink-3);margin-top:-2px;}
+.names li.arrive{animation:arrive .32s var(--ease) both;}
+
+.menu{position:absolute;right:0;top:calc(100% - 4px);width:min(20rem,100%);background:var(--paper);border:1px solid var(--rule);
+  box-shadow:0 8px 24px rgba(15,20,25,.08);z-index:9;padding:4px;}
+.menu .find2{display:block;width:calc(100% - 16px);margin:6px 8px 4px;border:none;border-bottom:1px solid var(--field);
+  padding:4px 0;font-size:12.5px;background:none;}
+.menu .find2:focus{outline:none;border-bottom-color:var(--ink);}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border:none;background:none;
+  font-size:13.5px;border-radius:4px;}
+.menu button:hover{background:var(--wash);}
+.menu button .k{margin-left:auto;font-size:12px;color:var(--ink-3);}
+.menu .new{font-weight:700;border-top:1px solid var(--rule);border-radius:0;margin-top:4px;padding-top:10px;}
+.menu .new .sub{font-weight:500;font-size:12px;color:var(--ink-3);margin-left:auto;}
+.menu .clear{color:var(--ink-3);font-size:12.5px;}
+.menu .hd{padding:6px 10px 2px;font-size:11.5px;font-weight:700;color:var(--ink-3);}
+
+.addname{display:grid;grid-template-columns:minmax(9rem,1fr) 1.2rem minmax(13rem,1.25fr);gap:6px 12px;align-items:end;
+  padding:10px 0;border-bottom:1px solid var(--rule);}
+.addname input{border:none;border-bottom:1px solid var(--ink);padding:4px 0 6px;font-size:13.5px;background:none;font-weight:700;width:100%;}
+.addname input:focus{outline:none;}
+.find{border:none;border-bottom:1px solid var(--field);padding:3px 2px;font-size:12.5px;width:10rem;background:none;}
+.find:focus{outline:none;border-bottom-color:var(--ink);}
+.fold{margin-top:10px;}
+
+.policy{margin-top:16px;}
+.policy .sentence{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;}
+.policy select{border:none;border-bottom:1px solid var(--field);background:none;font-weight:700;padding:1px 20px 3px 2px;
+  appearance:none;-webkit-appearance:none;cursor:pointer;font-size:14px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236a7783' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 2px center;}
+.policy select:focus{outline:none;border-bottom-color:var(--ink);}
+.policy .fact{margin-top:6px;max-width:40rem;}
+
+/* ---- runs ---- */
+.runs{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.runs > li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap;}
+.slot{width:15px;height:15px;margin-top:3px;flex:0 0 auto;display:inline-flex;}
+.rb{flex:1;min-width:0;}
+.runs .t{font-weight:700;letter-spacing:-0.015em;line-height:1.35;}
+.runs .m{font-size:12.5px;color:var(--ink-3);margin-top:1px;}
+.runs .m b{color:var(--ink);}
+.runs .right{flex:0 0 auto;margin-left:auto;}
+.runs .assign{flex-basis:100%;margin-left:27px;padding:10px 0 2px;display:grid;
+  grid-template-columns:minmax(9rem,1fr) 1.2rem minmax(13rem,1.25fr);gap:6px 12px;align-items:center;position:relative;max-width:40rem;}
+.spin{width:13px;height:13px;margin:1px;border:2px solid var(--rule);border-top-color:var(--ink);border-radius:50%;
+  animation:spin .9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.arrive{animation:arrive .32s var(--ease) both;}
+@keyframes arrive{from{opacity:0;}to{opacity:1;}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none;border-top-color:var(--ink-3);}
+  .arrive,.names li.arrive{animation:none!important;}}
+
+/* ---- dialog / toast ---- */
+.scrim{position:fixed;inset:0;background:rgba(15,20,25,.32);display:flex;align-items:center;justify-content:center;z-index:20;}
+.dialog{background:var(--paper);width:min(28rem,calc(100vw - 32px));padding:22px 22px 18px;max-height:calc(100vh - 48px);overflow:auto;}
+.dialog h2{margin:0 0 8px;font-size:17px;font-weight:800;letter-spacing:-0.02em;}
+.dialog p{margin:0 0 10px;font-size:13.5px;color:var(--ink-2);}
+.dialog ul{margin:0 0 12px;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.dialog li{padding:7px 0;border-bottom:1px solid var(--rule);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.dialog li .k{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:500;}
+.dialog .row3{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);border:1px solid var(--rule);background:var(--paper);
+  font-size:13.5px;z-index:8;min-width:22rem;max-width:40rem;box-shadow:0 8px 24px rgba(15,20,25,.06);
+  display:flex;align-items:center;gap:16px;padding:11px 14px;}
+.toast .grow{flex:1;}
+
+@media (max-width:760px){
+  .side{display:none;} .page{padding:24px 16px 120px;}
+  .mrow{grid-template-columns:6rem 1fr 5.5rem;} .mrow > :last-child{display:none;}
+  .lk{margin-left:0;}
+  .names > li,.addname,.runs .assign{grid-template-columns:1fr;} .names .is{display:none;} .sugg{grid-column:1;}
+  .runs .assign{margin-left:0;}
+  .menu{left:0;right:auto;width:100%;}
+  .find{width:7rem;} .toast{min-width:0;width:calc(100vw - 32px);}
+}
+</style>
+</head>
+<body>
+
+<div class="guide" id="guide"></div>
+<div class="hintbar"><span class="step" id="hstep"></span><span id="hnote"></span></div>
+<div id="root"></div>
+
+<script>
+/* ------------------------------------------------------------------ marks */
+const SEAL = `<span class="seal" aria-label="Has a record"><svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>`
+const CHEV = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A7783" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')
+
+/* Name-derived hue that skips the seal band (190–225) and the press band (275–310), principle 09. */
+function hueOf(name){
+  let h = 0; for (const c of name) h = (h*31 + c.charCodeAt(0)) >>> 0
+  const x = h % 290
+  return x < 190 ? x : x < 240 ? 226 + (x-190) : 311 + (x-240)
+}
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()
+function av(name){ return `<span class="av" style="background:hsl(${hueOf(name)} 42% 38%)" aria-hidden="true">${esc(initials(name))}</span>` }
+
+/* ------------------------------------------------------------------ data */
+/* Identities this wallet owns. sealed:false is a local draft made on this page. */
+const BASE_IDS = [
+  {id:'mira',  name:'Mira Chen',       sealed:true},
+  {id:'jide',  name:'Jide Okafor',     sealed:true},
+  {id:'staff', name:'Saltline Staff',  sealed:true},
+]
+/* Distinct author strings across every item the feed holds right now (not just the sample). */
+const FEED_NAMES = [
+  {s:'Mira Chen',     n:7, latest:'7 Oct', ref:'mira'},
+  {s:'Tomás Reyes',   n:5, latest:'5 Oct', ref:null},
+  {s:'J. Okafor',     n:3, latest:'2 Oct', ref:null, suggest:'jide'},
+  {s:'Jide Okafor',   n:2, latest:'19 Sep', ref:'jide'},
+  {s:'Hannah Lowe',   n:2, latest:'28 Sep', ref:null},
+  {s:'Saltline Desk', n:1, latest:'11 Sep', ref:null},
+]
+const NEWSROOM = ['Mira Chen','Tomás Reyes','Jide Okafor','Hannah Lowe','Ana Lucía Ferraz','Dev Raman','Kit Morrow',
+  'Ola Nwosu','Ruth Abernethy','Sanjay Pillai','Elin Strand','Marcus Bell','Yuki Tanabe','Bea Kowalczyk',
+  'Fergus Doyle','Nadia Haddad','Tom Whitlock','Iris Vang','Gareth Pugh','Lena Ortmann']
+const HELD_ITEM = {t:'The pier inquiry, day two', author:'Priya Shah', when:'14:32'}
+
+/* ------------------------------------------------------------------ state */
+let S
+function fresh(over={}){
+  return Object.assign({
+    phase:'setup',          // setup: first visit, never saved · saved: saved, paused · on: pipeline running
+    ids: BASE_IDS.map(x=>({...x})),
+    names: FEED_NAMES.map(x=>({...x})),
+    policy:'hold', fallback:'staff',
+    picker:null,            // index into names whose menu is open
+    pq:'',                  // picker search
+    adding:false, addVal:'',
+    showAll:false, q:'',
+    held:null,              // {state:'held'|'assigning'|'publishing-id'|'prep'|'pub'}
+    runs:[],
+    commitRun:null,         // {i,n,name,step}
+    confirm:null,           // 'save' | {kind:'identity', name}
+    toast:null, step:'1', fresh:[],
+  }, over)
+}
+const idOf = ref => S.ids.find(x=>x.id===ref)
+const drafts = () => S.ids.filter(x=>!x.sealed && S.names.some(n=>n.ref===x.id))
+const unassigned = () => S.names.filter(n=>!n.ref)
+const draftFor = name => { const id='d_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'); return {id, name, sealed:false} }
+
+function onState(over={}){
+  const ids = [...BASE_IDS.map(x=>({...x})), {id:'tomas',name:'Tomás Reyes',sealed:true},{id:'hannah',name:'Hannah Lowe',sealed:true}]
+  const names = FEED_NAMES.map(x=>({...x, ref: x.ref || ({'Tomás Reyes':'tomas','J. Okafor':'jide','Hannah Lowe':'hannah','Saltline Desk':'staff'})[x.s]}))
+  return fresh(Object.assign({phase:'on', ids, names,
+    runs:[
+      {t:'Tides, tolls and the new ferry', s:'pub', uid:'0x8c1e…a40f', when:'6 Oct, 14:20', by:'Tomás Reyes'},
+      {t:'What the council didn’t say', s:'pub', uid:'0x51d0…7e2b', when:'4 Oct, 09:02', by:'Jide Okafor', via:'J. Okafor'},
+    ]}, over))
+}
+function heldState(over={}){
+  const s = onState(over)
+  s.held = Object.assign({state:'held'}, over.held||{})
+  if (!s.names.some(n=>n.s===HELD_ITEM.author)) s.names.unshift({s:HELD_ITEM.author, n:1, latest:'9 Oct', ref:null, waiting:true})
+  return s
+}
+function newsroomState(){
+  const s = fresh()
+  const ids = NEWSROOM.slice(0,4).map((n,i)=>({id:'nr'+i, name:n, sealed:true}))
+  s.ids = [...ids, {id:'staff',name:'Saltline Staff',sealed:true}]
+  s.names = NEWSROOM.map((n,i)=>({s:n, n:[6,5,4,4,3,3,3,2,2,2,2,2,1,1,1,1,1,1,1,1][i], latest:['9 Oct','8 Oct','8 Oct','7 Oct','6 Oct','6 Oct','5 Oct','3 Oct','2 Oct','1 Oct','30 Sep','29 Sep','28 Sep','26 Sep','25 Sep','24 Sep','22 Sep','21 Sep','20 Sep','18 Sep'][i], ref: i<4 ? 'nr'+i : null}))
+  return s
+}
+
+/* ------------------------------------------------------------------ steps (guide) */
+const STEPS = [
+  ['1','Every name in the feed', ()=>fresh(),
+   '<b>The lookup lists every author string the feed holds, not only the sample’s.</b> Today the row binds the one sample author, and any other name silently publishes with no identity (<code>applyMapping</code> omits unmatched refs). One row per name: the string, how many items carry it, and who it is. Unassigned rows sit first, because they wait on you (0138).'],
+  ['2','Pick who a name is', ()=>fresh({picker:1}),
+   '<b>The picker lists identities you own, then offers a new one named for the string.</b> Assigning writes one <code>{value, ref}</code> entry. Nothing is published here: a new identity is a draft until Save (0122, 0150).'],
+  ['3','Two spellings, one person', ()=>fresh({picker:2}),
+   '<b>Feeds spell people more than one way.</b> “J. Okafor” looks like an identity you own, so the row suggests it rather than offering a duplicate. Several strings may point at one identity; the identity row says so. The match is a suggestion: the product never decides who signed a byline.'],
+  ['4','New identity for each', ()=>{ const s=fresh(); bulkCreate(s); return s },
+   '<b>One action names a draft for every unassigned string</b>, except the ones with a suggested match. At 4 names that saves clicks; at 20 it’s the only sane path. Each draft is still listed in the one confirm at Save, so nothing is published by surprise.'],
+  ['5','When a name isn’t listed', ()=>fresh({policyOpen:true}),
+   '<b>The feed holds only its newest items, so most of a 50-person masthead won’t be in it yet.</b> This sentence decides what happens to an author nobody has assigned. Default is <b>hold the item for me</b>: a published version can’t change, so a guessed byline is permanent and a wait costs only time.'],
+  ['6','Save', ()=>{ const s=fresh(); s.names[2].ref='jide'; bulkCreate(s); s.confirm='save'; return s },
+   '<b>Drafts are published at Save, never at Turn on (0150).</b> The existing confirm (0122) grows the list; it is not a new step. It names each draft identity and says what happens to names still unassigned. A name doesn’t have to be assigned to save or turn on: with Hold, its items wait for you.'],
+  ['6b','Saved, then Turn on', ()=>savedState(),
+   '<b>Saved means paused.</b> Every name is published; the ones still unassigned are a fact, not a blocker. Run test, then Turn on, which publishes nothing itself: it only starts runs for new items (0118, 0149).'],
+  ['7','A new author arrives', ()=>heldState(),
+   '<b>Priya Shah wasn’t in the feed at setup.</b> The post is a run like any other, in the 0153 <b>Held</b> state, bold ink, no colour. The right column is a button, not a badge: <b>Assign</b>. The nav counts it (it waits on you, 0138) and the authors list grows a row for the name.'],
+  ['8','Assign from the run', ()=>heldState({held:{state:'assigning'}}),
+   '<b>Assign opens the same name row in place</b>, inside the run. It is the same lookup entry the Map section writes; doing it here doesn’t make you hunt for it.'],
+  ['9','A new name is published first', ()=>{ const s=heldState({held:{state:'assigning'}}); s.ids.push(draftFor('Priya Shah')); s.names[0].ref=draftFor('Priya Shah').id; s.confirm={kind:'identity', name:'Priya Shah'}; return s },
+   '<b>The post can’t carry a draft identity, so the name is published first.</b> One confirm, one wallet signature. Then the held item publishes with the automation grant, as it would have at 14:32. Assigning an existing identity skips this dialog and gets a 4-second Undo instead (principle 20).'],
+  ['10','Released', ()=>{ const s=heldState(); s.ids.push({id:'priya',name:'Priya Shah',sealed:true}); s.names[0].ref='priya'; s.names[0].waiting=false; s.held={state:'pub'}; return s },
+   '<b>The held run becomes a published run</b>, same row, same place. The author list now has Priya Shah, and the next post by Priya Shah won’t stop.'],
+  ['11','Twenty names', ()=>newsroomState(),
+   '<b>The same list at 20.</b> Rows at every size; folds at 8 with <i>Show all</i>; Find past 12 (0138). <b>Add a name</b> covers people who will write but aren’t in the feed yet: you type the string as the feed will print it.'],
+  ['12','Publish with the name only', ()=>{ const s=onState({policy:'none'}); s.runs.unshift({t:HELD_ITEM.t, s:'pub', uid:'0x77ab…e301', when:'9 Oct, 14:32', plain:HELD_ITEM.author}); s.names.unshift({s:HELD_ITEM.author, n:1, latest:'9 Oct', ref:null, plainPublished:1}); return s },
+   '<b>The other honest option.</b> Nothing waits; the byline prints the string, and the post names no identity. The run and the name row both say so. Assigning Priya Shah later changes only the next items. The published one stays as it is.'],
+]
+
+/* ------------------------------------------------------------------ render */
+function render(){
+  const step = STEPS.find(s=>s[0]===S.step)
+  document.getElementById('guide').innerHTML = '<b>Many authors</b>' +
+    STEPS.map(s=>`<button type="button" class="${s[0]===S.step?'on':''}" data-step="${s[0]}">${s[0]} · ${s[1]}</button>`).join('')
+  document.getElementById('hstep').textContent = step ? step[0]+' · '+step[1] : 'Exploring'
+  document.getElementById('hnote').innerHTML = step ? step[3] : 'Click through freely; the steps above jump to each state.'
+  document.getElementById('root').innerHTML = page() + confirmDialog() + (S.toast ? toast() : '')
+  if (S.picker!==null){ const f=document.querySelector('[data-pq]'); if (f){ f.focus(); f.setSelectionRange(S.pq.length,S.pq.length) } }
+}
+
+function waitingCount(){ return S.held && (S.held.state==='held' || S.held.state==='assigning') ? 1 : 0 }
+
+function page(){
+  const w = waitingCount()
+  const status = S.phase==='setup'
+    ? 'Not saved yet. Map the sample, then Save, Run test and Turn on.'
+    : S.phase==='saved'
+    ? 'Saved · paused. Run test, then Turn on. Turning on never publishes what is already in the feed.'
+    : `Pipeline on · since 3 Oct. Checks the feed every 10 minutes; last checked at 14:32.${w ? ' <b>1 item is waiting for you to say who wrote it.</b>' : ''}`
+  return `<div class="topbar"><span class="wordmark"><span class="wm-dot"></span>PermaPress</span>
+    <span class="crumbs">Auto-publish › <b>Saltline weekly</b></span>
+    <span class="tb-right"><span class="connect"><i></i>0x41a…c09</span></span></div>
+  <div class="shell"><nav class="side">
+      <button class="navitem">Posts</button><button class="navitem">Publications</button>
+      <button class="navitem">Identities</button><button class="navitem on">Auto-publish${w?`<span class="n">${w}</span>`:''}</button></nav>
+    <main class="main"><div class="page">
+      <h1 class="h1">Saltline weekly</h1>
+      <p class="status">${status}</p>
+
+      <div class="sec-lab"><h3>Feed</h3><i></i></div>
+      <p class="mono" style="margin:0">https://saltline.press/rss</p>
+      <p class="fact" style="margin-top:4px">20 items in the feed${S.phase==='on'?' at the last check':''}. Sample: <b>Tides, tolls and the new ferry</b> · 1 of 20.</p>
+
+      <div class="sec-lab"><h3>When</h3><i></i></div>
+      <p class="sentence">Publish when all of these are true: If <span class="tok">category</span> <span class="tok">is not</span> <span class="tok">Letters</span>.</p>
+
+      <div class="sec-lab"><h3>Publication</h3><i></i></div>
+      <div class="pubname"><span class="sq">SP</span><b>Saltline Press</b>${SEAL}</div>
+
+      <div class="sec-lab"><h3>Map</h3><i></i></div>
+      ${mapper()}
+      ${commitRow()}
+
+      ${S.phase==='on' ? runsSection() : ''}
+    </div></main></div>`
+}
+
+function mrow(prop, type, src, xform, preview){
+  return `<div class="mrow"><div class="mprop">${prop}<span>${type}</span></div>
+    <select class="sel" tabindex="-1" aria-label="${prop} source"><option>${src}</option></select>
+    <select class="sel" tabindex="-1" aria-label="${prop} transform"><option>${xform}</option></select>
+    <button type="button" class="prev">${preview?'Preview':''}</button></div>`
+}
+
+function mapper(){
+  return `<p class="map-lede">Choose a source for each property. Authors is a person, not a string: each name the feed prints is assigned to an identity.</p>
+    ${mrow('title','text','title','—','')}
+    ${mrow('slug','text','link','from title','')}
+    ${mrow('html','html','content:encoded','assemble','Preview')}
+    <div class="mrow is-authors"><div class="mprop">authors<span>identity</span></div>
+      <select class="sel" tabindex="-1" aria-label="authors source"><option>dc:creator</option></select>
+      <select class="sel" tabindex="-1" aria-label="authors transform"><option>lookup</option></select><span></span></div>
+    ${authorsBlock()}
+    ${mrow('datePublished','date','pubDate','—','')}`
+}
+
+/* ---- the lookup table ---- */
+function sortedNames(){
+  // waiting on you first (held, then unassigned), then assigned; feed order inside each group
+  // the order is fixed when the page loads, so a row never moves away from the pointer that just assigned it
+  const rank = n => n.waiting ? 0 : !n.ref ? 1 : 2
+  if (!S.order) S.order = S.names.map((n,i)=>({n,i})).sort((a,b)=>rank(a.n)-rank(b.n) || a.i-b.i).map(x=>x.n)
+  const late = S.names.filter(n=>!S.order.includes(n))
+  return [...late.filter(n=>n.waiting), ...S.order, ...late.filter(n=>!n.waiting)].map(n=>({n, i:S.names.indexOf(n)}))
+}
+
+function authorsBlock(){
+  const all = sortedNames()
+  const un = unassigned()
+  const bulkable = un.filter(n=>!n.suggest && !n.waiting && !n.plainPublished)
+  const q = S.q.trim().toLowerCase()
+  const list = q ? all.filter(({n})=>n.s.toLowerCase().includes(q) || (n.ref && idOf(n.ref)?.name.toLowerCase().includes(q))) : all
+  const FOLD = 8
+  const shown = (S.showAll || q) ? list : list.slice(0, Math.max(FOLD, all.filter(({n})=>!n.ref).length))
+  const head = un.length
+    ? `<b>${S.names.length} names</b> in this feed · ${un.length} not assigned.`
+    : `<b>${S.names.length} names</b> in this feed · all assigned.`
+  return `<div class="lk">
+    <div class="lk-head"><p class="fact">${head}</p>
+      ${S.names.length>12 ? `<input class="find" type="search" placeholder="Find a name" aria-label="Find a name" value="${esc(S.q)}" data-find>` : ''}
+      ${bulkable.length>1 && S.phase==='setup' ? `<button type="button" class="act" data-bulk>New identity for each (${bulkable.length})</button>` : ''}
+    </div>
+    <ul class="names">${shown.map(({n,i})=>nameRow(n,i)).join('') || `<li><span class="fact">No name matches “${esc(S.q)}”.</span></li>`}</ul>
+    ${S.adding ? addRow() : ''}
+    <div class="fold" style="display:flex;gap:16px;align-items:baseline;flex-wrap:wrap">
+      ${(!S.showAll && !q && list.length>shown.length) ? `<button type="button" class="linkish" data-showall style="font-size:12.5px">Show all ${list.length}</button>` : ''}
+      ${S.adding ? '' : `<button type="button" class="quiet" data-add>Add a name not in the feed yet</button>`}
+    </div>
+    ${policyBlock()}
+  </div>`
+}
+
+function nameRow(n, i){
+  const id = n.ref && idOf(n.ref)
+  const meta = n.waiting ? `<b>Holding 1 item</b> · arrived 9 Oct`
+    : n.plainPublished ? `${n.plainPublished} item published with the name only · ${n.latest}`
+    : `${n.n} item${n.n>1?'s':''} · latest ${n.latest}`
+  const others = id ? S.names.filter(m=>m!==n && m.ref===n.ref).map(m=>m.s) : []
+  let who
+  if (id) who = `<span class="who">${av(id.name)}<span class="nm">${esc(id.name)}</span>${id.sealed?SEAL:'<span class="k">Draft</span>'}</span>`
+  else who = `<span class="who none">Not assigned</span>`
+  const sugg = !id && n.suggest && S.picker!==i
+    ? `<div class="sugg">Looks like <button type="button" class="linkish" data-assign="${i}:${n.suggest}" style="font-size:12px">${esc(idOf(n.suggest).name)}</button>, an identity you own.</div>` : ''
+  const also = others.length ? `<div class="sugg">Also used for “${others.map(esc).join('”, “')}”.</div>` : ''
+  return `<li class="${S.fresh.includes(n.s)?'arrive':''}">
+    <div class="src"><div class="v">${esc(n.s)}</div><div class="m">${meta}</div></div>
+    <span class="is">is</span>
+    <button type="button" class="pick" aria-haspopup="listbox" aria-expanded="${S.picker===i}" data-pick="${i}" aria-label="Who is ${esc(n.s)}">${who}${CHEV}</button>
+    ${sugg}${also}
+    ${S.picker===i ? pickerMenu(n, i) : ''}
+  </li>`
+}
+
+function pickerMenu(n, i){
+  const q = S.pq.trim().toLowerCase()
+  const ids = S.ids.filter(x=>!q || x.name.toLowerCase().includes(q))
+  const suggested = n.suggest ? ids.filter(x=>x.id===n.suggest) : []
+  const rest = ids.filter(x=>x.id!==n.suggest)
+  const opt = x => `<button type="button" role="option" data-assign="${i}:${x.id}">${av(x.name)}<span>${esc(x.name)}</span>${x.sealed?SEAL:''}<span class="k">${x.sealed?'':'Draft'}${n.ref===x.id?' Assigned':''}</span></button>`
+  const exists = S.ids.some(x=>x.name.toLowerCase()===n.s.toLowerCase())
+  return `<div class="menu" role="listbox" aria-label="Identities">
+    ${S.ids.length>6 ? `<input class="find2" placeholder="Search identities" aria-label="Search identities" value="${esc(S.pq)}" data-pq>` : ''}
+    ${suggested.length ? `<div class="hd">Looks like</div>${suggested.map(opt).join('')}<div class="hd">Your identities</div>` : ''}
+    ${rest.map(opt).join('') || '<p class="fact" style="padding:6px 10px">No identity matches.</p>'}
+    ${exists ? '' : `<button type="button" class="new" data-newid="${i}">New identity “${esc(n.s)}”<span class="sub">Draft</span></button>`}
+    ${n.ref ? `<button type="button" class="clear" data-unassign="${i}">Not assigned</button>` : ''}
+  </div>`
+}
+
+function addRow(){
+  return `<div class="addname">
+    <div><label class="fact" for="addn" style="display:block;margin-bottom:2px">Name, as the feed prints it</label>
+      <input id="addn" value="${esc(S.addVal)}" data-addval placeholder="e.g. Priya Shah" autofocus></div>
+    <span class="is fact" style="text-align:center;padding-bottom:6px">is</span>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button type="button" class="act" data-addgo ${S.addVal.trim()?'':'disabled'}>Add</button>
+      <button type="button" class="quiet" data-addcancel>Cancel</button></div>
+  </div>`
+}
+
+const POLICY = {
+  hold: ['hold the item for me', 'It waits in Runs as <b>Held</b> until you say who wrote it. Nothing is published under a name you haven’t chosen.'],
+  fallback: ['publish it as', 'The byline is that identity, for good: a published version can’t change. Assigning the real author later changes their next items, not that one.'],
+  none: ['publish it with the name only', 'The byline prints the name from the feed, and the post names no identity, so it won’t appear on anyone’s identity page. Assigning later changes the next items, not that one.'],
+}
+function policyBlock(){
+  const p = S.policy
+  const fb = p==='fallback' ? `<select aria-label="Fallback identity" data-fallback>${S.ids.filter(x=>x.sealed).map(x=>`<option value="${x.id}" ${x.id===S.fallback?'selected':''}>${esc(x.name)}</option>`).join('')}</select>` : ''
+  return `<div class="policy">
+    <p class="sentence"><span>When an author isn’t on this list,</span>
+      <select aria-label="When an author isn’t on this list" data-policy ${S.policyOpen?'size="3" style="background-image:none;border:1px solid var(--rule);padding:4px"':''}>
+        ${Object.entries(POLICY).map(([k,v])=>`<option value="${k}" ${k===p?'selected':''}>${v[0]}</option>`).join('')}
+      </select>${fb}<span>.</span></p>
+    <p class="fact">${POLICY[p][1]}</p>
+  </div>`
+}
+
+/* ---- commit row ---- */
+function commitRow(){
+  if (S.commitRun){
+    const c = S.commitRun
+    return `<div class="commit"><span class="chip"><span class="spin"></span><span>${c.i} of ${c.n} · ${esc(c.name)}</span><span class="st">${c.word}…</span></span></div>`
+  }
+  if (S.phase==='on'){
+    return `<div class="commit"><button type="button" class="act" disabled>Save</button><button type="button" class="act" disabled>Run test</button>
+      <button type="button" class="act" data-toast="Pause stops new runs (0151). Not part of this flow.">Pause</button></div>
+      <p class="fact" style="margin-top:10px">Running the saved map. Assigning a name doesn’t pause it: an author entry changes who the next items name, nothing else.</p>`
+  }
+  const un = unassigned().length
+  const pol = S.policy==='hold' ? 'their items will be held for you when they arrive'
+    : S.policy==='fallback' ? `their items will publish as ${esc(idOf(S.fallback).name)}`
+    : 'their items will publish with the name only'
+  const names = `${un ? `${un} name${un>1?'s aren’t':' isn’t'} assigned yet; ${pol}.` : 'Every name in the feed is assigned.'}`
+  if (S.phase==='saved'){
+    return `<div class="commit"><button type="button" class="act" disabled>Save</button>
+      <button type="button" class="act" data-toast="Opens the plan guest (0123). The sample is by Tomás Reyes, so the byline is that identity.">Run test</button>
+      <button type="button" class="btn" data-turnon>Turn on</button></div>
+    <p class="fact" style="margin-top:10px">Saved · paused. ${names}</p>`
+  }
+  const d = drafts().length
+  return `<div class="commit"><button type="button" class="act" data-save>Save</button>
+      <button type="button" class="act" disabled aria-describedby="savefirst">Run test</button>
+      <button type="button" class="btn" disabled aria-describedby="savefirst" style="opacity:.45;cursor:not-allowed">Turn on</button></div>
+    <p class="fact" id="savefirst" style="margin-top:10px">Save first. Run test and Turn on use the saved map.${d ? ` Save publishes ${d} draft identit${d>1?'ies':'y'} first.` : ''}</p>
+    <p class="fact" style="margin-top:4px">${names}</p>`
+}
+
+/* ---- runs ---- */
+function runsSection(){
+  const rows = []
+  if (S.held){
+    const h = S.held, id = S.names[0].ref && idOf(S.names[0].ref)
+    if (h.state==='held' || h.state==='assigning'){
+      rows.push(`<li class="arrive"><span class="slot"></span><div class="rb"><div class="t">${HELD_ITEM.t}</div>
+        <div class="m"><b>Held</b> — ${HELD_ITEM.author} isn’t on the authors list · 9 Oct, ${HELD_ITEM.when}</div></div>
+        <span class="right">${h.state==='held' ? `<button type="button" class="act" data-heldassign>Assign</button>` : `<button type="button" class="quiet" data-heldcancel>Cancel</button>`}</span>
+        ${h.state==='assigning' ? `<div class="assign"><div class="src"><div class="v" style="font-weight:700">${HELD_ITEM.author}</div><div class="m fact">from <span class="mono">dc:creator</span></div></div>
+          <span class="is fact" style="text-align:center">is</span>
+          <div style="position:relative"><button type="button" class="pick" aria-expanded="true" aria-label="Who is ${HELD_ITEM.author}">${id?`<span class="who">${av(id.name)}${esc(id.name)}</span>`:'<span class="who none">Not assigned</span>'}${CHEV}</button>
+          ${pickerMenu(S.names[0], 0).replace('class="menu"','class="menu" style="top:calc(100% + 2px)"')}</div></div>` : ''}
+      </li>`)
+    } else if (h.state==='publishing-id' || h.state==='prep'){
+      rows.push(`<li><span class="slot"><span class="spin"></span></span><div class="rb"><div class="t">${HELD_ITEM.t}</div>
+        <div class="m">${h.state==='publishing-id' ? `Publishing ${HELD_ITEM.author} · Uploading…` : `Preparing… · as ${esc(id.name)}`}</div></div></li>`)
+    } else {
+      rows.push(`<li class="arrive"><span class="slot">${SEAL}</span><div class="rb"><div class="t">${HELD_ITEM.t}</div>
+        <div class="m">Published · <span class="mono">0x77ab…e301</span> · just now · by <b>${esc(id.name)}</b> · held 9 Oct, ${HELD_ITEM.when}</div></div></li>`)
+    }
+  }
+  for (const r of S.runs){
+    rows.push(`<li><span class="slot">${SEAL}</span><div class="rb"><div class="t">${r.t}</div>
+      <div class="m">Published · <span class="mono">${r.uid}</span> · ${r.when} · ${r.plain ? `by “${esc(r.plain)}”, the name only` : `by <b>${esc(r.by)}</b>${r.via?` (feed: “${esc(r.via)}”)`:''}`}</div></div></li>`)
+  }
+  rows.push(`<li><span class="slot"></span><div class="rb"><div class="t">Letters: the slipway</div><div class="m">Skipped — When: category is Letters · 3 Oct, 18:41</div></div></li>`)
+  return `<div class="sec-lab"><h3>Runs</h3><i></i><span class="r"><button type="button" class="act" data-toast="Check now found no new items.">Check now</button></span></div>
+    <ul class="runs">${rows.join('')}</ul>`
+}
+
+/* ---- dialogs ---- */
+function confirmDialog(){
+  if (!S.confirm) return ''
+  if (S.confirm==='save'){
+    const d = drafts(), un = unassigned()
+    const title = d.length===1 ? `Publish ${esc(d[0].name)}…` : `Publish ${d.length} records…`
+    return `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dh">
+      <h2 id="dh">${title}</h2>
+      <p>${d.length===1?'This identity is':'These identities are'} public the moment ${d.length===1?'it’s':'they’re'} published. Then the map is saved, paused: Run test, then Turn on.</p>
+      <ul>${d.map(x=>`<li>${av(x.name)}${esc(x.name)}<span class="k">Identity</span></li>`).join('')}</ul>
+      ${un.length ? `<p>${un.map(n=>esc(n.s)).join(', ')} ${un.length>1?'aren’t':'isn’t'} assigned. ${S.policy==='hold'?'Their items will wait for you in Runs.':S.policy==='fallback'?`Their items publish as ${esc(idOf(S.fallback).name)}.`:'Their items publish with the name only.'}</p>` : ''}
+      <p>About $${(0.01*d.length).toFixed(2)} to publish ${d.length===1?'it':'them'}.</p>
+      <div class="row3"><button type="button" class="act" data-cancel>Cancel</button><button type="button" class="btn" data-confirm-save>Publish and save</button></div>
+    </div></div>`
+  }
+  const nm = S.confirm.name
+  return `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dh">
+    <h2 id="dh">Publish ${esc(nm)}…</h2>
+    <p>A new identity, public the moment it’s published. Then the held item publishes under it.</p>
+    <ul><li>${av(nm)}${esc(nm)}<span class="k">Identity</span></li></ul>
+    <p>Next: <b style="color:var(--ink)">${HELD_ITEM.t}</b>, by ${esc(nm)}. Later posts by ${esc(nm)} won’t be held.</p>
+    <p>About $0.01 to publish the identity.</p>
+    <div class="row3"><button type="button" class="act" data-cancel>Cancel</button><button type="button" class="btn" data-confirm-id>Publish ${esc(nm)}</button></div>
+  </div></div>`
+}
+
+function toast(){
+  return `<div class="toast" role="status"><span class="grow">${S.toast.msg}</span>${S.toast.undo?`<button type="button" class="linkish" data-undo>Undo</button>`:''}</div>`
+}
+
+/* ------------------------------------------------------------------ behaviour */
+function bulkCreate(s){
+  for (const n of s.names){
+    if (n.ref || n.suggest || n.waiting) continue
+    const d = draftFor(n.s)
+    if (!s.ids.some(x=>x.id===d.id)) s.ids.push(d)
+    n.ref = d.id
+  }
+}
+
+let toastTimer, undoTimer
+function armToast(ms=4000){ clearTimeout(toastTimer); toastTimer=setTimeout(()=>{S.toast=null;render()},ms) }
+function say(msg, undo){ S.toast={msg, undo}; render(); armToast() }
+function go(step){ clearTimeout(toastTimer); clearTimeout(undoTimer); const s=STEPS.find(x=>x[0]===step); S=s[2](); S.step=step; render(); window.scrollTo(0,0)
+  if (step==='7'||step==='8'||step==='10') document.querySelector('.runs')?.scrollIntoView({block:'center'})
+  if (step==='5') document.querySelector('.policy')?.scrollIntoView({block:'center'}) }
+
+function assign(i, ref){
+  const n = S.names[i]; const prev = n.ref
+  n.ref = ref; S.picker = null; S.pq=''; S.step=''
+  if (S.held && i===0 && n.waiting){
+    // existing identity on a held item: delayed commit with Undo, then the run resumes
+    const id = idOf(ref)
+    S.held.state='held'; render()
+    say(`${esc(n.s)} is ${esc(id.name)}. Publishing the held item in 4 seconds.`, true)
+    clearTimeout(undoTimer)
+    const s0=S
+    undoTimer = setTimeout(()=>{ if (S!==s0 || !S.held) return; S.toast=null; n.waiting=false; S.held.state='prep'; render()
+      setTimeout(()=>{ if (S!==s0 || !S.held) return; S.held.state='pub'; render() }, 1600) }, 4000)
+    S._undo = ()=>{ clearTimeout(undoTimer); n.ref=prev; S.held.state='held'; S.toast=null; render() }
+    return
+  }
+  render()
+}
+
+function savedState(){
+  const s = fresh(); s.names[2].ref='jide'; bulkCreate(s)
+  s.ids = s.ids.map(x=>({...x, sealed:true})); s.phase='saved'
+  return s
+}
+
+function turnOn(){
+  const s=onState(); s.step=''; s.policy=S.policy; s.fallback=S.fallback
+  s.ids=S.ids.map(x=>({...x})); s.names=S.names.map(n=>({...n}))
+  S=s; render(); say('Auto-publish is on. It publishes new items from the next check; what is already in the feed stays as it is.')
+}
+
+function save(){
+  const d = drafts().filter(x=>!x.sealed)
+  S.confirm=null; S.step=''
+  let k = 0
+  const next = ()=>{
+    if (k>=d.length){ S.commitRun=null; S.phase='saved'; S.ids=S.ids.map(x=>({...x, sealed:true})); render()
+      say(d.length ? `Saved, paused. ${d.map(x=>esc(x.name)).join(', ')} ${d.length>1?'are':'is'} published.` : 'Saved, paused.'); return }
+    const x = d[k]; S.commitRun={i:k+1, n:d.length, name:x.name, word:'Uploading'}; render()
+    const s0=S
+    setTimeout(()=>{ if (S!==s0) return; S.commitRun.word='Attesting'; render(); setTimeout(()=>{ if (S!==s0) return; x.sealed=true; k++; next() }, 600) }, 600)
+  }
+  next()
+}
+
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button')
+  if (!t){ if (S.picker!==null && !e.target.closest('.menu')){ S.picker=null; S.pq=''; render() } return }
+  if (t.disabled) return
+  const d = t.dataset
+  if (d.step) return go(d.step)
+  if (d.toast) return say(d.toast)
+  if (d.pick!==undefined){ const i=+d.pick; S.picker = S.picker===i ? null : i; S.pq=''; S.step=''; return render() }
+  if (d.assign){ const [i,ref]=d.assign.split(':'); return assign(+i, ref) }
+  if (d.unassign!==undefined){ S.names[+d.unassign].ref=null; S.picker=null; return render() }
+  if (d.newid!==undefined){
+    const i=+d.newid, n=S.names[i], x=draftFor(n.s)
+    if (!S.ids.some(y=>y.id===x.id)) S.ids.push(x)
+    n.ref = x.id; S.picker=null; S.step=''
+    if (S.held && i===0 && n.waiting){ S.confirm={kind:'identity', name:n.s} }
+    return render()
+  }
+  if ('bulk' in d){ const before=unassigned().length; bulkCreate(S); S.step=''; render()
+    return say(`${before-unassigned().length} draft identities named from the feed. They’re published when you Save.`) }
+  if ('showall' in d){ S.showAll=true; return render() }
+  if ('add' in d){ S.adding=true; S.addVal=''; return render() }
+  if ('addcancel' in d){ S.adding=false; return render() }
+  if ('addgo' in d){ const v=S.addVal.trim(); if(!v) return
+    S.names.push({s:v, n:0, latest:'', ref:null}); S.fresh=[v]; S.adding=false; S.picker=S.names.length-1; S.step=''
+    render(); setTimeout(()=>{S.fresh=[]},400); return }
+  if ('save' in d){ S.step=''; if (drafts().some(x=>!x.sealed)){ S.confirm='save'; return render() } return save() }
+  if ('confirmSave' in d) return save()
+  if ('turnon' in d) return turnOn()
+  if ('cancel' in d){ if (S.confirm && S.confirm.kind==='identity'){ S.names[0].ref=null; S.ids=S.ids.filter(x=>x.sealed) } S.confirm=null; return render() }
+  if ('confirmId' in d){
+    const nm=S.confirm.name, s0=S; S.confirm=null; S.step=''; S.held.state='publishing-id'; S.names[0].waiting=false; render()
+    setTimeout(()=>{ if (S!==s0) return; const x=S.ids.find(y=>y.name===nm); if(x) x.sealed=true; S.held.state='prep'; render()
+      setTimeout(()=>{ if (S!==s0) return; S.held.state='pub'; render(); say(`Published ${esc(nm)} and “${HELD_ITEM.t}”.`) }, 1400) }, 1600)
+    return
+  }
+  if ('heldassign' in d){ S.held.state='assigning'; S.step=''; return render() }
+  if ('heldcancel' in d){ S.held.state='held'; return render() }
+  if ('undo' in d){ S._undo && S._undo(); return }
+})
+document.addEventListener('input', e=>{
+  if (e.target.matches('[data-find]')){ S.q=e.target.value; S.step=''; render()
+    const f=document.querySelector('[data-find]'); if(f){ f.focus(); f.setSelectionRange(S.q.length,S.q.length) } }
+  if (e.target.matches('[data-pq]')){ S.pq=e.target.value; render() }
+  if (e.target.matches('[data-addval]')){ S.addVal=e.target.value
+    const b=document.querySelector('[data-addgo]'); if (b) b.disabled=!S.addVal.trim() }
+})
+document.addEventListener('change', e=>{
+  if (e.target.matches('[data-policy]')){ S.policy=e.target.value; S.policyOpen=false; S.step=''; render() }
+  if (e.target.matches('[data-fallback]')){ S.fallback=e.target.value; render() }
+})
+document.addEventListener('keydown', e=>{
+  if (e.key==='Escape'){ if (S.confirm){ S.confirm=null; render() } else if (S.picker!==null){ S.picker=null; render() } }
+  if (e.key==='Enter' && e.target.matches('[data-addval]')) document.querySelector('[data-addgo]')?.click()
+})
+
+go('1')
+</script>
+</body>
+</html>

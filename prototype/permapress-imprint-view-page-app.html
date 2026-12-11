@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: View page (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --pub-1:#0D7E57;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.65,0,.35,1);
+  --motion-enter:320ms;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+a{color:inherit;}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide .sep{width:1px;height:16px;background:var(--field);margin:0 8px;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.guide .grp{display:contents;}
+.guide .grp[hidden]{display:none;}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);
+  display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;}
+.hintbar .step{font-weight:700;color:var(--ink);white-space:nowrap;}
+
+/* ---- app shell ---- */
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;border-bottom:1px solid var(--rule);}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-0.02em;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--ink);}
+.crumbs{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.crumbs b{color:var(--ink);}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9999px;
+  border:1px solid var(--line);font-size:12.5px;font-weight:600;background:var(--paper);color:var(--ink-2);white-space:nowrap;}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--pub-1);}
+.shell{display:flex;min-height:calc(100vh - 48px - 82px);}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border:none;border-radius:6px;
+  background:none;color:var(--ink-2);text-align:left;}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.main{flex:1;min-width:0;}
+.page{max-width:56rem;padding:36px 40px 140px;}
+.screen[hidden]{display:none;}
+
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+.head h1{font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.head .fact{margin-top:8px;}
+.slot{display:flex;align-items:center;gap:14px;flex:0 0 auto;min-height:36px;position:relative;}
+.quiet{display:inline-flex;align-items:center;gap:6px;border:none;background:none;padding:4px 2px;
+  font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap;text-decoration:none;}
+.quiet:hover{color:var(--ink);}
+.quiet svg{width:15px;height:15px;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover{background:var(--press-2);}
+.btn[disabled]{opacity:.45;cursor:default;background:var(--press);}
+.pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:9999px;border:1px solid var(--line);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;}
+.pill:hover{background:var(--wash);}
+.more{width:32px;height:32px;border-radius:50%;border:none;background:none;color:var(--ink-3);
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.more:hover,.more[aria-expanded="true"]{background:var(--wash);color:var(--ink);}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:9999px;
+  border:1px solid var(--line);font-size:12.5px;font-weight:700;white-space:nowrap;background:var(--paper);}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--rule);border-top-color:var(--ink);border-radius:50%;
+  animation:spin .9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:0;}
+.mono{font-family:var(--geist-mono);font-size:12px;letter-spacing:-0.01em;}
+
+/* The address is the link. Ink, never seal (principle 08); underline is the only affordance. */
+.addr{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--field);
+  text-underline-offset:3px;overflow-wrap:anywhere;}
+.addr:hover{color:var(--ink);text-decoration-color:var(--ink);}
+.addr svg,.out svg{width:12px;height:12px;vertical-align:-1px;margin-left:3px;}
+.addr.plain{text-decoration:none;color:var(--ink-3);}
+
+/* ---- More menu ---- */
+.menu{position:absolute;right:0;top:40px;z-index:20;width:232px;padding:6px;border:1px solid var(--rule);
+  border-radius:10px;background:var(--paper);box-shadow:0 8px 28px rgba(15,20,25,.12);}
+.menu[hidden]{display:none;}
+.menu button,.menu a{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:none;
+  border-radius:6px;background:none;font-size:13.5px;color:var(--ink);text-align:left;text-decoration:none;}
+.menu button:hover,.menu a:hover{background:var(--wash);}
+.menu button[disabled]{color:var(--ink-3);cursor:default;background:none;}
+.menu svg{width:18px;height:18px;color:var(--ink-3);flex:0 0 auto;}
+.menu .ext{margin-left:auto;width:13px;height:13px;}
+.menu hr{border:none;border-top:1px solid var(--rule);margin:6px 0;}
+.menu .danger{color:#B3261E;}
+.menu .danger svg{color:#B3261E;}
+
+/* ---- editor stand-in ---- */
+.editor{margin-top:32px;font-size:16px;line-height:1.6;max-width:44rem;}
+.editor p{margin:0 0 1em;}
+.editor h2{font-size:20px;font-weight:700;letter-spacing:-0.02em;margin:1.6em 0 .5em;}
+
+/* ---- Auto-publish page ---- */
+.sectionlabel{display:flex;align-items:center;gap:12px;margin:34px 0 12px;}
+.sectionlabel h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap;}
+.sectionlabel .rule{flex:1;height:1px;background:var(--rule);}
+.sectionlabel .aside{display:flex;align-items:center;gap:10px;}
+.summary{display:grid;grid-template-columns:120px 1fr;gap:6px 16px;font-size:13.5px;}
+.summary dt{color:var(--ink-3);}
+.summary dd{margin:0;}
+.runs{list-style:none;margin:0;padding:0;}
+.run{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);}
+.run:first-child{border-top:1px solid var(--rule);}
+.run .slot15{margin-top:3px;width:15px;height:15px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;}
+.run .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.run .t{font-size:14px;font-weight:700;letter-spacing:-0.01em;color:var(--ink);}
+.run a.t{text-decoration:none;}
+.run a.t:hover{text-decoration:underline;text-decoration-color:var(--ink);text-underline-offset:3px;}
+.run a.t svg{width:12px;height:12px;color:var(--ink-3);margin-left:4px;vertical-align:-1px;}
+.run .m{font-size:12.5px;color:var(--ink-3);}
+.run .m .w{font-weight:600;color:var(--ink-2);}
+.run .m .w.bold{font-weight:700;color:var(--ink);}
+.run .right{flex:0 0 auto;align-self:center;}
+.out{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;color:var(--ink-2);
+  text-decoration:none;white-space:nowrap;padding:4px 2px;}
+.out:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px;}
+.arrive{animation:makeroom var(--motion-enter) var(--ease);overflow:hidden;}
+.fadein{animation:fadein var(--motion-enter) ease-in;}
+@keyframes makeroom{from{max-height:0;opacity:0;padding-top:0;padding-bottom:0;}to{max-height:80px;opacity:1;}}
+@keyframes fadein{from{opacity:0;}to{opacity:1;}}
+
+/* ---- the "new tab": the public host page ---- */
+.tab{position:fixed;inset:0;z-index:50;background:rgba(15,20,25,.28);display:flex;align-items:center;justify-content:center;padding:28px;}
+.tab[hidden]{display:none;}
+.browser{width:min(1040px,100%);height:min(760px,100%);background:var(--paper);border-radius:12px;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(15,20,25,.3);}
+.bchrome{flex:0 0 auto;display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;background:#E9EDEF;}
+.dots{display:flex;gap:6px;}
+.dots i{width:11px;height:11px;border-radius:50%;background:#C9D0D5;}
+.urlbar{flex:1;min-width:0;height:28px;border-radius:9999px;background:var(--paper);display:flex;align-items:center;
+  padding:0 12px;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.urlbar b{color:var(--ink);font-weight:600;}
+.bclose{border:none;background:none;font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;}
+.bclose:hover{color:var(--ink);}
+.host{flex:1;overflow:auto;}
+.hbar{display:flex;align-items:center;gap:10px;height:56px;padding:0 24px;border-bottom:1px solid var(--rule);}
+.hbar .mark{width:24px;height:24px;border-radius:6px;background:var(--pub-1);color:#fff;font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;}
+.hbar b{font-size:15px;letter-spacing:-0.02em;}
+.article{max-width:40rem;margin:0 auto;padding:48px 24px 80px;}
+.article h1{font-size:38px;line-height:1.1;letter-spacing:-0.035em;font-weight:800;margin:0 0 12px;}
+.article .dek{font-size:19px;line-height:1.45;color:var(--ink-2);margin:0 0 20px;}
+.article .byline{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);padding-bottom:20px;border-bottom:1px solid var(--rule);margin-bottom:28px;}
+.article .byline .av{width:28px;height:28px;border-radius:50%;background:#7A5B2E;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.article p{font-size:17px;line-height:1.65;margin:0 0 1.1em;}
+
+/* ---- notes ---- */
+.notes{max-width:46rem;}
+.notes h2{font-size:20px;letter-spacing:-0.02em;margin:32px 0 8px;}
+.notes h2:first-child{margin-top:0;}
+.notes p,.notes li{font-size:14px;color:var(--ink);}
+.notes ul{padding-left:20px;margin:6px 0 0;}
+.notes li{margin-bottom:6px;}
+.notes .q{color:var(--ink-2);}
+.notes code{font-family:var(--geist-mono);font-size:12.5px;background:var(--wash);padding:1px 4px;border-radius:4px;}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;
+  background:var(--ink);color:#fff;font-size:13px;padding:9px 16px;border-radius:9999px;
+  opacity:0;transition:opacity 180ms ease-in;pointer-events:none;white-space:nowrap;}
+.toast.on{opacity:1;}
+
+@media (max-width:900px){
+  .side{display:none;}
+  .page{padding:24px 16px 100px;}
+  .head{flex-direction:column;}
+  .head h1{white-space:normal;}
+  .tab{padding:0;}
+  .browser{border-radius:0;height:100%;}
+  .summary{grid-template-columns:96px 1fr;}
+}
+@media (prefers-reduced-motion:reduce){
+  :root{--motion-enter:0ms;}
+  .spin{animation:none;border-top-color:var(--ink-3);}
+  .toast{transition:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="guide" role="toolbar" aria-label="Prototype controls">
+  <b>Screen</b>
+  <button data-screen="runs" class="on">1 · Auto-publish Runs</button>
+  <button data-screen="post">2 · Post editor</button>
+  <button data-screen="notes">Notes</button>
+  <span class="sep"></span>
+  <span class="grp" id="g-runs">
+    <button id="simulate">Simulate a new feed item</button>
+    <span class="sep"></span>
+    <b>Row</b>
+    <button data-variant="right" class="on">View page in the right column</button>
+    <button data-variant="title">Title is the link (alt.)</button>
+  </span>
+  <span class="grp" id="g-post" hidden>
+    <b>Post</b>
+    <button data-post="draft">Draft</button>
+    <button data-post="published" class="on">Published</button>
+    <button data-post="edited">Published, with edits</button>
+    <button data-post="running">Publishing new version</button>
+    <button data-post="unpublished">Unpublished</button>
+  </span>
+  <span class="sep"></span>
+  <b>Host</b>
+  <button data-host="on" class="on">permapress.xyz</button>
+  <button data-host="off">None (local fork)</button>
+</div>
+<div class="hintbar" id="hint"></div>
+
+<header class="topbar">
+  <span class="wordmark"><span class="wm-dot"></span>PermaPress</span>
+  <span class="crumbs" id="crumbs"></span>
+  <span class="tb-right"><span class="connect"><i></i>0x7a3…e91c</span></span>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Main">
+    <button class="navitem">Home</button>
+    <button class="navitem" data-nav="post">Posts</button>
+    <button class="navitem">Publications</button>
+    <button class="navitem">Identities</button>
+    <button class="navitem" data-nav="runs">Auto-publish</button>
+  </nav>
+  <main class="main"><div class="page">
+
+    <!-- ============ 1 · Auto-publish ============ -->
+    <section class="screen" id="s-runs">
+      <div class="head">
+        <div style="min-width:0;flex:1">
+          <h1>The Ledger</h1>
+          <p class="fact">On. Checks the feed every 15 minutes.</p>
+        </div>
+        <div class="slot"><button class="pill">Pause</button></div>
+      </div>
+
+      <div class="sectionlabel"><h2>Feed</h2><span class="rule"></span></div>
+      <dl class="summary">
+        <dt>Feed</dt><dd class="mono">theledger.substack.com/feed</dd>
+        <dt>When</dt><dd>All items</dd>
+        <dt>Publication</dt><dd>The Ledger</dd>
+      </dl>
+
+      <div class="sectionlabel">
+        <h2>Runs</h2><span class="rule"></span>
+        <span class="aside"><button class="pill">Check now</button></span>
+      </div>
+      <ul class="runs" id="runs"></ul>
+    </section>
+
+    <!-- ============ 2 · Post editor ============ -->
+    <section class="screen" id="s-post" hidden>
+      <div class="head">
+        <div style="min-width:0;flex:1">
+          <h1>The bond that built nothing</h1>
+          <p class="fact" id="headFact"></p>
+        </div>
+        <div class="slot" id="slot"></div>
+      </div>
+      <div class="editor">
+        <p>Every winter the county publishes a capital projects register, and every winter since 2020 the Kessler Avenue transit center has appeared in it with the same three words in the status column: <strong>in development</strong>. The bond that funds it closed in October 2019. The money has been drawn down in full.</p>
+        <p>What exists on the site is a retaining wall, a graded surface, and a chain-link fence with a printed notice zip-tied to it. The notice is dated 2021 and gives a completion date of the third quarter of 2023.</p>
+        <h2>What the register says</h2>
+        <p>The register is a single spreadsheet, published as a PDF, and it is the only document in which the project's spending and its status appear side by side.</p>
+      </div>
+    </section>
+
+    <!-- ============ Notes ============ -->
+    <section class="screen notes" id="s-notes" hidden>
+      <p class="q" style="margin:0 0 20px"><b>Decided in <a href="../docs/imprint/decisions/0182-view-page-goes-to-the-live-page.md">0182</a>:</b>
+        the right column. The title-link variant stays here as the refused alternative.</p>
+      <h2>What this proposes</h2>
+      <p><b>One verb, <i>View page</i>, everywhere the product can prove there is a page.</b> It opens the
+        post’s canonical home on the host in a new tab (the system browser on desktop). It is ink, never
+        blue: it is a link to a page, not to a record (principle 08). The seal next to it already says
+        “there is a record”.</p>
+
+      <h2>1 · Runs</h2>
+      <ul>
+        <li><b>Recommended: a quiet <i>View page ↗</i> in the row’s right column</b>, only on Published
+          rows. The right column already holds the row’s one action (<i>Try again</i>); a published row
+          had none, so it is a fact <i>or</i> a button (principle 13), never both. It is a quiet text
+          control, not a pill: nothing is waiting on the author, so it should not look like Try again.</li>
+        <li><b>Alternative: the title is the link.</b> Fewer pixels, but it spends the title on an
+          external destination. When rows later open the post in the editor (likely; authors will want to
+          fix a typo in an auto-published post), the title is the natural place for that, and we would have
+          to take this back.</li>
+        <li>The link appears when the run reaches <i>Published</i> and fades in (0166). Publishing… rows
+          have no link: there is no page yet (principle 15).</li>
+        <li>If the post was unpublished later, the row still says <i>Published</i> (that is what the run
+          did) and adds <i>Unpublished since …</i>. No link: the host returns 404 (0081).</li>
+      </ul>
+
+      <h2>2 · Post editor</h2>
+      <ul>
+        <li><b>The head fact names the address, and the address is the link.</b> <i>Published 9 October
+          2026 · permapress.xyz/the-ledger-8c41e2/the-bond-…-3f9a2c ↗</i>. No new control in the head
+          slot. The slot already holds Details, Preview, Publish and More, and the fact line is where
+          the editor already tells the truth about the live page.</li>
+        <li><b>More gains <i>View page</i></b>, between Runs and View attestation, for people who look
+          for verbs in menus. It is absent, not disabled, when there is no page: never published,
+          unpublished, or no host in this environment.</li>
+        <li><b>With unpublished edits</b>, the fact says the page still shows the published version, so
+          nobody expects their edits there. Preview is for the edits; View page is for what strangers see.</li>
+        <li><b>While a new version is publishing</b>, the link stays: the previous version is still live
+          until the run finishes.</li>
+        <li><b>The address always comes from the last published version</b>, never from unsaved Details. If the
+          author has changed the slug or publication in Details, the link still goes to the page that exists.</li>
+        <li><b>The Preview guest bar</b> already prints <i>This version is live at {path}</i> (0179).
+          That path can be the same link, because it sits in the bar, outside the inert frame. This is not
+          drawn here.</li>
+      </ul>
+
+      <h2>When there is no host</h2>
+      <p>Same rule as 0155 for explorers. The environment carries a host origin, and it can be
+        <code>none</code> (a local fork, or a desktop build pointed at no host). When it is none, the
+        address prints as text without a link, and the menu item is absent. Switch <b>Host → None</b>
+        to see it.</p>
+
+      <h2>Implementation sketch</h2>
+      <ul>
+        <li><code>postPath(post, home)</code> already exists in <code>@permapress/imprint</code>. Add a
+          small <code>publicPostUrl(post, home, hostOrigin)</code> that returns <code>null</code> when the
+          host is none, the seed is revoked, or there is no published version. Every caller handles
+          null, the same way <code>easAttestationViewUrl</code> does.</li>
+        <li>Host origin per environment: <code>VITE_PUBLIC_HOST</code> / desktop <code>PUBLIC_HOST</code>,
+          next to the chain profile (0173: grants are per environment; so is the host).</li>
+        <li>Runs: the server already returns <code>seedUid</code> on sealed runs. The row can build the
+          path from the pipeline’s publication plus the post’s slug. Either the run returns the slug,
+          or the app reads it from the synced seed.</li>
+        <li>Desktop: open in the system browser (<code>shell.openExternal</code>), not a second
+          Electron window.</li>
+      </ul>
+
+      <h2>Questions to settle before building</h2>
+      <ul>
+        <li class="q"><b>The first seconds after a seal.</b> The host reads EAS through
+          <code>@seedprotocol/query</code>. If the indexer is behind, a click right after
+          <i>Published</i> may get a 404, and 0156 says 404s are cached. The host should not cache a
+          404 for a trunc it has never resolved, or should cache it only briefly. Without that, the
+          first person to click caches a broken link for everyone.</li>
+        <li class="q"><b>Slug drift.</b> 0083 §4 says a slug mismatch <i>may</i> 301 to the current
+          slug. Links stored or shared before a slug change only keep working if that becomes a
+          <i>must</i>.</li>
+        <li class="q"><b>Many titles (0135).</b> View page goes to the canonical home only. The other
+          titles that include the post stay in the record panel. Should More list them too? I’d say no
+          until someone asks.</li>
+        <li class="q">This needs a decision record (next free number: <b>0182</b>). It extends 0097’s menu,
+          0153’s run row and 0155’s none-host pattern.</li>
+      </ul>
+    </section>
+
+  </div></main>
+</div>
+
+<!-- ============ the "new tab" ============ -->
+<div class="tab" id="tab" hidden role="dialog" aria-modal="true" aria-label="Public page (new tab)">
+  <div class="browser">
+    <div class="bchrome">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="urlbar" id="url"></span>
+      <button class="bclose" id="closeTab">Close tab ✕</button>
+    </div>
+    <div class="host">
+      <div class="hbar"><span class="mark">TL</span><b>The Ledger</b></div>
+      <article class="article">
+        <h1 id="pTitle"></h1>
+        <p class="dek" id="pDek"></p>
+        <div class="byline">
+          <span class="av">ME</span>
+          <span><b style="color:var(--ink)">Mara Ellison</b> · <span id="pDate"></span> · 6 min read</span>
+        </div>
+        <p id="pBody"></p>
+        <p>What exists on the site is a retaining wall, a graded surface, and a chain-link fence with a printed notice zip-tied to it.</p>
+      </article>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var HOST = 'permapress.xyz';
+  var PUB = 'the-ledger-8c41e2';
+  var $ = function(id){ return document.getElementById(id); };
+
+  var I = {
+    out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>',
+    seal:'<svg width="15" height="15" viewBox="0 0 15 15" role="img" aria-label="Attested on network"><path fill="#0F6FDE" d="M7.5 1L13.5 4.2V10.8L7.5 14L1.5 10.8V4.2L7.5 1Z"/><circle cx="7.5" cy="7.5" r="1.65" fill="#fff"/></svg>',
+    more:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
+    eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    page:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 14L21 3M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>',
+    att:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 2.5h8l5.5 5.5v8L16 21.5H8L2.5 16V8z"/></svg>',
+    trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'
+  };
+
+  var st = {screen:'runs', variant:'right', host:true, post:'published', menu:false};
+
+  var runs = [
+    {title:'Who audits the auditor', slug:'who-audits-the-auditor-a71c03', status:'published', uid:'0xa71c03d2e9', when:'9 Oct 2026, 09:15'},
+    {title:'Three requests, three answers', slug:'three-requests-three-answers-5be2f1', status:'failed', reason:'The wallet declined to sign.', when:'8 Oct 2026, 18:40'},
+    {title:'The bond that built nothing', slug:'the-bond-that-built-nothing-3f9a2c', status:'published', uid:'0x3f9a2c11b4', when:'8 Oct 2026, 07:02'},
+    {title:'Sponsored: county fair schedule', status:'skipped', reason:'Category is Sponsored.', when:'7 Oct 2026, 12:30'},
+    {title:'Minutes, unminuted', slug:'minutes-unminuted-c40d88', status:'published', uid:'0xc40d88f0a1', unpublished:'10 Oct 2026', when:'6 Oct 2026, 16:20'}
+  ];
+  var simCount = 0;
+
+  function urlFor(slug){ return HOST + '/' + PUB + '/' + slug; }
+  function shortUrl(slug){
+    var s = slug.length > 30 ? slug.slice(0,14) + '…' + slug.slice(-7) : slug;
+    return HOST + '/' + PUB + '/' + s;
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  // ---------- Runs ----------
+  function canView(r){ return r.status === 'published' && !r.unpublished && st.host; }
+
+  function runRow(r){
+    var slot = '', word = '', meta = '', right = '';
+    if (r.status === 'preparing' || r.status === 'publishing') {
+      slot = '<span class="spin"></span>';
+      word = '<span class="w">' + (r.status === 'preparing' ? 'Preparing…' : 'Publishing…') + '</span>';
+    } else if (r.status === 'published') {
+      slot = I.seal;
+      word = '<span class="w">Published</span> · <span class="mono">' + r.uid.slice(0,10) + '…</span>';
+      if (r.unpublished) meta = ' · Unpublished ' + r.unpublished;
+    } else if (r.status === 'failed') {
+      word = '<span class="w bold">Failed</span> — ' + esc(r.reason);
+      right = '<button class="pill">Try again</button>';
+    } else if (r.status === 'skipped') {
+      word = '<span class="w">Skipped</span> — ' + esc(r.reason);
+    }
+    var link = canView(r);
+    var title = esc(r.title);
+    if (link && st.variant === 'title') {
+      title = '<a class="t' + (r.fresh ? ' fadein' : '') + '" href="#" data-open="' + r.slug + '" data-title="' + esc(r.title) + '">' + title + I.out + '</a>';
+    } else {
+      title = '<span class="t">' + title + '</span>';
+    }
+    if (link && st.variant === 'right') {
+      right = '<a class="out' + (r.fresh ? ' fadein' : '') + '" href="#" data-open="' + r.slug + '" data-title="' + esc(r.title) + '" aria-label="View page: ' + esc(r.title) + ' (opens in a new tab)">View page' + I.out + '</a>';
+    }
+    return '<li class="run' + (r.arriving ? ' arrive' : '') + '"><span class="slot15">' + slot + '</span>' +
+      '<div class="body">' + title + '<span class="m">' + word + meta + ' · ' + r.when + '</span></div>' +
+      (right ? '<span class="right">' + right + '</span>' : '') + '</li>';
+  }
+
+  function renderRuns(){
+    $('runs').innerHTML = runs.map(runRow).join('');
+    runs.forEach(function(r){ r.arriving = false; r.fresh = false; });
+  }
+
+  function simulate(){
+    var n = ++simCount;
+    var item = {title: n === 1 ? 'The river keeps its own records' : 'Field notes, part ' + n,
+      slug: (n === 1 ? 'the-river-keeps-its-own-records' : 'field-notes-part-' + n) + '-9e' + (100 + n) + 'b7',
+      status:'preparing', uid:'0x9e' + (100+n) + 'b7c2d', when:'Just now', arriving:true};
+    runs.unshift(item);
+    renderRuns();
+    hint('runs-sim');
+    setTimeout(function(){ item.status = 'publishing'; renderRuns(); }, 1100);
+    setTimeout(function(){ item.status = 'published'; item.fresh = true; renderRuns(); hint('runs-done'); }, 2600);
+  }
+
+  // ---------- Post editor ----------
+  var POST_SLUG = 'the-bond-that-built-nothing-3f9a2c';
+
+  function addrHtml(){
+    if (!st.host) return '<span class="addr plain mono">/' + PUB + '/' + shortUrl(POST_SLUG).split('/').pop() + '</span>';
+    return '<a class="addr mono" href="#" data-open="' + POST_SLUG + '" data-title="The bond that built nothing" title="' + urlFor(POST_SLUG) + '" aria-label="View page (opens in a new tab)">' +
+      shortUrl(POST_SLUG) + I.out + '</a>';
+  }
+
+  function hasPage(){ return st.post !== 'draft' && st.post !== 'unpublished'; }
+
+  function renderPost(){
+    var f = '';
+    switch (st.post) {
+      case 'draft': f = 'Not published. The address is set when you publish.'; break;
+      case 'published': f = 'Published 8 October 2026 · ' + addrHtml(); break;
+      case 'edited': f = 'Published 8 October 2026. Edited since; ' + addrHtml() + ' still shows the published version.'; break;
+      case 'running': f = 'Publishing a new version. Until it finishes, ' + addrHtml() + ' shows the previous one.'; break;
+      case 'unpublished': f = 'Unpublished 10 October 2026. The host no longer serves this page. The record stays on the network.'; break;
+    }
+    $('headFact').innerHTML = f;
+
+    var publish;
+    if (st.post === 'running') publish = '<span class="chip"><span class="spin"></span>Uploading</span>';
+    else if (st.post === 'unpublished') publish = '<button class="btn">Publish</button>';
+    else publish = '<button class="btn"' + (st.post === 'published' ? ' disabled title="No pending edits to publish"' : '') + '>Publish</button>';
+
+    var viewItem = hasPage() && st.host
+      ? '<a href="#" data-open="' + POST_SLUG + '" data-title="The bond that built nothing">' + I.page + 'View page<svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></a>'
+      : '';
+    var attItem = st.post !== 'draft' ? '<button>' + I.att + 'View attestation on EAS</button>' : '';
+
+    $('slot').innerHTML =
+      '<button class="quiet">Details</button>' +
+      '<button class="quiet">' + I.eye + 'Preview</button>' +
+      publish +
+      '<button class="more" id="moreBtn" aria-label="More" aria-haspopup="menu" aria-expanded="' + st.menu + '">' + I.more + '</button>' +
+      '<div class="menu" role="menu" id="menu"' + (st.menu ? '' : ' hidden') + '>' +
+        '<button' + (st.post === 'draft' ? ' disabled' : '') + '>' + I.plus + 'New version</button>' +
+        '<button>' + I.clock + 'Runs</button>' +
+        viewItem + attItem +
+        '<hr><button class="danger">' + I.trash + 'Move to trash</button>' +
+      '</div>';
+  }
+
+  // ---------- the new tab ----------
+  function openTab(slug, title){
+    var u = urlFor(slug);
+    $('url').innerHTML = 'https://<b>' + HOST + '</b>/' + u.slice(HOST.length + 1);
+    $('pTitle').textContent = title;
+    $('pDek').textContent = slug.indexOf('bond') === 0
+      ? 'Five years after the bond closed, the transit center is a fenced lot. The county calls it in development.'
+      : 'A post published by Auto-publish from The Ledger’s feed.';
+    $('pDate').textContent = slug.indexOf('bond') === 0 ? '8 October 2026' : '9 October 2026';
+    $('pBody').textContent = slug.indexOf('bond') !== 0
+      ? 'The body of the post, typeset by the host from the record the run sealed.'
+      : 'Every winter the county publishes a capital projects register, and every winter since 2020 the Kessler Avenue transit center has appeared in it with the same three words in the status column.';
+    $('tab').hidden = false;
+    st.menu = false;
+    if (st.screen === 'post') renderPost();
+    hint('tab');
+    $('closeTab').focus();
+  }
+  function closeTab(){ $('tab').hidden = true; hint(); }
+
+  // ---------- hints ----------
+  var HINTS = {
+    runs: ['Runs.', 'Published rows offer <b>View page ↗</b> in the right column, where Failed rows offer Try again. Press <b>Simulate a new feed item</b> to watch a run reach Published and gain the link. <i>Minutes, unminuted</i> was unpublished later: it keeps its history, but it has no link.'],
+    'runs-title': ['Alternative.', 'The title is the link, with a small ↗. It is quieter, but it uses up the title, which is where “open this post in the editor” will want to go.'],
+    'runs-sim': ['Working.', 'Preparing… then Publishing…. There is no page yet, so there is no link (principle 15).'],
+    'runs-done': ['Published.', 'The seal arrives and <b>View page ↗</b> fades in. Click it.'],
+    'runs-nohost': ['No host.', 'This environment has no public host (a local fork, for example). Published rows keep the seal and uid but offer no link, like 0155 for explorers.'],
+    post: {
+      draft: ['Draft.', 'There is no page, so there is no address and no View page in More. Open More to check.'],
+      published: ['Published.', 'The fact under the title prints the live address, and the address is the link. More also has <b>View page</b>. Open it.'],
+      edited: ['Published, with edits.', 'The link still goes to the published version, and the sentence says so. Preview shows your edits; View page shows what readers see.'],
+      running: ['Publishing a new version.', 'The previous version is live until the run finishes, so the link stays.'],
+      unpublished: ['Unpublished.', 'The host returns 404 (0081), so there is no link and nothing in More. The sentence does not claim the bytes are gone (0085).']
+    },
+    'post-nohost': ['No host.', 'The address prints as plain text, so the author still knows the path, but it is not a link and More has no View page.'],
+    tab: ['New tab.', 'The canonical home on the host, in a new tab or the system browser on desktop. The app stays where it was. Close the tab to go back.'],
+    notes: ['Notes.', 'The reasoning, edge cases, and what needs settling before this ships.']
+  };
+  function hint(key){
+    var h;
+    if (key) h = HINTS[key];
+    else if (st.screen === 'runs') h = !st.host ? HINTS['runs-nohost'] : st.variant === 'title' ? HINTS['runs-title'] : HINTS.runs;
+    else if (st.screen === 'post') h = !st.host && hasPage() ? HINTS['post-nohost'] : HINTS.post[st.post];
+    else h = HINTS.notes;
+    $('hint').innerHTML = '<span class="step">' + h[0] + '</span><span>' + h[1] + '</span>';
+  }
+
+  // ---------- wiring ----------
+  function setOn(sel, attr, val){
+    document.querySelectorAll(sel).forEach(function(b){ b.classList.toggle('on', b.getAttribute(attr) === val); });
+  }
+  function show(screen){
+    st.screen = screen; st.menu = false;
+    setOn('[data-screen]', 'data-screen', screen);
+    ['runs','post','notes'].forEach(function(s){ $('s-' + s).hidden = s !== screen; });
+    $('g-runs').hidden = screen !== 'runs';
+    $('g-post').hidden = screen !== 'post';
+    document.querySelectorAll('[data-nav]').forEach(function(n){ n.classList.toggle('on', n.dataset.nav === screen); });
+    $('crumbs').innerHTML = screen === 'runs' ? 'Auto-publish / <b>The Ledger</b>'
+      : screen === 'post' ? 'Posts / <b>The bond that built nothing</b>' : '<b>Notes</b>';
+    if (screen === 'runs') renderRuns();
+    if (screen === 'post') renderPost();
+    hint();
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('button, a');
+    if (!t) { if (st.menu) { st.menu = false; renderPost(); } return; }
+    if (t.dataset.open) { e.preventDefault(); openTab(t.dataset.open, t.dataset.title); return; }
+    if (t.dataset.screen) return show(t.dataset.screen);
+    if (t.dataset.nav) return show(t.dataset.nav);
+    if (t.id === 'simulate') return simulate();
+    if (t.dataset.variant) { st.variant = t.dataset.variant; setOn('[data-variant]', 'data-variant', st.variant); renderRuns(); return hint(); }
+    if (t.dataset.post) { st.post = t.dataset.post; st.menu = false; setOn('[data-post]', 'data-post', st.post); renderPost(); return hint(); }
+    if (t.dataset.host) {
+      st.host = t.dataset.host === 'on'; setOn('[data-host]', 'data-host', t.dataset.host);
+      if (st.screen === 'runs') renderRuns(); if (st.screen === 'post') renderPost(); return hint();
+    }
+    if (t.id === 'moreBtn') { st.menu = !st.menu; renderPost(); return; }
+    if (t.id === 'closeTab') return closeTab();
+    if (t.closest('#menu')) { st.menu = false; renderPost(); toast(t.textContent.trim() + ' is not part of this study.'); return; }
+    if (t.closest('.main')) toast('Not part of this study.');
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      if (!$('tab').hidden) closeTab();
+      else if (st.menu) { st.menu = false; renderPost(); $('moreBtn').focus(); }
+    }
+  });
+  $('tab').addEventListener('click', function(e){ if (e.target === $('tab')) closeTab(); });
+
+  var tt;
+  function toast(msg){
+    var el = $('toast'); el.textContent = msg; el.classList.add('on');
+    clearTimeout(tt); tt = setTimeout(function(){ el.classList.remove('on'); }, 1800);
+  }
+
+  show('runs');
+})();
+</script>
+</body>
+</html>

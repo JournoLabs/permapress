@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — The licence (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* Imprint is specified against paper (principle 51), so this click-through is light only, by choice.
+   Decisions: 0270 (the field), 0271 (the default, Publish), 0272 (the offer), 0273 (reading), 0274 (encrypted). */
+:root{
+  color-scheme:light;
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --pub-1:#0D7E57;
+  --geist:'Geist','Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --serif:'Source Serif 4',Georgia,serif;
+  --ease:cubic-bezier(.45,0,.55,1);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);font-size:12.5px;color:var(--ink-2);}
+.guide .grp{font-size:11.5px;font-weight:700;color:var(--ink-3);margin:0 2px 0 8px;}
+.guide .grp:first-child{margin-left:0;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);}
+.hintbar p{margin:0;max-width:64rem;}
+.hintbar b{color:var(--ink);}
+.hintbar code{font-family:var(--mono);font-size:12px;}
+.who-sees{padding:6px 16px;font-size:11.5px;font-weight:700;color:var(--ink-3);border-bottom:1px solid var(--rule);font-family:var(--mono);}
+.who-sees span{font-weight:400;}
+
+/* ---- shared ---- */
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:0;}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover{background:var(--press-2);}
+.quiet{border:none;background:none;padding:0;font-size:12.5px;font-weight:600;color:var(--ink-3);}
+.quiet:hover{color:var(--ink);}
+.head-q{border:none;background:none;border-radius:9999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink-2);}
+.head-q:hover,.head-q[aria-expanded="true"]{background:var(--wash);color:var(--ink);}
+.linkish{border:none;background:none;padding:0;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;font-size:inherit;}
+.seal{display:inline-flex;width:15px;height:15px;flex:0 0 auto;}
+.uid{font-family:var(--mono);font-size:12px;color:var(--seal);}
+.uid.ink{color:var(--ink);}
+.arrive{animation:arrive .2s var(--ease) both;}
+@keyframes arrive{from{opacity:0;}to{opacity:1;}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+@media (prefers-reduced-motion:reduce){.arrive{animation:none!important;}.chip .dot{animation:none;}}
+
+/* ---- app shell ---- */
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;border-bottom:1px solid var(--rule);}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--ink);}
+.crumbs{font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.crumbs b{color:var(--ink);}
+.shell{display:flex;min-height:calc(100vh - 140px);}
+.side{width:200px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.navitem{display:block;width:100%;padding:7px 9px;border:none;border-radius:6px;background:none;color:var(--ink-2);text-align:left;}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.main{flex:1;min-width:0;}
+.page{max-width:56rem;padding:36px 40px 140px;}
+
+/* ---- editor head ---- */
+.ehead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;}
+.ehead .l{min-width:0;flex:1;}
+.h1{font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0;}
+.livefact{margin:6px 0 0;font-size:13px;color:var(--ink-2);}
+.slot{display:flex;align-items:center;gap:6px;position:relative;flex-wrap:wrap;}
+.cost{border:none;background:none;font-size:12.5px;color:var(--ink-3);padding:0 4px;font-variant-numeric:tabular-nums;}
+.cost:hover{color:var(--ink);}
+.chip{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;border-radius:9999px;border:1px solid var(--line);padding:5px 12px;font-size:12.5px;font-weight:600;}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--ink);animation:pulse 1.6s var(--ease) infinite;}
+.chip .st{color:var(--ink-3);font-weight:500;}
+.canvas{margin-top:32px;font-family:var(--serif);font-size:18px;line-height:1.6;max-width:40rem;}
+.canvas p{margin:0 0 1em;}
+.panel{position:absolute;right:0;top:calc(100% + 8px);width:21rem;max-width:calc(100vw - 32px);background:var(--paper);border:1px solid var(--rule);box-shadow:0 12px 32px rgba(15,20,25,.10);z-index:12;padding:14px 16px;font-size:13px;}
+.panel h4{margin:0 0 8px;font-size:13.5px;font-weight:700;}
+.panel .r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--rule);}
+.panel .r span:last-child{color:var(--ink-2);font-variant-numeric:tabular-nums;}
+.panel .new{font-weight:600;}
+.inspector{margin-top:28px;border:1px solid var(--rule);padding:14px 16px;max-width:36rem;}
+.inspector h4{margin:0 0 4px;font-size:13.5px;}
+.inspector ul{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--rule);}
+.inspector li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule);font-size:13px;}
+.inspector li .k{margin-left:auto;}
+.inspector .raced{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);font-size:13px;}
+.inspector .raced p{margin:0 0 6px;}
+.inspector .raced .uid{margin-left:6px;}
+
+/* ---- Details guest ---- */
+.guest{position:fixed;top:0;right:0;bottom:0;width:min(27rem,100vw);background:var(--paper);border-left:1px solid var(--rule);box-shadow:-12px 0 32px rgba(15,20,25,.06);z-index:10;padding:20px 22px;overflow:auto;}
+.guest .gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.guest .gh h3{margin:0;font-size:15px;font-weight:800;}
+.flabel{font-size:12.5px;font-weight:600;color:var(--ink-3);margin:0 0 6px;}
+.gfield{margin-bottom:24px;}
+.gval{font-size:14.5px;border-bottom:1px solid var(--field);padding:4px 0 6px;}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--field);padding:4px 0 6px;}
+.lrow .v{font-size:14.5px;font-weight:600;}
+.lrow .v span{font-weight:400;color:var(--ink-3);}
+.pending{font-size:12px;color:var(--ink-2);margin:6px 0 0;}
+
+/* ---- the licence field (0270) ---- */
+.lic{margin-top:4px;}
+.sent{font-size:15px;line-height:2;margin:0;color:var(--ink-2);}
+/* The chosen words size the control; the select sits invisibly over them (0140's inline choice). */
+.ch{position:relative;display:inline-block;border-bottom:1px solid var(--field);font-weight:600;color:var(--ink);padding:0 1px 1px;line-height:1.4;white-space:nowrap;}
+.ch:focus-within{border-bottom:2px solid var(--ink);padding-bottom:0;}
+.ch select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:15px;}
+.result{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);}
+.result .nm{font-weight:700;font-size:15px;}
+.result .nm span{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--ink-3);margin-left:6px;}
+.result .deed{margin:3px 0 0;font-size:13.5px;color:var(--ink-2);}
+.result .legal{font-size:12.5px;margin-top:4px;display:inline-block;}
+.consequence{margin:10px 0 0;font-size:12.5px;color:var(--ink-2);}
+.lic-foot{margin-top:10px;display:flex;gap:16px;}
+
+/* ---- publication manage ---- */
+.section{margin-top:36px;}
+.slab{font-size:12px;font-weight:700;color:var(--ink-3);display:flex;align-items:center;gap:10px;margin:0 0 14px;text-transform:uppercase;letter-spacing:.04em;}
+.slab::after{content:'';flex:1;height:1px;background:var(--rule);}
+.mrow{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:20px;padding:6px 0 18px;}
+.mrow .k{font-size:13px;font-weight:600;color:var(--ink-3);padding-top:6px;}
+.later{color:var(--ink-3);font-size:13px;}
+
+/* ---- public host ---- */
+.back{display:inline-block;margin:12px 20px 0;}
+.host-bar{display:flex;align-items:center;gap:12px;height:52px;padding:0 20px;border-bottom:1px solid var(--rule);}
+.pmark{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-0.02em;}
+.sq{width:24px;height:24px;border-radius:6px;background:var(--pub-1);color:#fff;font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center;}
+.urlbar{font-family:var(--mono);font-size:12px;color:var(--ink-3);padding:6px 20px;background:var(--wash);border-bottom:1px solid var(--rule);}
+.urlbar b{color:var(--ink);font-weight:500;}
+.article{max-width:40rem;margin:0 auto;padding:40px 20px 120px;}
+.article h1{font-size:34px;line-height:1.12;letter-spacing:-0.03em;font-weight:800;margin:0 0 16px;}
+.article .dek{font-size:19px;color:var(--ink-2);margin:0 0 16px;line-height:1.45;}
+.older{font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:18px;}
+.byline{display:flex;align-items:center;gap:12px;}
+.av{width:32px;height:32px;border-radius:50%;background:#9A4A12;color:#fff;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;}
+.byline .nm{font-size:14.5px;font-weight:700;}
+.dateline{border:none;background:none;padding:0;margin-top:3px;font-size:12.5px;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px;}
+.dateline:hover{color:var(--ink);}
+.prose{font-family:var(--serif);font-size:18.5px;line-height:1.6;margin-top:28px;}
+.prose p{margin:0 0 1.1em;}
+.sealed-fact{margin-top:28px;font-size:15px;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:16px;}
+
+/* ---- record panel (0252) ---- */
+.rp{position:fixed;top:0;right:0;bottom:0;width:min(28rem,100vw);background:var(--paper);border-left:1px solid var(--rule);box-shadow:-12px 0 32px rgba(15,20,25,.06);z-index:10;padding:20px 22px;overflow:auto;font-size:13.5px;}
+.rp .gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.rp .gh h3{margin:0;font-size:15px;font-weight:800;}
+.rp dl{margin:0;}
+.rp .hr{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--rule);}
+.rp dt{color:var(--ink-3);font-size:12.5px;padding-top:1px;}
+.rp dd{margin:0;min-width:0;overflow-wrap:anywhere;}
+.rp .lic-nm{font-weight:700;}
+.rp .deed{color:var(--ink-2);margin:2px 0 3px;}
+.rp .proof{display:flex;gap:10px;align-items:center;margin-top:4px;font-size:12px;color:var(--ink-3);}
+.hist{margin-top:22px;}
+.hist .slab{font-size:11px;}
+.hist details{border-bottom:1px solid var(--rule);padding:8px 0;}
+.hist summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
+.hist summary::-webkit-details-marker{display:none;}
+.hist .date{font-weight:700;}
+.hist .tag{font-size:11.5px;color:var(--ink-3);border:1px solid var(--rule);border-radius:4px;padding:0 5px;}
+.hist .what{color:var(--ink-2);width:100%;font-size:12.5px;}
+.hist .proofs{margin:8px 0 2px;padding-left:12px;border-left:1px solid var(--rule);display:grid;gap:4px;font-size:12.5px;}
+.hist .proofs div{display:flex;gap:8px;flex-wrap:wrap;}
+.hist .proofs span:first-child{color:var(--ink-3);min-width:6.5rem;}
+
+@media (max-width:760px){
+  .side{display:none;} .page{padding:24px 16px 120px;}
+  .ehead{flex-direction:column;}
+  .mrow{grid-template-columns:1fr;gap:4px;}
+  .article h1{font-size:28px;}
+  .panel{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;max-width:none;}
+}
+</style>
+</head>
+<body>
+<div class="guide" id="guide"></div>
+<div class="hintbar"><p id="hint"></p></div>
+<div class="who-sees" id="whosees"></div>
+<div id="root"></div>
+
+<script>
+const SEAL = `<span class="seal" aria-label="Has a record"><svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>`
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+
+const PUB = 'Salt Line'
+const POST = {
+  title: 'The ferry contract nobody bid on',
+  dek: 'The county renewed a twelve-year contract without asking for other offers. The law says it had to.',
+  slug: 'salt-line-9e21/the-ferry-contract-nobody-bid-on-41c0',
+  author: 'Dana Ruiz',
+  body: [
+    'In March the county board renewed the island ferry contract for another twelve years. The vote took four minutes, and the agenda listed it as a routine extension.',
+    'State procurement law requires a public call for bids on any service contract longer than five years. The county did not issue one.',
+  ],
+}
+
+/* ---- the catalogue (stand-ins: the SDK renders the deed sentences, handoff asks 4 and 5) ----
+   Keys are the SPDX ids the models hold (0287). All rights reserved's iri is its legal text (SDK answer, item 3). */
+const ARR = 'LicenseRef-seed-all-rights-reserved-1'
+const LIC = {
+  [ARR]:             { name: 'All rights reserved', deed: 'Others need your permission to republish this.', iri: 'https://github.com/JournoLabs/seed-protocol-sdk/blob/main/packages/licensing/legal/LicenseRef-seed-all-rights-reserved-1.txt' },
+  'CC0-1.0':         { name: 'CC0 1.0', deed: 'Anyone may use it for anything, without credit. You give up your copyright where the law allows.', iri: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+  'CC-BY-4.0':       { name: 'CC BY 4.0', deed: 'Anyone may republish and adapt it, for any purpose, with credit.', iri: 'https://creativecommons.org/licenses/by/4.0/' },
+  'CC-BY-SA-4.0':    { name: 'CC BY-SA 4.0', deed: 'Anyone may republish and adapt it with credit, and must share adaptations under the same licence.', iri: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+  'CC-BY-ND-4.0':    { name: 'CC BY-ND 4.0', deed: 'Anyone may republish it unchanged, for any purpose, with credit.', iri: 'https://creativecommons.org/licenses/by-nd/4.0/' },
+  'CC-BY-NC-4.0':    { name: 'CC BY-NC 4.0', deed: 'Anyone may republish and adapt it with credit, but not commercially.', iri: 'https://creativecommons.org/licenses/by-nc/4.0/' },
+  'CC-BY-NC-SA-4.0': { name: 'CC BY-NC-SA 4.0', deed: 'Anyone may republish and adapt it with credit, not commercially, under the same licence.', iri: 'https://creativecommons.org/licenses/by-nc-sa/4.0/' },
+  'CC-BY-NC-ND-4.0': { name: 'CC BY-NC-ND 4.0', deed: 'Anyone may republish it unchanged with credit, but not commercially.', iri: 'https://creativecommons.org/licenses/by-nc-nd/4.0/' },
+}
+const Q = [ // commercial use joins the first sentence; changing it is a sentence of its own, so no answer chains two restrictions
+  { id: 'reuse', label: 'May others republish it', pre: 'Others ', post: ' republish this', opts: [['may', 'may'], ['not', 'may not']] },
+  { id: 'credit', label: 'On what condition', pre: ' ', post: '', opts: [['credit', 'with credit to you'], ['none', 'with no conditions']] },
+  { id: 'commerce', label: 'For what purpose', pre: ', ', post: '.', opts: [['any', 'for any purpose'], ['nc', 'but only non-commercially']] },
+  { id: 'change', label: 'May they change it', pre: ' They ', post: '.', opts: [['yes', 'may change it'], ['sa', 'may change it if they share alike'], ['no', 'may not change it']] },
+]
+const legalOf = id => id === ARR ? LIC[id].iri : LIC[id].iri + 'legalcode'
+function resolve(a) {
+  if (a.reuse === 'not') return ARR
+  if (a.credit === 'none') return 'CC0-1.0'
+  return 'CC-BY' + (a.commerce === 'nc' ? '-NC' : '') + ({ yes: '', sa: '-SA', no: '-ND' })[a.change] + '-4.0'
+}
+function shown(a) { // which sentences are drawn: a moot one isn't (0270)
+  if (a.reuse === 'not') return ['reuse']
+  if (a.credit === 'none') return ['reuse', 'credit']
+  return ['reuse', 'credit', 'commerce', 'change']
+}
+function answersFor(id) { // the stored SPDX id draws the sentences; a moot answer takes its first option
+  const a = { reuse: 'may', credit: 'credit', commerce: 'any', change: 'yes' }
+  if (id === ARR) return { ...a, reuse: 'not' }
+  if (id === 'CC0-1.0') return { ...a, credit: 'none' }
+  if (id.includes('-NC')) a.commerce = 'nc'
+  if (id.includes('-SA')) a.change = 'sa'
+  if (id.includes('-ND')) a.change = 'no'
+  return a
+}
+const OFFER = { [ARR]: '0xd402…77f1', 'CC0-1.0': '0x0c0a…19e5', 'CC-BY-4.0': '0x7c1e…a0d4', 'CC-BY-SA-4.0': '0x2a5f…c811', 'CC-BY-ND-4.0': '0x93d0…4b6a', 'CC-BY-NC-4.0': '0x51b9…3e27', 'CC-BY-NC-SA-4.0': '0xe6c2…0f93', 'CC-BY-NC-ND-4.0': '0x48ab…d25c' }
+const offerUid = id => OFFER[id]
+
+/* ---- state ---- */
+const S = {
+  view: 'details',
+  scen: 'follows',          // follows | own | nopub | elsewhere
+  pubLicence: 'CC-BY-4.0',  // Publication.defaultLicense: an SPDX id (0287)
+  postLicence: null,        // the post's own SPDX id; null = follows the publication
+  ans: { pub: null, post: null }, // answers while the field is open, so a moot answer comes back
+  changeOpen: false,
+  // the licence in force on the network, read through Query when a run starts (0287) — not the app's record
+  inForce: { id: 'CC-BY-4.0', elsewhere: null },
+  bodyEdit: false,          // an unpublished body edit, so Publish is offered with the licence unchanged
+  rc: 'normal',             // the run: normal | readfail | race (0300)
+  run: null, est: false, ran: null,
+  pg: 'open',          // open | none | changed | closed | older
+  panel: false,
+}
+function postLicence() {
+  if (S.postLicence) return S.postLicence
+  if (S.scen === 'nopub') return ARR
+  return S.pubLicence
+}
+const pendingLic = () => postLicence() !== S.inForce.id
+const pending = () => pendingLic() || S.bodyEdit
+function answersIn(scope, id) {
+  const a = S.ans[scope]
+  return a && resolve(a) === id ? a : answersFor(id)
+}
+
+/* ---- the field ---- */
+function field(id0, scope) {
+  const a = answersIn(scope, id0)
+  const ids = shown(a)
+  const sentence = Q.filter(q => ids.includes(q.id)).map(q =>
+    `${q.pre}<span class="ch">${q.opts.find(([v]) => v === a[q.id])[1]}<select aria-label="${q.label}" data-scope="${scope}" data-q="${q.id}">${q.opts.map(([v, l]) => `<option value="${v}" ${a[q.id] === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span>${q.post}`
+  ).join('')
+  const id = resolve(a), L = LIC[id]
+  return `<div class="lic"><p class="sent">${sentence}${ids.length < 4 ? '.' : ''}</p>
+    <div class="result" aria-live="polite"><div class="nm">${L.name}${id !== ARR ? `<span>${id}</span>` : ''}</div>
+      <p class="deed">${L.deed}</p>
+      <a class="linkish legal" href="${legalOf(id)}" target="_blank" rel="noopener">Legal text ↗</a>
+      ${id !== ARR ? `<p class="consequence">An open licence can’t be withdrawn from text already published under it. What you publish later can carry a different one.</p>` : ''}
+    </div></div>`
+}
+
+/* ---- views ---- */
+function appShell(crumb, body, nav = 'Posts') {
+  return `<div class="topbar"><span class="wordmark"><span class="wm-dot"></span>PermaPress</span><span class="crumbs">${crumb}</span></div>
+  <div class="shell"><nav class="side">${['Posts', 'Publications', 'Identities', 'Auto-publish'].map(n => `<button class="navitem ${n === nav ? 'on' : ''}">${n}</button>`).join('')}</nav>
+  <main class="main"><div class="page">${body}</div></main></div>`
+}
+
+function editorHead() {
+  const pend = pending(), edits = pendingLic() + S.bodyEdit
+  let slot
+  if (S.run) slot = `<span class="chip" aria-live="polite"><span class="dot" aria-hidden="true"></span>Publishing · <span class="st">${S.run}</span></span>`
+  else if (pend) slot = `<button class="cost" data-act="est" aria-expanded="${S.est}">$0.03</button><button class="btn" data-act="publish">Publish</button>`
+  else slot = ''
+  const live = `<p class="livefact">Published 30 Oct · saltline.press/${POST.slug.split('/')[1]}${pend && !S.run ? ` · ${edits} edit${edits > 1 ? 's' : ''} not published` : ''}</p>`
+  return `<div class="ehead"><div class="l"><h1 class="h1">${esc(POST.title)}</h1>${live}</div>
+    <div class="slot"><button class="head-q">Preview</button><button class="head-q" data-act="details" aria-expanded="${S.view === 'details'}">Details</button>${slot}
+    ${S.est && !S.run ? estPanel() : ''}</div></div>`
+}
+function estPanel() {
+  const offer = pendingLic() // a prediction: the run decides from its own read (0287)
+  return `<div class="panel arrive" role="dialog" aria-label="Estimate"><h4>About $0.03</h4>
+    <div class="r"><span>Storage · ${S.bodyEdit ? '1.4 KB' : '0 bytes'}</span><span>$0.00</span></div>
+    <div class="r"><span>Record · Version</span><span>Covered</span></div>
+    ${offer ? `<div class="r new"><span>Licence · ${LIC[postLicence()].name}</span><span>Covered</span></div>` : ''}
+    <p class="fact" style="margin-top:8px">Estimate. Markets move.</p></div>`
+}
+
+function detailsView() {
+  const own = !!S.postLicence
+  const id = postLicence(), L = LIC[id]
+  const from = own ? 'Set for this post' : S.scen === 'nopub' ? 'No publication' : 'from the publication'
+  let lic
+  if (own || S.changeOpen) {
+    lic = field(id, 'post')
+      + `<div class="lic-foot">${own && S.scen !== 'nopub' ? `<button class="quiet" data-act="usepub">Use the publication’s</button>` : ''}${!own ? `<button class="quiet" data-act="closechange">Done</button>` : ''}</div>`
+  } else {
+    lic = `<div class="lrow"><span class="v">${L.name} <span>· ${from}</span></span><button class="quiet" data-act="change">Change</button></div>`
+  }
+  const F = S.inForce, inName = LIC[F.id].name
+  const pend = !pendingLic() ? ''
+    : F.elsewhere ? `<p class="pending">Since this post’s last Publish here, a licence offer attested on ${F.elsewhere} put ${inName} in force. Your next Publish puts ${L.name} on what it publishes; text already published keeps ${inName}.</p>`
+    : `<p class="pending">Not published yet. ${inName} stays on what’s published; this takes effect at the next Publish.</p>`
+  return `<aside class="guest arrive" aria-label="Details">
+    <div class="gh"><h3>Details</h3><button class="quiet" data-act="details">Close</button></div>
+    <div class="gfield"><p class="flabel">Title</p><div class="gval">${esc(POST.title)}</div></div>
+    <div class="gfield"><p class="flabel">Summary</p><div class="gval">${esc(POST.dek)}</div></div>
+    <div class="gfield"><p class="flabel">Authors</p><div class="gval">${POST.author}</div></div>
+    <div class="gfield"><p class="flabel">Publication</p><div class="gval">${S.scen === 'nopub' ? '<span class="fact">None</span>' : PUB}</div></div>
+    <div class="gfield"><p class="flabel">Licence</p>${lic}${pend}</div>
+  </aside>`
+}
+function editorView(withDetails) {
+  const body = editorHead() + `<div class="canvas">${POST.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>` + (S.ran ? inspector() : '')
+  return appShell(`Posts / <b>${esc(POST.title)}</b>`, body) + (withDetails ? detailsView() : '')
+}
+function inspector() {
+  const r = S.ran
+  const why = r.readFailed && r.unchanged ? 'The licence in force couldn’t be read, so the offer was attested anyway. It names the licence already in force, so readers resolve the same licence.'
+    : r.readFailed ? 'The licence in force couldn’t be read, so the offer was attested, in the same batch as the Version.'
+    : r.offer ? 'The licence offer was attested in the same batch as the Version.'
+    : 'The licence in force read as the post’s, so no offer was attested.'
+  // 0300: once the index lists this run's Version, the run resolves that version's licence
+  const check = r.check === 'waiting' ? `<p class="fact" style="margin-top:8px">Checking the licence once the index lists this version…</p>`
+    : r.check === 'lost' ? `<div class="raced"><p>This version is published under ${LIC[r.governs.id].name}. A licence offer attested at ${r.governs.at}, seconds before this Publish, governs it, not ${LIC[r.post].name}.</p>
+        <p class="fact">Offer ${SEAL}<span class="uid">${offerUid(r.governs.id)}</span></p>
+        <p class="fact">Publish again to put ${LIC[r.post].name} on what you publish next. This version keeps ${LIC[r.governs.id].name}.</p></div>`
+    : ''
+  return `<div class="inspector arrive"><h4>Published ${r.date}</h4><p class="fact">This run · $0.03</p>
+    <ul><li>Preparing<span class="k fact">Done</span></li><li>Uploading<span class="k fact">${S.ran.body ? '1.4 KB' : 'Nothing new'}</span></li>
+    <li>Version ${SEAL}<span class="k uid">0x41c0…9b2e</span></li>
+    ${r.offer ? `<li>Licence · ${LIC[r.offer].name} ${SEAL}<span class="k uid">${offerUid(r.offer)}</span></li>` : ''}</ul>
+    <p class="fact" style="margin-top:8px">${why}</p>${check}</div>`
+}
+
+function publicationView() {
+  const body = `<h1 class="h1">${PUB}</h1><p class="livefact">Published · permapress.xyz/salt-line-9e21</p>
+    <div class="section"><p class="slab">Record</p>
+      <div class="mrow"><span class="k">Licence</span><div>${field(S.pubLicence, 'pub')}
+        <p class="fact" style="margin-top:10px">The default for new versions of this publication’s posts. A post can set its own. Versions already published keep theirs.</p></div></div>
+      <div class="mrow"><span class="k">Kind of writing</span><span class="later">When Post can hold it (schema gaps)</span></div>
+      <div class="mrow"><span class="k">Language</span><span class="later">When Post can hold it (schema gaps)</span></div>
+    </div>`
+  return appShell(`Publications / <b>${PUB}</b>`, body, 'Publications')
+}
+
+/* ---- public page ---- */
+function pageLicence() {
+  if (S.pg === 'none') return null
+  if (S.pg === 'changed') return 'CC-BY-NC-4.0'
+  if (S.pg === 'closed') return ARR
+  return 'CC-BY-4.0' // open, and the older version (published under CC BY)
+}
+function publicView() {
+  const older = S.pg === 'older'
+  return `<button class="quiet back" data-act="toapp">← Back to the app (prototype)</button>
+    <div class="host-bar"><span class="pmark"><span class="sq">SL</span>${PUB}</span></div>
+    <div class="urlbar">permapress.xyz/<b>${POST.slug}${older ? '/v/2026-10-30' : ''}</b></div>
+    <article class="article">
+      ${older ? `<p class="older">You’re reading the version published 30 Oct 2026. <button class="linkish">Read the current version</button></p>` : ''}
+      <h1>${esc(POST.title)}</h1><p class="dek">${esc(POST.dek)}</p>
+      <div class="byline"><span class="av">DR</span><div><div class="nm">${POST.author}</div>
+        <button class="dateline" data-act="panel" aria-haspopup="dialog">${SEAL}Published 30 Oct 2026</button></div></div>
+      <div class="prose">${POST.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+    </article>${S.panel ? recordPanel() : ''}`
+}
+function recordPanel() {
+  const id = pageLicence(), L = id && LIC[id]
+  // 0288: the name carries rel="license" and opens the iri; Legal text is a plain link, left out when it is the same URL
+  const licRow = L ? `<div class="hr"><dt>Licence</dt><dd><a class="linkish lic-nm" rel="license noopener" href="${L.iri}" target="_blank">${L.name}</a><p class="deed">${L.deed}</p>
+      ${legalOf(id) !== L.iri ? `<a class="linkish" rel="noopener" href="${legalOf(id)}" target="_blank">Legal text ↗</a>` : ''}
+      <div class="proof">Offer ${SEAL}<span class="uid">${offerUid(id)}</span><button class="quiet">Copy</button></div></dd></div>` : ''
+  const changed = S.pg === 'changed' || S.pg === 'closed'
+  const rows = []
+  if (S.pg === 'changed') rows.push({ date: '6 Nov 2026', tag: 'Current', what: 'Licence: CC BY 4.0 → CC BY-NC 4.0', offer: 'CC-BY-NC-4.0', open: true, patch: true })
+  if (S.pg === 'closed') rows.push({ date: '6 Nov 2026', tag: 'Current', what: 'Body · Licence: CC BY 4.0 → All rights reserved', offer: ARR, open: true, patch: true })
+  rows.push({ date: '30 Oct 2026', tag: changed ? 'First sealed' : 'Current · First sealed', what: 'Title, summary, body', offer: S.pg === 'none' ? null : 'CC-BY-4.0', open: !changed })
+  return `<aside class="rp arrive" role="dialog" aria-label="The record">
+    <div class="gh"><h3>The record</h3><button class="quiet" data-act="panel">Close</button></div>
+    <dl><div class="hr"><dt>Published</dt><dd>30 Oct 2026, 14:16 UTC</dd></div>
+      ${licRow}
+      <div class="hr"><dt>Seed</dt><dd><span class="uid">0x9e21…c3a8</span></dd></div>
+      <div class="hr"><dt>Signed by</dt><dd><span class="uid ink">0x3f8a…12d0</span></dd></div>
+      <div class="hr"><dt>Network</dt><dd>OP Sepolia</dd></div></dl>
+    <div class="hist"><p class="slab">History</p>${rows.map(r => `<details ${r.open ? 'open' : ''}><summary><span class="date">${r.date}</span><span class="tag">${r.tag}</span><span class="what">${r.what}</span></summary>
+      <div class="proofs"><div><span>Version</span>${SEAL}<span class="uid">0x41c0…9b2e</span>${r.patch ? '<span class="fact">Shares its Version with the row below</span>' : ''}</div>
+      ${r.offer ? `<div><span>Licence offer</span>${SEAL}<span class="uid">${offerUid(r.offer)}</span><span class="fact">${LIC[r.offer].name}</span></div>` : ''}
+      <div><span>Body</span><span class="uid ink">ar://hK2v…Ys4</span></div>
+      <div><button class="linkish">Read this version</button></div></div></details>`).join('')}</div>
+  </aside>`
+}
+
+function encryptedView() {
+  return `<div class="host-bar"><span class="pmark"><span class="sq">SL</span>${PUB}</span></div>
+    <div class="urlbar">permapress.xyz/<b>${POST.slug}</b></div>
+    <article class="article"><h1>${esc(POST.title)}</h1><p class="dek">${esc(POST.dek)}</p>
+      <div class="byline"><span class="av">DR</span><div><div class="nm">${POST.author}</div>
+        <button class="dateline" data-act="panel">${SEAL}Published 30 Oct 2026</button></div></div>
+      <p class="sealed-fact">Encrypted. Only the people the author chose can read it.</p>
+    </article>${S.panel ? recordPanel() : ''}`
+}
+
+/* ---- guide ---- */
+const VIEWS = [['details', 'Post · Details'], ['publication', 'Publication · Record'], ['publish', 'Publish'], ['public', 'Public page'], ['encrypted', 'Encrypted post']]
+const SCENS = [['follows', 'Follows the publication'], ['own', 'Set for this post'], ['nopub', 'No publication'], ['elsewhere', 'Changed elsewhere']]
+const RUNS = [['normal', 'Read succeeds'], ['readfail', 'Read fails'], ['race', 'Lost the race']]
+const PAGES = [['open', 'CC BY'], ['none', 'No offer'], ['changed', 'Licence changed'], ['closed', 'Back to reserved'], ['older', 'Older version']]
+function publishHint() {
+  const r = S.ran
+  if (r && r.check === 'lost') return '<b>The race was lost (0300).</b> CC0 1.0 governs this version, and that can’t be taken back. Publish is offered again because the licence in force now differs from the post’s; that Publish puts CC BY 4.0 on later text only. Whether PermaPress should put its licence back at all is open question 51.'
+  if (!r && S.rc === 'race') return '<b>Lost the race (0300).</b> Only the body changed. Seconds ago another client attested a CC0 1.0 offer that the index hasn’t listed. Press <b>Publish</b>: the run reads CC BY 4.0, which matches the post, and skips its offer. Once the index lists the run’s Version, the inspector says which licence governs.'
+  if (!r && S.rc === 'readfail') return '<b>The read fails.</b> Only the body changed. Press <b>Publish</b>: the run can’t read the licence in force, so it attests the post’s offer anyway. An extra offer naming the licence in force changes nothing a reader resolves (0287).'
+  if (pendingLic()) return '<b>A changed licence is an unpublished change.</b> Open the dollars: the estimate lists the offer, as a prediction, because the run decides from the licence in force it reads when it starts (0287). Press <b>Publish</b>. The run keeps its three steps; the offer is attested in the same batch as the Version (0272).'
+  if (r) return '<b>Published.</b> The inspector lists any offer with the Version. Change the licence again in Details and Publish, try another <b>Run</b>, or switch to the public page.'
+  return '<b>Nothing to publish:</b> the licence is the one in force, so Publish isn’t offered. Open <b>Post · Details</b> and change the licence, or pick a <b>Run</b> with a body edit.'
+}
+const HINTS = {
+  details: () => S.scen === 'elsewhere' && !S.postLicence
+    ? '<b>Changed elsewhere (0287).</b> The licence in force is read from the network, not from this app’s last Publish. Another client put CC0 1.0 in force; the post still follows the publication’s CC BY 4.0, so the next Publish attests CC BY for what it seals. Whether the field should follow the change instead is open question 51.'
+    : S.postLicence
+    ?'<b>The sentences are the field (0270).</b> Change an answer and the licence under it changes. A sentence made moot by an earlier answer isn’t drawn: try <i>may not</i>, or <i>with no conditions</i>. <b>Use the publication’s</b> returns the row to one line.'
+    : '<b>Details states what the post inherits.</b> One line and <b>Change</b>. Open it and the sentences show the publication’s answers; change one and the row reads <i>Set for this post</i>. Nothing here is blue: nothing here is a record yet.',
+  publication: () => '<b>The publication holds the default (0271).</b> Each Publish, by hand or by Auto-publish, copies it onto posts that haven’t set their own. Changing it never rewrites a published version. Kind of writing and language join this section when Post can hold them.',
+  publish: publishHint,
+  public: () => ({
+    open: '<b>The page after the prose is unchanged (0273).</b> The licence is a fact of the record: open the dateline. The name carries <code>rel="license"</code> and opens the licence; <i>Legal text</i> is a plain link (0288). Both are ink; the offer is <code>--seal</code>, because a reader can check it.',
+    none: '<b>No offer, no row.</b> The host doesn’t print <i>All rights reserved</i> for a licence nobody attested. JSON-LD and the <code>rel="license"</code> header are left out too.',
+    changed: '<b>A later Publish changed the licence.</b> Its history row names the change, and its proofs include the new offer. The earlier version keeps CC BY.',
+    closed: '<b>Leaving an open licence attests a reserved-rights offer (0272, 0287).</b> The 6 Nov Publish patched the body under the same Version uid, with the offer in its batch. The offer governs the text attested after it, so the new body is All rights reserved and the 30 Oct text keeps CC BY 4.0. The name links the reserved-rights text, which is also its legal text, so there is no second link (0288).',
+    older: '<b>Read this version</b> resolves that version’s own licence: the newest offer at or before the newest attestation that version shows as of the pin, not the pin’s time itself (0287). This one was published under CC BY.',
+  })[S.pg],
+  encrypted: () => '<b>Constraints, not a design (0274).</b> The host never decrypts, so a stranger gets the public properties and one fact, with no Unlock. The record panel works: attestations and times are public. Which properties are private, and how a recipient reads, is open question 44.',
+}
+
+function render() {
+  const chips = (list, key) => list.map(([k, l]) => `<button type="button" data-${key}="${k}" class="${S[key] === k ? 'on' : ''}">${l}</button>`).join('')
+  let g = `<span class="grp">View</span>${chips(VIEWS, 'view')}`
+  if (S.view === 'details' || S.view === 'publish') g += `<span class="grp">Post</span>${chips(SCENS, 'scen')}`
+  if (S.view === 'publish') g += `<span class="grp">Run</span>${chips(RUNS, 'rc')}`
+  if (S.view === 'public') g += `<span class="grp">Page</span>${chips(PAGES, 'pg')}`
+  document.getElementById('guide').innerHTML = g
+  document.getElementById('hint').innerHTML = HINTS[S.view]()
+  const pub = S.view === 'public' || S.view === 'encrypted'
+  document.getElementById('whosees').innerHTML = pub ? 'Public page <span>· signed out</span>' : 'Author’s app <span>· 0x3f8a…12d0</span>'
+  const v = S.view
+  document.getElementById('root').innerHTML =
+    v === 'details' ? editorView(true) :
+    v === 'publication' ? publicationView() :
+    v === 'publish' ? editorView(false) :
+    v === 'public' ? publicView() : encryptedView()
+}
+
+function setScen(s) {
+  S.scen = s; S.changeOpen = false; S.ran = null; S.ans.post = null
+  S.postLicence = s === 'own' ? 'CC-BY-NC-4.0' : null
+  S.inForce = s === 'elsewhere' ? { id: 'CC0-1.0', elsewhere: '5 Nov' } : { id: 'CC-BY-4.0', elsewhere: null }
+}
+function setRun(rc) {
+  S.rc = rc; S.ran = null; S.est = false
+  S.bodyEdit = rc !== 'normal'
+  if (rc === 'race') { S.scen = 'follows'; S.postLicence = null; S.inForce = { id: 'CC-BY-4.0', elsewhere: null } }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return
+  const d = b.dataset
+  if (d.view) { S.view = d.view; S.panel = false; S.est = false }
+  else if (d.scen) setScen(d.scen)
+  else if (d.rc) setRun(d.rc)
+  else if (d.pg) { S.pg = d.pg; S.panel = true }
+  else if (d.act === 'details') S.view = S.view === 'details' ? 'publish' : 'details'
+  else if (d.act === 'change') S.changeOpen = true
+  else if (d.act === 'closechange') S.changeOpen = false
+  else if (d.act === 'usepub') { S.postLicence = null; S.ans.post = null; S.changeOpen = false; if (S.scen === 'own') S.scen = 'follows' }
+  else if (d.act === 'est') S.est = !S.est
+  else if (d.act === 'panel') S.panel = !S.panel
+  else if (d.act === 'toapp') { S.view = 'details'; S.panel = false }
+  else if (d.act === 'publish') return startRun()
+  else return
+  render()
+})
+document.addEventListener('change', e => {
+  const s = e.target.closest('select'); if (!s) return
+  const q = s.dataset.q
+  if (s.dataset.scope === 'pub') {
+    S.ans.pub = { ...answersIn('pub', S.pubLicence), [q]: s.value }
+    S.pubLicence = resolve(S.ans.pub) // the model holds the SPDX id (0287)
+  } else {
+    S.ans.post = { ...answersIn('post', postLicence()), [q]: s.value }
+    S.postLicence = resolve(S.ans.post)
+    if (S.scen === 'follows') S.scen = 'own'
+  }
+  render()
+  const again = document.querySelector(`select[data-scope="${s.dataset.scope}"][data-q="${q}"]`); if (again) again.focus()
+})
+function startRun() {
+  S.est = false; S.view = 'publish'
+  // Preparing reads the licence in force through Query (0287). In a lost race the index hasn't listed
+  // the other client's CC0 offer, so the read still says the old licence.
+  const rc = S.rc, next = postLicence(), readFailed = rc === 'readfail'
+  const unchanged = next === S.inForce.id, offer = readFailed || !unchanged ? next : null
+  const steps = ['Preparing', 'Uploading', 'Attesting']; let i = 0
+  S.run = steps[0]; render()
+  const t = setInterval(() => {
+    i++
+    if (i < steps.length) { S.run = steps[i]; render(); return }
+    clearInterval(t); S.run = null
+    S.ran = { date: '6 Nov 2026', offer, readFailed, unchanged, body: S.bodyEdit, post: next, check: 'waiting' }
+    S.bodyEdit = false; S.rc = 'normal'
+    if (offer) S.inForce = { id: next, elsewhere: null }
+    render()
+    setTimeout(() => { // 0300: resolve this version's licence once the index lists its Version
+      if (rc === 'race' && !offer) {
+        S.ran.check = 'lost'; S.ran.governs = { id: 'CC0-1.0', at: '14:15:58' }
+        S.inForce = { id: 'CC0-1.0', elsewhere: '6 Nov' }
+      } else S.ran.check = 'ok'
+      render()
+    }, 1600)
+  }, 700)
+}
+render()
+</script>
+</body>
+</html>

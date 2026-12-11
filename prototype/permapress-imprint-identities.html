@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the identities list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --rule:#EFF3F4;
+  --rule-2:#F7F9F9;
+  --hover:#F7F9F9;
+  --chrome-2:#EFF3F4;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --line:#7F8D9A;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+.doc-head{padding:88px 0 0;max-width:660px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:62ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:60ch;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 36px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:52ch;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;}
+
+/* ---------- shape rule demo ---------- */
+.shapes{display:flex;gap:0;border:1px solid var(--rule);}
+.shapes > div{flex:1;padding:26px 28px;border-right:1px solid var(--rule);}
+.shapes > div:last-child{border-right:none;}
+.shape-row{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+.shape-row .s{width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:800;font-size:15px;letter-spacing:-0.03em;overflow:hidden;}
+.s-circ{border-radius:50%;}
+.s-sq{border-radius:10px;}
+.shapes h4{margin:0 0 6px;font-size:13px;font-weight:700;}
+.shapes p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+/* ---------- product ---------- */
+.pp{font-family:var(--font);color:var(--ink);}
+.pp .mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+
+.pane{max-width:820px;}
+.phead h1{font-size:27px;font-weight:800;letter-spacing:-0.03em;margin:0 0 8px;}
+.psub{color:var(--ink-2);margin:0 0 26px;max-width:60ch;line-height:1.55;font-size:14.5px;}
+
+.slabel{display:flex;align-items:center;gap:10px;margin:38px 0 0;
+  font-size:13px;font-weight:700;color:var(--ink);}
+.slabel .ln{flex:1;height:1px;background:var(--rule);}
+.slabel .hint{font-weight:400;color:var(--ink-3);font-size:12.5px;}
+
+.rows{border-top:1px solid var(--rule);margin-top:14px;}
+.irow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:11px 12px 11px 20px;border-bottom:1px solid var(--rule);
+  background:none;border-left:none;border-right:none;border-top:none;
+  font:inherit;color:inherit;cursor:pointer;}
+.irow:hover{background:var(--hover);}
+.irow-slot{width:40px;height:40px;border-radius:50%;flex:0 0 auto;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:15px;letter-spacing:-0.03em;}
+.irow-body{min-width:0;flex:1;}
+.irow-name{display:flex;align-items:center;gap:5px;font-weight:700;
+  letter-spacing:-0.012em;font-size:14.5px;}
+.irow-name span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.irow-meta{display:flex;align-items:center;gap:6px;margin-top:2px;
+  color:var(--ink-3);font-size:12.5px;white-space:nowrap;overflow:hidden;}
+.irow-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+
+/* the badge — attached to the name, never to a status column */
+.badge{width:15px;height:15px;flex:0 0 auto;color:var(--seal);}
+.badge svg{display:block;width:15px;height:15px;}
+
+.attest{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;}
+.attest:hover{background:var(--chrome-2);}
+.signed{font-size:12.5px;color:var(--ink-3);white-space:nowrap;}
+.signed b{color:var(--ink);font-weight:700;}
+
+/* photo stand-ins */
+.ph{background:#DDE3E6;position:relative;overflow:hidden;}
+.ph::after{content:'';position:absolute;inset:0;}
+.ph-mara::after{background:linear-gradient(150deg,#C4A99A 0%,#9E8271 48%,#6F5A4C 100%);}
+.ph-rosa::after{background:linear-gradient(160deg,#B0BCC2 0%,#8A9AA3 46%,#5E6E78 100%);}
+
+/* ---------- verdicts / dims ---------- */
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.anat{border:1px solid var(--rule);padding:34px 30px 30px;background:var(--rule-2);}
+.anat-inner{background:var(--paper);}
+.dim{display:flex;margin-top:24px;border-top:1px solid var(--rule);}
+.dim > div{flex:1;padding:14px 18px 0 0;border-right:1px solid var(--rule);margin-right:18px;}
+.dim > div:last-child{border-right:none;padding-right:0;margin-right:0;}
+.dim dt{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-bottom:5px;}
+.dim dd{margin:0;font-size:13px;line-height:1.5;color:var(--ink-2);}
+.dim dd b{color:var(--ink);font-weight:700;}
+
+.states{display:flex;border:1px solid var(--rule);}
+.states > div{flex:1;padding:22px 24px;border-right:1px solid var(--rule);}
+.states > div:last-child{border-right:none;}
+.states h4{margin:0 0 14px;font-size:12.5px;font-weight:700;}
+.states p{margin:14px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.empty{border:1px dashed var(--line);border-radius:16px;padding:34px 26px;text-align:center;max-width:520px;}
+.empty h3{margin:0 0 6px;font-size:15.5px;font-weight:700;letter-spacing:-0.015em;}
+.empty p{margin:0 auto 18px;color:var(--ink-2);max-width:42ch;line-height:1.55;font-size:14px;}
+.empty .go{display:inline-flex;align-items:center;gap:7px;padding:9px 20px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;border:none;cursor:pointer;font-family:inherit;}
+
+@media (max-width:820px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .shapes,.verdict,.dim,.states{display:block;}
+  .shapes > div,.verdict > div,.states > div{border-right:none;border-bottom:1px solid var(--rule);}
+  .shapes > div:last-child,.verdict > div:last-child,.states > div:last-child{border-bottom:none;}
+  .dim > div{border-right:none;padding-right:0;margin-right:0;
+    border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:14px;}
+  .anat{padding:20px 14px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 02</div>
+  <h1>The identities list</h1>
+  <p>The same locked-slot problem returns, but the state underneath it is a different kind of thing —
+  and v5 currently says it three times in one row.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>Circles sign, squares contain</h2></div>
+  <p class="sec-lede">The post row put the media slot in a 10px rounded square. The identity slot has
+  to be a circle, and it's worth making that a rule rather than a borrowed habit, because the rule
+  does information work: a reader can tell at a glance whether a thing on screen is a byline or a
+  container, before reading a single word.</p>
+
+  <div class="shapes">
+    <div>
+      <div class="shape-row">
+        <span class="s s-circ" style="background:hsl(340 62% 46%)">ME</span>
+        <span class="s s-circ ph ph-rosa"></span>
+        <span class="s s-circ" style="background:hsl(268 62% 46%)">TL</span>
+      </div>
+      <h4>Circle — signs things</h4>
+      <p>Identities. A person, a pseudonym, or a shared desk byline. Anything whose name can appear
+      under a headline.</p>
+    </div>
+    <div>
+      <div class="shape-row">
+        <span class="s s-sq" style="background:#0F8A5F">L</span>
+        <span class="s s-sq ph ph-mara"></span>
+        <span class="s s-sq" style="background:#C81E5A">F</span>
+      </div>
+      <h4>Square — contains things</h4>
+      <p>Publications, and posts by inheritance. The post row's slot is square because what it stands
+      for is the publication the post lives in.</p>
+    </div>
+  </div>
+  <p class="caption">The Ledger Desk is a shared byline rather than a person, and it still takes a
+  circle — the test is whether the thing signs, not whether it has a face.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>Move the verification onto the name</h2></div>
+
+  <p class="law">Attestation isn't a workflow state. It's a property of the name, so it belongs
+  against the name.</p>
+
+  <p class="sec-lede">v5 says the same fact three times in one row: a green check reading "Verified",
+  a status tag reading "Published", and the coloured rail on the left edge. Worse, "Published" is post
+  vocabulary — the button on the identity page says <b>Attest on Ethereum</b>, so the state it produces
+  should say <b>Attested</b>. Collapsing all three into a single badge beside the display name frees the
+  right-hand column for something you'd actually use, and it puts the mark exactly where a reader
+  encounters it on a byline.</p>
+  <p class="sec-lede">The badge below is the <b>seal</b> — an octagon with a recessed dot, not a check.
+  This study originally drew X's scalloped tick here; study 03 takes apart why no check mark in this
+  category says what PermaPress can honestly claim, and the rows have been redrawn with its
+  conclusion.</p>
+
+  <div class="anat">
+    <div class="anat-inner pp"><div class="rows" style="margin-top:0;border-top:none">
+      <button class="irow">
+        <span class="irow-slot ph ph-mara"></span>
+        <span class="irow-body">
+          <span class="irow-name"><span class="n">Mara Ellison</span>
+            <span class="badge" aria-label="Attested on Ethereum"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>
+          </span>
+          <span class="irow-meta"><span class="mono">mara.eth</span><span>·</span>
+            <span>The Ledger</span></span>
+        </span>
+        <span class="irow-right"><span class="signed"><b>3</b> posts signed</span></span>
+      </button>
+      <button class="irow" style="border-bottom:none">
+        <span class="irow-slot" style="background:hsl(28 62% 46%)">DO</span>
+        <span class="irow-body">
+          <span class="irow-name"><span class="n">Dev Okonkwo</span></span>
+          <span class="irow-meta"><span class="mono">devo.eth</span><span>·</span>
+            <span>The Ledger, Field Notes</span></span>
+        </span>
+        <span class="irow-right"><span class="attest">Attest</span></span>
+      </button>
+    </div></div>
+
+    <div class="dim">
+      <div><dt>slot</dt><dd><b>40 × 40</b>, full circle. Portrait at <code>object-fit:cover</code>, or
+        initials at 800 / 15px on a deterministic hue from the display name — same locked-slot rule as
+        the post row.</dd></div>
+      <div><dt>badge</dt><dd>The seal at <b>15px</b>, <span class="mono">#0F6FDE</span>, 5px after the
+        name, optically centred on the cap height. Absent when not attested. It is the only blue in the
+        row.</dd></div>
+      <div><dt>meta</dt><dd>Handle in Plex Mono, then the publications this identity writes for — the
+        thing you'd actually check before signing a post with it.</dd></div>
+      <div><dt>right</dt><dd>Attested rows state what the name has signed. Unattested rows carry a
+        pill instead, because the useful thing there isn't a label, it's the action.</dd></div>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="yes"><h4>Why the pill instead of a tag</h4><p>An unattested identity isn't broken —
+    v5's own copy says it works fine locally. A red or grey "Draft" tag scolds. A quiet Attest pill
+    says the same thing and does something about it.</p></div>
+    <div class="no"><h4>What this costs</h4><p>The right column is no longer one uniform element, so
+    rows scan slightly less rigidly than the post list. Acceptable — this list is three items long for
+    most people, not forty.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>The two lists aren't the same object</h2></div>
+  <p class="sec-lede">v5 renders both sections with one Row component and a <code>net</code> flag that
+  mostly just hides the delete button. But every identity in the network section is attested by
+  definition — an unattested one could not be in the index — so a status column there is pure noise.
+  These are different objects: things you sign with, and people you've read. Give them different
+  right-hand columns and the sections stop needing to be told apart.</p>
+
+  <div class="pp pane">
+    <div class="phead"><h1>Identities</h1></div>
+    <p class="psub">The names you publish under. Each one has a public profile readers can follow —
+    a real name, a desk byline, a pseudonym.</p>
+
+    <div class="slabel">Yours<div class="ln"></div><span class="hint">editable · deletable</span></div>
+    <div class="rows">
+      <button class="irow">
+        <span class="irow-slot ph ph-mara"></span>
+        <span class="irow-body">
+          <span class="irow-name"><span class="n">Mara Ellison</span>
+            <span class="badge"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>
+          </span>
+          <span class="irow-meta"><span class="mono">mara.eth</span><span>·</span><span>The Ledger</span></span>
+        </span>
+        <span class="irow-right"><span class="signed"><b>3</b> posts signed</span></span>
+      </button>
+      <button class="irow">
+        <span class="irow-slot" style="background:hsl(28 62% 46%)">DO</span>
+        <span class="irow-body">
+          <span class="irow-name"><span class="n">Dev Okonkwo</span></span>
+          <span class="irow-meta"><span class="mono">devo.eth</span><span>·</span>
+            <span>The Ledger, Field Notes</span></span>
+        </span>
+        <span class="irow-right"><span class="attest">Attest</span></span>
+      </button>
+      <button class="irow">
+        <span class="irow-slot" style="background:hsl(268 62% 46%)">TL</span>
+        <span class="irow-body">
+          <span class="irow-name"><span class="n">The Ledger Desk</span>
+            <span class="badge"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>
+          </span>
+          <span class="irow-meta"><span class="mono">ledgerdesk.eth</span><span>·</span><span>The Ledger</span></span>
+        </span>
+        <span class="irow-right"><span class="signed"><b>1</b> post signed</span></span>
+      </button>
+    </div>
+
+    <div class="slabel">Writers you've read<div class="ln"></div><span class="hint">read-only</span></div>
+    <div class="rows">
+      <button class="irow">
+        <span class="irow-slot ph ph-rosa"></span>
+        <span class="irow-body">
+          <span class="irow-name"><span class="n">Rosa Bandini</span>
+            <span class="badge"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>
+          </span>
+          <span class="irow-meta"><span class="mono">rbandini.eth</span><span>·</span><span>Salt Line</span></span>
+        </span>
+        <span class="irow-right"><span class="signed"><b>5,318</b> followers</span></span>
+      </button>
+      <button class="irow">
+        <span class="irow-slot" style="background:hsl(150 62% 46%)">KV</span>
+        <span class="irow-body">
+          <span class="irow-name"><span class="n">Kaito Vance</span>
+            <span class="badge"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>
+          </span>
+          <span class="irow-meta"><span class="mono">kaito.eth</span><span>·</span><span>Salt Line</span></span>
+        </span>
+        <span class="irow-right"><span class="signed"><b>2,077</b> followers</span></span>
+      </button>
+    </div>
+  </div>
+
+  <p class="caption">Yours answers "what has this name signed" — the thing you check before attaching
+  it to a post. Theirs answers "is this writer worth following" — the thing you check before
+  subscribing. Same row geometry, different question.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>States</h2></div>
+  <p class="sec-lede">Three, and only the first two appear in a row. The badge is binary; everything
+  softer lives on the identity page, not the list.</p>
+
+  <div class="states">
+    <div>
+      <h4>Attested</h4>
+      <div class="pp"><div style="display:flex;align-items:center;gap:5px;font-weight:700;font-size:14.5px;letter-spacing:-0.012em">
+        Mara Ellison
+        <span class="badge"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>
+      </div></div>
+      <p>An attestation exists onchain linking this name to a wallet. Readers can check a byline
+      against it. Hover or focus surfaces the hash.</p>
+    </div>
+    <div>
+      <h4>Not attested</h4>
+      <div class="pp"><div style="display:flex;align-items:center;gap:12px">
+        <span style="font-weight:700;font-size:14.5px;letter-spacing:-0.012em">Dev Okonkwo</span>
+        <span class="attest">Attest</span>
+      </div></div>
+      <p>Works locally. Signs drafts, appears in bylines, does everything except prove itself to a
+      reader. No warning colour — this is a normal state to be in.</p>
+    </div>
+    <div>
+      <h4>Empty</h4>
+      <div class="pp"><div class="empty" style="padding:22px 18px">
+        <h3>No identities yet</h3>
+        <p>You need a name to publish under. It can be your own, a pseudonym, or a shared desk byline.</p>
+        <span class="go">Create an identity</span>
+      </div></div>
+      <p>An invitation, not a shrug. The copy names the three real options because most people don't
+      know a desk byline is available to them.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>Two to resolve</h2></div>
+  <p class="sec-lede"><b>Avatar hues collided with the badge.</b> The generator produced initials
+  backgrounds at <span class="mono">hsl(h 62% 46%)</span> across the full wheel, so any name landing
+  near hue 200 produced a circle in a muted version of the sealed blue, sitting 5px from a badge that
+  is supposed to be the only blue in the row — the same class of bug as Salt Line's publication
+  colour.</p>
+  <p class="sec-lede"><b>Resolved in study 04.</b> Hues <span class="mono">190–225</span> are reserved
+  for the seal alone; the generator now wraps around the band and the fixed publication palette skips
+  it. The sealed accent also moved from <span class="mono">#1D9BF0</span> to
+  <span class="mono">#0F6FDE</span>, which matters most here: the badge is the smallest thing in the
+  product carrying the heaviest claim, and at 15px it needed the contrast.</p>
+  <p class="sec-lede" style="margin-bottom:0"><b>Deleting an attested identity needs its own warning.</b>
+  v5's Trash copy explains that published posts stay on the network. For an identity the stakes read
+  differently: the attestation is permanent and the handle stays claimed, so "Move to Trash" removes
+  your ability to sign with the name while leaving the public record standing. That deserves its own
+  sentence in the modal rather than the shared one.</p>
+</section>
+
+</div>
+</body>
+</html>

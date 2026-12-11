@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: tokens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* ---- surfaces ---- */
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+
+  /* ---- ink ---- */
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+
+  /* ---- the one loud colour ---- */
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+
+  /* ---- publication accents ---- */
+  --pub-1:#0F8A5F; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#7A2E8F; --pub-6:#4E4B45;
+
+  /* ---- legacy, shown for comparison only ---- */
+  --was-ink-3:#8B98A5;
+  --was-line:#CFD9DE;
+  --was-seal:#1D9BF0;
+
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+/* ---------- document chrome ---------- */
+.doc-head{padding:88px 0 0;max-width:660px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:62ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:40px 0 14px;}
+.sub:first-of-type{margin-top:0;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:62ch;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:52ch;}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+code{font-family:var(--mono);font-size:11.5px;}
+
+/* ---------- generic table ---------- */
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);font-family:var(--mono);font-size:11px;
+  color:var(--ink-3);letter-spacing:0;}
+.tr .c1{width:196px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;}
+.tr .c2{width:96px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;color:var(--ink-2);}
+.tr .c3{width:78px;flex:0 0 auto;font-weight:700;font-variant-numeric:tabular-nums;}
+.tr .c4{flex:1;color:var(--ink-2);line-height:1.55;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3,.tr.h .c4{font-family:var(--mono);font-weight:400;color:var(--ink-3);}
+.chip{display:inline-block;width:15px;height:15px;border-radius:4px;vertical-align:-2px;
+  margin-right:8px;box-shadow:inset 0 0 0 1px rgba(15,20,25,.12);}
+.pass{color:#007A52;}
+.fail{color:#C3372F;}
+
+/* ---------- panels ---------- */
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+/* ---------- type specimen ---------- */
+.spec{border:1px solid var(--rule);}
+.sp{display:flex;align-items:baseline;gap:20px;padding:16px 24px;
+  border-bottom:1px solid var(--rule);}
+.sp:last-child{border-bottom:none;}
+.sp .samp{flex:1;min-width:0;}
+.sp .tk{width:150px;flex:0 0 auto;font-family:var(--mono);font-size:11px;color:var(--ink-3);
+  line-height:1.5;}
+.sp .use{width:190px;flex:0 0 auto;font-size:12.5px;color:var(--ink-2);line-height:1.5;}
+
+/* ---------- geometry specimen ---------- */
+.geo{display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap;
+  border:1px solid var(--rule);padding:28px 30px;}
+.geo figure{margin:0;text-align:center;}
+.geo .box{display:block;background:var(--rule);margin:0 auto 9px;}
+.geo figcaption{font-family:var(--mono);font-size:10px;color:var(--ink-3);line-height:1.4;}
+.mk{display:flex;align-items:center;justify-content:center;color:#fff;
+  font-weight:800;letter-spacing:-0.03em;overflow:hidden;flex:0 0 auto;}
+
+/* ---------- hue bar ---------- */
+.huebar{position:relative;height:30px;border-radius:6px;
+  background:linear-gradient(to right,
+    hsl(0 68% 48%),hsl(60 68% 48%),hsl(120 68% 48%),hsl(180 68% 48%),
+    hsl(240 68% 48%),hsl(300 68% 48%),hsl(360 68% 48%));}
+.huebar .band{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.72);
+  background-image:repeating-linear-gradient(135deg,rgba(15,20,25,.5) 0 1px,transparent 1px 5px);}
+.huescale{position:relative;height:40px;margin-top:4px;}
+.huescale .tick{position:absolute;top:0;transform:translateX(-50%);text-align:center;width:58px;}
+.huescale .tick i{display:block;width:1px;height:9px;background:var(--ink-3);margin:0 auto 4px;}
+.huescale .tick em{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--ink-3);
+  display:block;line-height:1.3;}
+.huescale .tick.seal i{background:var(--seal);height:14px;}
+.huescale .tick.seal em{color:var(--seal);font-weight:500;}
+
+/* ---------- code block ---------- */
+pre{margin:0;background:var(--wash);border:1px solid var(--rule);padding:24px 26px;
+  overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--ink);}
+pre .cm{color:var(--ink-3);}
+pre .vr{color:var(--seal);}
+
+/* =================================================================
+   PRODUCT ATOMS — the canonical definitions
+   ================================================================= */
+.pp{font-family:var(--font);color:var(--ink);}
+.rows{border-top:1px solid var(--rule);}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:11px 12px 11px 20px;border-bottom:1px solid var(--rule);
+  background:none;border-left:none;border-right:none;border-top:none;
+  font:inherit;color:inherit;cursor:pointer;}
+.row:hover{background:var(--wash);}
+.row-slot{width:40px;height:40px;border-radius:10px;flex:0 0 auto;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:17px;letter-spacing:-0.03em;}
+.row-slot.circ{border-radius:50%;font-size:15px;}
+.row-body{min-width:0;flex:1;}
+.row-title{display:flex;align-items:center;gap:5px;font-weight:700;
+  letter-spacing:-0.012em;font-size:14.5px;}
+.row-meta{display:flex;align-items:center;gap:6px;margin-top:2px;
+  color:var(--ink-3);font-size:12.5px;white-space:nowrap;overflow:hidden;}
+.row-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+
+.seal-glyph{width:15px;height:15px;color:var(--seal);flex:0 0 auto;display:block;}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:9999px;
+  font-size:11.5px;font-weight:700;white-space:nowrap;}
+.tag svg{width:13px;height:13px;color:var(--seal);display:block;}
+.tag-sealed{background:var(--seal-soft);color:var(--ink);}
+.tag-draft{background:var(--rule);color:var(--ink-2);font-weight:600;}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;
+  font-weight:700;color:var(--ink);white-space:nowrap;}
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;}
+.act:hover{background:var(--rule);}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;border:none;
+  cursor:pointer;font-family:inherit;}
+.fact{font-size:12.5px;color:var(--ink-3);}
+.fact b{color:var(--ink);font-weight:700;}
+
+@media (max-width:820px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.grid3{display:block;}
+  .grid2 > div,.grid3 > div{border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.grid3 > div:last-child{border-bottom:none;}
+  .tr,.sp{flex-wrap:wrap;gap:8px;}
+  .tr .c1,.tr .c2,.tr .c3,.sp .tk,.sp .use{width:auto;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 05</div>
+  <h1>Tokens</h1>
+  <p>Four studies each opened with their own <code>:root</code> block and they have already drifted.
+  This is the one that counts — plus two contrast failures the drift was hiding.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>Why this exists</h2></div>
+  <p class="sec-lede">Studies 01 through 04 are arguments about components, and each one carried a
+  copy of the theme to draw itself with. That was fine for three files and is already a liability at
+  four: the seal glyph got a 15px floor in study 03 and was then drawn at 13px in study 04, the sealed
+  and draft tags were inverted for three documents before anyone noticed, and the publication palette
+  existed in two incompatible versions. None of those were design disagreements. They were copies
+  going stale.</p>
+
+  <p class="law">A token is not a value you like. It's a decision you've made once, so that the next
+  person doesn't get to make it again by accident.</p>
+
+  <p class="sec-lede">So this document is the source and the others are consumers. It also does the one
+  thing none of them could: audit the values against each other. Doing that turned up two real
+  accessibility failures in tokens that appear on nearly every screen, and four tokens that were only
+  two colours wearing different names.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>The neutral scale</h2></div>
+
+  <p class="sec-lede">Imprint spends almost nothing on colour, which means the neutrals do nearly all
+  the work and any error in them is everywhere at once. Both errors below are of that kind.</p>
+
+  <div class="sub">Contrast audit</div>
+  <div class="tbl">
+    <div class="tr h"><span class="c1">token</span><span class="c2">value</span>
+      <span class="c3">on paper</span><span class="c4">verdict</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:#0F1419"></i>--ink</span>
+      <span class="c2">#0F1419</span><span class="c3 pass">18.8:1</span>
+      <span class="c4">Titles, primary buttons, any text that must be read. Also the section rule at
+      the top of every heading.</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:#536471"></i>--ink-2</span>
+      <span class="c2">#536471</span><span class="c3 pass">6.1:1</span>
+      <span class="c4">Body copy, descriptions, secondary prose. Comfortable at every size in the
+      scale.</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:#8B98A5"></i>--ink-3 <em style="font-style:normal;color:var(--ink-3)">was</em></span>
+      <span class="c2">#8B98A5</span><span class="c3 fail">2.9:1</span>
+      <span class="c4"><b>Fails AA.</b> And it's the colour of the meta line — the single most repeated
+      piece of text in the product, on every post, identity and publication row. Nobody caught it
+      because it looks correct; it is simply unreadable for a large number of people.</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:#6A7783"></i>--ink-3 <em style="font-style:normal;color:var(--seal)">now</em></span>
+      <span class="c2">#6A7783</span><span class="c3 pass">4.6:1</span>
+      <span class="c4">Same hue, four steps darker. Meta lines, timestamps, handles, captions, tick
+      labels. The visual cost is real — rows read slightly heavier — and it is not close to worth
+      arguing about.</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:#CFD9DE"></i>--btn-line <em style="font-style:normal;color:var(--ink-3)">was</em></span>
+      <span class="c2">#CFD9DE</span><span class="c3 fail">1.4:1</span>
+      <span class="c4"><b>Fails the 3:1 floor for component boundaries.</b> This is the border that
+      defines the <b>Attest</b> and <b>Publish</b> pills — a control whose entire edge was effectively
+      invisible, which matters more than usual because in Imprint those pills <em>are</em> the
+      right-hand column.</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:#7F8D9A"></i>--line <em style="font-style:normal;color:var(--seal)">now</em></span>
+      <span class="c2">#7F8D9A</span><span class="c3 pass">3.4:1</span>
+      <span class="c4">Renamed as well as revalued: it draws control boundaries, not buttons. Clears the
+      3:1 threshold with room to spare.</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:#EFF3F4"></i>--rule</span>
+      <span class="c2">#EFF3F4</span><span class="c3">—</span>
+      <span class="c4">Hairline dividers, and the ground of a neutral tag. Decorative, so exempt — but
+      never put text on it lighter than <code>--ink-2</code>.</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:#F7F9F9"></i>--wash</span>
+      <span class="c2">#F7F9F9</span><span class="c3">—</span>
+      <span class="c4">Row hover, and the ground of an inset panel or code block. The only tinted
+      surface in the theme.</span></div>
+  </div>
+
+  <p class="caption">Ratios are WCAG 2.1 contrast against <code>#FFFFFF</code>. Text needs 4.5:1;
+  boundaries of interactive components need 3:1.</p>
+
+  <div class="sub">Four names, two colours</div>
+  <p class="sec-lede">The earlier studies carried <code>--rule</code> and <code>--chrome-2</code> both
+  set to <span class="mono">#EFF3F4</span>, and <code>--rule-2</code> and <code>--hover</code> both set
+  to <span class="mono">#F7F9F9</span>. Duplicate tokens are worse than too few, because the moment
+  someone tunes one of them the pair silently diverges and you get two nearly-identical greys on one
+  screen. Collapsed to <code>--rule</code> and <code>--wash</code>.</p>
+
+  <div class="grid2">
+    <div>
+      <h4>Retired</h4>
+      <p><code>--chrome-2</code> → <code>--rule</code>. <code>--rule-2</code> and <code>--hover</code>
+      → <code>--wash</code>. <code>--btn-line</code> → <code>--line</code>. Six tokens become
+      three.</p>
+    </div>
+    <div>
+      <h4>The naming rule</h4>
+      <p>Ink tokens are named by <b>weight</b> and only ever colour text. Surface tokens are named by
+      <b>what they are</b> — paper, rule, wash — and never colour text. If you need a token that does
+      both, you've found a component that should be using two.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>The one loud colour</h2></div>
+
+  <p class="law">Blue means exactly one thing in Imprint: there is a record of this on the network and
+  you can check it yourself. Nothing else may be blue — not links, not primary buttons, not selection.</p>
+
+  <div class="grid3">
+    <div>
+      <h4>--seal &nbsp;<span class="mono">#0F6FDE</span></h4>
+      <div style="height:44px;border-radius:8px;background:var(--seal);margin-bottom:12px"></div>
+      <p><b>4.8:1</b> on paper. Moved from <span class="mono">#1D9BF0</span> in study 04 — X's brand
+      blue measured 2.9:1, so the mark carrying the product's core claim was the hardest thing on the
+      row to see.</p>
+    </div>
+    <div>
+      <h4>--seal-soft &nbsp;<span class="mono">#E9F1FD</span></h4>
+      <div style="height:44px;border-radius:8px;background:var(--seal-soft);
+        box-shadow:inset 0 0 0 1px rgba(15,20,25,.08);margin-bottom:12px"></div>
+      <p>Ground for the <b>Sealed</b> tag only. Note that <code>--seal</code> on
+      <code>--seal-soft</code> is just <b>4.2:1</b>, so the tag's <em>label</em> is ink and the blue is
+      carried by the glyph beside it — a graphic, which needs only 3:1.</p>
+    </div>
+    <div>
+      <h4>Where it appears</h4>
+      <p>The seal glyph. The word <b>Live</b>. The focus ring. That is the entire list, across the whole
+      product.</p>
+      <div style="display:flex;gap:14px;align-items:center;margin-top:16px;flex-wrap:wrap">
+        <span class="tag tag-sealed"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Sealed</span>
+        <span class="tag tag-draft">Draft</span>
+        <span class="live"><svg class="seal-glyph" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Live</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">The reserved band</div>
+  <p class="sec-lede">Hues <span class="mono">190–225</span> belong to the seal and to nothing else.
+  The fixed publication palette skips the band; the generated avatar hues wrap around it. Without this
+  rule a publication accent or a name-derived avatar can land 5px from the seal in a muted version of
+  the same colour, and the signal stops working.</p>
+
+  <div style="border:1px solid var(--rule);padding:24px 26px">
+    <div class="huebar"><div class="band" style="left:52.8%;width:9.7%"></div></div>
+    <div class="huescale">
+      <div class="tick" style="left:9.2%"><i></i><em>033<br>Ochre</em></div>
+      <div class="tick" style="left:44.2%"><i></i><em>159<br>Ledger</em></div>
+      <div class="tick seal" style="left:58.9%"><i></i><em>212<br>SEAL ONLY</em></div>
+      <div class="tick" style="left:69.2%"><i></i><em>249<br>Indigo</em></div>
+      <div class="tick" style="left:79.7%"><i></i><em>287<br>Plum</em></div>
+      <div class="tick" style="left:94.2%"><i></i><em>339<br>Rose</em></div>
+    </div>
+  </div>
+
+  <div class="sub">Publication accents</div>
+  <div class="tbl">
+    <div class="tr h"><span class="c1">token</span><span class="c2">value</span>
+      <span class="c3">white on</span><span class="c4">hue</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:var(--pub-1)"></i>--pub-1 Ledger green</span>
+      <span class="c2">#0F8A5F</span><span class="c3 pass">4.6:1</span><span class="c4">159</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:var(--pub-2)"></i>--pub-2 Rose</span>
+      <span class="c2">#C81E5A</span><span class="c3 pass">5.6:1</span><span class="c4">339</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:var(--pub-3)"></i>--pub-3 Indigo</span>
+      <span class="c2">#5A45D6</span><span class="c3 pass">6.3:1</span><span class="c4">249</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:var(--pub-4)"></i>--pub-4 Ochre</span>
+      <span class="c2">#A8620E</span><span class="c3 pass">4.9:1</span><span class="c4">033</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:var(--pub-5)"></i>--pub-5 Plum</span>
+      <span class="c2">#7A2E8F</span><span class="c3 pass">8.1:1</span><span class="c4">287</span></div>
+    <div class="tr"><span class="c1"><i class="chip" style="background:var(--pub-6)"></i>--pub-6 Graphite</span>
+      <span class="c2">#4E4B45</span><span class="c3 pass">8.8:1</span><span class="c4">achromatic</span></div>
+  </div>
+  <p class="caption">All six are grounds for a white 800-weight letterform, so all six are audited
+  against white rather than against paper. Author-chosen, never generated. An accent may colour a mark
+  and a publication's name inside another object's row — never a border, rail, tint or button.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>Type</h2></div>
+  <p class="sec-lede">One family for everything readable, one for things that must be transcribed
+  correctly. The scale's only real move is the negative tracking, which tightens as size increases —
+  and stops entirely at 14.5px, because tracking body text is how you make it slower to read.</p>
+
+  <div class="spec">
+    <div class="sp">
+      <span class="samp" style="font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15">Publications</span>
+      <span class="tk">27 / 800 / −.030</span>
+      <span class="use">Page title. The largest type in the product.</span>
+    </div>
+    <div class="sp">
+      <span class="samp" style="font-size:21px;font-weight:700;letter-spacing:-0.02em">The harbour that moved</span>
+      <span class="tk">21 / 700 / −.020</span>
+      <span class="use">Section heading, article H2.</span>
+    </div>
+    <div class="sp">
+      <span class="samp" style="font-size:17px;font-weight:700;letter-spacing:-0.015em">The bond that built nothing</span>
+      <span class="tk">17 / 700 / −.015</span>
+      <span class="use">Feed card title, subsection.</span>
+    </div>
+    <div class="sp">
+      <span class="samp" style="font-size:14.5px;font-weight:700;letter-spacing:-0.012em">Records request log — Q1</span>
+      <span class="tk">14.5 / 700 / −.012</span>
+      <span class="use">Row title. The workhorse.</span>
+    </div>
+    <div class="sp">
+      <span class="samp" style="font-size:14.5px;color:var(--ink-2)">Every winter the town measures the distance from the church steps to the waterline.</span>
+      <span class="tk">14.5 / 400 / 0</span>
+      <span class="use">Body, descriptions, excerpts.</span>
+    </div>
+    <div class="sp">
+      <span class="samp" style="font-size:12.5px;color:var(--ink-3)">Rosa Bandini · 12 Mar 2026 · 2 min read</span>
+      <span class="tk">12.5 / 400 / 0</span>
+      <span class="use">Meta line, captions, timestamps.</span>
+    </div>
+    <div class="sp">
+      <span class="samp" style="font-size:11.5px;font-weight:700">Sealed</span>
+      <span class="tk">11.5 / 700 / 0</span>
+      <span class="use">Tags and pills. The floor for text.</span>
+    </div>
+    <div class="sp">
+      <span class="samp mono" style="font-size:11.5px">permapress.xyz/the-ledger · 0xa731…5e2d</span>
+      <span class="tk">Plex Mono<br>11.5 / 400 / −.010</span>
+      <span class="use">Addresses, hashes, handles, transaction ids.</span>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:22px">
+    <div>
+      <h4>The mono rule</h4>
+      <p>Plex Mono is not a decorative choice and never a label style. It appears only where a reader
+      may need to compare characters one at a time: hashes, wallet addresses, ENS handles, URLs, seed
+      ids. If the string can be read as a word, it's Inter.</p>
+    </div>
+    <div>
+      <h4>Weights in use</h4>
+      <p><b>800</b> for page titles and letterform marks. <b>700</b> for headings, row titles and tag
+      labels. <b>600</b> for a publication name inside another row, and for neutral tags.
+      <b>400</b> for everything else. There is no 500 in Imprint — a fifth weight is how a scale stops
+      being legible as a hierarchy.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>Geometry</h2></div>
+  <p class="law">Radius carries meaning, not taste. Pills are pressed, circles sign, squares contain,
+  16px is media, and zero is structure.</p>
+
+  <div class="geo">
+    <figure><span class="box" style="width:56px;height:30px;border-radius:9999px"></span>
+      <figcaption>9999px<br>pressed</figcaption></figure>
+    <figure><span class="box" style="width:44px;height:44px;border-radius:50%"></span>
+      <figcaption>50%<br>signs</figcaption></figure>
+    <figure><span class="box" style="width:44px;height:44px;border-radius:11px"></span>
+      <figcaption>1:4 of size<br>contains</figcaption></figure>
+    <figure><span class="box" style="width:56px;height:32px;border-radius:16px"></span>
+      <figcaption>16px<br>media</figcaption></figure>
+    <figure><span class="box" style="width:56px;height:30px;border-radius:0;
+      border-bottom:1px solid var(--line);background:transparent"></span>
+      <figcaption>0<br>structure</figcaption></figure>
+  </div>
+
+  <div class="sub">The mark, at every size it is drawn</div>
+  <div class="geo">
+    <figure><span class="mk" style="width:24px;height:24px;border-radius:6px;font-size:11px;background:var(--pub-1)">L</span><figcaption>24 / 6<br>nav</figcaption></figure>
+    <figure><span class="mk" style="width:32px;height:32px;border-radius:8px;font-size:14px;background:var(--pub-2)">F</span><figcaption>32 / 8<br>picker</figcaption></figure>
+    <figure><span class="mk" style="width:40px;height:40px;border-radius:10px;font-size:17px;background:var(--pub-3)">S</span><figcaption>40 / 10<br>list row</figcaption></figure>
+    <figure><span class="mk" style="width:56px;height:56px;border-radius:14px;font-size:24px;background:var(--pub-5)">T</span><figcaption>56 / 14<br>page head</figcaption></figure>
+    <figure><span class="mk" style="width:40px;height:40px;border-radius:50%;font-size:15px;background:hsl(28 62% 40%)">DO</span><figcaption>40 / 50%<br>identity</figcaption></figure>
+    <figure><span class="mk" style="width:56px;height:56px;border-radius:50%;font-size:21px;background:hsl(287 62% 40%)">TL</span><figcaption>56 / 50%<br>identity</figcaption></figure>
+  </div>
+  <p class="caption">Square marks take radius at a fixed <b>1:4</b> of their size, so the mark reads as
+  one object across the product rather than four differently-rounded objects. Circles ignore size
+  entirely. Publications take <b>one</b> letter — a wordmark's initial, leading articles stripped —
+  identities take <b>two</b>, because a single letter is not a person.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>The row</h2></div>
+  <p class="sec-lede">One geometry, three models. Post rows, identity rows and publication rows are the
+  same object with different payloads, and the fact that they share an exact height is what lets
+  someone move between the three lists without relearning where to look.</p>
+
+  <div class="pp"><div class="rows">
+    <button class="row">
+      <span class="row-slot" style="background:var(--pub-1)">L</span>
+      <span class="row-body">
+        <span class="row-title">The bond that built nothing</span>
+        <span class="row-meta"><span style="color:var(--pub-1);font-weight:600">The Ledger</span>
+          <span>·</span><span>Mara Ellison</span><span>·</span><span>2 days ago</span></span>
+      </span>
+      <span class="row-right"><span class="mono" style="color:var(--ink-3)">v4</span>
+        <span class="tag tag-sealed"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Sealed</span></span>
+    </button>
+    <button class="row">
+      <span class="row-slot circ" style="background:hsl(28 62% 40%)">DO</span>
+      <span class="row-body">
+        <span class="row-title">Dev Okonkwo</span>
+        <span class="row-meta"><span class="mono">devo.eth</span><span>·</span>
+          <span>The Ledger, Field Notes</span></span>
+      </span>
+      <span class="row-right"><span class="act">Attest</span></span>
+    </button>
+    <button class="row" style="border-bottom:none">
+      <span class="row-slot" style="background:var(--pub-3)">S</span>
+      <span class="row-body">
+        <span class="row-title">Salt Line</span>
+        <span class="row-meta"><span class="mono">permapress.xyz/salt-line</span>
+          <span>·</span><span>41 posts published</span></span>
+      </span>
+      <span class="row-right"><span class="live"><svg class="seal-glyph" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Live</span></span>
+    </button>
+  </div></div>
+  <p class="caption">A post, an identity and a publication. Identical height, identical text origin,
+  identical divider — the slot shape and the right-hand column are the only things that change.</p>
+
+  <div class="tbl" style="margin-top:26px">
+    <div class="tr h"><span class="c1">measure</span><span class="c2">value</span>
+      <span class="c4">note</span></div>
+    <div class="tr"><span class="c1">row height</span><span class="c2">62px</span>
+      <span class="c4">Fixed. Media may add height to a <em>reader</em> card; it may never change a row.</span></div>
+    <div class="tr"><span class="c1">padding</span><span class="c2">11 / 12 / 11 / 20</span>
+      <span class="c4">The asymmetric left is what leaves room for the slot's optical alignment.</span></div>
+    <div class="tr"><span class="c1">gap</span><span class="c2">12px</span>
+      <span class="c4">Slot to body, and between elements in the right-hand column.</span></div>
+    <div class="tr"><span class="c1">slot</span><span class="c2">40 × 40</span>
+      <span class="c4">Always present, always the same size, never faked. Photo, logo, or mark.</span></div>
+    <div class="tr"><span class="c1">divider</span><span class="c2">1px --rule</span>
+      <span class="c4">No card, no shadow, no rail, no border radius on the row itself.</span></div>
+    <div class="tr"><span class="c1">hover</span><span class="c2">--wash</span>
+      <span class="c4">Background only. Rows do not lift, scale or outline.</span></div>
+    <div class="tr"><span class="c1">focus</span><span class="c2">2px --seal, offset 2</span>
+      <span class="c4">The only other place blue is permitted.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>State vocabulary</h2></div>
+  <p class="sec-lede">Four studies produced four state words, and they need to be one table or they
+  will drift again. The rule underneath all of them is the one study 02 found and study 04
+  generalised.</p>
+
+  <p class="law">State a fact when there's nothing to do. Offer the action when there is. Never render
+  a label whose only content is a problem.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">object</span><span class="c2">state</span>
+      <span class="c3">element</span><span class="c4">reasoning</span></div>
+    <div class="tr"><span class="c1">Post</span><span class="c2">Sealed</span>
+      <span class="c3">tag</span>
+      <span class="c4">A record exists. Seal glyph plus ink label on <code>--seal-soft</code>.</span></div>
+    <div class="tr"><span class="c1">Post</span><span class="c2">Draft</span>
+      <span class="c3">tag</span>
+      <span class="c4">Neutral on <code>--rule</code>. A draft is not a failure and does not get a
+      warning colour — nor the reserved blue, which earlier studies had backwards.</span></div>
+    <div class="tr"><span class="c1">Identity</span><span class="c2">Attested</span>
+      <span class="c3">glyph</span>
+      <span class="c4">Seal at 15px against the name, because attestation is a property of the name
+      rather than a workflow state.</span></div>
+    <div class="tr"><span class="c1">Identity</span><span class="c2">Not attested</span>
+      <span class="c3">action</span>
+      <span class="c4">An <b>Attest</b> pill. Nothing is wrong, so there is no label — only the thing
+      you might want to do.</span></div>
+    <div class="tr"><span class="c1">Publication</span><span class="c2">Live</span>
+      <span class="c3">fact</span>
+      <span class="c4">Seal plus the word, in ink. Not "Sealed": for an address the fact worth
+      reporting is that it resolves to something readable.</span></div>
+    <div class="tr"><span class="c1">Publication</span><span class="c2">Live, no posts</span>
+      <span class="c3">meta</span>
+      <span class="c4"><em>nothing to read yet</em>, in the meta line where a count would be. Sealed and
+      live are not the same thing, and this is the gap between them.</span></div>
+    <div class="tr"><span class="c1">Publication</span><span class="c2">Pending changes</span>
+      <span class="c3">action</span>
+      <span class="c4">A <b>Publish n changes</b> pill, replacing the state label entirely.</span></div>
+    <div class="tr"><span class="c1">Any</span><span class="c2">Loading</span>
+      <span class="c3">— none —</span>
+      <span class="c4">Render the last-known state. A badge that appears and then vanishes reflows the
+      row after paint, which is worse than being briefly out of date.</span></div>
+  </div>
+
+  <div class="sub">Retired words</div>
+  <p class="sec-lede" style="margin-bottom:0"><code>Onchain</code> described the plumbing rather than
+  the act — now <b>Sealed</b>. <code>Verified</code> claimed a reviewer who does not exist, and
+  <code>Published</code> on an identity was post vocabulary leaking across models — both now
+  <b>Attested</b>. <code>Checking…</code> is not a state. And <b>X theme</b> is <b>Imprint</b>.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>The block</h2></div>
+  <p class="sec-lede">Copy this, not each other. Every value in it is decided in one of the five
+  studies, and anything not in it is not a token.</p>
+
+<pre><span class="cm">/* PermaPress · Imprint — tokens */</span>
+:root{
+  <span class="cm">/* surfaces — never colour text */</span>
+  <span class="vr">--paper</span>:#FFFFFF;      <span class="cm">/* page */</span>
+  <span class="vr">--rule</span>:#EFF3F4;       <span class="cm">/* hairlines, neutral tag ground */</span>
+  <span class="vr">--wash</span>:#F7F9F9;       <span class="cm">/* row hover, inset panels */</span>
+
+  <span class="cm">/* ink — only ever colours text */</span>
+  <span class="vr">--ink</span>:#0F1419;        <span class="cm">/* 18.8:1  titles, buttons, rules */</span>
+  <span class="vr">--ink-2</span>:#536471;      <span class="cm">/*  6.1:1  body, descriptions */</span>
+  <span class="vr">--ink-3</span>:#6A7783;      <span class="cm">/*  4.6:1  meta, captions, handles */</span>
+
+  <span class="cm">/* boundaries of interactive components */</span>
+  <span class="vr">--line</span>:#7F8D9A;       <span class="cm">/*  3.4:1  action pill borders */</span>
+
+  <span class="cm">/* the one loud colour — record exists, checkable */</span>
+  <span class="vr">--seal</span>:#0F6FDE;       <span class="cm">/*  4.8:1 */</span>
+  <span class="vr">--seal-soft</span>:#E9F1FD;  <span class="cm">/* Sealed tag ground; label stays ink */</span>
+
+  <span class="cm">/* publication accents — author-chosen, skip hue 190–225 */</span>
+  <span class="vr">--pub-1</span>:#0F8A5F; <span class="vr">--pub-2</span>:#C81E5A; <span class="vr">--pub-3</span>:#5A45D6;
+  <span class="vr">--pub-4</span>:#A8620E; <span class="vr">--pub-5</span>:#7A2E8F; <span class="vr">--pub-6</span>:#4E4B45;
+
+  <span class="cm">/* type */</span>
+  <span class="vr">--font</span>:'Inter',-apple-system,'Segoe UI',sans-serif;
+  <span class="vr">--mono</span>:'IBM Plex Mono',ui-monospace,monospace;
+
+  <span class="cm">/* geometry */</span>
+  <span class="vr">--r-pill</span>:9999px;      <span class="cm">/* pressed */</span>
+  <span class="vr">--r-media</span>:16px;       <span class="cm">/* media only */</span>
+  <span class="vr">--r-slot</span>:10px;        <span class="cm">/* the 40px mark; else 1:4 of size */</span>
+  <span class="vr">--row-h</span>:62px;
+  <span class="vr">--slot</span>:40px;
+  <span class="vr">--seal-min</span>:15px;      <span class="cm">/* never draw the seal smaller */</span>
+}</pre>
+
+  <div class="grid2" style="margin-top:22px">
+    <div>
+      <h4>Not tokens</h4>
+      <p>Shadows — Imprint has none in lists. A publish or success green — retired in study 01. A
+      warning yellow — no state in the product is a warning. A link colour — links are ink. Add any of
+      these and you are no longer using this theme.</p>
+    </div>
+    <div>
+      <h4>Generated values</h4>
+      <p>Identity avatars only: <code>hsl(h 62% 40%)</code> where <code>h</code> is derived from the
+      display name and wraps around 190–225. Note <b>40%</b> lightness, not the 46% earlier studies
+      used — 46% left several hues under 4.5:1 for the white initials sitting on them.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>The rules, in one place</h2></div>
+  <p class="sec-lede">Nine sentences, each of which came out of an argument in one of the five studies.
+  If a screen violates one of these it is not an Imprint screen, whatever colours it uses.</p>
+
+  <div class="tbl">
+    <div class="tr"><span class="c1" style="width:34px">01</span>
+      <span class="c4" style="color:var(--ink);font-size:14px">Media may change a row's height. It may
+      never change where the text starts or how wide the text runs.</span></div>
+    <div class="tr"><span class="c1" style="width:34px">02</span>
+      <span class="c4" style="color:var(--ink);font-size:14px">The slot is always present and always the
+      same size. When there's no photograph it shows a different true thing, never a fabricated
+      one.</span></div>
+    <div class="tr"><span class="c1" style="width:34px">03</span>
+      <span class="c4" style="color:var(--ink);font-size:14px">Circles sign, squares contain.</span></div>
+    <div class="tr"><span class="c1" style="width:34px">04</span>
+      <span class="c4" style="color:var(--ink);font-size:14px">Attestation is a property of the name, so
+      it belongs against the name.</span></div>
+    <div class="tr"><span class="c1" style="width:34px">05</span>
+      <span class="c4" style="color:var(--ink);font-size:14px">State a fact when there's nothing to do.
+      Offer the action when there is. Never render a label whose only content is a problem.</span></div>
+    <div class="tr"><span class="c1" style="width:34px">06</span>
+      <span class="c4" style="color:var(--ink);font-size:14px">Blue means one thing: there is a record
+      and you can check it. Nothing else is blue.</span></div>
+    <div class="tr"><span class="c1" style="width:34px">07</span>
+      <span class="c4" style="color:var(--ink);font-size:14px">Radius carries meaning, not taste.</span></div>
+    <div class="tr"><span class="c1" style="width:34px">08</span>
+      <span class="c4" style="color:var(--ink);font-size:14px">A publication row is an address. Every
+      field in it should answer a question a stranger's arrival would raise.</span></div>
+    <div class="tr"><span class="c1" style="width:34px">09</span>
+      <span class="c4" style="color:var(--ink);font-size:14px">Never display a number the product cannot
+      observe.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">10</span><h2>Open items</h2></div>
+  <p class="sec-lede"><b>Dark mode is unspecified and not free.</b> Imprint's neutrals were chosen for
+  white paper and the contrast work above is all against <span class="mono">#FFFFFF</span>. Inverting
+  it isn't a matter of flipping the ink scale: <code>--seal</code> at 4.8:1 on white is roughly 3.5:1
+  on a dark ground, and the publication palette was audited for white letterforms only. It needs its
+  own pass rather than a filter.</p>
+
+  <p class="sec-lede"><b>These tokens live in five HTML files and nothing else.</b> The shipped app is
+  Tailwind with grays and a green publish badge, so none of this is wired up. The next real step is
+  probably a single <code>imprint.css</code> plus a Tailwind theme extension, so that the studies and
+  the product can't disagree — which is the same failure mode this document was written to fix, one
+  level up.</p>
+
+  <p class="sec-lede" style="margin-bottom:0"><b>The avatar lightness change wants checking against
+  real names.</b> Moving the generator to 40% fixes the contrast floor but darkens every avatar in the
+  product, and a wheel of dark circles can read as muddier than a wheel of bright ones. Worth
+  generating a hundred real display names at both values side by side before committing.</p>
+</section>
+
+</div>
+</body>
+</html>

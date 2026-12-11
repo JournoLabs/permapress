@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Inclusion, both sides (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --danger:#B3261E;
+  --pub-1:#0D7E57; --pub-4:#A8620E; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}
+html,body{height:100%;margin:0;display:flex;flex-direction:column;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+a{color:inherit;}
+
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);position:relative;z-index:6;}
+.guide b{color:var(--ink);}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.guide .study{margin-left:auto;font-weight:600;color:var(--ink);
+  text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.guide-2{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 10px;padding:8px 16px;
+  border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);background:var(--paper);}
+.guide-2 .hint{flex:1;min-width:18rem;}
+.guide-2 .hint em{font-style:normal;color:var(--ink-3);}
+.guide-2 button{padding:3px 10px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12px;font-weight:600;color:var(--ink-2);}
+.guide-2 button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+
+.notes{border-bottom:1px solid var(--rule);background:var(--paper);padding:18px 16px 22px;
+  max-height:46vh;overflow:auto;font-size:13px;color:var(--ink-2);}
+.notes ol{margin:0;padding-left:22px;max-width:52rem;}
+.notes li{margin:0 0 10px;line-height:1.55;}
+.notes li b{color:var(--ink);}
+
+.app{flex:1;display:flex;flex-direction:column;min-height:0;}
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;
+  border-bottom:1px solid var(--rule);flex:0 0 auto;}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;
+  border:none;background:none;padding:0;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--seal);}
+.crumbs{font-size:13px;color:var(--ink-2);}
+.crumbs b{color:var(--ink);font-weight:600;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.role{font-size:12.5px;color:var(--ink-3);}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;
+  border-radius:9999px;border:1px solid var(--line);font-size:12.5px;font-weight:700;}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+
+.shell{display:flex;flex:1;min-height:0;}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px 18px;
+  display:flex;flex-direction:column;gap:4px;overflow:auto;}
+.zone-label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--ink-3);padding:10px 9px 6px;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;
+  border:none;border-radius:6px;background:none;color:var(--ink-2);text-align:left;}
+.navitem:hover{color:var(--ink);}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.navitem .dot{margin-left:auto;font-size:11.5px;color:var(--ink-3);font-weight:600;}
+.main{flex:1;min-width:0;overflow:auto;position:relative;}
+
+.page{max-width:42rem;padding:0 0 80px;}
+.banner{height:120px;position:relative;background:var(--wash);}
+.banner.harbour::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+.head{padding:0 40px 26px;max-width:42rem;}
+.head-top{display:flex;align-items:flex-end;gap:16px;height:28px;}
+.mkwrap{margin-top:-28px;}
+.pmk{width:56px;height:56px;border-radius:14px;background:var(--pub-1);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;
+  letter-spacing:-0.03em;box-shadow:0 0 0 4px var(--paper);flex:0 0 auto;}
+.pmk.sm{width:28px;height:28px;border-radius:7px;font-size:13px;box-shadow:none;}
+.pmk.salt{background:var(--pub-4);}
+.idmk{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:22px;letter-spacing:-0.03em;}
+.head-act{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.pname{display:flex;align-items:center;gap:8px;margin:16px 0 0;
+  font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;}
+.seal{width:18px;height:18px;color:var(--seal);flex:0 0 auto;}
+.pdesc{margin:9px 0 0;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch;}
+.facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px;
+  font-size:12.5px;color:var(--ink-3);}
+.facts .sep{color:var(--field);}
+.staffline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.staffline .lab{font-size:12.5px;color:var(--ink-3);}
+.who{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;}
+
+.pad{padding:8px 40px 0;}
+.sec-lab{display:flex;align-items:center;gap:12px;margin:26px 0 14px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.sec-lab .r{font-size:12.5px;color:var(--ink-3);white-space:nowrap;}
+.sub-lab{font-size:12.5px;font-weight:700;color:var(--ink-2);margin:18px 0 6px;}
+
+.act{display:inline-flex;align-items:center;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;white-space:nowrap;}
+.act:hover{background:var(--wash);}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover{background:var(--press-2);}
+.btn.sm{padding:6px 14px;font-size:12.5px;}
+.iconbtn{width:32px;height:32px;border-radius:9999px;border:none;background:none;
+  color:var(--ink-3);display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  font-weight:700;letter-spacing:.05em;}
+.iconbtn:hover,.iconbtn.on{background:var(--wash);color:var(--ink);}
+.quiet{border:none;background:none;padding:0;font-size:12.5px;color:var(--ink-3);white-space:nowrap;}
+.quiet:hover{color:var(--ink);}
+.add-name{border:none;background:none;padding:0;font-weight:600;
+  text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.add-name:hover{text-decoration-color:var(--ink);}
+.fld-h{font-size:12.5px;color:var(--ink-3);margin:8px 0 0;max-width:36rem;line-height:1.45;}
+.fact{font-size:12.5px;color:var(--ink-3);}
+.take{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:36rem;}
+.take p{margin:0;}
+.take .pair{display:flex;align-items:center;gap:12px;}
+.empty-bit{color:var(--ink-2);margin:0 0 10px;}
+
+.run{display:inline-flex;gap:12px;font-size:12.5px;color:var(--ink-3);white-space:nowrap;}
+.run b{color:var(--ink);font-weight:700;}
+.run s{text-decoration:none;color:var(--ink-2);}
+
+.av{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:800;font-size:9px;flex:0 0 auto;}
+.av.lg{width:28px;height:28px;font-size:11px;}
+.av.mara{background:#A8620E;}
+.av.sam{background:#4E4B45;}
+.av.dev{background:#3F5414;}
+
+.chip{display:inline-flex;align-items:center;gap:8px;padding:4px 8px 4px 4px;margin:0 8px 8px 0;
+  font-weight:600;letter-spacing:-0.01em;}
+.chip .st{font-weight:400;font-size:12.5px;color:var(--ink-3);}
+.chip.asked .av{opacity:.55;}
+.chip.dropping{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--line);}
+.chip .x{width:22px;height:22px;border:none;background:none;color:var(--ink-3);border-radius:9999px;}
+.chip .x:hover{background:var(--wash);color:var(--ink);}
+
+.srow{display:flex;align-items:center;gap:12px;padding:14px 0;
+  border-bottom:1px solid var(--rule);position:relative;}
+.list > .srow:first-child{border-top:1px solid var(--rule);}
+.srow-body{min-width:0;flex:1;}
+.srow-t{display:block;font-weight:700;letter-spacing:-0.015em;}
+.srow-m{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-3);}
+.pcard{display:block;padding:18px 0;border-bottom:1px solid var(--rule);}
+.pc-t{font-size:17px;font-weight:700;letter-spacing:-0.015em;margin:0 0 4px;}
+.pc-x{margin:0;color:var(--ink-2);font-size:14.5px;}
+
+.pop{position:absolute;right:0;top:46px;z-index:4;min-width:15rem;background:var(--paper);
+  border:1px solid var(--rule);box-shadow:0 8px 24px rgba(15,20,25,.08);}
+.pop button{display:block;width:100%;text-align:left;padding:10px 12px;border:none;
+  border-bottom:1px solid var(--rule);background:none;}
+.pop button:last-child{border-bottom:none;}
+.pop button:hover{background:var(--wash);}
+.pop .m{display:block;font-size:12px;color:var(--ink-3);margin-top:2px;}
+
+.guest{position:absolute;inset:0;background:var(--paper);z-index:3;overflow:auto;}
+.guest-bar{display:flex;align-items:center;gap:12px;padding:12px 24px;
+  border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--paper);z-index:1;}
+.guest-bar .sp{margin-left:auto;font-size:12.5px;color:var(--ink-3);display:flex;align-items:center;gap:12px;}
+.guest-body{max-width:40rem;padding:32px 40px 80px;}
+.guest-body h2{font-size:24px;font-weight:800;letter-spacing:-0.025em;margin:0 0 10px;line-height:1.2;}
+.by{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:600;}
+.dek{margin:0 0 14px;color:var(--ink-2);line-height:1.6;font-size:16px;}
+.guest-acts{display:flex;align-items:center;gap:10px;margin:20px 0 0;}
+.prose{border-top:1px solid var(--rule);margin-top:22px;padding-top:22px;}
+.prose p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:62ch;}
+.diffnote{font-size:12.5px;color:var(--ink-3);margin:0 0 10px;}
+ins{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;
+  text-decoration-color:var(--ink);background:var(--wash);}
+del{color:var(--ink-3);text-decoration-color:var(--line);}
+
+.sheet{padding:28px 40px 40px;max-width:38rem;}
+.sheet-h{display:flex;align-items:center;gap:12px;margin:0 0 22px;}
+.sheet-h h3{margin:0;font-size:15px;font-weight:700;}
+.sheet-h .r{margin-left:auto;}
+.fld{margin:0 0 24px;}
+.fld-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:8px;}
+.inp{display:block;width:100%;border:none;border-bottom:1px solid var(--field);
+  background:none;padding:0 0 6px;outline:none;text-align:left;}
+.inp:focus{border-bottom-color:var(--ink);border-bottom-width:2px;padding-bottom:5px;}
+.inp.ph{color:var(--ink-3);}
+.in-fact{display:flex;align-items:center;gap:6px;margin:0;font-weight:600;}
+.pmk.harbour{background:#C81E5A;}
+.tlist .tline{padding:10px 0;border-bottom:1px solid var(--rule);}
+.tlist .tline:first-child{border-top:1px solid var(--rule);}
+.tline .fld-h{margin-top:2px;}
+
+/* public post page */
+.routebar{font-size:12px;color:var(--ink-2);background:var(--wash);border-bottom:1px solid var(--rule);
+  padding:8px 20px;line-height:1.6;}
+.routebar code{font-family:var(--geist-mono);font-size:11.5px;color:var(--ink);}
+.routebar b{color:var(--ink);}
+.article{max-width:720px;margin:0 auto;padding:56px 24px 80px;}
+.article h1{font-size:40px;font-weight:800;letter-spacing:-0.035em;line-height:1.1;margin:0 0 14px;}
+.article .dek{font-size:19px;}
+.article .byline{display:flex;align-items:center;gap:10px;font-size:14px;margin:0 0 28px;}
+.dateline{display:inline-flex;align-items:center;gap:6px;border:none;background:none;padding:0;
+  color:var(--ink-2);font-size:13.5px;}
+.dateline:hover{color:var(--ink);}
+.article .prose p{font-size:19px;line-height:1.65;}
+.record{border:1px solid var(--rule);background:var(--paper);padding:10px 18px;margin:0 0 28px;max-width:36rem;}
+.rec-row{display:flex;gap:16px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--rule);}
+.rec-row:last-child{border-bottom:none;}
+.rec-row .k{width:7.5rem;flex:0 0 auto;color:var(--ink-3);}
+.rec-row .v{display:flex;flex-wrap:wrap;gap:4px 14px;}
+.checkable{display:inline-flex;align-items:center;gap:5px;color:var(--seal);font-weight:600;
+  text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:3px;}
+.checkable .seal{width:14px;height:14px;}
+.nf{max-width:720px;margin:0 auto;padding:80px 24px;}
+
+.menu{border:1px solid var(--rule);}
+.menu .item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:11px 12px;border:none;border-bottom:1px solid var(--rule);background:var(--paper);}
+.menu .item:last-child{border-bottom:none;}
+button.item:hover{background:var(--wash);}
+.menu .t{font-weight:700;letter-spacing:-0.015em;}
+.menu .m{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px;}
+.menu .item .end{margin-left:auto;}
+
+.picker{border:1px solid var(--rule);margin-top:8px;background:var(--paper);max-width:24rem;}
+.picker button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:10px 12px;border:none;border-bottom:1px solid var(--rule);background:none;}
+.picker button:last-child{border-bottom:none;}
+.picker button:hover{background:var(--wash);}
+
+.search{display:block;width:100%;border:none;border-bottom:1px solid var(--field);
+  padding:0 0 6px;margin:0 0 18px;outline:none;font-size:15px;}
+.search:focus{border-bottom:2px solid var(--ink);padding-bottom:5px;}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:14px;padding:10px 14px;border:1px solid var(--rule);
+  background:var(--paper);font-size:13.5px;z-index:8;min-width:20rem;max-width:40rem;
+  box-shadow:0 8px 24px rgba(15,20,25,.06);}
+.toast button{margin-left:auto;border:none;background:none;font-weight:700;
+  text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.toast .bar{position:absolute;left:0;bottom:0;height:2px;background:var(--ink);
+  animation:drain 4s linear forwards;}
+@keyframes drain{from{width:100%}to{width:0}}
+
+.mast{height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--rule);}
+.mast-right{margin-left:auto;font-size:13px;color:var(--ink-2);}
+.pub-page .head{padding:0 24px 26px;}
+.pub-page .pad{padding:8px 24px 40px;}
+
+@media (max-width:880px){
+  .side{display:none;}
+  .head,.pad,.guest-body,.sheet{padding-left:16px;padding-right:16px;}
+  .guest-bar{padding-left:16px;padding-right:16px;}
+  .take{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+<div class="guide">
+  <b>Flow</b>
+  <button type="button" data-flow="offer">Offer</button>
+  <button type="button" data-flow="accept">Accept</button>
+  <button type="button" data-flow="decline">Decline</button>
+  <button type="button" data-flow="ask">Ask</button>
+  <button type="button" data-flow="update">New version</button>
+  <button type="button" data-flow="many">Many titles</button>
+  <button type="button" data-flow="remove">Remove</button>
+  <button type="button" data-flow="leave">Leave</button>
+  <button type="button" data-flow="staff">Staff</button>
+  <button type="button" data-flow="public">Public slot</button>
+  <button type="button" data-flow="own">Own post</button>
+  <button type="button" data-act="notes" id="notes-btn">What changed</button>
+  <a class="study" href="./permapress-imprint-inclusion.html">Study 21</a>
+</div>
+<div class="guide-2">
+  <span class="hint" id="hint"></span>
+  <span>View as</span>
+  <button type="button" data-viewer="mara">Mara · owner</button>
+  <button type="button" data-viewer="sam">Sam</button>
+  <button type="button" data-viewer="dev">Dev</button>
+  <button type="button" data-viewer="public">Public page</button>
+  <span id="visitor-switch" hidden>
+    as <button type="button" data-visitor="sam">Sam</button>
+    <button type="button" data-visitor="out">Logged out</button>
+    <button type="button" data-visitor="mara">Mara</button>
+    · page <button type="button" data-ppage="title">The Ledger</button>
+    Pier 9 at <button type="button" data-ppage="ledger">/the-ledger…</button>
+    <button type="button" data-ppage="salt">/salt-line…</button>
+    <button type="button" data-ppage="harbour">/harbour-desk…</button>
+    <button type="button" data-ppage="host">/posts…</button>
+  </span>
+</div>
+<div class="notes" id="notes" hidden>
+  <ol>
+    <li><b>A piece or a name appears under a title only when both sides agreed.</b> Study 21 let the
+      owner pull any post (Add a post) and print any name (Staff) with no agreement from the person.
+      Pull is now <b>Ask</b>: the author agrees before Inclusion exists. Staff names are <b>asked</b>,
+      and printed only after the person agrees and the owner Publishes.</li>
+    <li><b>One Publication row, not two fields.</b> Details had <em>Publication: None</em> beside
+      <em>Submit: In The Ledger</em>. Now one row states where the post is: not in a title, offered,
+      asked, in.</li>
+    <li><b>Inclusion pins the version the owner read.</b> A newer version by the author does not
+      change what the title shows until the owner accepts the update.</li>
+    <li><b>Remove and Leave are runs behind a short Undo window.</b> The revoke is not sent until
+      the toast drains. The toast no longer promises an instant undo of an on-chain act.</li>
+    <li><b>Runs name only real steps.</b> Accepting, Agreeing and Removing do not upload anything,
+      so they show Preparing → Attesting. Publishing a title or post still uploads.</li>
+    <li><b>Answers are remembered per post and title.</b> A declined or removed post cannot be offered to
+      the same title again, so an open title cannot be flooded with one piece. The title is left out
+      of that post’s chooser, with a line saying why. The author’s row says <em>Not in a title</em>,
+      not <em>Not submitted</em>.</li>
+    <li><b>Review shows the piece, not the dek.</b> Its facts are ones the owner can use: when it was
+      published and whether this author has offered here before. The owner never sees
+      “offered” on a piece nobody offered.</li>
+    <li><b>The author can leave.</b> Study 21 left Unpublish as the author’s only exit.</li>
+    <li><b>The owner’s own post waits on Publish.</b> Choosing a title stages the change, and Publish
+      commits it, the same as every other field.</li>
+    <li><b>No “sealed” in author-facing copy.</b> Study 21 said <em>sealed 4 Jan 2026</em>
+      and <em>a sealed post</em> in the app. Rule 4: the author verb is Publish.</li>
+    <li><b>The public chooser shows each post’s state.</b> A second Submit on a waiting post is
+      not drawn. The staff line gets a label so a reader knows what the names are.</li>
+    <li><b>A post may be in many titles (0135).</b> The Publication row is one line per title, then
+      <em>Offer to another title</em>. Review says <em>Also in</em> and <em>Also offered to</em>. Each
+      title renders the post under its own masthead at its own path, with <code>rel=canonical</code> to
+      the author’s home. The record panel lists every Inclusion as a checkable record. The render key
+      includes the publication (0136).</li>
+  </ol>
+</div>
+
+<div class="app">
+  <div class="topbar">
+    <span class="wordmark"><i class="wm-dot"></i> PermaPress</span>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="tb-right">
+      <span class="role" id="role"></span>
+      <span class="connect"><i></i> <span id="wallet"></span></span>
+    </div>
+  </div>
+  <div class="shell">
+    <nav class="side" id="side"></nav>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+const SEAL = '<svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>'
+
+const HINTS = {
+  offer: 'You are Sam. Pier 9 is published and not in a title. Offer it to The Ledger. <em>Was: a separate Submit field under Publication.</em>',
+  accept: 'Two offers are waiting. Review Pier 9: the whole piece is on the page. Accept runs Preparing → Attesting, with no upload step. Then view as Sam.',
+  decline: 'Decline Pier 9, then view as Sam. The row says “Not in a title”, and The Ledger is left out of that post’s chooser. <em>Was: “Not submitted”, with no limit on offering again.</em>',
+  ask: 'Ask for Dev’s piece. Nothing is in the title until Dev agrees, so view as Dev next. <em>Was: “Add a post” included it without asking.</em>',
+  update: 'Sam published a newer version of Pier 9. The Ledger still shows the version Mara accepted. Review the update to see what changed.',
+  remove: 'Open the ··· on Pier 9 and remove it. Undo holds for four seconds. After that, the revoke runs. <em>Was: a quiet link on every row, with an instant undo of an on-chain act.</em>',
+  leave: 'You are Sam and Pier 9 is in The Ledger. Leave the title without unpublishing your post. <em>Was: no exit short of Unpublish.</em>',
+  staff: 'Add Sam to staff. His name is asked, not printed. View as Sam and agree, then back as Mara and Publish. <em>Was: printed without asking.</em>',
+  public: 'Sam’s chooser shows each post’s state. The declined post is left out, with a line saying why. Switch the visitor. The slot is empty for a logged-out visitor and for the owner.',
+  many: 'Pier 9 is already in Salt Line and offered to Harbour Desk. Review says so. Accept, then view as Sam: one line per title. Then open Public page and switch between paths: each title’s masthead, one canonical, and every Inclusion in the record panel (click the dateline). <em>Was: one title per post everywhere.</em>',
+  own: 'Mara puts her own post in The Ledger. Choosing the title stages the change, and Publish commits it. <em>Was: applied at once, with a toast.</em>',
+}
+
+const PEOPLE = {
+  mara: { name: 'Mara Chen', av: 'mara', ini: 'MC', wallet: '0x8f42…3a12', color: '#A8620E' },
+  sam: { name: 'Sam Ortiz', av: 'sam', ini: 'SO', wallet: '0x19aa…c4e0', color: '#4E4B45' },
+  dev: { name: 'Dev Khanna', av: 'dev', ini: 'DK', wallet: '0x44c1…9b20', color: '#3F5414' },
+}
+
+const PIER_BODY_1 = [
+  'The harbour assessment that funds the Pier 9 repairs runs to forty-one pages. The bond counsel’s summary runs to two, and it leaves out the page that matters: the 1998 load rating, the last one anyone signed.',
+  'Without a current rating the pier cannot carry the cranes the repair plan assumes. The levy was sized for a repair that, on the town’s own engineering, cannot start.',
+  'Council voted the assessment through in March. None of the three members I spoke to had read past the summary.',
+]
+
+const POSTS = {
+  pier: { title: 'The assessment of Pier 9', author: 'sam', mins: '11 min', published: '29 Sep 2026',
+    dek: 'What the bond counsel left out of the harbour assessment, and why the levy still names a pier that has not been load-rated since 1998.',
+    dek2: 'What the bond counsel left out of the harbour assessment, and why the levy still names a pier last load-rated in 1998.',
+    body: PIER_BODY_1, slug: 'the-assessment-of-pier-9-3f9a2c' },
+  pier2: { title: 'A pier by any other name', author: 'sam', mins: '8 min', published: '2 Sep 2026',
+    dek: 'The naming history, briefly.', body: ['Pier 9 has been Pier 9 since 1961. Before that it was the Coal Pier, and before that it had no name at all.'] },
+  ferry: { title: 'The ferry that never ran', author: 'sam', mins: '6 min', published: '20 Aug 2026',
+    dek: 'A timetable, a grant, and no boat.', body: [] },
+  notes: { title: 'Notes from the levy hearing', author: 'dev', mins: '6 min', published: '28 Sep 2026',
+    dek: 'A Tuesday night, a room that was too small, and a motion that was not.',
+    body: ['The hearing was scheduled for the council chamber and moved, at ten minutes’ notice, to a meeting room that seats twenty. Forty-three people came.'], slug: 'notes-from-the-levy-hearing-8b21e0' },
+  levy: { title: 'The levy that named a ghost', author: 'mara', mins: '9 min', published: '12 Sep 2026',
+    dek: 'How an assessment line survived three councils.', body: [] },
+  fund: { title: 'What the harbour fund is for', author: 'mara', mins: '7 min', published: '27 Sep 2026',
+    dek: 'Four line items, one of which is a pier.', body: [] },
+}
+const ARCHIVE_ORDER = ['pier', 'notes', 'fund', 'pier2', 'levy']
+
+// Titles other than The Ledger. Mara owns only The Ledger; the others are strangers' titles.
+const TITLE_META = {
+  ledger: { name: 'The Ledger', mk: '', path: 'the-ledger-8c1d02aa' },
+  salt: { name: 'Salt Line', mk: 'salt', path: 'salt-line-2e7b9f10' },
+  harbour: { name: 'Harbour Desk', mk: 'harbour', path: 'harbour-desk-6a03c4d1' },
+}
+const TITLE_KEYS = ['ledger', 'salt', 'harbour']
+let publicPage = 'title'
+let showRecord = false
+
+let flow = 'offer'
+let viewer = 'sam'
+let publicVisitor = 'sam'
+let screen = { mara: 'pub', sam: 'post', dev: 'post' }
+let guest = null
+let toast = null
+let toastTimer = null
+let menuFor = null
+let pickingStaff = false
+let pickingTitle = false
+let showNotes = false
+let W
+
+function resetWorld(preset) {
+  W = {
+    open: true,
+    staff: { mara: 'printed' },
+    inc: {
+      pier: { s: 'none' }, pier2: { s: 'none' }, ferry: { s: 'none' },
+      notes: { s: 'none' }, levy: { s: 'in', own: true }, fund: { s: 'none', own: true },
+    },
+    answered: { ferry: true },
+    other: {},
+    revoked: {},
+    offeredBefore: {},
+    newer: {},
+    running: {},
+    publishing: null,
+    staged: null,
+    fundRun: null,
+  }
+  guest = null
+  menuFor = null
+  pickingStaff = false
+  pickingTitle = false
+  clearToastNow()
+  if (preset === 'accept' || preset === 'decline') {
+    W.inc.pier = { s: 'offered', at: '3 hours ago' }
+    W.inc.notes = { s: 'offered', at: 'yesterday' }
+  }
+  if (preset === 'update') {
+    W.inc.pier = { s: 'in', v: '29 Sep 2026' }
+    W.newer.pier = '30 Sep 2026'
+  }
+  if (preset === 'remove' || preset === 'leave' || preset === 'public') {
+    W.inc.pier = { s: 'in', v: '29 Sep 2026' }
+  }
+  if (preset === 'public') {
+    W.inc.notes = { s: 'in', v: '28 Sep 2026' }
+  }
+  if (preset === 'many') {
+    W.inc.pier = { s: 'offered', at: '3 hours ago' }
+    W.other.pier = { salt: { s: 'in', v: '29 Sep 2026' }, harbour: { s: 'offered', at: 'yesterday' } }
+  }
+  if (preset === 'public') {
+    W.other.pier = { salt: { s: 'in', v: '29 Sep 2026' } }
+  }
+  publicPage = 'title'
+  showRecord = false
+}
+
+/* Per (post, title) state. The Ledger's lives in W.inc, the owner's world; others in W.other. */
+function get(id, key) {
+  if (key === 'ledger') return W.inc[id]
+  return (W.other[id] && W.other[id][key]) || { s: 'none' }
+}
+function set(id, key, v) {
+  if (key === 'ledger') { W.inc[id] = v; return }
+  W.other[id] = W.other[id] || {}
+  W.other[id][key] = v
+}
+function pairKey(id, key) { return key === 'ledger' ? id : `${id}:${key}` }
+function titleOpen(key) { return key === 'ledger' ? W.open : true }
+function offerable(id) {
+  return TITLE_KEYS.filter((k) => titleOpen(k) && get(id, k).s === 'none' && !W.answered[pairKey(id, k)])
+}
+
+function setFlow(next) {
+  flow = next
+  resetWorld(next)
+  screen = { mara: 'pub', sam: 'post', dev: 'post' }
+  if (next === 'offer' || next === 'leave') viewer = 'sam'
+  else if (next === 'public') { viewer = 'public'; publicVisitor = 'sam' }
+  else if (next === 'own') { viewer = 'mara'; screen.mara = 'own' }
+  else viewer = 'mara'
+  render()
+}
+
+/* ---------- toasts and runs ---------- */
+
+function clearToastNow() {
+  if (toastTimer) clearTimeout(toastTimer)
+  toastTimer = null
+  toast = null
+}
+
+function showToast(text) {
+  clearToastNow()
+  toast = { text }
+  render()
+}
+
+// The act is not sent until the Undo window drains. Undo cancels; nothing was attested.
+function deferred(text, onCommit) {
+  clearToastNow()
+  toast = { text, undo: true, draining: true }
+  toastTimer = setTimeout(() => { toast = null; toastTimer = null; onCommit() }, 4000)
+  render()
+}
+
+function runSteps(steps, set, done) {
+  let i = 0
+  const tick = () => {
+    if (i >= steps.length) { done(); return }
+    set(steps, i)
+    render()
+    i += 1
+    setTimeout(tick, 750)
+  }
+  tick()
+}
+
+function runHtml(steps, i) {
+  return `<span class="run">${steps.map((s, k) => k === i ? `<b>${s}</b>` : k < i ? `<s>${s}</s>` : s).join('')}</span>`
+}
+
+/* ---------- acts ---------- */
+
+function acceptOffer(id, mode) {
+  const steps = ['Preparing', 'Attesting']
+  runSteps(steps, (st, i) => { guest = { kind: 'running', id, mode, html: runHtml(st, i) } }, () => {
+    const p = POSTS[id]
+    if (mode === 'update') {
+      W.inc[id].v = W.newer[id]
+      delete W.newer[id]
+      guest = null
+      showToast(`The Ledger now shows the ${W.inc[id].v} version.`)
+      return
+    }
+    W.inc[id] = { s: 'in', v: p.published }
+    W.offeredBefore[p.author] = true
+    guest = null
+    showToast(`In The Ledger. ${PEOPLE[p.author].name} can see it on their post.`)
+  })
+}
+
+function declineOffer(id) {
+  const prev = { ...W.inc[id] }
+  W.inc[id] = { s: 'none' }
+  W.answered[id] = true
+  guest = null
+  clearToastNow()
+  toast = { text: `Declined ${POSTS[id].title}.`, undo: () => { W.inc[id] = prev; delete W.answered[id] } }
+  render()
+}
+
+function revoke(id, text, doneText, key = 'ledger') {
+  menuFor = null
+  const pk = pairKey(id, key)
+  deferred(text, () => {
+    runSteps(['Preparing', 'Attesting'], (st, i) => { W.running[pk] = runHtml(st, i) }, () => {
+      delete W.running[pk]
+      set(id, key, { s: 'none' })
+      W.answered[pk] = true
+      W.revoked[pk] = true
+      showToast(doneText)
+    })
+  })
+}
+
+function agreeAsk(id) {
+  runSteps(['Preparing', 'Attesting'], (st, i) => { W.running[id] = runHtml(st, i) }, () => {
+    delete W.running[id]
+    W.inc[id] = { s: 'in', v: POSTS[id].published }
+    showToast('In The Ledger. The Ledger’s attestation carries your agreement.')
+  })
+}
+
+function publishTitle() {
+  runSteps(['Preparing', 'Uploading', 'Attesting'], (st, i) => { W.publishing = runHtml(st, i) }, () => {
+    W.publishing = null
+    for (const id of Object.keys(W.staff)) {
+      if (W.staff[id] === 'agreed') W.staff[id] = 'printed'
+      if (W.staff[id] === 'dropping') delete W.staff[id]
+    }
+    showToast('Published. The masthead prints the new staff line.')
+  })
+}
+
+function publishFund() {
+  runSteps(['Preparing', 'Uploading', 'Attesting'], (st, i) => { W.fundRun = runHtml(st, i) }, () => {
+    W.fundRun = null
+    W.staged = null
+    W.inc.fund = { s: 'in', own: true }
+    showToast('Published. In The Ledger.')
+  })
+}
+
+/* ---------- pieces ---------- */
+
+function av(id, lg) {
+  const p = PEOPLE[id]
+  return `<span class="av ${lg ? 'lg ' : ''}${p.av}">${p.ini}</span>`
+}
+
+function titlePending() {
+  return Object.values(W.staff).some((s) => s === 'agreed' || s === 'dropping')
+}
+
+function staffSection() {
+  const chips = Object.entries(W.staff).map(([id, st]) => {
+    const p = PEOPLE[id]
+    const label = st === 'asked' ? 'asked' : st === 'agreed' ? 'agreed · not yet published' : st === 'dropping' ? 'removed · not yet published' : ''
+    const x = id === 'mara' ? '' : st === 'dropping'
+      ? `<button class="quiet" data-act="keep-staff" data-id="${id}">Keep</button>`
+      : `<button class="x" data-act="drop-staff" data-id="${id}" aria-label="${st === 'asked' ? 'Cancel asking' : 'Remove'} ${p.name}">×</button>`
+    return `<span class="chip ${st}">${av(id, true)}${p.name}${label ? ` <span class="st">${label}</span>` : ''}${x}</span>`
+  }).join('')
+  const candidates = ['sam', 'dev'].filter((id) => !W.staff[id])
+  const picker = pickingStaff
+    ? `<div class="picker">${candidates.map((id) => `<button type="button" data-act="pick-staff" data-id="${id}">${av(id)} ${PEOPLE[id].name}</button>`).join('')}</div>`
+    : candidates.length ? `<div><button class="add-name" data-act="add-staff">Ask a name</button></div>` : ''
+  return `<div class="sec-lab"><h3>Staff</h3><i></i></div>
+    <div>${chips}</div>${picker}
+    <p class="fld-h">A name is printed in the head only after that person agrees and you Publish. Being named is not a permission.</p>`
+}
+
+function submissionsSection() {
+  const offered = Object.keys(W.inc).filter((id) => W.inc[id].s === 'offered')
+  const asked = Object.keys(W.inc).filter((id) => W.inc[id].s === 'asked')
+  const door = W.open
+    ? `<div class="take"><p>Taking submissions.</p><button class="act" data-act="close-door">Stop taking submissions</button></div>`
+    : `<div class="take"><p>Not taking submissions.</p><button class="act" data-act="open-door">Take submissions</button></div>`
+  const offeredRows = offered.map((id) => {
+    const p = POSTS[id]
+    return `<div class="srow">${av(p.author)}
+      <span class="srow-body"><span class="srow-t">${p.title}</span>
+      <span class="srow-m">${PEOPLE[p.author].name} · offered ${W.inc[id].at}</span></span>
+      <button class="act" data-act="review" data-id="${id}">Review</button></div>`
+  }).join('')
+  const askedRows = asked.map((id) => {
+    const p = POSTS[id]
+    return `<div class="srow">${av(p.author)}
+      <span class="srow-body"><span class="srow-t">${p.title}</span>
+      <span class="srow-m">${PEOPLE[p.author].name} · asked ${W.inc[id].at}. In the title once they agree.</span></span>
+      <button class="quiet" data-act="cancel-ask" data-id="${id}">Cancel</button></div>`
+  }).join('')
+  const n = offered.length
+  return `<div class="sec-lab"><h3>Submissions</h3><i></i>${n ? `<span class="r">${n} waiting</span>` : ''}</div>
+    ${door}
+    <p class="fld-h" style="margin-bottom:10px">Anyone with a published post can offer it. Accepting a piece does not add the writer to staff.</p>
+    ${offeredRows ? `<div class="list">${offeredRows}</div>` : W.open ? `<p class="empty-bit" style="margin-top:14px">No offers waiting.</p>` : ''}
+    ${askedRows ? `<p class="sub-lab">You asked</p><div class="list">${askedRows}</div>` : ''}
+    <p style="margin:16px 0 0"><button class="add-name" data-act="ask-open">Ask for a post</button></p>
+    <p class="fld-h">A published piece nobody offered. It goes in when its author agrees.</p>`
+}
+
+function postsSection() {
+  const ids = ARCHIVE_ORDER.filter((id) => W.inc[id].s === 'in')
+  if (!ids.length) return `<div class="sec-lab"><h3>Posts</h3><i></i></div><p class="empty-bit">No posts in this title yet.</p>`
+  const rows = ids.map((id) => {
+    const p = POSTS[id]
+    const own = !!W.inc[id].own
+    let meta = `${PEOPLE[p.author].name}${W.inc[id].v && !own ? ` · version of ${W.inc[id].v}` : ''}`
+    let end = `<button class="iconbtn ${menuFor === id ? 'on' : ''}" data-act="menu" data-id="${id}" aria-label="More for ${p.title}">···</button>`
+    if (W.newer[id]) {
+      meta = `${PEOPLE[p.author].name} published a newer version on ${W.newer[id]}. The Ledger shows ${W.inc[id].v}.`
+      end = `<button class="act" data-act="review-update" data-id="${id}">Review update</button>` + end
+    }
+    if (W.running[id]) { meta = `Removing from The Ledger · ${W.running[id]}`; end = '' }
+    const pop = menuFor === id ? `<div class="pop">${own
+      ? `<button type="button" data-act="goto-own"><b>Open post</b><span class="m">Your post. Change its publication in Details.</span></button>`
+      : `<button type="button" data-act="remove" data-id="${id}"><b>Remove from The Ledger</b><span class="m">The post stays published at /posts/…</span></button>`}</div>` : ''
+    return `<div class="srow">${av(p.author)}
+      <span class="srow-body"><span class="srow-t">${p.title}</span><span class="srow-m">${meta}</span></span>
+      ${end}${pop}</div>`
+  }).join('')
+  return `<div class="sec-lab"><h3>Posts</h3><i></i></div><div class="list">${rows}</div>`
+}
+
+function ownerPub() {
+  const act = W.publishing
+    ? W.publishing
+    : titlePending()
+      ? `<button class="btn sm" data-act="publish-title">Publish</button>`
+      : `<span class="fact">Published 4 Jan 2026</span>`
+  return `<div class="page">
+    <div class="banner harbour"></div>
+    <div class="head">
+      <div class="head-top">
+        <span class="mkwrap"><span class="pmk">L</span></span>
+        <span class="head-act">${act}<button class="iconbtn" type="button" aria-label="More">···</button></span>
+      </div>
+      <div class="pname">The Ledger ${SEAL}</div>
+      <p class="pdesc">Municipal finance in coastal towns. Bonds, assessments, and the projects they never quite funded.</p>
+      <div class="facts"><span>permapress.xyz/the-ledger</span></div>
+    </div>
+    <div class="pad">${staffSection()}${submissionsSection()}${postsSection()}</div>
+  </div>`
+}
+
+function reviewGuest(id, mode) {
+  const p = POSTS[id]
+  const a = PEOPLE[p.author]
+  const asking = W.inc[id].s === 'asked'
+  const inOthers = ['salt', 'harbour'].filter((k) => get(id, k).s === 'in').map((k) => TITLE_META[k].name)
+  const offeredOthers = ['salt', 'harbour'].filter((k) => get(id, k).s === 'offered').map((k) => TITLE_META[k].name)
+  const also = `${inOthers.length ? ` Also in ${inOthers.join(', ')}.` : ''}${offeredOthers.length ? ` Also offered to ${offeredOthers.join(', ')}.` : ''}`
+  const facts = mode === 'update'
+    ? `Published ${p.published}. The Ledger shows this version. ${a.name} published a newer one on ${W.newer[id]}.${also}`
+    : `Published ${p.published} · ${p.mins}. Offered ${W.inc[id].at}. ${W.offeredBefore[p.author] ? `${a.name} has a piece in The Ledger.` : `The first piece ${a.name} has offered The Ledger.`}${also}`
+  let body
+  if (mode === 'update') {
+    body = `<p class="diffnote">What changed: the dek and the last paragraph.</p>
+      <p class="dek">What the bond counsel left out of the harbour assessment, and why the levy still names a pier <del>that has not been load-rated since 1998.</del> <ins>last load-rated in 1998.</ins></p>
+      <div class="prose">${p.body.slice(0, 2).map((t) => `<p>${t}</p>`).join('')}
+      <p>${p.body[2]} <ins>One has since asked the harbour office for the full rating file.</ins></p></div>`
+  } else {
+    body = `<p class="dek">${p.dek}</p><div class="prose">${p.body.map((t) => `<p>${t}</p>`).join('')}</div>`
+  }
+  const acts = mode === 'update'
+    ? `<button class="btn" data-act="accept-update" data-id="${id}">Accept this version</button>
+       <button class="act" data-act="close-guest">Keep ${W.inc[id].v}</button>`
+    : `<button class="btn" data-act="accept" data-id="${id}">Accept</button>
+       <button class="act" data-act="decline" data-id="${id}">Decline</button>`
+  return `<div class="guest">
+    <div class="guest-bar">
+      <button class="act" data-act="close-guest">Back</button>
+      <span class="fact">${mode === 'update' ? 'Review update' : 'Review'}</span>
+      <span class="sp">The Ledger</span>
+    </div>
+    <div class="guest-body">
+      <h2>${p.title}</h2>
+      <p class="by">${av(p.author)} ${a.name}</p>
+      <p class="fact" style="margin:0 0 18px">${facts}</p>
+      ${body}
+      <div class="guest-acts">${asking ? '' : acts}</div>
+    </div>
+  </div>`
+}
+
+function runningGuest(g) {
+  const p = POSTS[g.id]
+  return `<div class="guest">
+    <div class="guest-bar">
+      <span class="fact">${g.mode === 'update' ? 'Accepting update' : 'Accepting'}</span>
+      <span class="sp">${g.html}</span>
+    </div>
+    <div class="guest-body">
+      <h2>${p.title}</h2>
+      <p class="dek">Inclusion of ${PEOPLE[p.author].name}’s post, pinned to the version you read. It is not a new version of the post.</p>
+    </div>
+  </div>`
+}
+
+function askGuest() {
+  const results = ['notes', 'pier2', 'levy'].map((id) => {
+    const p = POSTS[id]
+    const st = W.inc[id].s
+    const end = st === 'in' ? `<span class="fact end">In The Ledger</span>`
+      : st === 'asked' ? `<span class="fact end">Asked</span>`
+      : W.answered[id] ? `<span class="fact end">Answered</span>`
+      : `<button class="act end" data-act="ask" data-id="${id}">Ask</button>`
+    return `<div class="item">${av(p.author)}
+      <span><span class="t">${p.title}</span><span class="m">${PEOPLE[p.author].name} · published ${p.published}</span></span>${end}</div>`
+  }).join('')
+  return `<div class="guest">
+    <div class="guest-bar">
+      <button class="act" data-act="close-guest">Back</button>
+      <span class="fact">Ask for a post</span>
+      <span class="sp">The Ledger</span>
+    </div>
+    <div class="sheet">
+      <input class="search" value="levy" aria-label="Search published posts or paste a link">
+      <div class="menu">${results}</div>
+      <p class="fld-h">Only published posts. Nothing goes in the title until the author agrees.</p>
+    </div>
+  </div>`
+}
+
+/* The Publication row: one line per title the post is in, offered to, or asked by (0135). */
+function titleLine(id, key) {
+  const st = get(id, key)
+  const T = TITLE_META[key]
+  const pk = pairKey(id, key)
+  const line = (main, end, meta) => `<div class="tline"><div class="take"><p>${main}</p>${end}</div>${meta ? `<p class="fld-h">${meta}</p>` : ''}</div>`
+  if (W.running[pk]) return line(`${st.s === 'in' ? 'Leaving' : 'Going into'} ${T.name}`, W.running[pk])
+  if (st.s === 'offered') {
+    return line(`Offered to ${T.name}. Waiting.`, `<button class="act" data-act="withdraw" data-id="${id}" data-title="${key}">Withdraw</button>`)
+  }
+  if (st.s === 'asked') {
+    return line(`${T.name} asked to include this.`,
+      `<span class="pair"><button class="quiet" data-act="decline-ask" data-id="${id}">Not now</button>
+      <button class="act" data-act="agree" data-id="${id}">Agree</button></span>`,
+      'Agreeing puts this version in the title. It does not put you on staff.')
+  }
+  if (st.s === 'in') {
+    const newer = key === 'ledger' && W.newer[id]
+    return line(`<span class="in-fact">In ${T.name} ${SEAL}</span>`,
+      `<button class="quiet" data-act="leave" data-id="${id}" data-title="${key}" aria-label="Leave ${T.name}">Leave</button>`,
+      `Shows your ${st.v} version.${newer ? ` Your ${newer} version goes in when ${T.name} accepts it.` : ''}`)
+  }
+  return ''
+}
+
+function publicationRow(id) {
+  const p = POSTS[id]
+  const keys = TITLE_KEYS.filter((k) => get(id, k).s !== 'none' || W.running[pairKey(id, k)])
+  if (!keys.length) {
+    return `<div class="take"><p>Not in a title.</p><button class="act" data-act="offer-open" data-id="${id}">Offer to a title</button></div>
+      <p class="fld-h">A title taking submissions can accept it. The post stays published at /posts/${p.slug} either way.</p>`
+  }
+  const more = offerable(id).length
+    ? `<p style="margin:12px 0 0"><button class="add-name" data-act="offer-open" data-id="${id}">Offer to another title</button></p>` : ''
+  return `<div class="tlist">${keys.map((k) => titleLine(id, k)).join('')}</div>${more}
+    <p class="fld-h">Home: /posts/${p.slug}. Every title’s page names it as the canonical.</p>`
+}
+
+function authorPost(id) {
+  const p = POSTS[id]
+  return `<div class="sheet">
+    <div class="sheet-h"><h3>Details</h3><span class="r fact">Published ${W.newer[id] || p.published}</span></div>
+    <div class="fld"><span class="fld-l">Title</span><div class="inp">${p.title}</div></div>
+    <div class="fld"><span class="fld-l">Publication</span>${publicationRow(id)}</div>
+  </div>`
+}
+
+function offerGuest(id) {
+  const shown = offerable(id)
+  const answered = TITLE_KEYS.filter((k) => W.answered[pairKey(id, k)]).map((k) => TITLE_META[k].name)
+  const already = TITLE_KEYS.some((k) => get(id, k).s !== 'none')
+  return `<div class="guest">
+    <div class="guest-bar">
+      <button class="act" data-act="close-guest">Back</button>
+      <span class="fact">Offer to a title</span>
+      <span class="sp">${POSTS[id].title}</span>
+    </div>
+    <div class="sheet">
+      <p class="fld-h" style="margin:0 0 14px">Titles taking submissions.</p>
+      ${shown.length ? `<div class="menu">${shown.map((k) => {
+        const T = TITLE_META[k]
+        return `<button type="button" class="item" data-act="offer-title" data-id="${id}" data-title="${k}">
+        <span class="pmk sm ${T.mk}">${T.name.replace(/^The /, '')[0]}</span>
+        <span><span class="t">${T.name}</span><span class="m">permapress.xyz/${T.path}</span></span></button>`
+      }).join('')}</div>` : '<p class="empty-bit">No other titles are taking submissions right now.</p>'}
+      ${already ? `<p class="fld-h">Titles this post is already in, or already offered to, are not listed.</p>` : ''}
+      ${answered.length ? `<p class="fld-h">${answered.join(' and ')} already answered this post, so ${answered.length === 1 ? 'it is' : 'they are'} not listed.</p>` : ''}
+    </div>
+  </div>`
+}
+
+function identityPage(id) {
+  const p = PEOPLE[id]
+  const st = W.staff[id]
+  let mast
+  if (st === 'asked') {
+    mast = `<div class="srow"><span class="pmk sm">L</span>
+      <span class="srow-body"><span class="srow-t">The Ledger asked to print your name in its head.</span>
+      <span class="srow-m">Being named is not a permission, and it does not put your posts in the title.</span></span>
+      <button class="quiet" data-act="staff-no" data-id="${id}">Not now</button>
+      <button class="act" data-act="staff-yes" data-id="${id}">Agree</button></div>`
+  } else if (st === 'agreed') {
+    mast = `<div class="srow"><span class="pmk sm">L</span>
+      <span class="srow-body"><span class="srow-t">The Ledger</span>
+      <span class="srow-m">You agreed. The Ledger has not published the change yet.</span></span></div>`
+  } else if (st === 'printed' || st === 'dropping') {
+    mast = `<div class="srow"><span class="pmk sm">L</span>
+      <span class="srow-body"><span class="srow-t">The Ledger</span>
+      <span class="srow-m">Your name is in its head.</span></span>
+      <button class="quiet" data-act="staff-leave" data-id="${id}">Leave the masthead</button></div>`
+  } else {
+    mast = `<p class="empty-bit">No title prints your name.</p>`
+  }
+  return `<div class="page">
+    <div class="head" style="padding-top:36px">
+      <span class="idmk" style="background:${p.color}">${p.ini}</span>
+      <div class="pname">${p.name}</div>
+      <div class="facts"><span>${p.wallet}</span></div>
+    </div>
+    <div class="pad">
+      <div class="sec-lab"><h3>Mastheads</h3><i></i></div>
+      <div class="list">${mast}</div>
+    </div>
+  </div>`
+}
+
+function ownPost() {
+  const inc = W.inc.fund
+  let row
+  if (W.fundRun) row = `<div class="take"><p>The Ledger</p>${W.fundRun}</div>`
+  else if (inc.s === 'in') row = `<p class="in-fact">In The Ledger ${SEAL}</p><p class="fld-h">Your title. Changing it here stages a new version for Publish.</p>`
+  else if (W.staged) row = `<div class="take"><p>The Ledger</p><button class="quiet" data-act="unstage">Undo change</button></div>
+    <p class="fld-h">Not yet published. Publish puts the post in The Ledger.</p>`
+  else row = `<button class="inp ph" data-act="pick-title" style="display:flex;justify-content:space-between">Not in a title <span>▾</span></button>
+    ${pickingTitle ? `<div class="picker"><button type="button" data-act="stage-ledger"><span class="pmk sm">L</span> The Ledger</button></div>` : ''}
+    <p class="fld-h">Titles you own. Choose one, then Publish.</p>`
+  const head = W.fundRun ? W.fundRun
+    : W.staged ? `<button class="btn sm" data-act="publish-fund">Publish</button>`
+    : `<span class="fact">Published ${POSTS.fund.published}</span>`
+  return `<div class="sheet">
+    <div class="sheet-h"><h3>Details</h3><span class="r">${head}</span></div>
+    <div class="fld"><span class="fld-l">Title</span><div class="inp">${POSTS.fund.title}</div></div>
+    <div class="fld"><span class="fld-l">Publication</span>${row}</div>
+  </div>`
+}
+
+function publicLedger() {
+  const v = publicVisitor
+  const showSubmit = W.open && v === 'sam'
+  const staff = Object.entries(W.staff).filter(([, s]) => s === 'printed' || s === 'dropping')
+    .map(([id]) => `<span class="who">${av(id)} ${PEOPLE[id].name}</span>`).join('')
+  const ids = ARCHIVE_ORDER.filter((id) => W.inc[id].s === 'in')
+  const cards = ids.map((id) => {
+    const p = POSTS[id]
+    return `<article class="pcard">
+      <div class="facts" style="margin:0 0 6px">${av(p.author)} ${PEOPLE[p.author].name} · ${W.inc[id].v || p.published} · ${p.mins}</div>
+      <h3 class="pc-t">${p.title}</h3><p class="pc-x">${p.dek}</p></article>`
+  }).join('')
+  return `<div class="pub-page">
+    <div class="mast">
+      <span class="wordmark"><i class="wm-dot"></i> PermaPress</span>
+      <span class="mast-right">${v === 'out' ? '' : 'Open PermaPress'}</span>
+    </div>
+    <div class="banner harbour"></div>
+    <div class="head">
+      <div class="head-top">
+        <span class="mkwrap"><span class="pmk">L</span></span>
+        <span class="head-act">${showSubmit ? `<button class="act" data-act="public-pick">Submit</button>` : ''}</span>
+      </div>
+      <div class="pname">The Ledger ${SEAL}</div>
+      <p class="pdesc">Municipal finance in coastal towns. Bonds, assessments, and the projects they never quite funded.</p>
+      ${staff ? `<div class="staffline"><span class="lab">Staff</span>${staff}</div>` : ''}
+      <div class="facts"><span><b>${ids.length}</b> posts</span><span class="sep">·</span><span>permapress.xyz/the-ledger</span></div>
+    </div>
+    <div class="pad"><div class="sec-lab"><h3>Posts</h3><i></i></div>${cards}</div>
+  </div>`
+}
+
+/* A post page on the host, at one of its paths (0135, 0136). The route bar is not product. */
+function publicPost(path) {
+  const id = 'pier'
+  const p = POSTS[id]
+  const home = `/posts/${p.slug}`
+  let key = path === 'host' ? null : path
+  const T = key && TITLE_META[key]
+  const url = key ? `/${T.path}/${p.slug}` : home
+  let status = '200'
+  if (key && get(id, key).s !== 'in') status = W.revoked[pairKey(id, key)] ? '301' : '404'
+  const version = key && status === '200' ? get(id, key).v : (W.newer[id] || p.published)
+  const renderKey = `hash(theme version + ${key && status === '200' ? `${T.name} head version` : 'host'} + post version ${version})`
+  const route = `<div class="routebar"><code>GET ${url}</code> → <b>${status}</b>
+    ${status === '200' ? ` · <code>&lt;link rel="canonical" href="${home}"&gt;</code> · renders the ${version} version · render key <code>${renderKey}</code>` : ''}
+    ${status === '301' ? ` → <code>${home}</code>. ${T.name} removed it, so its old links land on the home.` : ''}
+    ${status === '404' ? ` · ${T.name} never included this post. An offer is not membership.` : ''}</div>`
+  if (status === '404') {
+    return `${route}<div class="mast"><span class="wordmark"><i class="wm-dot"></i> PermaPress</span></div>
+      <div class="nf"><h2 style="margin:0 0 8px">Not found</h2><p class="fact">This address does not resolve on this host.</p></div>`
+  }
+  if (status === '301') key = null
+  const mast = key
+    ? `<div class="mast"><span class="pmk sm ${T.mk}">${T.name.replace(/^The /, '')[0]}</span>
+        <b style="letter-spacing:-0.02em">${T.name}</b><span class="mast-right">Open PermaPress</span></div>`
+    : `<div class="mast"><span class="wordmark"><i class="wm-dot"></i> PermaPress</span><span class="mast-right">Open PermaPress</span></div>`
+  const incs = TITLE_KEYS.filter((k) => get(id, k).s === 'in')
+  const record = showRecord ? `<div class="record" role="dialog" aria-label="Record">
+      <div class="rec-row"><span class="k">Published</span><span class="v">29 Sep 2026, 14:02 UTC</span></div>
+      <div class="rec-row"><span class="k">Attestations</span><span class="v">
+        <a class="checkable" href="#" onclick="return false">${SEAL} Post · 0x3f9a2c1e…</a>
+        ${incs.map((k) => `<a class="checkable" href="#" onclick="return false">${SEAL} In ${TITLE_META[k].name}</a>`).join('')}
+      </span></div>
+      <div class="rec-row"><span class="k">Arweave</span><span class="v">tx 7Qm…Xe4</span></div>
+      <div class="rec-row"><span class="k">Versions</span><span class="v">${W.newer[id] ? '2' : '1'}</span></div>
+    </div>` : ''
+  return `${route}${mast}<article class="article">
+    <h1>${p.title}</h1>
+    <p class="dek">${p.dek}</p>
+    <p class="byline">${av(p.author)} <b>${PEOPLE[p.author].name}</b>
+      <button class="dateline" data-act="record" aria-expanded="${showRecord}">${SEAL} Published 29 Sep 2026</button></p>
+    ${record}
+    <div class="prose">${p.body.map((x) => `<p>${x}</p>`).join('')}</div>
+  </article>`
+}
+
+function publicPick() {
+  const mine = ['pier', 'pier2', 'ferry']
+  const rows = mine.filter((id) => !W.answered[id]).map((id) => {
+    const p = POSTS[id]
+    const st = W.inc[id].s
+    const end = st === 'in' ? `<span class="fact end">In The Ledger</span>`
+      : st === 'offered' ? `<button class="quiet end" data-act="public-withdraw" data-id="${id}">Offered · Withdraw</button>`
+      : `<button class="act end" data-act="public-offer" data-id="${id}">Offer</button>`
+    return `<div class="item"><span><span class="t">${p.title}</span><span class="m">Published ${p.published} · ${p.mins}</span></span>${end}</div>`
+  }).join('')
+  const omitted = mine.some((id) => W.answered[id])
+  return `<div class="guest">
+    <div class="guest-bar">
+      <button class="act" data-act="close-guest">Back</button>
+      <span class="fact">Submit to The Ledger</span>
+    </div>
+    <div class="sheet">
+      <div class="menu">${rows}</div>
+      <p class="fld-h">Your published posts. Drafts are not listed.${omitted ? ' Posts The Ledger already answered are not listed.' : ''}</p>
+    </div>
+  </div>`
+}
+
+/* ---------- chrome ---------- */
+
+function renderGuide() {
+  document.querySelectorAll('[data-flow]').forEach((b) => b.classList.toggle('on', b.dataset.flow === flow))
+  document.querySelectorAll('[data-viewer]').forEach((b) => b.classList.toggle('on', b.dataset.viewer === viewer))
+  document.getElementById('hint').innerHTML = HINTS[flow]
+  const vs = document.getElementById('visitor-switch')
+  vs.hidden = viewer !== 'public'
+  vs.querySelectorAll('[data-visitor]').forEach((b) => b.classList.toggle('on', b.dataset.visitor === publicVisitor))
+  vs.querySelectorAll('[data-ppage]').forEach((b) => b.classList.toggle('on', b.dataset.ppage === publicPage))
+  document.getElementById('notes').hidden = !showNotes
+  document.getElementById('notes-btn').classList.toggle('on', showNotes)
+}
+
+function renderChrome() {
+  const side = document.getElementById('side')
+  const crumbs = document.getElementById('crumbs')
+  const role = document.getElementById('role')
+  const wallet = document.getElementById('wallet')
+  document.querySelector(".topbar").hidden = viewer === "public"
+  if (viewer === 'public') {
+    side.style.display = 'none'
+    crumbs.innerHTML = '<span class="fact">permapress.xyz/the-ledger</span>'
+    role.textContent = publicVisitor === 'out' ? 'Logged out' : `${PEOPLE[publicVisitor].name} on the host`
+    wallet.textContent = publicVisitor === 'out' ? 'Not connected' : PEOPLE[publicVisitor].wallet
+    return
+  }
+  side.style.display = ''
+  const p = PEOPLE[viewer]
+  const s = screen[viewer]
+  const staffAsk = W.staff[viewer] === 'asked'
+  const askedPost = viewer === 'dev' && W.inc.notes.s === 'asked'
+  if (viewer === 'mara') {
+    side.innerHTML = `<div class="zone-label">${p.name}</div>
+      <button class="navitem ${s === 'own' ? 'on' : ''}" data-act="go" data-to="own">Posts</button>
+      <button class="navitem ${s === 'pub' ? 'on' : ''}" data-act="go" data-to="pub">Publications</button>`
+    crumbs.innerHTML = s === 'pub' ? 'Publications / <b>The Ledger</b>' : `Posts / <b>${POSTS.fund.title}</b>`
+    role.textContent = 'Owner'
+  } else {
+    const postId = viewer === 'sam' ? 'pier' : 'notes'
+    side.innerHTML = `<div class="zone-label">${p.name}</div>
+      <button class="navitem ${s === 'post' ? 'on' : ''}" data-act="go" data-to="post">Posts${askedPost ? '<span class="dot">1 ask</span>' : ''}</button>
+      <button class="navitem ${s === 'identity' ? 'on' : ''}" data-act="go" data-to="identity">Identity${staffAsk ? '<span class="dot">1 ask</span>' : ''}</button>`
+    crumbs.innerHTML = s === 'post' ? `Posts / <b>${POSTS[postId].title}</b>` : `Identity / <b>${p.name}</b>`
+    role.textContent = 'Author'
+  }
+  wallet.textContent = p.wallet
+}
+
+function renderMain() {
+  const main = document.getElementById('main')
+  let html = ''
+  if (viewer === 'public') html = publicPage === 'title' ? publicLedger() : publicPost(publicPage)
+  else if (viewer === 'mara') html = screen.mara === 'pub' ? ownerPub() : ownPost()
+  else {
+    const postId = viewer === 'sam' ? 'pier' : 'notes'
+    html = screen[viewer] === 'post' ? authorPost(postId) : identityPage(viewer)
+  }
+  if (guest?.kind === 'review') html += reviewGuest(guest.id, guest.mode)
+  if (guest?.kind === 'running') html += runningGuest(guest)
+  if (guest?.kind === 'ask') html += askGuest()
+  if (guest?.kind === 'offer') html += offerGuest(guest.id)
+  if (guest?.kind === 'public-pick') html += publicPick()
+  main.innerHTML = html
+}
+
+function renderToast() {
+  const el = document.getElementById('toast')
+  if (!toast) { el.hidden = true; el.innerHTML = ''; delete el.dataset.text; return }
+  el.hidden = false
+  el.className = 'toast'
+  const bar = toast.draining ? '<span class="bar"></span>' : ''
+  const btn = toast.undo ? '<button type="button" data-act="undo">Undo</button>' : '<button type="button" data-act="dismiss">Dismiss</button>'
+  // Keep the drain animation running across re-renders.
+  if (el.dataset.text === toast.text && toast.draining) return
+  el.dataset.text = toast.text
+  el.innerHTML = `${toast.text}${btn}${bar}`
+}
+
+function render() {
+  renderGuide()
+  renderChrome()
+  renderMain()
+  renderToast()
+}
+
+/* ---------- events ---------- */
+
+document.body.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-flow]')
+  if (f) { setFlow(f.dataset.flow); return }
+  const v = e.target.closest('[data-viewer]')
+  if (v) { viewer = v.dataset.viewer; guest = null; menuFor = null; render(); return }
+  const pv = e.target.closest('[data-visitor]')
+  if (pv) { publicVisitor = pv.dataset.visitor; guest = null; render(); return }
+  const pp = e.target.closest('[data-ppage]')
+  if (pp) { publicPage = pp.dataset.ppage; guest = null; render(); return }
+  const t = e.target.closest('[data-act]')
+  if (!t) { if (menuFor) { menuFor = null; render() } return }
+  const act = t.dataset.act
+  const id = t.dataset.id
+  const P = POSTS[id]
+
+  switch (act) {
+    case 'notes': showNotes = !showNotes; break
+    case 'go': screen[viewer] = t.dataset.to; guest = null; break
+    case 'close-guest': guest = null; break
+    case 'noop': return
+    case 'open-door': W.open = true; break
+    case 'close-door': W.open = false; break
+
+    case 'add-staff': pickingStaff = !pickingStaff; break
+    case 'pick-staff':
+      W.staff[id] = 'asked'; pickingStaff = false
+      showToast(`Asked ${PEOPLE[id].name}. Their name is printed once they agree and you Publish.`); return
+    case 'drop-staff':
+      if (W.staff[id] === 'asked' || W.staff[id] === 'agreed') delete W.staff[id]
+      else W.staff[id] = 'dropping'
+      break
+    case 'keep-staff': W.staff[id] = 'printed'; break
+    case 'publish-title': publishTitle(); return
+    case 'staff-yes': W.staff[id] = 'agreed'; showToast('Agreed. The Ledger prints your name when it next publishes.'); return
+    case 'staff-no': delete W.staff[id]; showToast('The ask is gone. Nothing was recorded.'); return
+    case 'staff-leave': W.staff[id] = 'dropping'; showToast('Left the masthead. The Ledger’s next Publish removes your name.'); return
+
+    case 'review': guest = { kind: 'review', id, mode: 'offer' }; break
+    case 'review-update': guest = { kind: 'review', id, mode: 'update' }; break
+    case 'accept': acceptOffer(id, 'offer'); return
+    case 'accept-update': acceptOffer(id, 'update'); return
+    case 'decline': declineOffer(id); return
+
+    case 'ask-open': guest = { kind: 'ask' }; break
+    case 'ask':
+      W.inc[id] = { s: 'asked', at: 'just now' }; guest = null
+      showToast(`Asked ${PEOPLE[P.author].name}. It goes in when they agree.`); return
+    case 'cancel-ask': W.inc[id] = { s: 'none' }; break
+    case 'agree': agreeAsk(id); return
+    case 'decline-ask': W.inc[id] = { s: 'none' }; W.answered[id] = true; showToast('The ask is gone. Nothing was recorded.'); return
+
+    case 'menu': menuFor = menuFor === id ? null : id; break
+    case 'remove': revoke(id, `Removing ${P.title} from The Ledger…`, `Removed. The post is still published at /posts/${P.slug}.`); return
+    case 'leave': {
+      const key = t.dataset.title || 'ledger'
+      const name = TITLE_META[key].name
+      revoke(id, `Leaving ${name}…`, `You left ${name}. Your post is still published.`, key); return
+    }
+    case 'goto-own': menuFor = null; screen.mara = 'own'; break
+
+    case 'offer-open': guest = { kind: 'offer', id }; break
+    case 'offer-title': {
+      const key = t.dataset.title
+      set(id, key, { s: 'offered', at: 'just now' }); guest = null
+      showToast(`Offered to ${TITLE_META[key].name}.`); return
+    }
+    case 'withdraw': {
+      const key = t.dataset.title || 'ledger'
+      const prev = { ...get(id, key) }
+      set(id, key, { s: 'none' })
+      clearToastNow()
+      toast = { text: `Withdrawn from ${TITLE_META[key].name}. The post is unchanged.`, undo: () => { set(id, key, prev) } }
+      break
+    }
+    case 'record': showRecord = !showRecord; break
+
+    case 'public-pick': guest = { kind: 'public-pick' }; break
+    case 'public-offer': W.inc[id] = { s: 'offered', at: 'just now' }; break
+    case 'public-withdraw': W.inc[id] = { s: 'none' }; break
+
+    case 'pick-title': pickingTitle = !pickingTitle; break
+    case 'stage-ledger': W.staged = 'ledger'; pickingTitle = false; break
+    case 'unstage': W.staged = null; break
+    case 'publish-fund': publishFund(); return
+
+    case 'undo':
+      if (typeof toast.undo === 'function') toast.undo()
+      clearToastNow(); break
+    case 'dismiss': clearToastNow(); break
+  }
+  render()
+})
+
+setFlow('offer')
+</script>
+</body>
+</html>

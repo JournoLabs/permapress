@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Handles (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF; --press-soft:#F9E9FB;
+  --pub-1:#0D7E57; --acc-p:#B4541A; --acc-i:#5B6B1E;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.45,0,.55,1);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);
+  display:flex;gap:10px;align-items:baseline;}
+.hintbar .step{font-weight:700;color:var(--ink);white-space:nowrap;}
+.hintbar code{font-family:var(--geist-mono);font-size:12px;}
+
+/* ---- app shell ---- */
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;border-bottom:1px solid var(--rule);}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--ink);}
+.crumbs{font-size:13px;color:var(--ink-2);}
+.crumbs b{color:var(--ink);}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9999px;
+  border:1px solid var(--line);font-size:12.5px;font-weight:700;background:var(--paper);}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+.shell{display:flex;min-height:calc(100vh - 48px - 82px);}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.side .gap{height:14px;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border:none;border-radius:6px;
+  background:none;color:var(--ink-2);text-align:left;}
+.navitem:hover{background:var(--wash);color:var(--ink);}
+.navitem.on{background:var(--press-soft);color:var(--ink);font-weight:700;}
+.main{flex:1;min-width:0;}
+.page{max-width:56rem;padding:36px 40px 140px;}
+
+.h1{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0 0 8px;}
+.sec-lab{display:flex;align-items:center;gap:12px;margin:34px 0 12px;min-height:30px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.sec-lab .r{font-size:12.5px;color:var(--ink-3);white-space:nowrap;}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:0;}
+.fact b{color:var(--ink);font-weight:700;}
+.mono{font-family:var(--geist-mono);font-size:12.5px;letter-spacing:-0.01em;}
+.prose{font-size:14px;color:var(--ink-2);margin:0 0 10px;max-width:40rem;}
+.prose b{color:var(--ink);}
+
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;white-space:nowrap;}
+.act:hover:not(:disabled){background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover:not(:disabled){background:var(--press-2);}
+.btn:disabled{background:var(--field);cursor:not-allowed;}
+.linkish{border:none;background:none;padding:0;font-weight:700;color:var(--ink);text-decoration:underline;
+  text-decoration-color:var(--line);text-underline-offset:3px;font-size:inherit;}
+.linkish:hover{text-decoration-color:var(--ink);}
+.quiet{border:none;background:none;padding:0;font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.quiet:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px;}
+.commit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;}
+
+/* ---- Settings tabs (0201): ink text over a 2px ink rule; never press, never seal ---- */
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--rule);margin:22px 0 0;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tabs button{border:none;background:none;padding:9px 0 10px;margin-bottom:-1px;font-size:14px;color:var(--ink-2);
+  white-space:nowrap;border-bottom:2px solid transparent;}
+.tabs button:hover{color:var(--ink);}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink);}
+.route{margin:6px 0 22px;color:var(--ink-3);font-size:11.5px;}
+.subhead{margin:30px 0 6px;font-size:15px;font-weight:800;letter-spacing:-0.02em;}
+.switches{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule);max-width:44rem;}
+.switches li{display:flex;align-items:flex-start;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule);}
+.switches .lab{flex:1;min-width:0;}
+.switches .lab b{display:block;font-size:14px;}
+.always{flex:0 0 auto;font-size:12.5px;color:var(--ink-3);margin-top:2px;}
+
+/* ---- marks: circles sign, squares contain (principle 03) ---- */
+.mk{width:28px;height:28px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:11.5px;}
+.mk.c{border-radius:50%;} .mk.s{border-radius:7px;}
+.mk.lg{width:64px;height:64px;font-size:22px;}
+
+/* ---- the handles list ---- */
+.rows{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);max-width:44rem;}
+.rows li{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule);}
+.rows .rb{flex:1;min-width:0;}
+.rows .t{font-family:var(--geist-mono);font-size:14px;font-weight:500;letter-spacing:-0.01em;}
+.rows .t span{color:var(--ink-3);}
+.rows .m{font-size:12.5px;color:var(--ink-3);margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.rows .m b{color:var(--ink);font-weight:700;}
+.rows .rc{flex:0 0 auto;display:flex;gap:14px;align-items:center;}
+
+/* ---- the address field (0075): host prefix ink-3, segment mono, one hairline under both ---- */
+.addr{display:flex;align-items:baseline;border-bottom:1px solid var(--field);max-width:30rem;padding:6px 0 5px;}
+.addr:focus-within{border-bottom:2px solid var(--ink);padding-bottom:4px;}
+.addr .pre{font-family:var(--geist-mono);font-size:14px;color:var(--ink-3);white-space:nowrap;}
+.addr input{flex:1;min-width:0;border:none;outline:none;background:transparent;padding:0;
+  font-family:var(--geist-mono);font-size:14px;letter-spacing:-0.01em;}
+.addr input:focus-visible{outline:none;}
+.flabel{display:block;font-size:12.5px;font-weight:600;margin:0 0 2px;}
+.verdict{font-size:12.5px;margin:7px 0 0;min-height:19px;color:var(--ink-2);}
+.verdict b{color:var(--ink);}
+
+/* ---- the sheet (0202): one item, from the right ---- */
+.scrim{position:fixed;inset:0;background:rgba(15,20,25,.18);z-index:5;}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--paper);
+  border-left:1px solid var(--rule);z-index:6;display:flex;flex-direction:column;}
+.sheet-h{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--rule);}
+.sheet-h b{font-size:15px;font-weight:800;letter-spacing:-0.02em;}
+.sheet-h .x{margin-left:auto;border:none;background:none;font-size:20px;line-height:1;color:var(--ink-2);padding:2px 6px;}
+.sheet-b{flex:1;overflow:auto;padding:20px 20px 24px;}
+.sheet-f{border-top:1px solid var(--rule);padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+.sheet-f .fact{flex-basis:100%;}
+.sub{margin:22px 0 8px;font-size:13px;font-weight:700;}
+
+/* ---- pointer picker: radio rows, selection is ink (principle 08) ---- */
+.pick{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.pick li{border-bottom:1px solid var(--rule);}
+.pick label{display:flex;gap:12px;align-items:center;padding:10px 4px;cursor:pointer;}
+.pick label[aria-disabled="true"]{cursor:default;}
+.pick label[aria-disabled="true"] .pt{color:var(--ink-3);}
+.pick input{appearance:none;width:16px;height:16px;border-radius:50%;border:1px solid var(--line);margin:0;flex:0 0 auto;}
+.pick input:checked{border:5px solid var(--ink);}
+.pick input:disabled{border-color:var(--rule);}
+.pick .pb{flex:1;min-width:0;}
+.pick .pt{font-weight:700;letter-spacing:-0.015em;}
+.pick .pm{font-size:12px;color:var(--ink-3);font-family:var(--geist-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pick .pk{font-size:12px;color:var(--ink-3);}
+.grp{font-size:12px;color:var(--ink-3);font-weight:600;margin:14px 0 4px;}
+
+/* ---- dialog: for the one action that can't be walked back (principle 20) ---- */
+.dlg{position:fixed;left:50%;top:22vh;transform:translateX(-50%);width:min(30rem,calc(100vw - 32px));
+  background:var(--paper);border:1px solid var(--rule);z-index:7;padding:20px 22px 18px;box-shadow:0 8px 24px rgba(15,20,25,.08);}
+.dlg h4{margin:0 0 8px;font-size:17px;font-weight:800;letter-spacing:-0.02em;}
+.dlg p{margin:0 0 10px;font-size:14px;color:var(--ink-2);}
+
+/* ---- manage head (portfolio) ---- */
+.mhead{max-width:44rem;}
+.banner{height:120px;background:var(--acc-p);margin:0 0 -32px;}
+.mhead .who{display:flex;align-items:flex-end;gap:14px;padding:0 4px;}
+.mhead .mk.lg{border:3px solid var(--paper);}
+.mhead .name{font-size:26px;font-weight:800;letter-spacing:-0.03em;margin:12px 0 2px;}
+.mhead .lines{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+.headact{margin-left:auto;display:flex;gap:8px;padding-bottom:4px;}
+
+/* ---- public page (reader) ---- */
+.browser{border-bottom:1px solid var(--rule);background:var(--wash);padding:8px 16px;display:flex;align-items:center;gap:10px;}
+.browser .bar{flex:1;max-width:36rem;border:1px solid var(--rule);background:var(--paper);border-radius:9999px;
+  padding:4px 14px;font-family:var(--geist-mono);font-size:12.5px;color:var(--ink-2);}
+.browser .bar b{color:var(--ink);font-weight:500;}
+.pubmast{display:flex;align-items:center;height:56px;padding:0 24px;border-bottom:1px solid var(--rule);}
+.pubmast .r{margin-left:auto;font-size:12.5px;font-weight:700;}
+.reader{max-width:44rem;margin:0 auto;padding:0 20px 120px;}
+.reader .banner{margin:0 -20px -32px;height:160px;}
+.reader .name{font-size:32px;font-weight:800;letter-spacing:-0.03em;margin:14px 0 4px;}
+.reader .sec-lab{margin-top:40px;}
+.card{border-bottom:1px solid var(--rule);padding:12px 0;}
+.card .t{font-weight:700;letter-spacing:-0.015em;}
+
+/* ---- findings ---- */
+.find-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);max-width:46rem;}
+.find-list li{padding:14px 0;border-bottom:1px solid var(--rule);}
+.find-list .t{font-weight:700;letter-spacing:-0.015em;}
+.find-list p{margin:4px 0 0;font-size:13.5px;color:var(--ink-2);}
+.find-list .k{font-size:12px;color:var(--ink-3);margin-top:6px;}
+.find-list .k b{color:var(--ink);}
+
+/* ---- toast ---- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);border:1px solid var(--rule);background:var(--paper);
+  font-size:13.5px;z-index:8;min-width:22rem;max-width:38rem;box-shadow:0 8px 24px rgba(15,20,25,.06);
+  display:flex;align-items:center;gap:16px;padding:11px 14px;}
+.toast .grow{flex:1;}
+
+@media (max-width:760px){
+  .side{display:none;} .page{padding:24px 16px 120px;} .toast{min-width:0;width:calc(100vw - 32px);}
+  .hintbar{flex-direction:column;gap:2px;}
+  .rows li{flex-wrap:wrap;} .rows .rc{flex-basis:100%;padding-left:42px;}
+  .headact{display:none;}
+  .addr .pre{font-size:13px;} .addr input{font-size:13px;}
+}
+</style>
+</head>
+<body>
+
+<div class="guide" id="guide"></div>
+<div class="hintbar"><span class="step" id="hstep"></span><span id="hnote"></span></div>
+<div id="root"></div>
+
+<script>
+/* ------------------------------------------------------------------ data */
+const HOST = 'permapress.xyz'
+const OWNER = '0x41a…c09'
+const PRICE = '$5 a month'
+/* The wallet's pages. Only pages that are on the host can be pointed at (principle 15). */
+const PAGES = [
+  {id:'pf',  kind:'Portfolio',   shape:'c', bg:'var(--acc-p)', ini:'KA', name:'Keith Axline',  path:'/portfolios/kaxline-dc853e28', live:true},
+  {id:'id',  kind:'Identity',    shape:'c', bg:'var(--acc-i)', ini:'KA', name:'Keith Axline',  path:'/identities/keith-axline-5e21b0a4', live:true},
+  {id:'fn',  kind:'Publication', shape:'s', bg:'var(--pub-1)', ini:'FN', name:'Field Notes',   path:'/field-notes-3f9a0c12', live:true},
+  {id:'pd',  kind:'Portfolio',   shape:'c', bg:'var(--line)',  ini:'PD', name:'Photo desk',    path:null, live:false},
+]
+const page = id => PAGES.find(p=>p.id===id)
+/* A person's name labels two pages, so those say which. */
+const label = p => p.kind==='Publication' ? p.name : `${p.name}’s ${p.kind==='Identity'?'identity page':'portfolio'}`
+/* Stand-ins for the API's answer. */
+const TAKEN = ['news','ledger','keith','journal','kax']
+const RESERVED = ['permapress','about','pricing','careers','privacy','terms','support','help','admin','settings',
+  'api','login','signin','billing','network','read','publications','identities','posts','portfolios','media','og','www']
+
+/* The checks the field runs as the author types. Order: shape first, then the API. */
+function check(raw){
+  const v = raw
+  if (!v) return {ok:false, msg:''}
+  if (/[^a-z0-9-]/.test(v)) return {ok:false, msg:'Letters, numbers and hyphens only.'}
+  if (v.length < 3) return {ok:false, msg:'At least 3 characters.'}
+  if (v.length > 30) return {ok:false, msg:'At most 30 characters.'}
+  if (/^-|-$/.test(v)) return {ok:false, msg:'Can’t start or end with a hyphen.'}
+  if (/--/.test(v)) return {ok:false, msg:'One hyphen at a time.'}
+  if (/-[0-9a-f]{8}$/.test(v)) return {ok:false, msg:'Can’t end in a hyphen and 8 letters or numbers. Other addresses on PermaPress end that way.'}
+  if (S.names.some(n=>n.name===v)) return {ok:false, msg:'You already have this handle.'}
+  if (S.retired.includes(v)) return {ok:false, msg:'You retired this handle. Retired handles can’t be claimed again.'}
+  if (RESERVED.includes(v)) return {ok:false, reserved:true, msg:'This handle isn’t available.'}
+  if (TAKEN.includes(v)) return {ok:false, msg:'Taken.'}
+  return {ok:true, msg:'Available.'}
+}
+
+/* ------------------------------------------------------------------ state */
+let S
+function fresh(over={}){
+  return Object.assign({
+    view:'settings',          // settings | manage | public | findings
+    tab:'handles',              // accounts | premium | handles | notifications | versions
+    sub:'active',             // none | active | ended
+    included:1,               // handles the plan includes
+    names:[],                 // {name, to, extra, gone}
+    retired:[],
+    sheet:null,               // null | {mode:'claim'|'point', name, typed, to, from}
+    dlg:null,                 // null | {kind:'retire', name}
+    toast:null, step:'1',
+  }, over)
+}
+const N = (name, to, extra=false, gone=false) => ({name, to, extra, gone})
+
+/* ------------------------------------------------------------------ steps (guide) */
+const STEPS = [
+  ['0','Settings as tabs', ()=>fresh({tab:'premium'}),
+   '<b>Settings shows one section at a time behind a tab strip</b>, the rule 0201 set for portfolio manage: each tab is a real list. Tabs are ink over a 2px ink rule. Each has its own route, so a link can land on one: <i>Handles in Settings</i> opens Handles, and Stripe returns to the tab that sent you. Each tab is its own screen, so each may carry one <code>--press</code> fill. Click the tabs.'],
+  ['1','Not Premium · Settings', ()=>fresh({sub:'none'}),
+   '<b>Handles get their own Settings tab, beside Premium, because they belong to the account and are billed with it.</b> The field works before you subscribe: checking a handle is something the product can do. Type <code>kaxline</code>, or try <code>about</code>, <code>news</code>, <code>Kax Line</code>.'],
+  ['2','Not Premium · on the page', ()=>fresh({sub:'none', view:'manage'}),
+   '<b>The second door is the page’s own head, beside its address</b> (principle 44). Without Premium it is a fact with a link, the way <code>PremiumNeededFact</code> reads on Auto-publish. There is no claim control here to click and then be refused.'],
+  ['3','Subscribe and claim', ()=>fresh({sub:'none', sheet:{mode:'claim', typed:'kaxline', to:'pf'}}),
+   '<b>One sheet for handle and pointer; the verb says what happens.</b> Without Premium it is <b>Subscribe and claim</b>, which opens Stripe Checkout with the handle attached. The handle isn’t held while you pay, and the sheet says so. Click it.'],
+  ['4','Premium · no handle yet', ()=>fresh(),
+   '<b>The first line of the tab states the allowance: 0 of 1 included.</b> A count earns its place here because it changes what the next handle costs (principle 14). Click <b>Claim a handle</b>.'],
+  ['5','Claim', ()=>fresh({sheet:{mode:'claim', typed:'', to:null}}),
+   '<b>The address field from 0075: host and <code>/@</code> in <code>--ink-3</code>, the handle in mono, one hairline.</b> Input is lowercased as you type. <b>Available</b> is ink, never green (principle 12). Pages with no page on the host are listed as a fact, not offered (principle 15).'],
+  ['6','Claimed', ()=>fresh({names:[N('kaxline','pf')], toast:{msg:'@kaxline now opens Keith Axline’s portfolio.', undo:true}}),
+   '<b>The row is the address, then where it goes.</b> Claiming gets a toast with Undo, not a confirm (principle 20). The right column holds the one quiet control, <b>Point elsewhere</b>.'],
+  ['7','On the page', ()=>fresh({view:'manage', names:[N('kaxline','pf')]}),
+   '<b>The page’s head prints the short address under its own.</b> Both are addresses, both mono, neither blue: a handle is not a record (principle 08).'],
+  ['8','Point elsewhere', ()=>fresh({names:[N('kaxline','pf')], sheet:{mode:'point', name:'kaxline', to:'pf'}}),
+   '<b>Same sheet, handle fixed.</b> Pick <b>Field Notes</b> and click <b>Point here</b>. Pointing is a setting, so it saves on the verb and reports with Undo.'],
+  ['9','A second handle', ()=>fresh({names:[N('kaxline','pf')], sheet:{mode:'claim', typed:'field-notes', to:'fn'}}),
+   '<b>Past the allowance the verb carries the price: <i>Claim for $5 a month</i>.</b> That is the confirm; there is no second dialog. Stripe adds it to the existing subscription and prorates the month.'],
+  ['10','Two handles', ()=>fresh({names:[N('kaxline','pf'), N('field-notes','fn',true)]}),
+   '<b>The extra handle says what it costs on its own row.</b> The row keeps one control; <b>Retire</b> is in its sheet, since it is the only way to stop paying. Click <b>Point elsewhere</b> on <code>@field-notes</code>.'],
+  ['11','Retire', ()=>fresh({names:[N('kaxline','pf'), N('field-notes','fn',true)], dlg:{kind:'retire', name:'field-notes'}}),
+   '<b>Retire is the one action here that can’t be walked back</b>, so it gets the dialog (principle 20). It is ink, not red: red means no copy exists anywhere (principle 10), and nothing is lost here.'],
+  ['12','The page went away', ()=>fresh({names:[N('kaxline','pf', false, true)]}),
+   '<b>The portfolio was unpublished, so the handle now lands on a host 404</b> (0081). The row states it and the right column offers the fix.'],
+  ['13','Premium ended', ()=>fresh({sub:'ended', names:[N('kaxline','pf'), N('field-notes','fn',true)]}),
+   '<b>Handles keep opening their pages; nothing can be changed or added.</b> No verbs on the rows (principle 15). Nobody else can claim them while Premium is off.'],
+  ['14','What a reader sees', ()=>fresh({view:'public', names:[N('kaxline','pf')]}),
+   '<b>The portfolio, served at the handle.</b> The head doesn’t print <code>@kaxline</code> under the person’s name (0084). The canonical link stays the slug-trunc address, so a lapse or a repoint never changes it.'],
+  ['F','Findings', ()=>fresh({view:'findings'}),
+   '<b>What the click-through turned up, and what each needs.</b>'],
+]
+
+/* ------------------------------------------------------------------ render */
+function render(){
+  const step = STEPS.find(s=>s[0]===S.step)
+  document.getElementById('guide').innerHTML = '<b>Handles</b>' +
+    STEPS.map(s=>`<button type="button" class="${s[0]===S.step?'on':''}" data-step="${s[0]}">${s[0]} · ${s[1]}</button>`).join('')
+  document.getElementById('hstep').textContent = step ? step[0]+' · '+step[1] : 'Exploring'
+  document.getElementById('hnote').innerHTML = step ? step[3] : 'Click through freely; the steps above jump to each state.'
+  const v = S.view==='findings' ? findingsPage() : S.view==='public' ? publicPage()
+    : S.view==='manage' ? managePage() : settingsPage()
+  document.getElementById('root').innerHTML = v + (S.sheet ? sheet() : '') + (S.dlg ? dialog() : '') + (S.toast ? toast() : '')
+  const inp = document.getElementById('nm')
+  if (inp && S.sheet && S.sheet.focus){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); S.sheet.focus=false }
+}
+
+function topbar(crumb){
+  return `<div class="topbar"><span class="wordmark"><span class="wm-dot"></span>PermaPress</span>
+    <span class="crumbs">${crumb}</span><span class="tb-right"><span class="connect"><i></i>${OWNER}</span></span></div>`
+}
+function side(on){
+  const top = ['Posts','Publications','Identities','Portfolios','Auto-publish'], util = ['Files','Runs','Trash','Settings']
+  const nav = n => `<button type="button" class="navitem ${n===on?'on':''}" ${n==='Settings'?'data-nav="settings"':n==='Portfolios'?'data-nav="manage"':''}>${n}</button>`
+  return `<nav class="side">${top.map(nav).join('')}<div class="gap"></div>${util.map(nav).join('')}</nav>`
+}
+const mark = (p, cls='') => `<span class="mk ${p.shape} ${cls}" style="background:${p.bg}">${p.ini}</span>`
+const at = name => `<span>${HOST}/</span>@${name}`
+
+function used(){ return S.names.filter(n=>!n.extra).length }
+function nextIsExtra(){ return used() >= S.included }
+
+/* ---- Settings ---- */
+function settingsPage(){
+  let premium
+  if (S.sub==='none') premium = `<p class="fact" style="margin-bottom:10px">Not subscribed.</p>
+      <p class="prose">Premium adds Auto-publish, and a handle: a short address for one of your pages.</p>
+      <div class="commit"><button type="button" class="btn" data-toast="Opens Stripe Checkout.">Subscribe</button></div>`
+  else if (S.sub==='ended') premium = `<p class="fact">Premium ended on 24 Oct 2026.</p>
+      <div class="commit"><button type="button" class="btn" data-toast="Opens Stripe Checkout. Your handles come back as they were.">Subscribe</button></div>`
+  else premium = `<p class="fact">Premium · renews 24 Nov 2026${S.names.some(n=>n.extra)?` · ${S.names.filter(n=>n.extra).length} extra handle at ${PRICE}`:''}</p>
+      <div class="commit"><button type="button" class="act" data-toast="Opens the Stripe customer portal.">Manage subscription</button></div>`
+
+  if (S.sub==='active') premium += `
+      <h4 class="subhead">PermaPress support can work on your Auto-publish</h4>
+      <ul class="switches">${factRow('Support access','Support can change and test your Auto-publish.','On')}
+        ${factRow('Create Auto-publish','Support can set up an Auto-publish for a publication you already have.','On')}
+        ${factRow('Turn on','Support can turn an Auto-publish on.','Off')}</ul>
+      <p class="fact" style="margin-top:8px">Switches as in the support-access study (0220); drawn as facts here.</p>`
+
+  const notifications = S.sub==='none'
+    ? `<p class="fact">PermaPress emails you only once you have Premium, at the address you give at checkout.</p>`
+    : `<p class="fact">Emails go to <b>editor@saltline.example</b>, the address on your Premium subscription.</p>
+       <ul class="switches">${factRow('Support changes','An email when PermaPress support changes one of your Auto-publish feeds.','On')}
+         ${factRow('Support requests','An email when support replies to a request.','On')}
+         ${factRow('Premium ended','An email listing what stopped when Premium ends.','Always sent')}</ul>`
+
+  const accounts = `<p class="prose">Your wallet, and the publishing account PermaPress publishes from. Connect your wallet from the header.</p>
+    <ul class="switches">${factRow('Personal wallet','The wallet you sign in with.',`<span class="mono">${OWNER}</span>`)}
+      ${factRow('Publishing account','The account your records are attested from.','<span class="mono">0x9d3…41e</span>')}</ul>`
+
+  const versions = `<ul class="switches">${factRow('Web app','The build of this app.','4,812 · 2e10287')}
+      ${factRow('API server','The server behind Premium and Auto-publish.','1,377 · 8b1c0d2')}
+      ${factRow('Seed SDK in the web app','The SDK this app publishes and reads records with.','0.7.12')}
+      ${factRow('Seed SDK on the API server','The SDK Auto-publish publishes records with.','0.7.12')}</ul>`
+
+  const TABS = [['accounts','Accounts'],['premium','Premium'],['handles','Handles'],['notifications','Notifications'],['versions','Versions']]
+  const body = {accounts, premium, handles: namesTab(), notifications, versions}[S.tab]
+  return topbar(`Settings › <b>${TABS.find(t=>t[0]===S.tab)[1]}</b>`) + `<div class="shell">${side('Settings')}
+    <main class="main"><div class="page">
+      <h1 class="h1">Settings</h1>
+      <div class="tabs" role="tablist" aria-label="Settings">${TABS.map(([k,l])=>
+        `<button type="button" role="tab" aria-selected="${S.tab===k}" aria-controls="tp" data-tab="${k}">${l}</button>`).join('')}</div>
+      <p class="route mono">/settings/${S.tab}</p>
+      <div id="tp" role="tabpanel">${body}</div>
+    </div></main></div>`
+}
+
+function factRow(title, sentence, fact){
+  return `<li><div class="lab"><b>${title}</b><span class="fact">${sentence}</span></div><span class="always">${fact}</span></li>`
+}
+
+function namesTab(){
+  const count = S.sub==='active' ? `<p class="fact" style="margin:0 0 14px">${Math.min(used(),S.included)} of ${S.included} included with Premium</p>` : ''
+  return count + namesSection()
+}
+
+function namesSection(){
+  const intro = `<p class="prose">A handle gives one of your pages a short address, <span class="mono">${HOST}/@handle</span>. You choose the page and can change it whenever you like. Its own address keeps working.</p>`
+  if (S.sub==='none'){
+    return intro + `<p class="prose">Premium includes one handle. More are ${PRICE} each.</p>` + claimField(false)
+  }
+  if (S.sub==='ended'){
+    return `<p class="prose"><b>Your handles still open their pages.</b> You can’t point them elsewhere or add handles until you subscribe again. Nobody else can claim them in the meantime.</p>` + nameRows(false)
+  }
+  if (!S.names.length){
+    return intro + `<p class="prose">Your Premium includes one. More are ${PRICE} each.</p>
+      <div class="commit"><button type="button" class="act" data-claim>Claim a handle</button></div>`
+  }
+  return nameRows(true) + `<div class="commit"><button type="button" class="act" data-claim>Claim a handle</button>
+    <span class="fact">${nextIsExtra()?`Another handle is ${PRICE}.`:'One more is included.'}</span></div>`
+}
+
+function nameRows(live){
+  return `<ul class="rows">${S.names.map(n=>{
+    const p = page(n.to)
+    const where = n.gone
+      ? `Opened <b>${label(p)}</b>, which isn’t on the host any more. Readers get Not found.`
+      : `Opens <b>${label(p)}</b>`
+    const cost = n.extra ? ` · ${PRICE}` : live ? ' · included' : ''
+    const rc = !live ? '' : `<button type="button" class="quiet" data-point="${n.name}">${n.gone?'Point at another page':'Point elsewhere'}</button>`
+    return `<li>${mark(p)}<div class="rb"><div class="t">${at(n.name)}</div><div class="m">${where}${cost}</div></div><div class="rc">${rc}</div></li>`
+  }).join('')}</ul>`
+}
+
+/* The field outside the sheet, before Premium: check first, then the sheet. */
+function claimField(){
+  const typed = S.typed || ''
+  const c = check(typed)
+  return `<label class="flabel" for="nm0">Check a handle</label>
+    <div class="addr"><span class="pre">${HOST}/@</span><input id="nm0" data-typed0 value="${typed}" autocomplete="off" spellcheck="false" aria-describedby="v0"></div>
+    <p class="verdict" id="v0">${verdict(c)}</p>
+    ${c.ok?`<div class="commit"><button type="button" class="act" data-claim-from-check>Claim @${typed}</button></div>`:''}`
+}
+function verdict(c){
+  if (!c.msg) return ''
+  if (c.ok) return `<b>Available.</b>`
+  if (c.reserved) return `${c.msg} If it’s your name or your organisation’s, <button type="button" class="linkish" data-toast="Opens a support request with the handle filled in.">ask support</button>.`
+  return c.msg
+}
+
+/* ---- the sheet: claim, or point ---- */
+function sheet(){
+  const sh = S.sheet
+  const claim = sh.mode==='claim'
+  const c = claim ? check(sh.typed) : {ok:true}
+  const extra = claim && S.sub==='active' && nextIsExtra()
+  const ready = c.ok && sh.to && (claim || sh.to!==S.names.find(n=>n.name===sh.name).to || S.names.find(n=>n.name===sh.name).gone)
+  const nameBlock = claim
+    ? `<label class="flabel" for="nm">Handle</label>
+       <div class="addr"><span class="pre">${HOST}/@</span><input id="nm" data-typed value="${sh.typed}" autocomplete="off" spellcheck="false" aria-describedby="v1"></div>
+       <p class="verdict" id="v1">${verdict(c)}</p>
+       <p class="fact">3 to 30 letters, numbers and hyphens. A handle can’t be renamed; you can retire it and claim another.</p>`
+    : `<p class="mono" style="font-size:15px;margin:0">${at(sh.name).replace('<span>','<span style="color:var(--ink-3)">')}</p>`
+  const live = PAGES.filter(p=>p.live), notyet = PAGES.filter(p=>!p.live)
+  const opt = p => `<li><label><input type="radio" name="to" value="${p.id}" data-to ${sh.to===p.id?'checked':''}>${mark(p)}
+      <span class="pb"><span class="pt">${p.name}</span> <span class="pk">· ${p.kind}</span><span class="pm" style="display:block">${HOST}${p.path}</span></span></label></li>`
+  const pick = `<div class="sub">Opens</div>
+    <ul class="pick">${live.map(opt).join('')}</ul>
+    ${notyet.length?`<div class="grp">Not on the host yet</div><ul class="pick">${notyet.map(p=>`<li><label aria-disabled="true"><input type="radio" disabled>${mark(p)}
+      <span class="pb"><span class="pt">${p.name}</span> <span class="pk">· ${p.kind}</span><span class="fact" style="display:block">A handle can open it once it’s published.</span></span></label></li>`).join('')}</ul>`:''}`
+  let verb, foot
+  if (!claim){ const n = S.names.find(x=>x.name===sh.name)
+    verb = `<button type="button" class="btn" data-commit ${ready?'':'disabled'}>Point here</button>`
+    foot = `Readers see the change within a minute. Both addresses keep working.` +
+      (n.extra ? `</p><p class="fact">This handle is ${PRICE}. <button type="button" class="linkish" data-retire="${n.name}">Retire @${n.name}</button> to stop paying for it.` : '') }
+  else if (S.sub==='none'){ verb = `<button type="button" class="btn" data-commit ${ready?'':'disabled'}>Subscribe and claim</button>`
+    foot = `Opens Stripe Checkout. Premium includes this handle. We don’t hold it while you pay: if someone claims it first, you’ll choose another.` }
+  else if (extra){ verb = `<button type="button" class="btn" data-commit ${ready?'':'disabled'}>Claim for ${PRICE}</button>`
+    foot = `Your Premium includes ${S.included} handle and it’s in use. This one is added to your subscription from today; Stripe prorates the first month.` }
+  else { verb = `<button type="button" class="btn" data-commit ${ready?'':'disabled'}>Claim</button>`
+    foot = `Included with your Premium.` }
+  return `<div class="scrim" data-close></div><aside class="sheet" role="dialog" aria-label="${claim?'Claim a handle':'Point @'+sh.name}">
+    <div class="sheet-h"><b>${claim?'Claim a handle':'Point elsewhere'}</b><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="sheet-b">${nameBlock}${pick}</div>
+    <div class="sheet-f">${verb}<button type="button" class="quiet" data-close>Cancel</button><p class="fact">${foot}</p></div>
+  </aside>`
+}
+
+function dialog(){
+  const n = S.names.find(x=>x.name===S.dlg.name), p = page(n.to)
+  return `<div class="scrim" data-dlg-close></div><div class="dlg" role="alertdialog" aria-labelledby="dh">
+    <h4 id="dh">Retire @${n.name}?</h4>
+    <p>It keeps opening <b>${label(p)}</b> for a year, then readers get Not found. Nobody can claim it again, you included.</p>
+    <p>The ${PRICE} stops at the end of this billing period.</p>
+    <div class="commit"><button type="button" class="act" data-retire-confirm>Retire</button><button type="button" class="quiet" data-dlg-close>Cancel</button></div>
+  </div>`
+}
+
+/* ---- Portfolio manage head ---- */
+function managePage(){
+  const p = page('pf')
+  const named = S.names.filter(n=>n.to==='pf' && !n.gone)
+  let line
+  if (named.length) line = named.map(n=>`<p class="fact"><span class="mono" style="color:var(--ink)">${HOST}/@${n.name}</span> · handle · <button type="button" class="linkish" data-nav="settings" data-tab-to="handles">Handles in Settings</button></p>`).join('')
+  else if (S.sub==='none') line = `<p class="fact">A handle like <span class="mono">${HOST}/@you</span> comes with Premium. <button type="button" class="linkish" data-nav="settings" data-tab-to="handles">See Handles in Settings</button></p>`
+  else if (S.sub==='ended') line = ''
+  else line = `<p class="fact"><button type="button" class="linkish" data-claim-here>Give this page a handle</button>${nextIsExtra()?` · ${PRICE}`:' · included with Premium'}</p>`
+  return topbar('Portfolios › <b>Keith Axline</b>') + `<div class="shell">${side('Portfolios')}
+    <main class="main"><div class="page" style="padding-top:0">
+      <div class="mhead">
+        <div class="banner"></div>
+        <div class="who">${mark(p,'lg')}<div class="headact"><button type="button" class="act" data-toast="Opens Preview (0188).">Preview</button><button type="button" class="btn" data-toast="Publish (0076). Unchanged here.">Publish</button></div></div>
+        <div class="handle">Keith Axline</div>
+        <p class="prose" style="margin:0">Reporting on energy, water and the West.</p>
+        <div class="lines">
+          <div class="addr" style="max-width:34rem"><span class="pre">${HOST}/portfolios/</span><input value="kaxline-dc853e28" aria-label="Address" readonly></div>
+          ${line}
+        </div>
+      </div>
+      <div class="sec-lab"><h3>Work</h3><i></i></div>
+      <p class="fact">The portfolio’s sections, unchanged by this study.</p>
+    </div></main></div>`
+}
+
+/* ---- the public page at the handle ---- */
+function publicPage(){
+  const p = page('pf')
+  return `<div class="browser"><span class="fact">Address bar</span><span class="bar"><b>${HOST}/@kaxline</b></span></div>
+    <div class="pubmast"><span class="wordmark"><span class="wm-dot"></span>PermaPress</span><span class="r">Sign in</span></div>
+    <div class="reader">
+      <div class="banner"></div>
+      <div style="padding:0 4px">${mark(p,'lg')}</div>
+      <div class="handle">Keith Axline</div>
+      <p class="prose">Reporting on energy, water and the West.</p>
+      <div class="sec-lab"><h3>Reporting</h3><i></i></div>
+      <div class="card"><div class="t">The aquifer nobody measured</div><div class="fact">High Country News · 12 Sep 2026</div></div>
+      <div class="card"><div class="t">What a dry year costs a dam</div><div class="fact">Field Notes · 2 Aug 2026</div></div>
+      <div class="sec-lab"><h3>In the page’s head</h3><i></i></div>
+      <p class="fact mono" style="white-space:pre-wrap">&lt;link rel="canonical" href="https://${HOST}${p.path}"&gt;
+Cache-Control: s-maxage=15, stale-while-revalidate</p>
+    </div>`
+}
+
+/* ---- findings ---- */
+function findingsPage(){
+  const F = [
+    ['0083 forbids this as written',
+     '0083’s consequences say engineering must not add a second pointer store that trusts a slug without the trunc. A handle is that store.',
+     'Recorded in 0281, which narrows 0083’s rule and takes 0084’s /@ path.'],
+    ['Where the handle points is not membership',
+     'The picker lists pages this wallet owns. A handle pointed at someone else’s page would let one person hang a short address on another’s work.',
+     'Drawn: only the wallet’s own identities, publications and portfolios, and only those on the host. The API has to enforce the same rule by attester.'],
+    ['Retire could be a squatting loop',
+     'If retiring frees the allowance, an owner can claim and retire one handle after another, and each retired handle keeps a page for a year.',
+     '0284: only extra handles retire.'],
+    ['What “ended” means for handles',
+     'Drawn as: handles keep opening their pages and can’t be changed, and nobody else can claim them. That holds a handle indefinitely for someone who stopped paying.',
+     'Open question 48.'],
+    ['Canonical stays the slug-trunc address',
+     'Serving at the handle with the canonical pointing at the slug-trunc address keeps search and citations stable through a repoint or a lapse. It also means search results show the long address.',
+     'Recommended. Revisit if authors ask for the short address in search results.'],
+    ['The head doesn’t print @handle',
+     '0084 keeps @handle out of the head until a portable handle exists. A host handle could be printed there, but readers would take it for a verified handle.',
+     'Kept out. The short address appears in the authoring app only.'],
+    ['Taken handles say only “Taken.”',
+     'Naming who holds a handle tells a stranger which wallet owns which handle.',
+     'Drawn. Reserved handles say “isn’t available” and offer a support request, which is the trademark and impersonation path.'],
+    ['Handles are lowercased as you type',
+     'Lowercasing silently is the forms study’s “the address on screen is the claim” rule: what you see is exactly what you get.',
+     'Drawn. Uppercase is changed in the field; spaces and other characters are a sentence under it.'],
+    ['Bundles in higher tiers',
+     'The allowance is drawn as “N of M included”, so a plan that includes three handles changes the number and nothing else.',
+     'Open question 49.'],
+    ['Settings was one long page',
+     'Accounts, Premium with support access, Notifications and Versions stacked, and Handles would have made a fifth section.',
+     'Drawn as tabs under 0201’s rule: an authoring surface may tab between two or more real lists. Each tab gets a route (/settings/handles), so billingSettingsUrl and every “in Settings” link name the tab. Recorded in 0286.'],
+    ['Publications are still at the root',
+     'The picker shows Field Notes at its root address. Moving publications under /publications changes the row’s address and nothing else here.',
+     'Independent of this study.'],
+  ]
+  return topbar('<b>Findings</b>') + `<div class="shell"><main class="main"><div class="page">
+    <h1 class="h1">What the click-through found</h1>
+    <p class="fact" style="margin-bottom:22px">Handles study, 6 Nov 2026. Recorded in 0281–0286; questions 48 and 49.</p>
+    <ul class="find-list">${F.map(f=>`<li><div class="t">${f[0]}</div><p>${f[1]}</p><div class="k"><b>${f[2]}</b></div></li>`).join('')}</ul>
+  </div></main></div>`
+}
+
+function toast(){
+  return `<div class="toast" role="status"><span class="grow">${S.toast.msg}</span>${S.toast.undo?`<button type="button" class="linkish" data-undo>Undo</button>`:''}</div>`
+}
+
+/* ------------------------------------------------------------------ behaviour */
+let toastTimer, undo = null
+function armToast(){ clearTimeout(toastTimer); toastTimer=setTimeout(()=>{S.toast=null;undo=null;render()},5000) }
+function say(msg, undoFn){ S.toast={msg, undo:!!undoFn}; undo=undoFn||null; render(); armToast() }
+function go(step){ const s=STEPS.find(x=>x[0]===step); S=s[2](); S.step=step; undo=null
+  if (S.toast && S.toast.undo) undo = ()=>{ S.names = [] }
+  render(); if (S.toast) armToast(); window.scrollTo(0,0) }
+const snap = () => JSON.parse(JSON.stringify({names:S.names, retired:S.retired, sub:S.sub}))
+const restore = s => { Object.assign(S, s) }
+
+document.addEventListener('input', e=>{
+  const t = e.target
+  if (!('typed' in t.dataset) && !('typed0' in t.dataset)) return
+  const v = t.value.toLowerCase()
+  if ('typed' in t.dataset) S.sheet.typed = v; else S.typed = v
+  const pos = t.selectionStart
+  S.step=''; render()
+  const again = document.getElementById(t.id); if (again){ again.focus(); again.setSelectionRange(pos,pos) }
+})
+
+document.addEventListener('change', e=>{
+  const t = e.target
+  if ('to' in t.dataset){ S.sheet.to = t.value; render() }
+})
+
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button'); if(!t || t.disabled) return
+  const d = t.dataset
+  if (d.step) return go(d.step)
+  if (d.toast) return say(d.toast)
+  if (d.nav){ S.view=d.nav; if (d.nav==='settings') S.tab = d.tabTo || S.tab; S.sheet=null; S.step=''; render(); return scrollTo(0,0) }
+  if (d.tab){ S.tab=d.tab; S.step=''; return render() }
+  if ('close' in d){ S.sheet=null; return render() }
+  if ('dlgClose' in d){ S.dlg=null; return render() }
+  if ('claim' in d){ S.sheet={mode:'claim', typed:'', to:null, focus:true}; S.step=''; return render() }
+  if ('claimFromCheck' in d){ S.sheet={mode:'claim', typed:S.typed, to:null}; S.step=''; return render() }
+  if ('claimHere' in d){ S.sheet={mode:'claim', typed:'', to:'pf', focus:true}; S.step=''; return render() }
+  if (d.point){ const n=S.names.find(x=>x.name===d.point); S.sheet={mode:'point', name:n.name, to:n.gone?null:n.to}; S.step=''; return render() }
+  if (d.retire){ S.sheet=null; S.dlg={kind:'retire', name:d.retire}; S.step=''; return render() }
+  if ('retireConfirm' in d){
+    const name=S.dlg.name, before=snap()
+    S.names=S.names.filter(n=>n.name!==name); S.retired=[...S.retired,name]; S.dlg=null
+    return say(`@${name} is retired. It opens its page until 6 Nov 2027.`)
+  }
+  if ('commit' in d){
+    const sh=S.sheet, before=snap(), p=page(sh.to); S.step=''
+    if (sh.mode==='point'){
+      S.names=S.names.map(n=>n.name===sh.name?{...n, to:sh.to, gone:false}:n); S.sheet=null
+      return say(`@${sh.name} now opens ${label(p)}. Readers see it within a minute.`, ()=>restore(before))
+    }
+    const wasNone = S.sub==='none'
+    const extra = !wasNone && nextIsExtra()
+    S.sub='active'; S.names=[...S.names, N(sh.typed, sh.to, extra)]; S.sheet=null; S.typed=''
+    if (wasNone) return say(`Subscription updated. @${sh.typed} now opens ${label(p)}.`)
+    return say(`@${sh.typed} now opens ${label(p)}${extra?`. ${PRICE} added to your subscription`:''}.`, ()=>restore(before))
+  }
+  if ('undo' in d){ if (undo) undo(); undo=null; S.toast=null; return render() }
+})
+document.addEventListener('keydown', e=>{ if (e.key==='Escape' && (S.sheet||S.dlg)){ S.sheet=null; S.dlg=null; render() } })
+
+go('0')
+</script>
+</body>
+</html>

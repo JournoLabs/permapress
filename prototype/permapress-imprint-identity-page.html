@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the identity page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --danger:#B3261E; --danger-soft:#FBEDEB;
+  --pub-1:#0D7E57; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#7A2E8F; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+/* ---------- document chrome ---------- */
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:62ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:62ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:52ch;}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.01em;}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:186px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:132px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+.cut{color:#C3372F;font-weight:700;}
+.keep{color:#007A52;font-weight:700;}
+
+.anat{border:1px solid var(--rule);padding:34px 30px 30px;background:var(--wash);}
+.dim{display:flex;margin-top:26px;border-top:1px solid var(--rule);}
+.dim > div{flex:1;padding:14px 18px 0 0;border-right:1px solid var(--rule);margin-right:18px;}
+.dim > div:last-child{border-right:none;padding-right:0;margin-right:0;}
+.dim dt{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-bottom:5px;}
+.dim dd{margin:0;font-size:13px;line-height:1.5;color:var(--ink-2);}
+.dim dd b{color:var(--ink);font-weight:700;}
+
+.bug{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug:last-child{margin-bottom:0;}
+.bug.hot{border-left-color:var(--danger);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.bug .where{display:block;margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--ink-3);}
+
+/* ---------- candidate banners ---------- */
+.cands{display:flex;flex-direction:column;gap:34px;}
+.cand{border:1px solid var(--rule);}
+.cand-h{display:flex;align-items:baseline;gap:12px;padding:16px 20px 0;flex-wrap:wrap;}
+.cand-h h3{font-size:16px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.cand-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.cand > p{margin:8px 20px 16px;font-size:13.5px;line-height:1.6;color:var(--ink-2);max-width:70ch;}
+.cand-stage{border-top:1px solid var(--rule);background:var(--paper);}
+.cand-note{border-top:1px solid var(--rule);margin:0;padding:14px 20px;
+  font-size:13px;line-height:1.6;color:var(--ink-2);}
+.cand-note b{color:var(--ink);}
+.cand.win{border-color:var(--ink);}
+
+/* the generated pattern, rebuilt from the shipped palette */
+.gen{height:120px;background:#0C0A09;position:relative;overflow:hidden;}
+.gen i{position:absolute;display:block;}
+.grad{height:120px;background:linear-gradient(115deg,hsl(28 62% 40%) 0%,hsl(68 62% 40%) 100%);}
+.accentband{height:120px;background:var(--pub-1);}
+.washband{height:120px;background:var(--wash);border-bottom:1px solid var(--rule);}
+
+.swatchrow{display:flex;gap:0;border:1px solid var(--rule);margin-top:18px;}
+.swatchrow > div{flex:1;padding:13px 16px;border-right:1px solid var(--rule);}
+.swatchrow > div:last-child{border-right:none;}
+.swatchrow .sw{display:block;height:34px;border-radius:5px;margin-bottom:9px;
+  box-shadow:inset 0 0 0 1px rgba(15,20,25,.1);}
+.swatchrow .hx{font-family:var(--mono);font-size:11px;color:var(--ink-2);display:block;}
+.swatchrow .vd{font-size:11.5px;margin-top:5px;display:block;line-height:1.4;}
+.swatchrow .vd.bad{color:var(--danger);font-weight:700;}
+.swatchrow .vd.ok{color:var(--ink-3);}
+
+/* =================================================================
+   PRODUCT — the identity page
+   ================================================================= */
+.pp{font-family:var(--font);color:var(--ink);}
+.demo{border:1px solid var(--rule);overflow:hidden;background:var(--paper);}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;}
+
+/* the strip from study 06 */
+.netstrip{display:flex;align-items:center;gap:9px;padding:10px 24px;background:var(--wash);
+  border-bottom:1px solid var(--rule);color:var(--ink-2);font-size:12.5px;}
+.netstrip svg{flex:0 0 auto;color:var(--ink-3);}
+
+/* the banner */
+.banner{height:160px;position:relative;background:var(--wash);
+  border-bottom:1px solid var(--rule);}
+.banner.photo{background:#8A9299;border-bottom-color:transparent;}
+.banner.photo::after{content:'';position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,#9FB3BE 0%,#8397A4 38%,#6B7C88 39%,#4E5C66 100%),
+    radial-gradient(120% 80% at 22% 30%,rgba(255,255,255,.5),transparent 60%);}
+.banner .badd{position:absolute;right:20px;top:16px;z-index:2;
+  display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;}
+.banner .badd:hover{background:var(--wash);}
+
+/* the head */
+.head{padding:0 24px 22px;position:relative;}
+.head-top{display:flex;align-items:flex-end;gap:16px;height:48px;}
+.avwrap{margin-top:-48px;flex:0 0 auto;margin-left:-4px;}
+.av{width:96px;height:96px;border-radius:50%;overflow:hidden;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:34px;
+  letter-spacing:-0.03em;box-shadow:0 0 0 4px var(--paper);background:var(--wash);}
+.head-act{margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:2px;}
+
+.pname{display:flex;align-items:center;gap:8px;margin:14px 0 0;
+  font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;}
+.pname .seal{width:24px;height:24px;color:var(--seal);flex:0 0 auto;display:block;}
+.pbio{margin:9px 0 0;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch;}
+.facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px;
+  font-size:12.5px;color:var(--ink-3);}
+.facts b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;}
+.facts .pub{font-weight:600;}
+.facts a{color:var(--ink-3);font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;text-decoration:none;border-bottom:1px solid var(--rule);}
+.facts a:hover{color:var(--ink);border-bottom-color:var(--line);}
+.facts .sep{color:var(--rule);}
+
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;border:none;
+  cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn.sm{padding:6px 14px;font-size:12.5px;}
+.btn.quiet{background:var(--paper);color:var(--ink);border:1px solid var(--line);}
+.btn.quiet:hover{background:var(--wash);}
+.btn.hot{background:var(--danger);}
+.btn svg{flex:0 0 auto;}
+.iconbtn{width:32px;height:32px;border-radius:9999px;display:flex;align-items:center;
+  justify-content:center;color:var(--ink-3);border:none;background:none;cursor:pointer;flex:0 0 auto;}
+.iconbtn:hover{background:var(--wash);color:var(--ink);}
+
+/* section label + rows, from studies 01 and 02 */
+.slabel{display:flex;align-items:center;gap:10px;margin:6px 24px 0;
+  font-size:13px;font-weight:700;color:var(--ink);}
+.slabel .ln{flex:1;height:1px;background:var(--rule);}
+.slabel .hint{font-weight:400;color:var(--ink-3);font-size:12.5px;}
+.rows{border-top:1px solid var(--rule);margin-top:14px;}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:11px 12px 11px 20px;border-bottom:1px solid var(--rule);
+  background:none;border-left:none;border-right:none;border-top:none;
+  font:inherit;color:inherit;cursor:pointer;}
+.row:hover{background:var(--wash);}
+.row-slot{width:40px;height:40px;border-radius:10px;flex:0 0 auto;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:17px;letter-spacing:-0.03em;}
+.row-slot.circ{border-radius:50%;font-size:15px;}
+.row-body{min-width:0;flex:1;}
+.row-title{display:flex;align-items:center;gap:5px;font-weight:700;
+  letter-spacing:-0.012em;font-size:14.5px;}
+.row-meta{display:flex;align-items:center;gap:6px;margin-top:2px;
+  color:var(--ink-3);font-size:12.5px;white-space:nowrap;overflow:hidden;}
+.row-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+.row-right .mono{color:var(--ink-3);}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:9999px;
+  font-size:11.5px;font-weight:700;white-space:nowrap;}
+.tag svg{width:13px;height:13px;color:var(--seal);display:block;}
+.tag-sealed{background:var(--seal-soft);color:var(--ink);}
+.tag-draft{background:var(--rule);color:var(--ink-2);font-weight:600;}
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;}
+.seal-glyph{width:15px;height:15px;color:var(--seal);flex:0 0 auto;display:block;}
+.more{display:flex;align-items:center;gap:8px;padding:14px 24px 22px;
+  font-size:12.5px;color:var(--ink-3);}
+
+/* photo stand-ins */
+.ph{position:relative;overflow:hidden;background:#DDE3E6;}
+.ph::after{content:'';position:absolute;inset:0;}
+.ph-mara::after{background:linear-gradient(150deg,#C4A99A 0%,#9E8271 48%,#6F5A4C 100%);}
+.ph-rosa::after{background:linear-gradient(160deg,#B0BCC2 0%,#8A9AA3 46%,#5E6E78 100%);}
+
+/* editing in place */
+.inp{display:block;width:100%;border:none;border-bottom:1px solid var(--line);
+  background:none;font-family:inherit;color:var(--ink);padding:0 0 5px;}
+.nameedit{display:flex;align-items:center;gap:8px;margin-top:14px;}
+.nameedit .seal{width:24px;height:24px;color:var(--seal);flex:0 0 auto;display:block;}
+.inp.name{font-size:27px;font-weight:800;letter-spacing:-0.03em;
+  width:auto;flex:0 1 auto;field-sizing:content;min-width:8ch;max-width:100%;}
+.inp.bio{font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch;
+  margin-top:12px;resize:none;}
+.fieldnote{font-size:11.5px;color:var(--ink-3);margin-top:7px;}
+
+/* overflow menu */
+.menu{border:1px solid var(--rule);width:266px;padding:5px;background:var(--paper);
+  box-shadow:0 8px 26px rgba(15,20,25,.09);}
+.mi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;
+  font-size:13.5px;color:var(--ink);}
+.mi svg{flex:0 0 auto;color:var(--ink-3);}
+.mi .k{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-3);}
+.mi.on{background:var(--wash);}
+.msep{height:1px;background:var(--rule);margin:5px 0;}
+
+/* dialog */
+.dlg{border:1px solid var(--rule);max-width:470px;}
+.dlg-b{padding:22px 24px 20px;}
+.dlg-b h3{margin:0 0 10px;font-size:17px;font-weight:800;letter-spacing:-0.025em;}
+.dlg-b p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.dlg-b p b{color:var(--ink);}
+.note{display:flex;gap:10px;margin-top:16px;padding:12px 14px;background:var(--wash);
+  font-size:12.5px;line-height:1.55;color:var(--ink-2);}
+.note svg{flex:0 0 auto;color:var(--ink-3);margin-top:1px;}
+.note.hot{background:var(--danger-soft);color:#7A1A14;}
+.note.hot svg{color:var(--danger);}
+.dlg-f{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;
+  border-top:1px solid var(--rule);background:var(--paper);}
+
+/* two-up */
+.twoup{display:flex;gap:26px;flex-wrap:wrap;}
+.twoup > div{flex:1;min-width:300px;}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.grid3,.verdict,.dim,.swatchrow{display:block;}
+  .grid2 > div,.grid3 > div,.verdict > div,.swatchrow > div{
+    border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.grid3 > div:last-child,
+  .verdict > div:last-child,.swatchrow > div:last-child{border-bottom:none;}
+  .dim > div{border-right:none;padding-right:0;margin-right:0;
+    border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:14px;}
+  .tr{flex-wrap:wrap;gap:8px;}
+  .tr .c1,.tr .c2{width:auto;}
+  .anat{padding:18px 12px;}
+  .banner{height:120px;}
+  .avwrap{margin-top:-38px;}
+  .av{width:76px;height:76px;font-size:27px;}
+  .head-top{height:38px;}
+  .pname{font-size:22px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 09</div>
+  <h1>The identity page</h1>
+  <p>Eight studies of lists, tokens and chrome, and not one detail page. This is the first — and the app
+  already ships the exact component the study is about, seeded from the wrong wallet.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>The shape is already right</h2></div>
+
+  <p class="sec-lede">A banner with the portrait straddling its lower edge is the correct shape for this
+  object, and it's worth saying why before changing anything about it. An identity is the only thing in
+  PermaPress that is a <em>who</em> rather than a <em>what</em>. Publications get a mark and a wordmark;
+  posts get a headline. A person gets a face at a size you can actually see it, and the banner exists to
+  give that face somewhere to sit — the portrait reads as the subject of the page because it overlaps
+  two surfaces at once, which nothing else on the page does.</p>
+
+  <p class="sec-lede">The app builds this today in <code>IdentityHeader</code>: an
+  <code>EthBanner</code>, a 128px <code>IdentityAvatar</code> with a 4px white ring pulled up by
+  <code>-mt-16</code>, the display name, publish badges, and a slot for actions on the right. The
+  geometry is sound and Imprint keeps all of it. Three things inside it are the study.</p>
+
+  <div class="bug hot">
+    <h4>The banner is generated from the viewer's wallet, not the identity</h4>
+    <p><code>EthBanner</code> hashes <code>ethAddress || identityId</code> with SHA3 and feeds the digest
+    to a CSS Paint worklet. <code>IdentityHeader</code> passes <code>ethAddress</code> from
+    <code>useActiveWallet()</code> — the wallet of whoever is looking. So every identity you own draws
+    the same banner as every other one, all of them change the moment you connect a different wallet,
+    and on a network profile you are looking at a pattern generated from your own address rather than
+    from the writer whose page it is.
+    <span class="where">components/EthBanner.tsx · components/Identity/IdentityHeader.tsx</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>Four unlabelled buttons, and nothing remembers which one you pressed</h4>
+    <p>Hovering the banner reveals a segmented control reading <b>1 2 3 4</b> — bauhaus, voronoi,
+    perma-press, specks. The choice lives in <code>useState</code>, so it isn't persisted, isn't
+    published, and resets on the next render. It's a debug affordance that shipped, and it appears on
+    other people's profiles too.
+    <span class="where">components/EthBanner.tsx — currentPattern</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>The one real edit affordance is a fuchsia pencil, absolutely positioned</h4>
+    <p><code>IdentityPage</code> puts a <code>PencilIcon</code> at <code>top-0 right-0</code> that
+    hovers to <code>text-fuchsia-900</code> and navigates to a whole second page. Section 07 argues that
+    second page shouldn't exist; the fuchsia is already condemned twice over in study 06.
+    <span class="where">pages/IdentityPage.tsx</span></p>
+  </div>
+
+  <p class="law" style="margin-top:34px">A banner is the largest thing on the page. If it's generated,
+  the largest thing on the page is the only thing on it that isn't true.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>The empty banner is the whole problem</h2></div>
+
+  <p class="sec-lede">A banner with a photograph in it needs no design work: crop it, place it, don't
+  put anything on top of it. The question is what occupies that space for the identities that don't
+  have one, which is most of them — and on the network, all of them. The RSS identity feed carries
+  <code>displayName</code>, <code>profile</code> and <code>avatarImageId</code> and nothing else, so
+  <code>coverImage</code> cannot reach a network profile even in principle. Whatever the empty state is,
+  it is the face of every writer a reader discovers through PermaPress.</p>
+
+  <p class="sec-lede">Rule 02 governs this, and it was written for a 40px slot: <em>when there's no
+  photograph it shows a different true thing, never a fabricated one.</em> At 40px there is such a
+  thing — two initials from the display name. At roughly 1000 × 160 there isn't. Nothing true about a
+  person is the size and shape of a landscape photograph except a landscape photograph.</p>
+
+  <div class="cands">
+
+    <!-- A -->
+    <div class="cand">
+      <div class="cand-h"><h3>Generative pattern</h3><span class="k">A</span>
+        <span class="mono" style="color:var(--ink-3)">as shipped</span></div>
+      <p>A seeded Bauhaus / Voronoi / speckle field painted by a worklet. Deterministic per wallet, so
+      it feels like identity, and it's the most visually generous of the four.</p>
+      <div class="cand-stage">
+        <div class="gen">
+          <i style="left:0;top:0;width:70px;height:70px;background:#2D58B5"></i>
+          <i style="left:70px;top:0;width:70px;height:70px;background:#F9C50E;border-radius:0 70px 0 0"></i>
+          <i style="left:140px;top:0;width:70px;height:70px;background:#FFECDC"></i>
+          <i style="left:210px;top:0;width:70px;height:70px;background:#F43914;border-radius:50%"></i>
+          <i style="left:280px;top:0;width:70px;height:70px;background:#2D58B5"></i>
+          <i style="left:350px;top:0;width:70px;height:70px;background:#F9C50E"></i>
+          <i style="left:420px;top:0;width:70px;height:70px;background:#2D58B5;border-radius:0 0 70px 0"></i>
+          <i style="left:490px;top:0;width:70px;height:70px;background:#FFECDC;border-radius:70px 0 0 0"></i>
+          <i style="left:560px;top:0;width:70px;height:70px;background:#F43914"></i>
+          <i style="left:630px;top:0;width:70px;height:70px;background:#F9C50E;border-radius:50%"></i>
+          <i style="left:700px;top:0;width:70px;height:70px;background:#2D58B5"></i>
+          <i style="left:770px;top:0;width:70px;height:70px;background:#FFECDC"></i>
+          <i style="left:840px;top:0;width:70px;height:70px;background:#2D58B5;border-radius:0 70px 0 0"></i>
+          <i style="left:910px;top:0;width:70px;height:70px;background:#F43914"></i>
+          <i style="left:0;top:70px;width:70px;height:70px;background:#F9C50E;border-radius:0 0 0 70px"></i>
+          <i style="left:70px;top:70px;width:70px;height:70px;background:#2D58B5"></i>
+          <i style="left:140px;top:70px;width:70px;height:70px;background:#F43914;border-radius:50%"></i>
+          <i style="left:210px;top:70px;width:70px;height:70px;background:#FFECDC"></i>
+          <i style="left:280px;top:70px;width:70px;height:70px;background:#F9C50E"></i>
+          <i style="left:350px;top:70px;width:70px;height:70px;background:#2D58B5;border-radius:70px 0 0 0"></i>
+          <i style="left:420px;top:70px;width:70px;height:70px;background:#FFECDC"></i>
+          <i style="left:490px;top:70px;width:70px;height:70px;background:#F43914"></i>
+          <i style="left:560px;top:70px;width:70px;height:70px;background:#2D58B5;border-radius:50%"></i>
+          <i style="left:630px;top:70px;width:70px;height:70px;background:#FFECDC"></i>
+          <i style="left:700px;top:70px;width:70px;height:70px;background:#F9C50E;border-radius:0 0 70px 0"></i>
+          <i style="left:770px;top:70px;width:70px;height:70px;background:#2D58B5"></i>
+          <i style="left:840px;top:70px;width:70px;height:70px;background:#F43914"></i>
+          <i style="left:910px;top:70px;width:70px;height:70px;background:#F9C50E"></i>
+        </div>
+      </div>
+      <p class="cand-note"><b>Two reserved bands, both entered.</b> The default Bauhaus palette is
+      <span class="mono">#2D58B5</span>, <span class="mono">#F43914</span>,
+      <span class="mono">#F9C50E</span>, <span class="mono">#FFECDC</span>. The first sits at hue
+      <b>221°</b> — inside the <b>190–225</b> band study 04 reserved for the seal and nothing else. The
+      second sits at hue <b>10°</b> — inside the <b>355–20</b> band study 08 reserved for danger. A
+      generated field puts hundreds of square pixels of both on the page, directly above a 24px seal
+      whose entire job is to be the only blue on screen.</p>
+    </div>
+
+    <div class="swatchrow">
+      <div><span class="sw" style="background:#2D58B5"></span><span class="hx">#2D58B5 · 221°</span>
+        <span class="vd bad">in the seal band</span></div>
+      <div><span class="sw" style="background:#0F6FDE"></span><span class="hx">--seal · 212°</span>
+        <span class="vd ok">nine degrees away, and 24px wide</span></div>
+      <div><span class="sw" style="background:#F43914"></span><span class="hx">#F43914 · 10°</span>
+        <span class="vd bad">in the danger band</span></div>
+      <div><span class="sw" style="background:#B3261E"></span><span class="hx">--danger · 3°</span>
+        <span class="vd ok">seven degrees away, and used twice a year</span></div>
+    </div>
+    <p class="caption">This is the failure study 07 predicted in the abstract — <em>a palette rule that
+    isn't in the function that assigns colours isn't a rule</em> — arriving in the most literal possible
+    form. The rule lives in a worklet's <code>@property</code> defaults, four files away from any
+    document that states it.</p>
+
+    <!-- B -->
+    <div class="cand" style="margin-top:34px">
+      <div class="cand-h"><h3>Gradient from the display name</h3><span class="k">B</span>
+        <span class="mono" style="color:var(--ink-3)">the v5 theme's answer</span></div>
+      <p>Two stops derived from the same hash that picks the avatar hue. Quiet, cheap, and it can be
+      made to skip both reserved bands.</p>
+      <div class="cand-stage"><div class="grad"></div></div>
+      <p class="cand-note"><b>Better behaved and still fabricated.</b> It also spends the avatar's hue
+      twice. That hue exists to distinguish one 40px circle from another in a list; blown up to 160,000
+      pixels behind the same circle it stops identifying anything and starts looking like a brand the
+      person didn't choose. And it produces the worst possible reading of a design decision: a stranger
+      assumes the writer picked this.</p>
+    </div>
+
+    <!-- C -->
+    <div class="cand">
+      <div class="cand-h"><h3>The publication's accent</h3><span class="k">C</span></div>
+      <p>Flood the band with the accent of the publication this identity writes for most.</p>
+      <div class="cand-stage"><div class="accentband"></div></div>
+      <p class="cand-note"><b>Ruled out by an existing rule, which is the useful kind of dead end.</b>
+      Study 05: an accent may colour a mark and a publication's name inside another object's row —
+      <em>never a border, rail, tint or button</em>. A 160px flood is a tint. And the object model
+      disagrees with it anyway: a person can sign posts in four publications and belongs to none of
+      them.</p>
+    </div>
+
+    <!-- D -->
+    <div class="cand win">
+      <div class="cand-h"><h3>Wash, and one hairline</h3><span class="k">D</span>
+        <span class="pick">Recommended</span></div>
+      <p>The band is <code>--wash</code> with a 1px <code>--rule</code> bottom edge, at exactly the
+      height a photograph would occupy. On your own identity it carries one quiet pill. On the network it
+      carries nothing at all.</p>
+      <div class="cand-stage">
+        <div class="pp" style="position:relative">
+          <div class="banner" style="height:120px">
+            <button class="badd">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Add a banner</button>
+          </div>
+          <div class="head" style="padding-bottom:14px">
+            <div class="head-top" style="height:38px">
+              <span class="avwrap" style="margin-top:-38px"><span class="av ph ph-mara" style="width:76px;height:76px"></span></span>
+            </div>
+            <h1 class="pname" style="font-size:22px">Mara Ellison
+              <svg class="seal" style="width:20px;height:20px" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Attested on Ethereum"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+            </h1>
+          </div>
+        </div>
+      </div>
+      <p class="cand-note"><b>The honest empty banner says there is no banner.</b> It holds the identical
+      space a photograph would, so the page never moves when one arrives, and it spends nothing on a fact
+      nobody has supplied. It's also the only one of the four that reads the same on a network profile as
+      on your own — which matters, because that's the one place the user can never fix it.<br><br>
+      The pill sits at the band's top-right and is <b>persistent while the band is empty</b>, then
+      hover-and-focus-revealed once there's an image in it. An invitation nobody can find isn't an
+      invitation; a control sitting on top of someone's photograph for no reason is clutter.</p>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="yes"><h4>What it buys</h4><p>The portrait becomes the brightest object on the page, which
+    is the same result study 06 wanted from a paper sidebar and for the same reason. It also deletes a
+    CSS Paint worklet, four npm dependencies, a SHA3 call, an unlabelled segmented control and about 40
+    lines of <code>@property</code> declarations in <code>index.css</code>.</p></div>
+    <div class="no"><h4>What it costs</h4><p>An identity with no photograph is a plainer page than X or
+    Substack would give you, and the top 160px of it says nothing. That is the correct amount to say
+    about something nobody has filled in — but it will look unfinished to anyone expecting the pattern,
+    and the <b>Add a banner</b> pill is doing real persuasion work as a result.</p></div>
+  </div>
+
+  <p class="caption">One clarification, since it will come up: the reserved hue bands govern
+  <em>generated</em> colour, not photographs. A writer's banner may be as blue as they like. The rule is
+  about the product inventing colour that looks like a claim, not about the world containing blue.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>The mark straddles the rule</h2></div>
+
+  <p class="law">The banner's lower edge is a structural hairline, and the portrait's centre sits on it.
+  One number sets the overlap and it's half the mark.</p>
+
+  <p class="sec-lede">Every product that draws this header picks an overlap by eye and then has to
+  re-pick it at every breakpoint. Tying the mark's centre to the rule makes it a derivation instead: the
+  overlap is always half the mark's diameter, at any size, on any viewport, and the mark reads as
+  belonging to both surfaces rather than sitting on one of them.</p>
+
+  <div class="anat">
+    <div class="demo pp">
+      <div class="banner photo"></div>
+      <div class="head">
+        <div class="head-top">
+          <span class="avwrap"><span class="av ph ph-mara"></span></span>
+          <span class="head-act">
+            <button class="iconbtn" aria-label="More">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+            </button>
+          </span>
+        </div>
+        <h1 class="pname">Mara Ellison
+          <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Attested on Ethereum"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+        </h1>
+        <p class="pbio">Covers municipal finance in coastal towns. Twelve years on the harbour bond
+        beat, four of them spent on one records request.</p>
+      </div>
+    </div>
+
+    <div class="dim">
+      <div><dt>banner</dt><dd><b>160px</b> tall, full-bleed to the content column, <b>radius 0</b>.
+        Fixed height, never a ratio — a 3:1 band on a wide monitor pushes the name below the fold.
+        Below 900px it steps to 120.</dd></div>
+      <div><dt>mark</dt><dd><b>96 / 50%</b> with a <b>4px --paper</b> ring, centred on the banner's
+        edge, so <b>48px</b> of it overlaps. New entry in study 05's mark scale, which stopped at
+        56.</dd></div>
+      <div><dt>alignment</dt><dd>The mark's <em>inked</em> left edge sits on the pane's 24px text
+        origin, so it lines up with the name below it. The ring is drawn outside that, at
+        <code>margin-left:-4px</code>.</dd></div>
+      <div><dt>image</dt><dd>Cropped from a <b>3:1</b> upload at <code>object-fit:cover</code>, anchored
+        centre. The banner's height never responds to what's in it.</dd></div>
+    </div>
+  </div>
+
+  <p class="caption">The 4px ring is not decoration — it's what stops a dark portrait from merging into
+  a dark banner. It's the same job the paper gap does between stacked avatars in a byline, and it's the
+  one place in Imprint where paper is drawn on top of an image.</p>
+
+  <div class="sub">Radius, and the exception this makes</div>
+  <p class="sec-lede">Study 05 gives media a 16px radius, and the shipped banner is
+  <code>rounded-lg</code>. Imprint's banner takes <b>zero</b>, which needs saying out loud because it
+  looks like an inconsistency. The 16px radius belongs to media <em>inside</em> a reading surface —
+  an image in a post, a thumbnail in a row — where the rounding says "this is an object on the page".
+  The banner isn't on the page; it is the top edge of it, meeting the chrome's hairlines on both sides.
+  Rounding it would float it, and a floating band needs a shadow to sit in, and Imprint has no
+  shadows.</p>
+
+  <div class="verdict">
+    <div class="yes"><h4>Nothing is ever set over the image</h4><p>No scrim, no gradient overlay, no
+    name over the photograph. Imprint has no overlays, and the reason is practical rather than
+    doctrinal: any type that needs a scrim to be legible is type that is in the wrong place. The name
+    goes below, where it's readable against paper on every upload anyone will ever make.</p></div>
+    <div class="no"><h4>The crop is unbuilt</h4><p><code>FormFieldImage</code> takes a file and stores
+    it; nothing crops or checks a ratio. A portrait-orientation upload will centre-crop to a strip of
+    someone's shirt. Either a cropper or a stated minimum, and a stated minimum is a support burden
+    rather than a solution.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>The head, and which facts get to be in it</h2></div>
+
+  <p class="sec-lede">The v5 profile carries followers, posts, publications, a Follow button and a Copy
+  link button. Rule 09 removes most of that on its own — <em>never display a number the product cannot
+  observe</em> — and what survives is more interesting than what goes, because all three surviving facts
+  are things this product can prove.</p>
+
+  <div class="demo pp" style="margin-bottom:14px">
+    <div class="banner">
+      <button class="badd">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add a banner</button>
+    </div>
+    <div class="head">
+      <div class="head-top">
+        <span class="avwrap"><span class="av ph ph-mara"></span></span>
+        <span class="head-act">
+          <button class="iconbtn" aria-label="More">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+          </button>
+        </span>
+      </div>
+      <h1 class="pname">Mara Ellison
+        <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Attested on Ethereum"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+      </h1>
+      <p class="pbio">Covers municipal finance in coastal towns. Twelve years on the harbour bond beat,
+      four of them spent on one records request.</p>
+      <div class="facts">
+        <span><b>3</b> posts signed</span>
+        <span class="sep">·</span>
+        <span><span class="pub" style="color:var(--pub-1)">The Ledger</span>,
+          <span class="pub" style="color:var(--pub-2)">Field Notes</span></span>
+        <span class="sep">·</span>
+        <span>attested 12 Mar 2026</span>
+        <a href="#" title="View attestation on EAS">0x8f42…3a12</a>
+      </div>
+    </div>
+
+    <div class="slabel">Posts signed<div class="ln"></div><span class="hint">newest first</span></div>
+    <div class="rows">
+      <button class="row">
+        <span class="row-slot" style="background:var(--pub-1)">L</span>
+        <span class="row-body">
+          <span class="row-title">The bond that built nothing</span>
+          <span class="row-meta"><span style="color:var(--pub-1);font-weight:600">The Ledger</span>
+            <span>·</span><span>12 Mar 2026</span><span>·</span><span>9 min read</span></span>
+        </span>
+        <span class="row-right"><span class="mono">v4</span>
+          <span class="tag tag-sealed"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Sealed</span></span>
+      </button>
+      <button class="row">
+        <span class="row-slot" style="background:var(--pub-2)">F</span>
+        <span class="row-body">
+          <span class="row-title">Records request log — Q1</span>
+          <span class="row-meta"><span style="color:var(--pub-2);font-weight:600">Field Notes</span>
+            <span>·</span><span>4 hours ago</span></span>
+        </span>
+        <span class="row-right"><span class="tag tag-draft">Draft</span></span>
+      </button>
+      <button class="row" style="border-bottom:none">
+        <span class="row-slot" style="background:var(--pub-1)">L</span>
+        <span class="row-body">
+          <span class="row-title">The harbour that moved</span>
+          <span class="row-meta"><span style="color:var(--pub-1);font-weight:600">The Ledger</span>
+            <span>·</span><span>2 Mar 2026</span><span>·</span><span>6 min read</span></span>
+        </span>
+        <span class="row-right"><span class="mono">v1</span>
+          <span class="tag tag-sealed"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Sealed</span></span>
+      </button>
+    </div>
+  </div>
+  <p class="caption">Your own identity, attested, no banner supplied. The whole page: a band, a
+  portrait, a name, a paragraph, three facts and a list. Nothing in it is a box.</p>
+
+  <div class="dim" style="border-top:1px solid var(--rule);margin-top:30px">
+    <div><dt>name</dt><dd><b>27 / 800 / −.030</b> — the page-title size from study 05, and the reason
+      the head needs no separate <code>&lt;h1&gt;</code> above the banner.</dd></div>
+    <div><dt>seal</dt><dd><b>24px</b>, 8px after the name, optically centred on the cap height. Study 03
+      specified 24 for the profile header and this is the first place it's drawn.</dd></div>
+    <div><dt>bio</dt><dd><b>14.5 / 400</b> in <code>--ink-2</code>, capped at <b>60ch</b> regardless of
+      how wide the pane gets. It's prose, so it obeys prose measure.</dd></div>
+    <div><dt>facts</dt><dd><b>12.5 / 400</b> in <code>--ink-3</code>, counts in ink at 700 with
+      <code>tabular-nums</code>. One line, middle-dot separated, never wraps to three.</dd></div>
+  </div>
+
+  <div class="sub">The three facts, and why these three</div>
+  <div class="grid3">
+    <div>
+      <h4>Posts signed</h4>
+      <p>Observable, and already computed — <code>IdentityPage</code> filters every Post whose
+      <code>authors</code> contains this identity's uid. It's also the fact that answers the question
+      you're on this page to answer: has this name actually been used.</p>
+    </div>
+    <div>
+      <h4>The publications it appears in</h4>
+      <p><b>Derived, not declared.</b> Not <code>Publication.admins</code> — that relation exists in the
+      schema and no UI ever writes it. These are the publications the signed posts landed in, which is
+      the only version of this fact the product can currently prove.</p>
+    </div>
+    <div>
+      <h4>Attested on, and the uid</h4>
+      <p><code>attestationCreatedAt</code> in plain language, then <code>seedUid</code> in mono, linking
+      to the EAS explorer. This is the one string on the page a stranger can take somewhere else and
+      check, which is the entire claim of the product, so it is the last thing on the line and the only
+      link.</p>
+    </div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px;margin-bottom:0"><b>What's gone.</b> <em>Followers</em> —
+  nothing in the product counts them and no follow exists to count. <em>Follow</em> — same. <em>Copy
+  link</em> — there is no public URL for an identity to copy; the only external address is the
+  <code>link</code> the RSS feed happens to carry, which belongs to the writer's own site. <em>Member
+  since</em> — <code>createdAt</code> records when a row appeared on this device, which is not a fact
+  about a person. And the right-hand side of the head holds no button at all for an attested identity
+  with nothing pending, because rule 05 says state a fact when there's nothing to do, and there is
+  nothing to do.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>Three states</h2></div>
+  <p class="sec-lede">Same page, three payloads. The differences are all in one line of the head and one
+  element on the right, which is the same division of labour the row has carried since study 01.</p>
+
+  <div class="sub">Not attested — the action is the only thing that changes</div>
+  <div class="demo pp">
+    <div class="banner">
+      <button class="badd">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add a banner</button>
+    </div>
+    <div class="head">
+      <div class="head-top">
+        <span class="avwrap"><span class="av" style="background:hsl(28 62% 40%)">DO</span></span>
+        <span class="head-act">
+          <button class="btn">
+            <svg width="15" height="15" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+            Attest on Ethereum</button>
+          <button class="iconbtn" aria-label="More">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+          </button>
+        </span>
+      </div>
+      <h1 class="pname">Dev Okonkwo</h1>
+      <p class="pbio">Data desk. Mostly spreadsheets, occasionally sentences.</p>
+      <div class="facts">
+        <span><b>2</b> posts signed</span>
+        <span class="sep">·</span>
+        <span><span class="pub" style="color:var(--pub-2)">Field Notes</span></span>
+        <span class="sep">·</span>
+        <span>not attested — bylines signed with this name can't be checked by a reader</span>
+      </div>
+    </div>
+    <div class="more" style="padding-top:20px">Posts list continues.</div>
+  </div>
+  <p class="caption">No seal, no warning colour, no <em>Draft</em> tag on the page. The absence of the
+  mark is the state; the sentence explains the consequence once, in the fact line, in the words a reader
+  would use. The pill is ink because it's the one thing worth doing here.</p>
+
+  <div class="sub">Someone else's — read-only, and no banner is possible</div>
+  <div class="demo pp">
+    <div class="netstrip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span>Published by someone else. You can read it and save a copy — you can't change it.</span>
+    </div>
+    <div class="banner"></div>
+    <div class="head">
+      <div class="head-top">
+        <span class="avwrap"><span class="av ph ph-rosa"></span></span>
+      </div>
+      <h1 class="pname">Rosa Bandini
+        <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Attested on Ethereum"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+      </h1>
+      <p class="pbio">Sea-level reporting from the Adriatic. Salt Line, twice a month.</p>
+      <div class="facts">
+        <span><b>14</b> posts in this feed</span>
+        <span class="sep">·</span>
+        <span><span class="pub" style="color:var(--pub-3)">Salt Line</span></span>
+        <span class="sep">·</span>
+        <span>last published 2 Mar 2026</span>
+        <a href="#" title="View attestation on EAS">0x4b19…c7f0</a>
+      </div>
+    </div>
+    <div class="more" style="padding-top:20px">Posts list continues.</div>
+  </div>
+  <p class="caption">Three changes, all forced by what the feed actually contains: the band can never
+  hold an image, the count is honest about being a count of the feed rather than of her work, and the
+  right-hand side is empty because there is nothing here you're allowed to do. Study 06's strip does the
+  explaining, once, at the top.</p>
+
+  <div class="verdict">
+    <div class="yes"><h4>Why "posts in this feed" and not "posts"</h4><p>The feed is a window, not a
+    census. Rosa may have published forty pieces; PermaPress has seen fourteen. Labelling the number for
+    what it measures costs four words and is the difference between a fact and a guess — the same
+    correction study 04 made when it deleted reader counts.</p></div>
+    <div class="no"><h4>The empty bio</h4><p>On your own identity an empty <code>profile</code> is a
+    field placeholder and should invite the sentence. On someone else's it renders nothing at all — v5's
+    <em>"No bio yet."</em> is a paragraph whose content is the absence of a paragraph, and it takes up
+    more space than the fact deserves.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>Why there are no tabs</h2></div>
+
+  <p class="sec-lede">v5 puts <em>Posts · Publications · About</em> across the profile, which is what
+  every social product does and it's the first thing to delete. Take them one at a time and only one of
+  them is a list.</p>
+
+  <div class="grid3">
+    <div>
+      <h4>About</h4>
+      <p>Contains the bio. The bio is already in the head, forty pixels above the tab. A tab whose
+      content is a paragraph the reader has just finished is a way of showing it to them twice.</p>
+    </div>
+    <div>
+      <h4>Publications</h4>
+      <p>One to three names, derived from the posts. They fit in the fact line — where study 05 already
+      permits a publication's accent to colour its name inside another object — and a tab holding two
+      chips is a tab holding nothing.</p>
+    </div>
+    <div>
+      <h4>Posts</h4>
+      <p>A real list, of real length, which is why it's the page rather than a tab on it. It gets study
+      01's row, study 02's section label, and the whole width.</p>
+    </div>
+  </div>
+
+  <p class="law" style="margin-top:34px">A tab strip with one real tab in it is a heading with extra
+  clicks. Imprint has a device for sections on a page and it's a label with a rule through it.</p>
+
+  <p class="sec-lede">This also keeps the identity page structurally identical to the four lists — head,
+  label, rows — so the components from studies 01 and 02 arrive here with nothing new to learn. When the
+  list is long, and on the network it will be, it grows a <b>Load more</b> at the bottom. It never grows
+  a tab.</p>
+
+  <div class="twoup" style="margin-top:26px">
+    <div>
+      <p class="demo-lbl">long list, at the bottom</p>
+      <div class="demo pp">
+        <div class="rows" style="margin-top:0;border-top:none">
+          <button class="row">
+            <span class="row-slot" style="background:var(--pub-3)">S</span>
+            <span class="row-body">
+              <span class="row-title">Substations at sea level</span>
+              <span class="row-meta"><span style="color:var(--pub-3);font-weight:600">Salt Line</span>
+                <span>·</span><span>2 Mar 2026</span></span>
+            </span>
+            <span class="row-right"><span class="tag tag-sealed"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Sealed</span></span>
+          </button>
+        </div>
+        <div class="more"><button class="act">Load 10 more</button>
+          <span>14 of 14 in this feed.</span></div>
+      </div>
+    </div>
+    <div>
+      <p class="demo-lbl">nothing signed yet, your own identity</p>
+      <div class="demo pp">
+        <div class="slabel" style="margin-top:18px">Posts signed<div class="ln"></div></div>
+        <div style="padding:22px 24px 26px">
+          <div style="border:1px dashed var(--line);border-radius:16px;padding:26px 22px;text-align:center">
+            <h3 style="margin:0 0 6px;font-size:15.5px;font-weight:700;letter-spacing:-0.015em">Nothing signed with this name yet</h3>
+            <p style="margin:0 auto 16px;color:var(--ink-2);max-width:44ch;line-height:1.55;font-size:14px">
+              Add it as an author on a post and everything published under it collects here.</p>
+            <button class="btn sm">Choose a post</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>Editing, without building the page twice</h2></div>
+
+  <p class="sec-lede">There are two versions of this page in the product today. The app has
+  <code>/identities/:id</code> and <code>/identities/:id/edit</code>, each rendering its own
+  <code>IdentityHeader</code>. The v5 prototype has a <em>Public profile · Edit</em> segmented control
+  that swaps a profile layout for a stack of labelled form fields. Both solve the same problem the same
+  way, and the problem is imaginary.</p>
+
+  <p class="law">Everything on an identity is public the moment you attest it. There is no private half,
+  so there is nothing for a preview mode to preview.</p>
+
+  <p class="sec-lede">So the profile is the form. The name is an input set at 27 / 800; the bio is a
+  textarea at 14.5 / 400 on the same 60ch measure; the banner and the portrait reveal a change
+  affordance on hover and on focus. Every element keeps its position, its size and its type — the only
+  things that appear are the <code>--line</code> edges that say a thing is editable, and one note under
+  the name.</p>
+
+  <div class="demo pp">
+    <div class="banner">
+      <button class="badd">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7a2 2 0 0 1 2-2h2l1.5-2h5L17 5h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12.5" cy="12" r="3.4"/></svg>
+        Change banner</button>
+    </div>
+    <div class="head">
+      <div class="head-top">
+        <span class="avwrap"><span class="av ph ph-mara"></span></span>
+        <span class="head-act">
+          <button class="act">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7a2 2 0 0 1 2-2h2l1.5-2h5L17 5h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12.5" cy="12" r="3.4"/></svg>
+            Change portrait</button>
+          <button class="iconbtn" aria-label="More">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+          </button>
+        </span>
+      </div>
+      <div class="nameedit">
+        <input class="inp name" value="Mara Ellison" aria-label="Display name">
+        <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Attested on Ethereum"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+      </div>
+      <p class="fieldnote">This is the byline. It appears under every post signed with this identity, and
+        on the attestation.</p>
+      <textarea class="inp bio" rows="2" aria-label="Bio">Covers municipal finance in coastal towns. Twelve years on the harbour bond beat, four of them spent on one records request.</textarea>
+      <div class="facts">
+        <span><b>3</b> posts signed</span>
+        <span class="sep">·</span>
+        <span><span class="pub" style="color:var(--pub-1)">The Ledger</span>,
+          <span class="pub" style="color:var(--pub-2)">Field Notes</span></span>
+        <span class="sep">·</span>
+        <span>attested 12 Mar 2026</span>
+        <a href="#">0x8f42…3a12</a>
+      </div>
+    </div>
+    <div class="more" style="padding-top:18px">Posts list continues, unchanged.</div>
+  </div>
+  <p class="caption">The test for this pattern is whether anything moves when you click into it. If the
+  edit state has a different layout from the read state, you have built two pages and will maintain
+  them separately until one of them drifts. The name field hugs its own value —
+  <code>field-sizing:content</code> — so the underline is as long as the name and the seal doesn't slide
+  180px to the right the moment you focus it.</p>
+
+  <p class="sec-lede" style="margin-top:26px">Two details the mock is making arguments about.
+  <b>The seal stays.</b> Editing the display name doesn't unattest it — the attestation records the name
+  as it was at the moment it was signed, so the mark belongs beside the field while you type, and what
+  changes the record is the act of attesting again. <b>And the change affordances are labelled
+  buttons</b>, in the row where every other action on this page lives, rather than camera glyphs floating
+  on the artwork. A glyph sitting on someone's face is an overlay, and section 03 spent a verdict box
+  ruling those out.</p>
+
+  <div class="verdict">
+    <div class="yes"><h4>No Save button</h4><p>The app is local-first and already patches per property —
+    <code>itemProperty.save()</code> fires on change. A Save button on top of that is a lie about where
+    the data lives. <b>Attest</b> is the only commit on this page, it's a separate act, and it already
+    has a pill.</p></div>
+    <div class="no"><h4>What it gives up</h4><p>Discoverability. A page that is quietly editable is
+    less obvious than a button marked Edit, and the <code>--line</code> underlines are carrying that
+    weight at a fairly low contrast. Worth testing with someone who has never seen the product —
+    it's the one decision in this study that could be wrong for a reason no argument would
+    catch.</p></div>
+  </div>
+
+  <div class="sub">And where the dangerous thing lives</div>
+  <p class="sec-lede">Study 08 put deletion in the overflow menu, in ink, behind a separator, and left
+  one thing open: an attested identity needs its own confirmation, because the consequence isn't the one
+  a post has. Here it is.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">the menu</p>
+      <div class="menu">
+        <div class="mi">
+          <svg width="15" height="15" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" style="color:var(--seal)"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          View attestation</div>
+        <div class="mi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+          Copy attestation uid</div>
+        <div class="mi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+          Remove portrait</div>
+        <div class="msep"></div>
+        <div class="mi on">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+          Move to trash<span class="k">⌫</span></div>
+      </div>
+      <p class="caption">Ink, bottom, behind the separator. <b>Copy attestation uid</b> replaces v5's
+      <em>Copy link</em>, because the uid is the only address this object actually has.</p>
+    </div>
+    <div>
+      <p class="demo-lbl">attested identity · the confirmation study 02 asked for</p>
+      <div class="dlg">
+        <div class="dlg-b">
+          <h3>Remove this name from your workspace?</h3>
+          <p><b>Mara Ellison</b> was attested on 12 March 2026 and has signed three posts. Removing it
+          here takes it out of your author picker and your lists.</p>
+          <div class="note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>The attestation stays on Ethereum and the three bylines stay checkable — that can't be
+            undone and this doesn't attempt it. You'll no longer be able to sign new posts with the
+            name.</span>
+          </div>
+        </div>
+        <div class="dlg-f">
+          <button class="btn quiet">Cancel</button>
+          <button class="btn">Move to trash</button>
+        </div>
+      </div>
+      <p class="caption">Not red, and not called Delete. The consequence here is a loss of
+      <em>capability</em>, not of a copy — which is a different sentence from either dialog in study 08,
+      and the reason this one had to be written separately.</p>
+    </div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px;margin-bottom:0"><b>A never-attested identity is the
+  ordinary case</b> and takes the undo toast instead: <em>Moved to trash · Dev Okonkwo · Undo</em>. It
+  has signed nothing and proved nothing, so there is nothing to explain. Red appears on neither, which
+  is consistent with study 08 — the trash is reversible, and the red belongs to the one screen where it
+  isn't.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>Corrections</h2></div>
+  <p class="sec-lede">Drawing a page instead of a row meant reading the Identity schema properly, and it
+  has five fields: <code>name</code>, <code>profile</code>, <code>displayName</code>,
+  <code>avatarImage</code>, <code>coverImage</code>. Two of the studies have been putting a sixth one in
+  every mock.</p>
+
+  <div class="bug hot">
+    <h4><code>mara.eth</code> doesn't exist. Studies 02 and 03 invented it.</h4>
+    <p>Every identity row in study 02 carries an ENS handle in Plex Mono, and study 03's candidate
+    specimens are built on one. There is no handle field, no ENS resolution anywhere in the app, and no
+    wallet address stored on an identity. It's the same error study 08 caught in the publication rows —
+    an addressing scheme I invented because the row looked better with a mono string in it, which is
+    exactly the wrong reason for a fact to be on screen.
+    <span class="where">packages/app/seedSchema.json — Identity · studies 02 §02, 03 §03</span></p>
+  </div>
+
+  <p class="sec-lede">What replaces it: nothing, in the row. The meta line carries the publications and
+  the date, and the identity's one true mono string — the attestation uid — lives on this page, where
+  there's room to label it and somewhere for it to link. Corrected rows:</p>
+
+  <div class="demo pp" style="margin-bottom:0">
+    <div class="rows" style="margin-top:0;border-top:none">
+      <button class="row">
+        <span class="row-slot circ ph ph-mara"></span>
+        <span class="row-body">
+          <span class="row-title">Mara Ellison
+            <svg class="seal-glyph" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Attested on Ethereum"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          </span>
+          <span class="row-meta"><span>The Ledger, Field Notes</span><span>·</span>
+            <span>attested 12 Mar 2026</span></span>
+        </span>
+        <span class="row-right"><span style="font-size:12.5px;color:var(--ink-3)">
+          <b style="color:var(--ink);font-weight:700">3</b> posts signed</span></span>
+      </button>
+      <button class="row" style="border-bottom:none">
+        <span class="row-slot circ" style="background:hsl(28 62% 40%)">DO</span>
+        <span class="row-body">
+          <span class="row-title">Dev Okonkwo</span>
+          <span class="row-meta"><span>Field Notes</span><span>·</span><span>2 posts signed</span></span>
+        </span>
+        <span class="row-right"><span class="act">Attest</span></span>
+      </button>
+    </div>
+  </div>
+  <p class="caption">Same geometry, one fiction lighter. The mono handle is gone from the meta line and
+  nothing needed to replace it — which is usually what happens when you remove a field that was there
+  for texture.</p>
+
+  <div class="bug" style="margin-top:34px">
+    <h4><code>postsCount</code> is declared and never computed</h4>
+    <p><code>permapress.d.ts</code> augments <code>IItem</code> with it, the SDK never sets it, and
+    <code>IdentityListItem</code> renders it — so the identities list shows every name with zero posts
+    regardless of the truth. The count specified in section 04 is derived the way
+    <code>IdentityPage</code> already derives it, by filtering <code>Post.authors</code>.
+    <span class="where">types/permapress.d.ts · components/Identity/IdentityListItem.tsx</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>Follower counts, in study 02's network rows</h4>
+    <p><em>5,318 followers</em> against Rosa Bandini. There is no follow in the product, no follower
+    store, and no way to observe one over a shared RSS feed. Rule 09, written two studies later,
+    forbids it. The honest fact for a network writer is how much of their work this feed has shown you
+    and when they last published.
+    <span class="where">study 02 §03</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>The avatar fallback is an identicon, which is a picture of a hash</h4>
+    <p><code>IdentityAvatar</code> falls back to Dicebear's <code>identicon</code>, seeded from the uid.
+    It's a fabricated glyph in a slot rule 02 reserves for a true one, and unlike initials it tells the
+    viewer nothing they can read. Two letters from the display name on
+    <code>hsl(h 62% 40%)</code>, per study 05.
+    <span class="where">components/Identity/IdentityAvatar.tsx</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>Two name fields, one of which is always empty</h4>
+    <p>The schema has both <code>name</code> and <code>displayName</code>. No form writes
+    <code>name</code>; every surface reads <code>displayName</code> — except the breadcrumb config,
+    which falls back to <code>name</code> and can therefore render an empty segment. It's study 05's
+    duplicate-token failure one level down, in the data model, where it's more expensive to
+    fix.
+    <span class="where">seedSchema.json · helpers/breadcrumbConfig.ts</span></p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>What this adds, and what it deletes</h2></div>
+
+  <p class="sec-lede">Study 07 said the deliverable is a token block plus four components. This adds one
+  component, one spacing token and one entry to the mark scale — and removes rather more than it
+  adds.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">element</span><span class="c2">status</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">&lt;Banner&gt;</span><span class="c2 keep">new</span>
+      <span class="c3">The fifth Imprint component. Owns the height, the crop, the bottom hairline, the
+      wash empty state and the change affordance. Refuses to generate anything — which is the rule it
+      exists to enforce, exactly as <code>&lt;Seal&gt;</code> refuses to render below 15px.</span></div>
+    <div class="tr"><span class="c1">--spacing-banner: 160px</span><span class="c2 keep">new</span>
+      <span class="c3">Two consumers so far — the banner and the mark's overlap derivation. It's a token
+      because the second one has to move if the first does.</span></div>
+    <div class="tr"><span class="c1">mark at 96 / 50%</span><span class="c2 keep">new</span>
+      <span class="c3">Extends study 05's scale, which ran 24 / 32 / 40 / 56. The 4px paper ring is
+      specific to this size and to no other.</span></div>
+    <div class="tr"><span class="c1">seal at 24px</span><span class="c2">existing</span>
+      <span class="c3">Specified in study 03 for the profile header and drawn here for the first
+      time.</span></div>
+    <div class="tr"><span class="c1">EthBanner + worklet</span><span class="c2 cut">deleted</span>
+      <span class="c3"><code>eth-pattern-worklet.js</code>, the four <code>@property</code> palettes and
+      <code>.bg-eth-banner</code> in <code>index.css</code>, the pattern switcher, and the
+      <code>js-sha3</code> / <code>seedrandom</code> / <code>random</code> /
+      <code>@georgedoescode/generative-utils</code> dependencies if nothing else uses them.</span></div>
+    <div class="tr"><span class="c1">/identities/:id/edit</span><span class="c2 cut">deleted</span>
+      <span class="c3">The route, the page, its second <code>IdentityHeader</code> and the fuchsia
+      pencil that reaches it. Section 07.</span></div>
+    <div class="tr"><span class="c1">Dicebear fallback</span><span class="c2 cut">deleted</span>
+      <span class="c3">Replaced by the letterform mark the other four studies already specify. Removes
+      <code>@dicebear/core</code> and <code>@dicebear/collection</code>.</span></div>
+    <div class="tr"><span class="c1">postsCount</span><span class="c2 cut">deleted</span>
+      <span class="c3">From the type augmentation and from the list row. Derived at the two call sites
+      that need it.</span></div>
+    <div class="tr"><span class="c1">avatarImage / coverImage upload</span><span class="c2">kept</span>
+      <span class="c3"><code>FormFieldImage</code> works and is the only part of the edit page that
+      survives it. It moves onto the profile as the two change affordances.</span></div>
+    <div class="tr"><span class="c1">the EAS link</span><span class="c2">kept</span>
+      <span class="c3"><code>easAttestationViewUrl</code> and
+      <code>isValidEasAttestationUid</code> already do this job. The fact line and the overflow menu
+      both point at them.</span></div>
+  </div>
+
+  <p class="caption">Two new components in nine studies, and the second one is mostly a refusal. That's
+  the shape of a theme that spends nothing: most of the work is deciding what a surface is not allowed
+  to do.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">10</span><h2>Open items</h2></div>
+
+  <p class="sec-lede"><b>The identity has no handle, and it's the one field that would make a byline
+  checkable by a stranger.</b> Section 08 removes the invented ENS, and removing it makes the gap
+  obvious rather than filling it: a reader who wants to verify Mara Ellison currently has to open an
+  EAS explorer and read a 66-character uid. An ENS name is the only identifier in this space that a
+  person can carry between products and that nobody can counterfeit — which is precisely the argument
+  study 03 made when it ranked domain handles as the cheapest honest solution. Adding it is a schema
+  change and a resolution dependency, not a design decision, and it should be costed as one.</p>
+
+  <p class="sec-lede"><b>Network identities can't have banners and possibly shouldn't.</b> The RSS feed
+  carries no <code>coverImage</code>, so every writer a reader discovers has a wash band. Either the
+  feed gains the field — which means every client agreeing on it — or discovery is permanently plainer
+  than your own workspace. The second option is defensible and even attractive; what isn't defensible is
+  arriving at it by not noticing.</p>
+
+  <p class="sec-lede"><b>There is no page for a reader.</b> This study designs the identity page inside
+  the app, for the person who owns the name and for the person browsing the feed — both of whom are
+  users of PermaPress. A stranger following a byline from outside has nowhere to land: no public route
+  for an identity exists. That page is the one that sells the product, it's the page the attestation is
+  actually for, and none of nine studies has drawn it.</p>
+
+  <p class="sec-lede"><b>The banner crop is decided.</b> Closed in review — 0072. The source is
+  kept; a focal point is persisted; the author repositions the photograph in the 160px slot.
+  Section 03's centre anchor is the default, not the only setting. A 3:1 cropper and a stated
+  minimum both lost.</p>
+
+  <p class="sec-lede" style="margin-bottom:0"><b>Still undrawn, updated:</b> dark mode, and the
+  editor. The wordmark is drawn — study 11 §12, type only, at
+  <code>packages/app/src/assets/img/wordmark.png</code>. The editor is now four studies overdue and it
+  is where a writer spends the whole day.</p>
+</section>
+
+</div>
+</body>
+</html>

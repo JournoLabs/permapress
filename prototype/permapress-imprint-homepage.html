@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: marketing homepage, second pass</title>
+<style>
+@font-face{
+  font-family:'Geist';
+  src:url('../packages/app/src/assets/fonts/Geist-Variable.woff2') format('woff2-variations');
+  font-weight:100 900;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'Geist Mono';
+  src:url('../packages/app/src/assets/fonts/GeistMono-Variable.woff2') format('woff2-variations');
+  font-weight:100 900;font-style:normal;font-display:swap;
+}
+:root{
+  --paper:#FFFFFF;
+  --cream:#F3EEE4;
+  --press:#E7DCC8;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --pub-1:#0D7E57; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#7A2E8F; --pub-6:#4E4B45;
+  --font:'Geist',ui-sans-serif,system-ui,sans-serif;
+  --mono:'Geist Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html{scroll-padding-top:56px;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+a{color:inherit;}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+
+.wm{--h:13px;display:inline-block;height:var(--h);width:calc(var(--h)*2468/304);
+  overflow:hidden;line-height:0;}
+.wm.chrome{--h:15px;}
+.wm.footer{--h:13px;}
+.wm img{height:calc(var(--h)*759/304);width:auto;max-width:none;display:block;
+  margin-top:calc(var(--h)*-228/304);margin-left:calc(var(--h)*-266/304);}
+
+.seal{width:15px;height:15px;color:var(--seal);flex:0 0 auto;display:block;}
+.ink-link{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);
+  text-decoration-thickness:1px;text-underline-offset:3px;}
+.ink-link:hover{text-decoration-color:var(--ink);}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;border:none;
+  cursor:pointer;font-family:inherit;text-decoration:none;}
+.btn:hover{background:#2A3138;}
+.btn-ghost{display:inline-flex;align-items:center;gap:6px;padding:9px 4px;
+  font-size:13.5px;font-weight:700;color:var(--ink);text-decoration:none;}
+.btn-ghost:hover{color:var(--ink-2);}
+
+.studybar{height:36px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;background:var(--wash);border-bottom:1px solid var(--rule);
+  font-size:12px;color:var(--ink-2);}
+.studybar b{color:var(--ink);font-weight:700;}
+.studybar a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);
+  font-weight:600;}
+
+.page{background:var(--paper);}
+
+.mast{height:56px;display:flex;align-items:center;gap:22px;padding:0 24px;
+  border-bottom:1px solid var(--rule);background:var(--paper);
+  position:sticky;top:0;z-index:4;}
+.mast-nav{display:flex;align-items:center;gap:18px;margin-left:auto;}
+.mast-nav a:not(.btn){font-size:13.5px;font-weight:600;color:var(--ink-2);
+  text-decoration:none;}
+.mast-nav a:not(.btn):hover{color:var(--ink);}
+
+.hero-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+  align-items:stretch;background:var(--paper);}
+.hero-left{display:flex;align-items:center;padding:80px 48px 80px 24px;
+  max-width:calc(590px + 48px);margin-left:auto;}
+.hero-right{background:linear-gradient(160deg,var(--cream) 0%,var(--press) 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:56px 40px 56px 32px;min-height:560px;}
+.hero-copy{max-width:36rem;}
+.eyebrow{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 0 16px;}
+.hero h1{font-size:52px;font-weight:800;letter-spacing:-0.038em;line-height:1.05;
+  margin:0;}
+.hero-copy .lede{font-size:20px;line-height:1.5;color:var(--ink-2);margin:20px 0 0;
+  max-width:38ch;}
+.hero-actions{display:flex;align-items:center;gap:18px;margin-top:32px;flex-wrap:wrap;}
+
+/* Press-sheet: crop marks + stamp. Hero introduces it; artifacts reuse it. */
+.proof{position:relative;padding:20px 18px 16px;max-width:520px;width:100%;}
+.crop{position:absolute;width:18px;height:18px;pointer-events:none;color:var(--ink);}
+.crop.tl{top:0;left:0;border-top:1.5px solid;border-left:1.5px solid;}
+.crop.tr{top:0;right:0;border-top:1.5px solid;border-right:1.5px solid;}
+.crop.bl{bottom:0;left:0;border-bottom:1.5px solid;border-left:1.5px solid;}
+.crop.br{bottom:0;right:0;border-bottom:1.5px solid;border-right:1.5px solid;}
+.stamp{position:absolute;top:10px;right:-10px;z-index:2;transform:rotate(8deg);
+  background:var(--ink);color:#fff;font-size:12px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;padding:8px 13px;
+  box-shadow:2px 3px 0 var(--press);}
+.inks{display:flex;gap:4px;margin:12px 0 0;align-items:center;}
+.inks i{width:14px;height:14px;border-radius:3px;display:block;}
+.inks.slim{margin:0 10px 0 0;}
+.inks.slim i{width:8px;height:8px;border-radius:2px;}
+.inks b{font-size:12px;font-weight:700;color:var(--ink);margin-left:8px;}
+
+.specimen{border:1px solid var(--ink);background:var(--paper);overflow:hidden;}
+.spec-mast{height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;
+  border-bottom:1px solid var(--rule);}
+.spec-mk{width:20px;height:20px;border-radius:5px;background:var(--pub-1);color:#fff;
+  font-weight:800;font-size:9px;letter-spacing:-0.03em;display:flex;
+  align-items:center;justify-content:center;flex:0 0 auto;}
+.spec-pub{font-size:13px;font-weight:700;letter-spacing:-0.02em;}
+.spec-doc{padding:28px 28px 0;max-width:520px;}
+.spec-title{font-size:26px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0;}
+.spec-by{display:flex;align-items:center;gap:10px;margin:18px 0 0;
+  padding:0 0 16px;border-bottom:1px solid var(--rule);}
+.spec-av{width:32px;height:32px;border-radius:50%;background:hsl(28 52% 40%);
+  color:#fff;font-weight:800;font-size:12px;letter-spacing:-0.03em;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.spec-names{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;}
+.spec-meta{margin-top:2px;font-size:11.5px;color:var(--ink-3);
+  display:flex;align-items:center;gap:5px;}
+.spec-meta svg{width:15px;height:15px;color:var(--seal);}
+.spec-body{margin:18px 0 0;font-size:14.5px;line-height:1.65;color:var(--ink);}
+.spec-body p{margin:0 0 14px;}
+.spec-colo{margin-top:8px;background:var(--wash);border-top:1px solid var(--ink);
+  padding:14px 28px 18px;}
+.spec-colo-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;}
+.spec-colo-h svg{width:18px;height:18px;color:var(--seal);}
+.spec-colo p{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--ink-2);}
+
+.ground{padding:80px 0;}
+.ground-cream{background:var(--cream);}
+.ground-wash{background:var(--wash);}
+.ground-press{background:linear-gradient(165deg,#2A241C 0%,#3D3428 55%,#241E18 100%);
+  color:#F3EEE4;}
+.ground-press .sec-h,.ground-press .plate blockquote p{color:#F3EEE4;}
+.ground-press .plate blockquote{border-left-color:rgba(243,238,228,.35);}
+.ground-press .plate blockquote cite{color:rgba(243,238,228,.62);}
+.band{max-width:1180px;margin:0 auto;padding:0 24px;}
+.sec-label{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;
+  color:var(--ink);margin:0 0 22px;}
+.sec-label .ln{flex:1;height:1px;background:var(--rule);}
+.sec-h{font-size:32px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0;
+  max-width:20ch;}
+.sec-lede{font-size:18px;line-height:1.55;color:var(--ink-2);margin:14px 0 0;max-width:58ch;}
+
+.claims{margin-top:40px;border-top:1px solid var(--rule);
+  display:grid;grid-template-columns:1fr 1fr;}
+.claim{padding:22px 28px 22px 0;border-bottom:1px solid var(--rule);}
+.claim:nth-child(odd){padding-right:36px;border-right:1px solid var(--rule);}
+.claim:nth-child(even){padding-left:36px;}
+.claim h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-0.015em;}
+.claim p{margin:8px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink-2);max-width:46ch;}
+
+.plate-in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  gap:56px;align-items:center;}
+.plate img{display:block;width:100%;height:420px;object-fit:cover;
+  object-position:center 42%;border-radius:16px;}
+.plate blockquote{margin:0;padding:0 0 0 22px;border-left:3px solid var(--rule);}
+.plate blockquote p{margin:0;font-size:28px;font-weight:800;letter-spacing:-0.03em;
+  line-height:1.2;max-width:18ch;}
+.plate blockquote cite{display:block;margin-top:16px;font-size:13px;font-style:normal;
+  font-weight:400;color:var(--ink-3);line-height:1.5;max-width:36ch;}
+
+.record{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:64px;align-items:start;}
+.facts{margin:32px 0 0;}
+.fact{padding:16px 0;border-top:1px solid var(--rule);}
+.fact:last-child{border-bottom:1px solid var(--rule);}
+.fact h3{margin:0;font-size:14.5px;font-weight:700;}
+.fact p{margin:6px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink-2);}
+.colo{background:var(--paper);border:1px solid var(--ink);padding:22px 24px 24px;}
+.colo-h{display:flex;align-items:center;gap:10px;}
+.colo-h svg{width:20px;height:20px;color:var(--seal);}
+.colo-h h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-0.02em;}
+.colo-lede{margin:10px 0 0;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:46ch;}
+.colo-t{margin:18px 0 0;border-top:1px solid var(--rule);}
+.colo-t div{display:flex;align-items:baseline;gap:16px;padding:9px 0;
+  border-bottom:1px solid var(--rule);}
+.colo-t dt{width:110px;flex:0 0 auto;font-size:12.5px;color:var(--ink-3);}
+.colo-t dd{margin:0;flex:1;min-width:0;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink);}
+.colo-f{margin:16px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-3);}
+
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  gap:56px;align-items:start;}
+.split img{display:block;width:100%;height:auto;border-radius:16px;
+  box-shadow:inset 0 0 0 1px rgba(15,20,25,.07);}
+.split figcaption{margin:10px 0 0;font-size:12.5px;color:var(--ink-3);}
+.bullets{margin:0;}
+.bullet{padding:22px 0;border-top:1px solid var(--rule);}
+.bullet:last-child{border-bottom:1px solid var(--rule);}
+.bullet h3{margin:0;font-size:15px;font-weight:700;}
+.bullet p{margin:8px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink-2);}
+.more{display:inline-flex;align-items:center;gap:6px;margin-top:22px;
+  font-size:13.5px;font-weight:700;color:var(--ink);text-decoration:none;
+  border-bottom:1px solid var(--line);}
+.more:hover{border-bottom-color:var(--ink);}
+
+.quote{max-width:720px;margin:0 auto;}
+.quote blockquote{margin:0;padding:0 0 0 22px;border-left:3px solid var(--rule);}
+.quote p{margin:0;font-size:22px;font-weight:700;letter-spacing:-0.02em;
+  line-height:1.35;color:var(--ink);}
+.quote cite{display:block;margin-top:14px;font-size:13px;font-style:normal;
+  color:var(--ink-3);}
+
+.stack{margin-top:36px;border-top:1px solid var(--rule);
+  display:grid;grid-template-columns:repeat(3,1fr);}
+.stack-item{padding:22px 28px 22px 0;border-bottom:1px solid var(--rule);}
+.stack-item + .stack-item{padding-left:36px;border-left:1px solid var(--rule);}
+.stack-item .k{font-size:17px;font-weight:700;letter-spacing:-0.02em;}
+.stack-item p{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--ink-3);}
+
+.foot{background:var(--wash);border-top:1px solid var(--ink);}
+.foot-in{max-width:1180px;margin:0 auto;padding:36px 24px 28px;
+  display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 1fr;gap:48px;}
+.foot-brand p{margin:14px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink-2);
+  max-width:36ch;}
+.foot-social{display:flex;gap:16px;margin-top:18px;}
+.foot-social a{font-size:13px;font-weight:600;color:var(--ink);
+  text-decoration:none;border-bottom:1px solid var(--line);}
+.foot h3{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.foot ul{margin:0;padding:0;list-style:none;}
+.foot li{margin:0 0 8px;}
+.foot li a{font-size:13.5px;color:var(--ink-2);text-decoration:none;}
+.foot li a:hover{color:var(--ink);}
+.foot-base{max-width:1180px;margin:0 auto;padding:14px 24px 22px;
+  border-top:1px solid var(--rule);display:flex;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3);}
+
+.notes{border-top:1px solid var(--ink);background:var(--paper);}
+.notes-in{max-width:720px;margin:0 auto;padding:72px 24px 120px;}
+.notes-in h2{font-size:28px;font-weight:800;letter-spacing:-0.03em;margin:0 0 14px;}
+.notes-in p,.notes-in li{font-size:15px;line-height:1.65;color:var(--ink-2);max-width:62ch;}
+.notes-in p{margin:0 0 14px;}
+.notes-in ul{margin:0;padding-left:20px;}
+.notes-in li{margin:0 0 8px;}
+.notes-in a{color:var(--ink);}
+
+@media (max-width:900px){
+  .hero-split,.record,.split,.plate-in,.foot-in,.claims,.stack{grid-template-columns:1fr;}
+  .claim:nth-child(odd),.claim:nth-child(even){padding:22px 0;border-right:none;}
+  .stack-item,.stack-item + .stack-item{padding:22px 0;border-left:none;}
+  .hero-left{padding:48px 24px 36px;max-width:none;margin:0;}
+  .hero-right{padding:12px 24px 48px;min-height:0;}
+  .hero h1{font-size:36px;}
+  .sec-h{font-size:26px;}
+  .plate img{height:280px;}
+  .mast-nav a:not(.btn){display:none;}
+  .stamp{right:8px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+
+<div class="studybar">
+  <span><b>Imprint</b> · marketing homepage, second pass · not shipping</span>
+  <a href="#notes">Notes</a>
+</div>
+
+<div class="page">
+
+  <header class="mast">
+    <a href="#" aria-label="PermaPress">
+      <span class="wm chrome">PermaPress</span>
+    </a>
+    <nav class="mast-nav">
+      <a href="#open-source">How it works</a>
+      <a href="#filtered">The record</a>
+      <a class="btn" href="#">Start writing</a>
+    </nav>
+  </header>
+
+  <section class="hero-split">
+    <div class="hero-left">
+      <div class="hero-copy">
+        <p class="eyebrow">Independent publishing</p>
+        <h1>Truly personal publishing</h1>
+        <p class="lede">Publish like you would anywhere else. The page does not die with a hosting invoice — or with us.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#">Get started</a>
+          <a class="btn-ghost" href="#open-source">How it works <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="proof">
+        <span class="stamp">Proof</span>
+        <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+        <figure class="specimen" aria-label="Sample of a published post">
+          <div class="spec-mast">
+            <span class="spec-mk">TL</span>
+            <span class="spec-pub">The Ledger</span>
+          </div>
+          <div class="spec-doc">
+            <h2 class="spec-title">The bond that built nothing</h2>
+            <div class="spec-by">
+              <span class="spec-av">JM</span>
+              <div>
+                <div class="spec-names">
+                  J. Marlowe
+                  <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+                </div>
+                <div class="spec-meta">
+                  <svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+                  Published 14 March 2026
+                </div>
+              </div>
+            </div>
+            <div class="spec-body">
+              <p>The minutes of the harbour committee run to four hundred pages and mention the bond twice. Both times it is a line item, not a decision.</p>
+            </div>
+          </div>
+          <div class="spec-colo">
+            <div class="spec-colo-h">
+              <svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+              Anyone can check this.
+            </div>
+            <p>The words live on the network. This typesetting is ours.</p>
+          </div>
+        </figure>
+        <div class="inks" aria-hidden="true">
+          <i style="background:var(--pub-1)"></i>
+          <i style="background:var(--pub-2)"></i>
+          <i style="background:var(--pub-3)"></i>
+          <i style="background:var(--pub-4)"></i>
+          <i style="background:var(--pub-5)"></i>
+          <i style="background:var(--pub-6)"></i>
+          <b>A published page</b>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ground ground-cream" id="open-source">
+    <div class="band">
+    <div class="sec-label">
+      <span class="inks slim" aria-hidden="true">
+        <i style="background:var(--pub-1)"></i>
+        <i style="background:var(--pub-2)"></i>
+        <i style="background:var(--pub-3)"></i>
+        <i style="background:var(--pub-4)"></i>
+        <i style="background:var(--pub-5)"></i>
+        <i style="background:var(--pub-6)"></i>
+      </span>
+      Open source <span class="ln"></span>
+    </div>
+    <h2 class="sec-h">No server to trust. No business to rely on.</h2>
+    <p class="sec-lede">PermaPress is a client for Seed Protocol. You write here. You publish when you are ready. The page stays up if the company does not.</p>
+    <div class="claims">
+      <div class="claim">
+        <h3>Offline first</h3>
+        <p>Import, create, and edit content locally in the browser. Publish to the decentralized web when you are ready.</p>
+      </div>
+      <div class="claim">
+        <h3>Sustainably stored</h3>
+        <p>Integrates with IPFS, Arweave, and other decentralized storage networks — enough redundancy for plausible permanence.</p>
+      </div>
+      <div class="claim">
+        <h3>Always discoverable</h3>
+        <p>Content is indexed on Ethereum and visible to all Seed Protocol clients.</p>
+      </div>
+      <div class="claim">
+        <h3>Endlessly flexible</h3>
+        <p>Compatible with any of today’s data formats … or tomorrow’s.</p>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <section class="ground ground-press" aria-label="Independence">
+    <div class="band">
+    <div class="plate-in">
+      <div class="proof" style="max-width:none;padding:16px">
+        <i class="crop tl" style="color:#F3EEE4"></i>
+        <i class="crop tr" style="color:#F3EEE4"></i>
+        <i class="crop bl" style="color:#F3EEE4"></i>
+        <i class="crop br" style="color:#F3EEE4"></i>
+        <img src="../apps/site/src/assets/img/marco-djallo-1jv75Geggco-unsplash.jpg" alt="Letterpress chase with locked type">
+      </div>
+      <blockquote>
+        <p>It stays up if we don’t.</p>
+        <cite>A Ghost instance dies with the invoice. PermaPress is the same writing tool with a page that does not depend on us remaining in business.</cite>
+      </blockquote>
+    </div>
+    </div>
+  </section>
+
+  <section class="ground" id="record">
+    <div class="band">
+    <div class="sec-label">
+      <span class="inks slim" aria-hidden="true">
+        <i style="background:var(--pub-1)"></i>
+        <i style="background:var(--pub-2)"></i>
+        <i style="background:var(--pub-3)"></i>
+        <i style="background:var(--pub-4)"></i>
+        <i style="background:var(--pub-5)"></i>
+        <i style="background:var(--pub-6)"></i>
+      </span>
+      Seed Protocol <span class="ln"></span>
+    </div>
+    <div class="record">
+      <div>
+        <h2 class="sec-h">Powered by Ethereum</h2>
+        <p class="sec-lede">Built on <a class="ink-link" href="https://attest.sh">Ethereum Attestation Service (EAS)</a>. A few simple patterns give every Seed client the same public record — so your page is not locked to this app.</p>
+        <div class="facts">
+          <div class="fact">
+            <h3>Everything is a seed.</h3>
+            <p>A seed is a permanent hash that points to dynamic content. Seeds can be anything: text, images, videos, or any new media in the future.</p>
+          </div>
+          <div class="fact">
+            <h3>Seeds have versions</h3>
+            <p>Track changes and audit edit history with versions. Like Git, but onchain.</p>
+          </div>
+          <div class="fact">
+            <h3>Filter by most recent.</h3>
+            <p>When you publish changes, those automatically show up in readers’ feeds.</p>
+          </div>
+        </div>
+      </div>
+      <div class="proof" style="max-width:none;padding:16px 14px">
+        <span class="stamp">Record</span>
+        <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+      <aside class="colo" aria-label="What a reader can check">
+        <div class="colo-h">
+          <svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          <h3>Anyone can check this.</h3>
+        </div>
+        <p class="colo-lede">Published 14 March 2026. The bytes live on Arweave. This typesetting is PermaPress; the record does not depend on it.</p>
+        <dl class="colo-t">
+          <div><dt>Published</dt><dd>14 March 2026, 18:41 UTC</dd></div>
+          <div><dt>Arweave</dt><dd>1vN8…kQ2a</dd></div>
+          <div><dt>Attestation</dt><dd>0x8c1f…a91e</dd></div>
+          <div><dt>Earlier</dt><dd>Two versions</dd></div>
+        </dl>
+        <p class="colo-f">The date is the attestation timestamp — the one date on the page nobody, including us, can edit.</p>
+      </aside>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <section class="ground ground-cream" id="filtered">
+    <div class="band">
+    <div class="sec-label">
+      <span class="inks slim" aria-hidden="true">
+        <i style="background:var(--pub-1)"></i>
+        <i style="background:var(--pub-2)"></i>
+        <i style="background:var(--pub-3)"></i>
+        <i style="background:var(--pub-4)"></i>
+        <i style="background:var(--pub-5)"></i>
+        <i style="background:var(--pub-6)"></i>
+      </span>
+      The public record <span class="ln"></span>
+    </div>
+    <div class="split">
+      <div>
+        <h2 class="sec-h">Filtered, not censored</h2>
+        <p class="sec-lede">On <a class="ink-link" href="https://seedprotocol.io">Seed Protocol</a>, anyone can publish anything. The good, the bad, the ugly. The apps built on top curate the content for their audience.</p>
+        <div class="proof" style="max-width:none;padding:14px;margin:28px 0 0">
+          <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+          <figure style="margin:0">
+            <img src="../apps/site/src/assets/img/tyler-nix-WVl1N2C2zEA-unsplash.jpg" alt="Pour-over coffee, water hitting the bloom">
+          </figure>
+        </div>
+      </div>
+      <div class="bullets">
+        <div class="bullet">
+          <h3>Vote with your feet</h3>
+          <p>Each Seed Protocol app has its own moderation policy for the same content. If you don’t like it, you can switch to a different app. Or build your own.</p>
+        </div>
+        <div class="bullet">
+          <h3>Not locked to our business</h3>
+          <p>Another client can charge for the same words, or not. The record is yours. It does not live or die with our invoice.</p>
+        </div>
+        <div class="bullet">
+          <h3>It’s all there</h3>
+          <p>No more Wayback Machine required. What you publish on PermaPress is part of the public record — and Unpublish takes the page down without pretending the network forgot it.</p>
+        </div>
+        <a class="more" href="https://seedprotocol.io">Learn more <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <section class="ground ground-wash">
+    <div class="band">
+    <div class="quote">
+      <blockquote>
+        <p>If you aren’t careful, the newspapers will have you hating the people who are being oppressed and loving the people who are doing the oppressing.</p>
+        <cite>Malcolm X</cite>
+      </blockquote>
+    </div>
+    </div>
+  </section>
+
+  <section class="ground">
+    <div class="band">
+    <div class="sec-label">
+      <span class="inks slim" aria-hidden="true">
+        <i style="background:var(--pub-1)"></i>
+        <i style="background:var(--pub-2)"></i>
+        <i style="background:var(--pub-3)"></i>
+        <i style="background:var(--pub-4)"></i>
+        <i style="background:var(--pub-5)"></i>
+        <i style="background:var(--pub-6)"></i>
+      </span>
+      Built on open source <span class="ln"></span>
+    </div>
+    <p class="sec-lede">Three things the record actually depends on.</p>
+    <div class="stack">
+      <div class="stack-item">
+        <div class="k">Ethereum</div>
+        <p>Where the attestation is filed.</p>
+      </div>
+      <div class="stack-item">
+        <div class="k">EAS</div>
+        <p>The schema the filing uses.</p>
+      </div>
+      <div class="stack-item">
+        <div class="k">Arweave</div>
+        <p>Where the bytes are stored.</p>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <span class="wm footer">PermaPress</span>
+        <p>A writing tool that outlives its maker. Powered by decentralized infrastructure and open standards.</p>
+        <div class="foot-social">
+          <a href="https://farcaster.xyz/journodao">Farcaster</a>
+          <a href="https://github.com/journolabs/">GitHub</a>
+        </div>
+      </div>
+      <div>
+        <h3>Product</h3>
+        <ul>
+          <li><a href="#">Editor</a></li>
+          <li><a href="#">Publications</a></li>
+          <li><a href="#">Activity</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Developers</h3>
+        <ul>
+          <li><a href="https://seedprotocol.io">Seed Protocol</a></li>
+          <li><a href="https://attest.sh">EAS</a></li>
+          <li><a href="https://github.com/journolabs/">GitHub</a></li>
+          <li><a href="https://journolabs.xyz">JournoLabs</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-base">
+      <p>© 2026 PermaPress. Built for the long arc.</p>
+      <p>Open source · Offline first · Ethereum native</p>
+    </div>
+  </footer>
+</div>
+
+<article class="notes" id="notes">
+  <div class="notes-in">
+    <h2>This pass</h2>
+    <p>Author-facing verbs are Publish / Unpublish (<a href="../docs/imprint/decisions/0085-publish-unpublish.md">0085</a>). Sealed stays in code. Marketing is the same team, not the same surface (<a href="../docs/imprint/decisions/0086-marketing-is-the-same-team.md">0086</a>).</p>
+    <ul>
+      <li>Independence, not irrevocability. The pull is <em>It stays up if we don’t.</em></li>
+      <li>Display type at 52. Photography back: letterpress as a plate, coffee beside the record.</li>
+      <li>Malcolm X on paper, spelled correctly, no dark island.</li>
+      <li>Byline reads Published. The seal still means you can check it.</li>
+      <li>“New business models” rewritten as a fact we can keep.</li>
+      <li>Third pass: press-sheet motif. Crop marks + Proof stamp + ink bar in the hero; section grounds (cream / press / wash) so the page does not run together.</li>
+    </ul>
+  </div>
+</article>
+
+</body>
+</html>

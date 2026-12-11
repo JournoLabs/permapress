@@ -1,0 +1,21 @@
+# PermaPress
+
+> Truly personal publishing — your content is always yours, from anywhere in space or time.
+
+PermaPress is an open-source client for [Seed Protocol](https://seedprotocol.io), a decentralized approach for publishing and sharing content. Create and edit content locally in the browser, then publish to IPFS, Arweave, and other decentralized storage networks. Content is indexed on Ethereum via Ethereum Attestation Service (EAS) and visible to all Seed Protocol clients.
+
+## Links
+
+- Website: https://permapress.xyz
+- App: https://app.permapress.xyz
+- GitHub: https://github.com/journolabs/
+- Seed Protocol: https://seedprotocol.io
+- JournoLabs: https://journolabs.xyz
+
+## Key features
+
+- Offline-first editing in the browser
+- Decentralized storage (IPFS, Arweave)
+- Ethereum-native indexing via EAS
+- Open source, no server to trust
+- Filtered, not censored — apps curate; the protocol does not

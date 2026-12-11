@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Support requests (click-through)</title>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --press:#C026D3; --press-2:#A21CAF; --fail:#B3261E;
+  --geist:'Geist Variable','Geist',-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,select,textarea{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin:0 4px 0 8px;}
+.guide b:first-child{margin-left:0;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);}
+.hintbar b{color:var(--ink);}
+
+/* ---- app shell ---- */
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;border-bottom:1px solid var(--rule);}
+.wordmark{font-weight:800;letter-spacing:-.02em;}
+.connect{margin-left:auto;padding:5px 12px;border-radius:9999px;border:1px solid var(--line);font-size:12.5px;font-weight:700;background:var(--paper);}
+.shell{display:flex;min-height:calc(100vh - 140px);}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.navitem{padding:7px 9px;border-radius:6px;color:var(--ink-2);}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.block{margin-top:auto;padding:12px;background:var(--wash);font-size:12.5px;color:var(--ink-3);}
+.block b{display:block;color:var(--ink);font-size:13px;}
+.block button{border:none;background:none;padding:0;margin-top:6px;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.navitem{display:block;width:100%;border:none;background:none;text-align:left;}
+.navwrap{margin-top:auto;display:flex;flex-direction:column;gap:10px;}
+.navwrap .block{margin-top:0;}
+/* ---- the Running card (0262): 0191's block anatomy, every run on one surface ---- */
+.running{padding:11px 12px;background:var(--wash);font-size:12.5px;color:var(--ink-3);}
+.running > b{display:block;color:var(--ink);font-size:13px;margin-bottom:4px;}
+.running ul{margin:0;padding:0;list-style:none;}
+.running li{padding:5px 0;border-top:1px solid var(--rule);}
+.running li:first-child{border-top:none;}
+.running .rn{display:block;width:100%;border:none;background:none;padding:0;text-align:left;font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.running .rn:hover{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.running .rs{display:block;}
+.running .rs.fail{color:var(--ink);}
+.running .rs.fail::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--fail);margin-right:6px;vertical-align:1px;}
+.running .leave{margin:6px 0 0;}
+.running .x{border:none;background:none;padding:0;font-size:12.5px;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:4px 11px;border-radius:9999px;border:1px solid var(--line);font-size:12.5px;font-weight:700;background:var(--paper);white-space:nowrap;}
+.rowacts{display:flex;align-items:center;gap:12px;}
+.rowacts .hold{font-size:12.5px;color:var(--ink-3);}
+.acctmenu{position:absolute;right:16px;top:calc(100% + 4px);z-index:3;width:15rem;padding:10px 12px;background:var(--paper);border:1px solid var(--rule);font-size:12.5px;color:var(--ink-3);}
+.topbar{position:relative;}
+.main{flex:1;min-width:0;padding:36px 40px;}
+.h1{font-size:28px;font-weight:800;letter-spacing:-.03em;margin:0 0 16px;}
+.rows{margin:0;padding:0;list-style:none;max-width:40rem;border-top:1px solid var(--rule);}
+.rows li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule);}
+.rows span{font-size:12.5px;color:var(--ink-3);}
+
+/* ---- the request: a confirm that shows its run (0242) ---- */
+.scrim{position:fixed;inset:0;background:rgb(15 20 25 / .25);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5;}
+.dlg{width:min(34rem,100%);max-height:calc(100vh - 2rem);overflow:auto;background:var(--paper);border:1px solid var(--rule);padding:24px;}
+.dlg h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.015em;}
+.lede{margin:6px 0 14px;font-size:14px;color:var(--ink-2);}
+.acts{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.acts li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:12px 0;border-bottom:1px solid var(--rule);}
+.acts .t{font-size:14.5px;font-weight:700;letter-spacing:-.01em;}
+.acts .s{grid-column:1/-1;font-size:13px;color:var(--ink-2);max-width:56ch;}
+.acts .state{font-size:12.5px;color:var(--ink-3);white-space:nowrap;text-align:right;}
+.acts .state.fail{color:var(--ink);font-weight:600;}
+.acts .state.fail::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--fail);margin-right:6px;vertical-align:1px;}
+.titles{grid-column:1/-1;margin:4px 0 0;font-size:12.5px;color:var(--ink-3);}
+.err{margin:12px 0 0;font-size:13.5px;color:var(--ink);}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;margin-top:14px;}
+.foot p{flex:1 1 15rem;margin:0;font-size:12.5px;color:var(--ink-3);}
+.foot .btns{display:flex;align-items:center;gap:14px;margin-left:auto;}
+.btn{padding:8px 16px;border-radius:9999px;background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover:not(:disabled){background:var(--press-2);}
+.btn:disabled{opacity:.6;cursor:default;}
+.linkish{border:none;background:none;padding:0;font-size:13.5px;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+
+/* ---- Django admin (not Imprint: it is Django's own UI) ---- */
+.dj{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#333;min-height:calc(100vh - 92px);}
+.dj-head{background:#417690;padding:10px 40px;}
+.dj-head b{font-size:18px;font-weight:400;color:#f5dd5d;}
+.dj-crumbs{background:#79aec8;color:#fff;padding:10px 40px;}
+.dj-body{padding:20px 40px 80px;max-width:62rem;}
+.dj-body h1{font-weight:300;font-size:20px;color:#666;margin:0 0 16px;}
+.dj-row{display:flex;gap:16px;padding:10px;border-bottom:1px solid #eee;}
+.dj-row > label,.dj-row > .k{width:130px;flex:0 0 auto;font-weight:700;color:#333;}
+.dj-row input[type=text],.dj-row textarea{width:100%;max-width:34rem;padding:5px 6px;border:1px solid #ccc;}
+.dj-row > div:last-child{flex:1;min-width:0;}
+.dj-help{margin:3px 0 0;color:#999;font-size:11.5px;}
+.dj-act{display:grid;grid-template-columns:18px 1fr;gap:0 6px;margin-bottom:10px;}
+.dj-act b{font-weight:700;}
+.dj-act em{grid-column:2;font-style:normal;color:#666;font-size:12px;}
+.dj-prev{max-width:34rem;padding:10px 12px;border:1px solid #ddd;background:#fafafa;font-size:12.5px;}
+.dj-prev b{display:block;margin-top:6px;}
+.dj-prev b:first-child{margin-top:0;}
+.dj-submit{padding:12px 10px;background:#f8f8f8;text-align:right;margin-top:12px;}
+.dj-submit button{background:#417690;color:#fff;border:none;padding:8px 14px;border-radius:4px;font-weight:700;}
+.dj-submit button:disabled{opacity:.5;cursor:default;}
+.dj-table{width:100%;border-collapse:collapse;}
+.dj-table th{background:#f6f6f6;text-align:left;padding:7px 10px;font-size:11px;text-transform:uppercase;color:#666;}
+.dj-table td{padding:8px 10px;border-bottom:1px solid #eee;vertical-align:top;}
+.mono{font-family:ui-monospace,monospace;font-size:12px;}
+@media (max-width:640px){.side{display:none;}.main{padding:24px 16px;}.dj-head,.dj-crumbs,.dj-body{padding-left:16px;padding-right:16px;}.dj-row{flex-direction:column;gap:4px;}}
+</style>
+</head>
+<body>
+<div class="guide" id="guide"></div>
+<div class="hintbar" id="hint"></div>
+<div id="root"></div>
+
+<script>
+const OWNER = '0x7a3f…e91c'
+// The registry: code, in a fixed order. The admin picks keys; it never writes the words the owner reads.
+const ACTIONS = [
+  { key: 'renew', staff: 'Reconnect automation', fact: 'Needed. The grant was enrolled before the executor change.',
+    title: 'Reconnect automation', verb: 'Reconnect automation', doing: 'Reconnecting automation', finished: 'Automation reconnected', failed: 'reconnect automation',
+    sentence: 'We changed the contract that publishes your feed, so the key PermaPress holds no longer works. This puts a new key on your account. Your feeds stay on, and this step publishes nothing.',
+    done: 'Done · key good until 28 Jan 2027', secs: 3 },
+  { key: 'retry', staff: 'Try failed items again', fact: 'Needed. 3 runs have failed since 12 Oct with the old key.',
+    title: 'Try 3 failed items again', verb: 'Try 3 items again', doing: 'Trying 3 items again', finished: 'Items sent again', failed: 'try the failed items again',
+    sentence: 'These failed while the key was out of date. They publish under your name, as your feed would have.',
+    titles: 'The long way home · Council votes on the budget · Letters, October',
+    done: 'Started · see Runs', secs: 2 },
+  { key: 'access', staff: 'Turn on Support access', fact: 'Available. Support access is off for this wallet.',
+    title: 'Turn on Support access', verb: 'Turn on Support access', doing: 'Turning on Support access', finished: 'Support access is on', failed: 'turn on Support access',
+    sentence: 'Support can change and test your Auto-publish feeds while they’re off. You can turn this off in Settings at any time.',
+    done: 'Done · change it in Settings', secs: 1 },
+]
+const WORDS = ['', 'one', 'both', 'all 3']
+const S = {}
+
+const picked = () => ACTIONS.filter(a => (S.request ? S.request.keys : S.picked).includes(a.key))
+const open = () => S.request && !/^(Done|Withdrawn)/.test(S.request.status)
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+function render() {
+  document.getElementById('guide').innerHTML = `<b>Who</b>
+    <button class="${S.view === 'admin' ? 'on' : ''}" onclick="go('admin')">Superuser in Django admin</button>
+    <button class="${S.view === 'owner' ? 'on' : ''}" onclick="go('owner')">Owner opens the app</button>
+    <b>Try</b>
+    <button class="${S.failNext ? 'on' : ''}" onclick="S.failNext=!S.failNext;render()">Next step fails</button>
+    <button onclick="reset()">Start over</button>`
+  document.getElementById('hint').innerHTML = hint()
+  document.getElementById('root').innerHTML = S.view === 'admin' ? admin() : owner()
+}
+function hint() {
+  if (S.view === 'admin') return S.request
+    ? '<b>The list is the follow-up.</b> Status comes from what the server can see, so a request closes itself however the owner fixed it.'
+    : '<b>Tick what you need.</b> Add a second box to see the owner’s button change. A reason is required, as on the Support access page (0241).'
+  if (S.publish && S.publish.state === 'run') return '<b>Move around while it runs.</b> Change pages in the nav. Trash is held for this post, the account pill won’t open, and editing stays open: edits go in the next Publish.'
+  if (S.dlg === 'run') return '<b>Press Hide.</b> The run moves to the Running card. Nothing about it depends on this dialog.'
+  if (!S.request) return '<b>Press Publish on the draft</b> to see the Running card, or save a request in the admin to see the support modal.'
+  return '<b>Opens by itself once.</b> Not now leaves the block in the sidebar until the request is done or withdrawn.'
+}
+const pageNames = ['Posts', 'Publications', 'Identities', 'Auto-publish', 'Settings']
+const STEPS = ['Preparing', 'Uploading', 'Attesting']
+function publish() {
+  S.publish = { state: 'run', step: 0, seconds: 0 }
+  clearInterval(pubTimer)
+  render()
+  pubTimer = setInterval(() => {
+    const p = S.publish
+    p.seconds += 1
+    if (p.seconds >= 3) {
+      if (S.failNext && p.step === 1) { S.failNext = false; p.state = 'fail'; clearInterval(pubTimer) }
+      else if (p.step === 2) { p.state = 'done'; clearInterval(pubTimer) }
+      else { p.step += 1; p.seconds = 0 }
+    }
+    render()
+  }, 800)
+}
+function runningCard() {
+  const rows = []
+  if (S.publish) {
+    const p = S.publish
+    const line = p.state === 'done' ? 'Published' : p.state === 'fail' ? 'Couldn’t upload. Nothing was published.' : `${STEPS[p.step]} · ${p.seconds}s`
+    rows.push(`<li><button class="rn" onclick="S.page='Posts';render()">Letters, November</button><span class="rs ${p.state === 'fail' ? 'fail' : ''}">${line}</span>${p.state === 'run' ? '' : `<button class="x" onclick="S.publish=null;render()">Dismiss</button>`}</li>`)
+  }
+  if (S.dlg === 'closed' && ['run', 'fail'].includes(S.states[S.current]) && open()) {
+    const a = picked().find(x => x.key === S.current), failed = S.states[S.current] === 'fail'
+    rows.push(`<li><button class="rn" onclick="reopen()">Support request</button><span class="rs ${failed ? 'fail' : ''}">${failed ? `Couldn’t ${a.failed}` : `${a.doing} · ${S.seconds}s`}</span></li>`)
+  }
+  if (!rows.length) return ''
+  const live = (S.publish && S.publish.state === 'run') || (S.dlg === 'closed' && S.states[S.current] === 'run' && open())
+  return `<section class="running" aria-label="Running" aria-live="polite"><b>${live ? 'Running' : rows.join('').includes('rs fail') ? 'Didn’t finish' : 'Finished'}</b><ul>${rows.join('')}</ul>${live ? '<p class="leave">Keep this tab open until this finishes.</p>' : ''}</section>`
+}
+function go(v) {
+  S.view = v
+  if (v === 'owner' && open() && !S.request.seen) { S.request.seen = true; S.request.status = 'Seen 30 Oct 14:02'; S.dlg = 'ask' }
+  render()
+}
+function reset() {
+  clearInterval(timer)
+  clearInterval(pubTimer)
+  Object.assign(S, { view: 'admin', picked: ['renew'], reason: '', failNext: false, request: null, dlg: 'closed', states: {}, current: null, seconds: 0, publish: null, page: 'Posts', acct: false })
+  render()
+}
+
+/* ---- admin ---- */
+function admin() {
+  const head = '<div class="dj-head"><b>PermaPress administration</b></div>'
+  if (S.request) return `<div class="dj">${head}<div class="dj-crumbs">Home › Auto publish › Support requests</div><div class="dj-body">
+    <h1>Select support request to change</h1>
+    <table class="dj-table"><tr><th>Wallet</th><th>Asks for</th><th>Reason</th><th>Status</th><th>By</th></tr>
+    <tr><td class="mono">${OWNER}</td><td>${picked().map(a => a.staff).join('<br>')}</td><td>${esc(S.reason)}</td><td>${esc(S.request.status)}</td><td>keith</td></tr></table>
+    ${open() ? `<div class="dj-submit" style="text-align:left"><button onclick="S.request.status='Withdrawn';S.dlg='closed';render()">Withdraw</button></div>` : ''}
+  </div></div>`
+  const rows = ACTIONS.map(a => `<label class="dj-act"><input type="checkbox" ${S.picked.includes(a.key) ? 'checked' : ''} onchange="tick('${a.key}')"><b>${a.staff}</b><em>${a.fact}</em></label>`).join('')
+  const prev = ACTIONS.filter(a => S.picked.includes(a.key)).map(a => `<b>${a.title}</b>${a.sentence}`).join('') || 'Tick at least one.'
+  return `<div class="dj">${head}<div class="dj-crumbs">Home › Auto publish › Support requests › Add</div><div class="dj-body">
+    <h1>Add support request</h1>
+    <div class="dj-row"><div class="k">Owner</div><div><span class="mono">${OWNER}</span> · Premium, active<p class="dj-help">Reached from <b>Ask the owner</b> on the feed’s admin page, or by wallet search.</p></div></div>
+    <div class="dj-row"><div class="k">Ask for</div><div>${rows}<p class="dj-help">The server works out each fact. An action this wallet doesn’t need can’t be ticked.</p></div></div>
+    <div class="dj-row"><div class="k">Owner reads</div><div class="dj-prev">${prev}</div></div>
+    <div class="dj-row"><label for="reason">Reason</label><div><textarea id="reason" rows="2" oninput="S.reason=this.value;document.getElementById('save').disabled=!canSave()">${esc(S.reason)}</textarea><p class="dj-help">Why you are asking. Staff only: the owner never reads this.</p></div></div>
+    <div class="dj-submit"><button id="save" ${canSave() ? '' : 'disabled'} onclick="save()">Save and email the owner</button></div>
+  </div></div>`
+}
+const canSave = () => S.picked.length > 0 && S.reason.trim().length > 0
+function tick(k) { S.picked = S.picked.includes(k) ? S.picked.filter(x => x !== k) : [...S.picked, k]; render() }
+function save() { S.request = { keys: [...S.picked], status: 'Waiting', seen: false }; S.states = {}; render() }
+
+/* ---- owner ---- */
+function reopen() { const st = S.states[S.current]; S.dlg = st === 'fail' ? 'fail' : st === 'run' ? 'run' : 'ask'; render() }
+function owner() {
+  const waiting = open() ? picked().filter(a => S.states[a.key] !== 'done').length : 0
+  const running = ['run', 'fail'].includes(S.states[S.current])
+  const block = waiting && S.dlg === 'closed' && !running
+    ? `<div class="block"><b>Support request</b>${waiting === 1 ? '1 thing' : waiting + ' things'} waiting on you<br><button onclick="reopen()">Open</button></div>` : ''
+  const live = (S.publish && S.publish.state === 'run') || S.states[S.current] === 'run'
+  const nav = pageNames.map(n => `<button class="navitem ${S.page === n ? 'on' : ''}" onclick="S.page='${n}';render()">${n}</button>`).join('')
+  const p = S.publish
+  const draft = p && p.state === 'run'
+    ? `<span class="rowacts"><span class="hold">Trash is back when this finishes</span><span class="chip">${STEPS[p.step]} · ${p.seconds}s</span></span>`
+    : p && p.state === 'done' ? '<span>Published 30 Oct</span>'
+    : `<span class="rowacts"><button class="linkish" style="font-size:12.5px">Move to trash</button><button class="chip" onclick="publish()">${p ? 'Try again' : 'Publish'}</button></span>`
+  const body = S.page === 'Posts'
+    ? `<ul class="rows"><li>Notes from the county fair<span>Published 9 Oct</span></li><li>What the bond measure pays for<span>Published 2 Oct</span></li><li>Letters, November${draft}</li></ul>`
+    : `<p class="lede">${S.page} page. The Running card stays in the nav here and on every page.</p>`
+  return `<div class="topbar"><span class="wordmark">PermaPress</span><button class="connect" onclick="S.acct=!S.acct;render()">${OWNER}</button>${S.acct ? `<div class="acctmenu">${live ? 'You can sign out when this finishes. Signing out now would stop it.' : 'Normal account menu, with Sign out.'}</div>` : ''}</div>
+    <div class="shell"><nav class="side">${nav}<div class="navwrap">${runningCard()}${block}</div></nav>
+    <main class="main"><h1 class="h1">${S.page}</h1>${body}</main></div>${S.dlg === 'closed' ? '' : dialog()}`
+}
+function dialog() {
+  const list = picked(), n = list.length, one = list[0]
+  const verb = n === 1 ? one.verb : n === 2 ? 'Do both' : 'Do all 3'
+  const cur = list.find(a => a.key === S.current)
+  const title = { ask: 'PermaPress support needs your OK',
+    run: n === 1 ? one.doing : 'Working through the request',
+    fail: `Couldn’t ${cur ? cur.failed : ''}`,
+    done: n === 1 ? one.finished : 'All done' }[S.dlg]
+  const rows = list.map(a => {
+    const st = S.states[a.key]
+    const right = st === 'done' ? a.done : st === 'run' ? `${S.seconds}s` : st === 'fail' ? 'Didn’t finish' : S.dlg === 'ask' ? '' : 'Next'
+    return `<li><div class="t">${a.title}</div><div class="state ${st === 'fail' ? 'fail' : ''}">${right}</div>
+      ${st === 'done' ? '' : `<div class="s">${a.sentence}</div>`}
+      ${a.titles && st !== 'done' ? `<div class="titles">${a.titles}</div>` : ''}</li>`
+  }).join('')
+  const foot = {
+    ask: `<p>Support can’t do this for you: it needs your account. Later is fine. It stays in the sidebar.</p><div class="btns"><button class="linkish" onclick="S.dlg='closed';render()">Not now</button><button class="btn" onclick="run()">${verb}</button></div>`,
+    run: `<p>You can close this. It carries on, and the sidebar shows where it is. Keep this tab open until it finishes.</p><div class="btns"><button class="linkish" onclick="S.dlg='closed';render()">Hide</button><button class="btn" disabled aria-busy="true">Working…</button></div>`,
+    fail: `<div class="btns"><button class="linkish" onclick="S.dlg='closed';render()">Not now</button><button class="btn" onclick="run()">Try again</button></div>`,
+    done: `<div class="btns"><button class="linkish" onclick="S.dlg='closed';render()">Done</button></div>`,
+  }[S.dlg]
+  const lede = S.dlg === 'ask' ? `<p class="lede">${n === 1 ? 'One press does this.' : `One press does ${WORDS[n]}.`} Nothing changes until you press.</p>`
+    : S.dlg === 'done' ? '<p class="lede">Support can see this is finished.</p>' : '<div style="height:12px"></div>'
+  const err = S.dlg === 'fail' ? '<p class="err">The change didn’t reach your account. Your feeds are as they were, and anything already done stays done. Support can see this failed.</p>' : ''
+  return `<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-label="Support request"><h2>${title}</h2>${lede}<ul class="acts">${rows}</ul>${err}<div class="foot">${foot}</div></div></div>`
+}
+let pubTimer
+let timer
+function run() {
+  clearInterval(timer)
+  if (S.dlg !== 'closed' || !S.states[S.current]) S.dlg = 'run'
+  const next = picked().find(a => S.states[a.key] !== 'done')
+  if (!next) { if (S.dlg !== 'closed') S.dlg = 'done'; S.request.status = 'Done 30 Oct 14:03'; render(); return }
+  S.current = next.key; S.states[next.key] = 'run'; S.seconds = 0
+  render()
+  timer = setInterval(() => {
+    S.seconds += 1
+    if (S.seconds < next.secs) { render(); return }
+    clearInterval(timer)
+    if (S.failNext) {
+      // A hidden run that fails waits in the card: it doesn't interrupt another page (0262).
+      S.failNext = false; S.states[next.key] = 'fail'; if (S.dlg !== 'closed') S.dlg = 'fail'
+      S.request.status = `Failed: ${next.staff}`
+      render(); return
+    }
+    S.states[next.key] = 'done'
+    run()
+  }, 700)
+}
+reset()
+</script>
+</body>
+</html>

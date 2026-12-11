@@ -1,0 +1,23 @@
+{
+  "git": { "deploymentEnabled": { "main": false, "staging": false } },
+  "cleanUrls": false,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
+        { "key": "Cross-Origin-Embedder-Policy", "value": "credentialless" }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/(auth|billing|beta|auto-publish|handles|portfolio|support-requests)/(.+/.+)",
+      "destination": "/api/$1/proxy?__path=$1/$2"
+    },
+    {
+      "source": "/((?!api/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

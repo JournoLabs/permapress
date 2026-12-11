@@ -1,0 +1,8 @@
+---
+export const prerender = false
+
+import { NETWORK_PATH } from '@permapress/imprint'
+
+// A same-page alias of /network (0102): the same page, not a 301, with /network as its canonical.
+return Astro.rewrite(NETWORK_PATH)
+---

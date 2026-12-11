@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the feed map as a sequence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --field:#C5CDD3;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --press:#C026D3;
+  --press-2:#A21CAF;
+  --press-soft:#F9E9FB;
+  --danger:#B3261E;
+  --pub-1:#0D7E57; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#3F5414; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono',var(--mono);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px 140px;}
+
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:64ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:64ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:56ch;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.grid3 .k{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-bottom:8px;}
+
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:196px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:148px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+
+.bug{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug.hot{border-left-color:var(--danger);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+
+.cand{border:1px solid var(--rule);margin-bottom:22px;}
+.cand:last-child{margin-bottom:0;}
+.cand-h{display:flex;align-items:baseline;gap:12px;padding:16px 20px 0;flex-wrap:wrap;}
+.cand-h h3{font-size:16px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.cand-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.cand > p{margin:8px 20px 16px;font-size:13.5px;line-height:1.6;color:var(--ink-2);max-width:70ch;}
+.cand-stage{border-top:1px solid var(--rule);background:var(--paper);padding:22px 24px;}
+.cand-note{border-top:1px solid var(--rule);margin:0;padding:14px 20px;
+  font-size:13px;line-height:1.6;color:var(--ink-2);}
+.cand-note b{color:var(--ink);}
+.cand.win{border-color:var(--ink);}
+.cand.lose{opacity:.94;}
+
+.twoup{display:flex;gap:26px;flex-wrap:wrap;}
+.twoup > div{flex:1;min-width:300px;}
+.demo{border:1px solid var(--rule);overflow:hidden;background:var(--paper);}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;}
+
+.pp{font-family:var(--geist);color:var(--ink);}
+.pp input,.pp textarea,.pp button,.pp select{font:inherit;color:inherit;}
+.pp button{cursor:pointer;}
+
+.page-h{margin:0 0 28px;max-width:36rem;}
+.page-h h1{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0 0 8px;}
+.page-h p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink-2);}
+
+.sec-lab{display:flex;align-items:center;gap:12px;margin:0 0 14px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+
+.fld{margin:0;max-width:36rem;}
+.fld-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:7px;}
+.fld-h{font-size:12.5px;color:var(--ink-3);margin-top:7px;line-height:1.45;}
+.fld-h.err{color:var(--danger);}
+
+.inp{
+  display:block;width:100%;
+  border:none;border-radius:0;
+  border-bottom:1px solid var(--field);
+  background:none;font-family:inherit;color:var(--ink);
+  padding:0 0 6px;outline:none;
+}
+.inp:hover{border-bottom-color:var(--line);}
+.inp:focus{border-bottom-color:var(--ink);border-bottom-width:2px;padding-bottom:5px;}
+.inp:focus-visible{outline:none;}
+.inp::placeholder{color:var(--ink-3);}
+.inp.mono{font-family:var(--geist-mono);font-size:13px;letter-spacing:-0.01em;}
+button.inp{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  text-align:left;cursor:pointer;width:100%;}
+button.inp .chev{color:var(--ink-3);flex:0 0 auto;}
+
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;}
+.act:hover{background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;
+  cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn:hover{background:var(--press-2);color:#fff;}
+.btn.quiet{background:var(--paper);color:var(--ink);border:1px solid var(--line);}
+.btn.quiet:hover{background:var(--wash);}
+.linkish{display:inline;border:none;background:none;padding:0;font:inherit;
+  color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--line);
+  text-underline-offset:3px;cursor:pointer;}
+.linkish:hover{text-decoration-color:var(--ink);}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.5;}
+.fact b{color:var(--ink);font-weight:700;}
+
+.pmk{width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:800;font-size:11px;flex:0 0 auto;}
+.seal{width:15px;height:15px;flex:0 0 auto;color:var(--seal);}
+
+.row2{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;max-width:36rem;}
+.row2 .fld{flex:1;min-width:220px;max-width:none;}
+
+.job{margin:0 0 28px;}
+.job:last-child{margin-bottom:0;}
+.done{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  max-width:36rem;}
+.done .who{min-width:0;}
+.done .name{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;
+  letter-spacing:-0.015em;}
+.done .url{font-family:var(--geist-mono);font-size:13px;letter-spacing:-0.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.menu{border:1px solid var(--rule);margin-top:0;max-width:36rem;}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  padding:9px 12px;border:none;border-bottom:1px solid var(--rule);background:var(--paper);
+  font-size:13.5px;cursor:pointer;}
+.menu button:last-child{border-bottom:none;}
+.menu button:hover{background:var(--wash);}
+.menu button.on{font-weight:700;}
+
+.sel{
+  -webkit-appearance:none;appearance:none;
+  min-width:12rem;max-width:100%;
+  padding:2px 22px 6px 0;border:none;border-radius:0;
+  border-bottom:1px solid var(--field);background-color:transparent;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236a7783' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 0 center;background-size:16px 16px;
+  color:var(--ink);font-family:inherit;font-size:12.5px;line-height:1.5;cursor:pointer;
+}
+.sel.sm{min-width:7.5rem;}
+.sel:hover{border-bottom-color:var(--line);}
+.sel:focus{outline:none;border-bottom-color:var(--ink);border-bottom-width:2px;padding-bottom:5px;}
+.sel.is-empty{color:var(--ink-3);}
+
+.map-row{padding:12px 0;border-bottom:1px solid var(--rule);}
+.map-row:last-child{border-bottom:none;}
+.map-main{display:grid;grid-template-columns:minmax(88px,120px) minmax(10rem,1fr) minmax(7rem,10rem) auto;
+  gap:8px 12px;align-items:center;}
+.row-prop{font-size:13.5px;font-weight:700;letter-spacing:-0.015em;line-height:16px;}
+.row-dtype{display:block;font-family:var(--geist-mono);font-size:11px;color:var(--ink-3);
+  font-weight:400;letter-spacing:-0.01em;line-height:16px;margin-top:2px;}
+.row-prev{margin-top:6px;color:var(--ink-3);font-family:var(--geist-mono);font-size:11.5px;
+  letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.row-flag{margin-top:4px;color:var(--ink-3);font-size:12.5px;line-height:1.35;}
+.prev-w{border:none;background:none;padding:0;color:var(--ink-3);font-size:12.5px;
+  font-family:inherit;cursor:pointer;}
+.prev-w:hover{color:var(--ink);}
+.toolbar{display:flex;gap:10px;align-items:center;margin:0 0 8px;flex-wrap:wrap;}
+.toolbar .meta{margin-left:auto;font-size:12.5px;color:var(--ink-3);}
+.commit{display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--rule);}
+
+.scene-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;}
+.scene-bar button{padding:5px 12px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;
+  font-family:inherit;}
+.scene-bar button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+
+.stage-frame{border:1px solid var(--rule);background:var(--paper);}
+.stage-inner{padding:28px 32px 36px;max-width:56rem;}
+.ghost{opacity:.42;pointer-events:none;}
+.ghost .fld-h{color:var(--ink-3);}
+
+.stepper{display:flex;gap:0;border:1px solid var(--rule);margin-bottom:22px;}
+.stepper span{flex:1;padding:10px 14px;font-size:12.5px;color:var(--ink-3);
+  border-right:1px solid var(--rule);}
+.stepper span:last-child{border-right:none;}
+.stepper span.on{color:var(--ink);font-weight:700;}
+.stepper .n{font-family:var(--mono);font-size:11px;margin-right:6px;}
+
+.zap-card{border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin:0 0 10px;
+  background:var(--wash);}
+.zap-card .t{font-weight:700;margin:0 0 4px;font-size:13.5px;}
+.zap-card p{margin:0;font-size:12.5px;color:var(--ink-2);}
+.zap-card.dim{opacity:.4;}
+.check{display:inline-flex;width:16px;height:16px;border-radius:50%;background:#007A52;
+  color:#fff;font-size:10px;align-items:center;justify-content:center;margin-right:6px;}
+
+.long-form .job{opacity:.55;}
+.long-form .job.is-live{opacity:1;}
+
+.route{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;
+  padding:12px 0;border-bottom:1px solid var(--rule);max-width:40rem;}
+.route:last-of-type{border-bottom:none;}
+.route .sent{font-size:13.5px;letter-spacing:-0.015em;min-width:0;line-height:1.45;}
+.route .sent .src{font-family:var(--geist-mono);font-size:12.5px;letter-spacing:-0.01em;}
+.route .to{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.route-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+
+@media (max-width:880px){
+  .grid2,.grid3,.verdict{flex-direction:column;}
+  .grid2 > div,.grid3 > div,.verdict > div{border-right:none;border-bottom:1px solid var(--rule);}
+  .map-main{grid-template-columns:1fr 1fr;}
+  .stage-inner{padding:22px 18px 28px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i> Imprint · study 20 · exploration</div>
+  <h1>The feed map as a sequence</h1>
+  <p>The first premium surface is still one page. The long form puts destination, source, and machine on screen together. First-run authors meet a mapper they cannot use yet. This study asks whether the chrome around FieldMapper should appear one job at a time — and whether that is a wizard we already refused, or a restyle of the form we already have. One mapping is one feed and one publication. A second feed into the same title is a second mapping. Whether an item publishes is a Mail-style sentence on that page — not a reason to adopt Zapier.</p>
+</header>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§01</span><h2>The long form is honest, and heavy</h2></div>
+  <p class="sec-lede">Shipping order is Publication → Feed → Map → Runs (0120). The page is the form (0073). Every addressed field is a hairline. FieldMapper is the machine (0121). None of that is in doubt.</p>
+  <p class="sec-lede">What first-run actually does: the publication picker (or a name field), a feed URL that cannot Load sample until a publication exists, a Map section that stays hidden until a sample loads, and a Runs section whose only content is that nothing has run. Three of those four are chrome. One of them — Map — already waits. The instinct is right and applied once.</p>
+  <p class="law">The first run is a sequence. A return visit is a form. They are the same page.</p>
+  <p class="sec-lede" style="margin-top:0">0109 refused “a wizard” as a <em>replacement</em> for FieldMapper: dropdowns-per-field, leftover sources gone, the package swapped for a host grid. That sentence is about the machine. It is not a ban on a condition list that grows, and it is not a reason to keep a long form that cannot say “only News.” Serving the word against the job is how we get a filter the author cannot operate. The machine stays. The chrome around it may sequence. Whether an item publishes is a Mail-style If — §11 — not a longer wizard and not a graph.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§02</span><h2>What Zapier, Make, and n8n actually do</h2></div>
+  <p class="sec-lede">These are the neighbours for “configure one job, then the next appears.” Steal the sequence. Refuse the product they are.</p>
+
+  <div class="grid3">
+    <div>
+      <span class="k">Zapier</span>
+      <h4>A card that grows a next card</h4>
+      <p>Trigger first. The action is absent until the trigger can fire. Completed cards collapse to an app icon and a sentence. Click reopens the job. Enable is a separate verb after the chain exists.</p>
+      <p><b>Steal:</b> future work is not drawn. Done work is a fact you can reopen. Test and on are not the same button.</p>
+      <p><b>Refuse:</b> numbered checks, rounded wash cards, a progress metaphor. We already separated Save, Run test, and Turn on (0118).</p>
+    </div>
+    <div>
+      <span class="k">Make</span>
+      <h4>A module, then a plus</h4>
+      <p>The scenario is a graph. The plus is an honest empty: there is no next module until you add one. Config happens in a panel for the selected module.</p>
+      <p><b>Steal:</b> you cannot configure a module that is not there.</p>
+      <p><b>Refuse:</b> a canvas of modules. A feed map is one pipeline, not a scenario. The page is the form.</p>
+    </div>
+    <div>
+      <span class="k">n8n</span>
+      <h4>A node, then another node</h4>
+      <p>Same graph instinct. The editor is the product. Parameters for the selected node fill a side panel. Unused nodes sit on the canvas grayed, or not at all, depending on the version.</p>
+      <p><b>Steal:</b> one node’s parameters at a time.</p>
+      <p><b>Refuse:</b> a second surface. Gray inert nodes that look like work. We are not building an automation IDE.</p>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="yes">
+      <h4>Keep</h4>
+      <p>One job in focus. Done work collapses to a sentence. The next job appears when the last one can unlock it. Turn on waits until the map exists.</p>
+    </div>
+    <div class="no">
+      <h4>Leave</h4>
+      <p>Numbered steppers. Checkmarks. Grayed next cards. Next as the page’s <code>--press</code>. A route per step. A graph.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§03</span><h2>The step is a section, not a card</h2></div>
+  <p class="sec-lede">“Step card” is the right feeling and the wrong object. Structure is radius zero (0079). A rounded wash panel is a second surface on paper (0074). Circles sign; squares contain; pills are pressed. A configuration step is none of those. It is a labeled section with a rule through it — the same chrome the long form already uses.</p>
+  <p class="law">A finished step is a fact and the word Change. The open step is the form. A step the product cannot do yet is not drawn.</p>
+  <p class="sec-lede" style="margin-top:0">Grayed next steps look like a sequence and fail principle 15: they offer an action the product cannot perform. A control that cannot work is worse than an absent one. The author should not see Publication until a feed has been fetched. They should not see Map until there is a publication to publish into and a sample to map.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">Win — future work absent</p>
+      <div class="demo pp" style="padding:22px 24px 26px;">
+        <div class="sec-lab"><h3>Feed</h3><i></i></div>
+        <div class="done">
+          <div class="who">
+            <div class="url">https://theledger.example/rss.xml</div>
+            <p class="fact" style="margin:6px 0 0">The Ledger · 24 items</p>
+          </div>
+          <button type="button" class="linkish">Change</button>
+        </div>
+      </div>
+      <p class="caption">The next section is not here yet. Nothing to ignore, nothing that looks broken.</p>
+    </div>
+    <div>
+      <p class="demo-lbl">Lose — grayed cards</p>
+      <div class="demo pp" style="padding:22px 24px 26px;">
+        <div class="zap-card">
+          <div class="t">1 · Feed</div>
+          <p>https://theledger.example/rss.xml</p>
+        </div>
+        <div class="zap-card dim">
+          <div class="t">2 · Publication</div>
+          <p>Choose or create a title</p>
+        </div>
+        <div class="zap-card dim">
+          <div class="t">3 · Map</div>
+          <p>Map source items to Post</p>
+        </div>
+      </div>
+      <p class="caption">Three promises, two of them false. Radius 12 and a wash make a tool that is not ours.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§04</span><h2>Order is Feed, then When, then Publication, then Map</h2></div>
+  <p class="sec-lede">0120 kept Publication first because Connect once needed a seed uid, and because a pipeline is “this title reads that feed.” 0110 already loosened the uid: mapping and Load sample do not need one. The shipping page still disables the URL until a publication exists. That is leftover, not law.</p>
+  <p class="law">The feed is why the page opened. When is whether an item publishes. Publication is the one title. The machine is how.</p>
+  <p class="sec-lede" style="margin-top:0">One mapping is one feed and one publication. A second feed into the same title is a second mapping. When defaults to all items — a fact, not a builder — until Only some items. Do not draw If dropdowns before Load sample; there is no field list yet. §11 is that sentence.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">Step</span><span class="c2">Unlocks when</span><span class="c3">Commits as</span></div>
+    <div class="tr"><div class="c1">Feed</div><div class="c2">The page opens</div><div class="c3">Load sample fetches and validates. Collapse to URL, channel, count.</div></div>
+    <div class="tr"><div class="c1">When</div><div class="c2">The feed answered</div><div class="c3">Default: all items. Only some items opens If / all|any / then. Collapse to the sentence.</div></div>
+    <div class="tr"><div class="c1">Publication</div><div class="c2">The feed answered</div><div class="c3">Pick a title or name one in place (0110). One title. No modal. No graph.</div></div>
+    <div class="tr"><div class="c1">Map</div><div class="c2">A publication is selected</div><div class="c3">FieldMapper rows (0121). Sample lives here — it is a specimen of the map (0115, 0117).</div></div>
+    <div class="tr"><div class="c1">Runs</div><div class="c2">A run exists, or the map is saved</div><div class="c3">A fact list. Hidden on first paint. Not a fifth setup step.</div></div>
+  </div>
+  <p class="caption">Sample moves off Feed. 0120 placed it next to the URL because both were on the same measure. Once Feed collapses, the sample is the map’s specimen, not the feed’s caption.</p>
+
+  <h3 class="sub">What does not move</h3>
+  <div class="grid2">
+    <div>
+      <h4>FieldMapper</h4>
+      <p>Property-keyed rows, Auto-map, inspector, extract / file / from title / assemble. Restyle it. Do not replace it. A sequence that hid leftover sources would be the wizard 0109 already killed.</p>
+    </div>
+    <div>
+      <h4>Save / Run test / Turn on</h4>
+      <p>Still the Map commit row. Turn on remains the page’s one <code>--press</code>. There is no Continue pill. Advancing is Load sample, Create, or selecting a name — quiet verbs, because they are reversible.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§05</span><h2>Walk the first run</h2></div>
+  <p class="sec-lede">This frame is the product. Type a URL or use the one already there. Load sample unlocks When and Publication. Naming or picking a title unlocks Map. Change reopens a finished job without leaving the page. The fourth scene is the same page when only some items publish — §11. Operate the If sentence in <a href="./permapress-imprint-feed-map-sequence-app.html">the click-through</a>.</p>
+
+  <div class="scene-bar" id="scene-bar">
+    <button type="button" class="on" data-scene="first">First visit</button>
+    <button type="button" data-scene="empty">No publications yet</button>
+    <button type="button" data-scene="return">Return visit</button>
+    <button type="button" data-scene="when">Only some items</button>
+  </div>
+
+  <div class="stage-frame">
+    <div class="stage-inner pp" id="stage"></div>
+  </div>
+  <p class="caption" id="stage-caption">First visit. The only field is the feed. Publication and Map are not drawn.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§06</span><h2>A return visit is the same page, collapsed</h2></div>
+  <p class="sec-lede">Principle 42: the page is the form. A second layout for editing is a second page, and the two will drift. The sequence cannot become a wizard you finish and a settings screen you reopen. On a saved map, Feed and Publication are facts. Map is open — that is the work. Runs is present because there are runs, or because the pipeline has a status to state.</p>
+  <p class="law">Do not ship a setup wizard and an edit form. Collapse is the edit form.</p>
+  <p class="sec-lede" style="margin-top:0">Use the Return visit scene above. Change on Feed reopens the URL; the map stays, and a new Load sample states that the sample will remap. Change on Publication swaps the title without wiping mappings. That is 0110’s “the author does not leave,” applied to the sequence.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§07</span><h2>Candidates we drew and refused</h2></div>
+
+  <article class="cand lose">
+    <div class="cand-h"><h3>Numbered stepper</h3><span class="k">refused</span></div>
+    <p>1 / 2 / 3 in the page head. Current step in ink, the rest in <code>--ink-3</code>. A check when done.</p>
+    <div class="cand-stage pp">
+      <div class="stepper">
+        <span class="on"><span class="n">1</span> Feed</span>
+        <span><span class="n">2</span> Publication</span>
+        <span><span class="n">3</span> Map</span>
+      </div>
+      <div class="sec-lab"><h3>Feed</h3><i></i></div>
+      <label class="fld-l">Feed URL</label>
+      <input class="inp mono" value="https://theledger.example/rss.xml" readonly>
+    </div>
+    <p class="cand-note"><b>Why it loses.</b> A tab strip with one real tab is a heading with extra clicks. A check is the mark we refused for attestation. Numbers imply a finish line; Turn on is the finish, and it lives on Map.</p>
+  </article>
+
+  <article class="cand lose">
+    <div class="cand-h"><h3>Continue as the verb</h3><span class="k">refused</span></div>
+    <p>Each step ends with a fuchsia Continue. Load sample, Create, and Turn on become secondary.</p>
+    <div class="cand-stage pp">
+      <div class="sec-lab"><h3>Feed</h3><i></i></div>
+      <div class="row2">
+        <div class="fld">
+          <label class="fld-l">Feed URL</label>
+          <input class="inp mono" value="https://theledger.example/rss.xml" readonly>
+        </div>
+      </div>
+      <div style="margin-top:16px"><button type="button" class="btn">Continue</button></div>
+    </div>
+    <p class="cand-note"><b>Why it loses.</b> A screen carries at most one <code>--press</code> fill, and it is Turn on. Continue is not a commit. Advancing is the quiet consequence of a successful fetch or a chosen name.</p>
+  </article>
+
+  <article class="cand lose">
+    <div class="cand-h"><h3>A route per step</h3><span class="k">refused</span></div>
+    <p><code>/feeds/new</code>, then <code>/feeds/new/publication</code>, then <code>/feeds/new/map</code>.</p>
+    <p class="cand-note"><b>Why it loses.</b> Three pages for one form. The author leaves, and the two layouts drift (42, 57). Back becomes browser history instead of Change. Draft persistence becomes a router problem we do not have today.</p>
+  </article>
+
+  <article class="cand win">
+    <div class="cand-h"><h3>Appear, collapse, Change</h3><span class="k">this study</span></div>
+    <p>Future sections are omitted. Finished sections are a fact and a word. The open section is the existing form chrome. FieldMapper does not change.</p>
+    <p class="cand-note"><b>Why it wins.</b> It is progressive disclosure of the four sections we already named. It reorders Feed ahead of Publication because 0110 already said the sample does not need a uid. It moves Sample onto Map because the sample is a specimen of the map. It does not invent a card, a number, or a second page.</p>
+  </article>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§08</span><h2>Beside the long form, same first paint</h2></div>
+  <p class="sec-lede">The shipped page is not empty. It is a destination picker, a disabled URL, and an empty Runs fact. The sequence is a single hairline. That is the whole argument, drawn once.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">Shipped — first paint</p>
+      <div class="demo pp long-form" style="padding:22px 24px 8px;">
+        <div class="page-h">
+          <h1>Map a feed</h1>
+          <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+        </div>
+        <div class="job is-live">
+          <div class="sec-lab"><h3>Publication</h3><i></i></div>
+          <div class="row2">
+            <div class="fld">
+              <button type="button" class="inp"><span style="color:var(--ink-3)">Select a publication…</span><span class="chev">▾</span></button>
+            </div>
+            <button type="button" class="act">New publication</button>
+          </div>
+        </div>
+        <div class="job">
+          <div class="sec-lab"><h3>Feed</h3><i></i></div>
+          <div class="row2">
+            <div class="fld">
+              <label class="fld-l">Feed URL</label>
+              <input class="inp mono" placeholder="https://" disabled>
+            </div>
+            <button type="button" class="act" disabled>Load sample</button>
+          </div>
+        </div>
+        <div class="job">
+          <div class="sec-lab"><h3>Runs</h3><i></i></div>
+          <p class="fact">Save a map to see runs here.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="demo-lbl">Sequence — first paint</p>
+      <div class="demo pp" style="padding:22px 24px 28px;">
+        <div class="page-h">
+          <h1>Map a feed</h1>
+          <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+        </div>
+        <div class="sec-lab"><h3>Feed</h3><i></i></div>
+        <div class="row2">
+          <div class="fld">
+            <label class="fld-l">Feed URL</label>
+            <input class="inp mono" placeholder="https://">
+          </div>
+          <button type="button" class="act" disabled>Load sample</button>
+        </div>
+      </div>
+      <p class="caption">One field. The URL is enabled. Load sample is quiet and waits for a value. Nothing else is pretending to be available.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§09</span><h2>What this would supersede, if we take it</h2></div>
+  <p class="sec-lede">This file is an argument. It is not a decision. If we accept it, the record writes itself from the table. Do not edit 0120 in place.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">Record</span><span class="c2">Clause</span><span class="c3">Becomes</span></div>
+    <div class="tr"><div class="c1">0120</div><div class="c2">Page stays Publication → Feed → Map → Runs</div><div class="c3">Feed → When → Publication → Map. When is omitted until Only some items. Runs when there is a run or a saved pipeline.</div></div>
+    <div class="tr"><div class="c1">0120</div><div class="c2">Sample field lives with Feed URL</div><div class="c3">Sample lives with Map. Feed’s collapsed fact keeps channel and count.</div></div>
+    <div class="tr"><div class="c1">0109 / 56</div><div class="c2">“A wizard is refused”</div><div class="c3">Stands for replacing FieldMapper. Does not forbid sequenced chrome.</div></div>
+    <div class="tr"><div class="c1">0110 / 57</div><div class="c2">Publication is a name on that page</div><div class="c3">Stands. The name appears when the feed has answered, still on this page.</div></div>
+    <div class="tr"><div class="c1">0118 / 55</div><div class="c2">Save / Run test / Turn on</div><div class="c3">Stands. Still the Map commit row. Still one <code>--press</code>.</div></div>
+    <div class="tr"><div class="c1">0121 / 56</div><div class="c2">FieldMapper is the machine</div><div class="c3">Stands. Rows, inspector, transforms. This study does not redraw them.</div></div>
+    <div class="tr"><div class="c1">0128</div><div class="c2">One pipeline, one publication uid; same feedUrl allowed on another pipeline</div><div class="c3">Stands. A second feed into the same title is a second mapping. Skip is When, evaluated before <code>item_key</code>.</div></div>
+  </div>
+  <p class="caption">0120’s “do not open a new study” applied to a restyle that kept four sections. This drawing changes visibility and order. That is the study.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§10</span><h2>Open if we take this</h2></div>
+
+  <div class="bug">
+    <h4>Changing the URL after a map exists</h4>
+    <p>Load sample again. Keep the publication. Keep mappings until the new sample cannot honor them, then say so as facts under the rows. Do not wipe the title because the feed moved.</p>
+  </div>
+  <div class="bug">
+    <h4>A first visit that already has a publication in the route</h4>
+    <p><code>/publications/:id/feeds/new</code> already picked the title. Feed is still first — the route is a fact on the collapsed Publication row, not a reason to skip the URL. Pre-select, do not pre-open.</p>
+  </div>
+  <div class="bug">
+    <h4>Runs on a paused map with no runs yet</h4>
+    <p>State <em>Saved · paused</em> under the commit row (0120 already moved pipeline facts there). Do not add an empty Runs section just to hold that sentence.</p>
+  </div>
+  <div class="bug hot">
+    <h4>This is not accepted</h4>
+    <p>Harvest means a decision record, then a principle line, then <code>FeedMapPage</code>. Until that record exists, the shipping page stays Publication → Feed → Map → Runs. The prototype is the argument. The If sentence is drawn so the next record does not have to invent a wizard to escape a sentence in 0109.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§11</span><h2>When: If this field, then publish</h2></div>
+  <p class="sec-lede">0128 already says a later check may skip a run before <code>item_key</code> is written. A second feed into the same publication is a second mapping — the author already knows how to do that. What they cannot do on the shipping page is name a source field and a value as a condition of publishing. That is the remaining job.</p>
+  <p class="law">Publish when all or any of these are true: If {source field} {is / contains / …} {value}. Then publish. Otherwise do not. The default is all items. The sentence is not drawn until Only some items.</p>
+  <p class="sec-lede" style="margin-top:0">Apple Mail combines conditions, then states one action. We do the same. Per-row “then publish / then skip” plus AND/OR is a logic trap — two skip rows with Any would publish almost everything. Do not invent a Filter step and a Paths step. Zapier did that because Formatter, Filter, and Paths are different products. Ours is one pipeline and one title.</p>
+
+  <div class="grid3">
+    <div>
+      <span class="k">Hostile</span>
+      <h4>Many titles on one map</h4>
+      <p>One feed to The Ledger and The Desk is two mappings if they truly share a feed, or two feeds if they do not. Do not grow a routes list on this page. The author already has Map a feed.</p>
+    </div>
+    <div>
+      <span class="k">Hostile</span>
+      <h4>A longer wizard</h4>
+      <p>Feed → Condition → Publication → Map as numbered steps. The If is a section that appears after the sample can name its fields. It is not a route you must complete before you may pick a title.</p>
+    </div>
+    <div>
+      <span class="k">Win</span>
+      <h4>A sentence with dropdowns</h4>
+      <p>Source field is the sample’s RSS fields. Comparison is a closed set. Value is typed — hidden when the comparison is empty. All / any sits once above the list. Run test’s plan lists would-write and would-skip as facts.</p>
+    </div>
+  </div>
+
+  <p class="caption">Use the <em>Only some items</em> start in the click-through. The study frame shows the collapsed sentence. Operate If / all|any / then there.</p>
+
+  <h3 class="sub">What we still refuse when the list exists</h3>
+  <div class="grid2">
+    <div>
+      <h4>A graph, a plus-node, an expression</h4>
+      <p>Make and n8n earn the canvas because the canvas <em>is</em> the product. A journalist naming “category is News” does not. v1 comparisons: is, is not, contains, does not contain, is empty, is not empty. No <code>{{ $json }}</code>. And / or is the join above the list, not a formula language (0125 already refused that for derive).</p>
+    </div>
+    <div>
+      <h4>Then on every row</h4>
+      <p>Mail’s then is one clause. Ours is then publish. Otherwise do not. A fourth dropdown on each If would let two skip rows with Any publish almost everything. Do not start there.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">The rule we would write, when this ships</h3>
+  <p class="sec-lede">0109 stays: FieldMapper is the machine; do not replace it with a host grid. 0120’s four-section order becomes Feed → When → Publication → Map. When is omitted until Only some items — the default is all items, stated as a fact. 0110 stays: a title created here is a name on this page. 0128 stays as the store — one Django id, one publication uid. Skip is this sentence. Write it as a record. Do not keep quoting “wizard refused” as if it decided this.</p>
+</section>
+
+</div>
+
+<script>
+(function () {
+  const SEAL = '<svg class="seal" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.2 13.2 4v8L8 14.8 2.8 12V4L8 1.2Z"/></svg>';
+
+  const SAMPLES = [
+    'The case for paper',
+    'Winter dispatch',
+    'A ledger is not a feed',
+    'What the seal is for'
+  ];
+
+  const PUBS = [
+    { id: 'ledger', name: 'The Ledger', letter: 'L', accent: '#0D7E57', sealed: true },
+    { id: 'desk', name: 'The Desk', letter: 'D', accent: '#A8620E', sealed: false }
+  ];
+
+  const state = {
+    scene: 'first',
+    feedUrl: 'https://theledger.example/rss.xml',
+    feedLoaded: false,
+    feedOpen: true,
+    pubOpen: true,
+    publication: null,
+    naming: false,
+    newName: '',
+    pickerOpen: false,
+    sampleOpen: false,
+    sampleIndex: 0,
+    routeOpen: ''
+  };
+
+  const stage = document.getElementById('stage');
+  const caption = document.getElementById('stage-caption');
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function mark(pub) {
+    return '<span class="pmk" style="background:' + pub.accent + '">' + esc(pub.letter) + '</span>';
+  }
+
+  function pageHead() {
+    const returning = state.scene === 'return' || state.scene === 'when' || (state.feedLoaded && state.publication);
+    return (
+      '<div class="page-h">' +
+        '<h1>' + (returning ? 'Feed map' : 'Map a feed') + '</h1>' +
+        '<p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>' +
+      '</div>'
+    );
+  }
+
+  function feedBlock() {
+    if (state.feedLoaded && !state.feedOpen) {
+      return (
+        '<div class="job" data-job="feed">' +
+          '<div class="sec-lab"><h3>Feed</h3><i></i></div>' +
+          '<div class="done">' +
+            '<div class="who">' +
+              '<div class="url">' + esc(state.feedUrl) + '</div>' +
+              '<p class="fact" style="margin:6px 0 0">The Ledger · 24 items</p>' +
+            '</div>' +
+            '<button type="button" class="linkish" data-act="open-feed">Change</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    const canLoad = state.feedUrl.trim().length > 8;
+    return (
+      '<div class="job" data-job="feed">' +
+        '<div class="sec-lab"><h3>Feed</h3><i></i></div>' +
+        '<div class="row2">' +
+          '<div class="fld">' +
+            '<label class="fld-l" for="feed-url">Feed URL</label>' +
+            '<input id="feed-url" class="inp mono" type="url" placeholder="https://" value="' + esc(state.feedUrl) + '">' +
+          '</div>' +
+          '<button type="button" class="act" data-act="load"' + (canLoad ? '' : ' disabled') + '>Load sample</button>' +
+        '</div>' +
+        (state.feedLoaded
+          ? '<p class="fld-h">Loaded sample from “The Ledger”. 24 items.</p>'
+          : '<p class="fld-h">Paste the RSS or Atom URL. We fetch it before anything else appears.</p>') +
+      '</div>'
+    );
+  }
+
+  function publicationBlock() {
+    if (!state.feedLoaded) return '';
+
+    if (state.publication && !state.pubOpen && !state.naming) {
+      return (
+        '<div class="job" data-job="pub">' +
+          '<div class="sec-lab"><h3>Publication</h3><i></i></div>' +
+          '<div class="done">' +
+            '<div class="who">' +
+              '<div class="name">' + mark(state.publication) + esc(state.publication.name) +
+                (state.publication.sealed ? SEAL : '') + '</div>' +
+              '<p class="fact" style="margin:6px 0 0">' +
+                (state.publication.sealed ? 'Posts publish here.' : 'Draft. A name is enough to map.') +
+              '</p>' +
+            '</div>' +
+            '<button type="button" class="linkish" data-act="open-pub">Change</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    if (state.scene === 'empty' || state.naming) {
+      const empty = state.scene === 'empty' && !state.publication;
+      return (
+        '<div class="job" data-job="pub">' +
+          '<div class="sec-lab"><h3>Publication</h3><i></i></div>' +
+          (empty ? '<p class="fact" style="margin:0 0 12px">A feed publishes into a publication you own. A name is enough.</p>' : '') +
+          '<div class="fld">' +
+            '<label class="fld-l" for="pub-name">Name</label>' +
+            '<input id="pub-name" class="inp" placeholder="The Ledger" value="' + esc(state.newName) + '">' +
+            '<p class="fld-h">You can add a mark and a description later.</p>' +
+          '</div>' +
+          '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">' +
+            '<button type="button" class="act" data-act="create"' + (state.newName.trim() ? '' : ' disabled') + '>Create</button>' +
+            (empty ? '' : '<button type="button" class="act" data-act="cancel-name">Cancel</button>') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    const label = state.publication
+      ? mark(state.publication) + '<span>' + esc(state.publication.name) + '</span>' +
+        (state.publication.sealed ? SEAL : '')
+      : '<span style="color:var(--ink-3)">Select a publication…</span>';
+
+    return (
+      '<div class="job" data-job="pub">' +
+        '<div class="sec-lab"><h3>Publication</h3><i></i></div>' +
+        '<div class="row2">' +
+          '<div class="fld">' +
+            '<button type="button" class="inp" data-act="toggle-picker" aria-expanded="' + state.pickerOpen + '">' +
+              '<span style="display:flex;align-items:center;gap:8px;min-width:0">' + label + '</span>' +
+              '<span class="chev">▾</span>' +
+            '</button>' +
+            (state.pickerOpen ? (
+              '<div class="menu" style="margin-top:8px">' +
+                PUBS.map((p) => (
+                  '<button type="button" data-act="pick" data-id="' + p.id + '"' +
+                    (state.publication && state.publication.id === p.id ? ' class="on"' : '') + '>' +
+                    mark(p) + '<span>' + esc(p.name) + '</span>' +
+                    (p.sealed ? SEAL : '<span class="fact" style="margin-left:auto">Draft</span>') +
+                  '</button>'
+                )).join('') +
+              '</div>'
+            ) : '') +
+          '</div>' +
+          '<button type="button" class="act" data-act="new-pub">New publication</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function mapRow(prop, type, source, transform, preview, flag, previewWord) {
+    return (
+      '<div class="map-row">' +
+        '<div class="map-main">' +
+          '<div><span class="row-prop">' + prop + '</span><span class="row-dtype">' + type + '</span></div>' +
+          '<select class="sel" disabled><option>' + source + '</option></select>' +
+          '<select class="sel sm" disabled><option>' + transform + '</option></select>' +
+          (previewWord ? '<button type="button" class="prev-w">Preview</button>' : '<span></span>') +
+        '</div>' +
+        '<div class="row-prev">' + preview + '</div>' +
+        (flag ? '<div class="row-flag">' + flag + '</div>' : '') +
+      '</div>'
+    );
+  }
+
+  function whenBlock() {
+    return (
+      '<div class="job">' +
+        '<div class="sec-lab"><h3>When</h3><i></i></div>' +
+        '<p style="margin:0;font-size:13.5px;letter-spacing:-0.015em">category is News and dc:creator is not Staff</p>' +
+        '<p class="fact" style="margin:6px 0 0">This sample matches. It would publish. The click-through has the If sentence.</p>' +
+      '</div>'
+    );
+  }
+
+  function mapBlock() {
+    if (!state.feedLoaded || !state.publication) return '';
+
+    const title = SAMPLES[state.sampleIndex];
+    return (
+      '<div class="job" data-job="map">' +
+        '<div class="sec-lab"><h3>Map</h3><i></i></div>' +
+        '<p class="fact" style="margin:0 0 14px">Choose a source for each property. Extract, file, from title, and assemble are transforms on that row.</p>' +
+        '<div class="fld" style="margin-bottom:18px">' +
+          '<label class="fld-l">Sample</label>' +
+          '<button type="button" class="inp" data-act="toggle-sample">' +
+            '<span>' + esc(title) + '</span><span class="chev">▾</span>' +
+          '</button>' +
+          (state.sampleOpen ? (
+            '<div class="menu" style="margin-top:8px">' +
+              SAMPLES.map((t, i) => (
+                '<button type="button" data-act="sample" data-i="' + i + '"' +
+                  (i === state.sampleIndex ? ' class="on"' : '') + '>' + esc(t) + '</button>'
+              )).join('') +
+            '</div>'
+          ) : '') +
+          '<p class="fld-h">' + (state.sampleIndex + 1) + ' of ' + SAMPLES.length + '</p>' +
+        '</div>' +
+        '<div class="toolbar">' +
+          '<button type="button" class="act">Auto-map</button>' +
+          '<span class="meta">4 mapped · 3 required</span>' +
+        '</div>' +
+        mapRow('title', 'String', 'title', 'as text', 'The case for paper', '', false) +
+        mapRow('slug', 'String', '—', 'from title', 'the-case-for-paper', 'From title. The feed has no slug.', false) +
+        mapRow('html', 'Html', 'content:encoded', 'assemble', '<article>…</article>', 'Headline, dek, byline, body.', true) +
+        mapRow('authors', 'Relation', 'dc:creator', 'lookup', 'Mara Chen', 'Bound to Mara Chen.', false) +
+        '<div class="commit">' +
+          '<button type="button" class="act">Save</button>' +
+          '<button type="button" class="act">Run test</button>' +
+          '<button type="button" class="btn">Turn on</button>' +
+          (state.scene === 'return' || state.scene === 'when' ? '<p class="fact" style="margin:0">Saved · paused.</p>' : '') +
+          (state.scene === 'when' ? '<p class="fact" style="margin:0">When · category is News and dc:creator is not Staff.</p>' : '') +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function runsBlock() {
+    if (state.scene !== 'return' && state.scene !== 'when') return '';
+    const fact = state.scene === 'when'
+      ? 'Last test · 2 would write · 1 skipped · 12 March 2026.'
+      : 'Last test · The case for paper · would write 1 post · 12 March 2026.';
+    return (
+      '<div class="job" data-job="runs" style="margin-top:36px">' +
+        '<div class="sec-lab"><h3>Runs</h3><i></i></div>' +
+        '<p class="fact">' + fact + '</p>' +
+      '</div>'
+    );
+  }
+
+  function setCaption() {
+    if (state.scene === 'when') {
+      caption.textContent = 'Same page, same machine. When is a sentence. This sample matches, so it would publish. Operate the If in the click-through.';
+      return;
+    }
+    if (state.scene === 'return') {
+      caption.textContent = 'Return visit. Feed and Publication are facts. Map is open. Runs is here because a test has run.';
+      return;
+    }
+    if (state.scene === 'empty' && state.feedLoaded && !state.publication) {
+      caption.textContent = 'No titles yet. The empty state is the name field — a fact, then a name. Not a dashed island.';
+      return;
+    }
+    if (!state.feedLoaded) {
+      caption.textContent = 'First visit. The only field is the feed. Publication and Map are not drawn.';
+      return;
+    }
+    if (!state.publication) {
+      caption.textContent = 'Feed answered. Publication is the form. Map is still absent.';
+      return;
+    }
+    caption.textContent = 'A title is chosen. FieldMapper is the machine. Sample lives here. Turn on is the one press.';
+  }
+
+  function render() {
+    stage.innerHTML = pageHead() + feedBlock() + (state.scene === 'when' ? whenBlock() : '') + publicationBlock() + mapBlock() + runsBlock();
+    setCaption();
+
+    const url = stage.querySelector('#feed-url');
+    if (url) {
+      url.addEventListener('input', () => {
+        state.feedUrl = url.value;
+        const load = stage.querySelector('[data-act="load"]');
+        if (load) load.disabled = state.feedUrl.trim().length <= 8;
+      });
+    }
+    const name = stage.querySelector('#pub-name');
+    if (name) {
+      name.addEventListener('input', () => {
+        state.newName = name.value;
+        const create = stage.querySelector('[data-act="create"]');
+        if (create) create.disabled = !state.newName.trim();
+      });
+    }
+  }
+
+  function applyScene(scene) {
+    state.scene = scene;
+    state.pickerOpen = false;
+    state.sampleOpen = false;
+    state.newName = '';
+    state.routeOpen = '';
+    if (scene === 'first') {
+      state.feedUrl = 'https://theledger.example/rss.xml';
+      state.feedLoaded = false;
+      state.feedOpen = true;
+      state.publication = null;
+      state.pubOpen = true;
+      state.naming = false;
+    } else if (scene === 'empty') {
+      state.feedUrl = 'https://theledger.example/rss.xml';
+      state.feedLoaded = false;
+      state.feedOpen = true;
+      state.publication = null;
+      state.pubOpen = true;
+      state.naming = true;
+    } else if (scene === 'when') {
+      state.feedUrl = 'https://theledger.example/rss.xml';
+      state.feedLoaded = true;
+      state.feedOpen = false;
+      state.publication = PUBS[0];
+      state.pubOpen = false;
+      state.naming = false;
+      state.sampleIndex = 0;
+    } else {
+      state.feedUrl = 'https://theledger.example/rss.xml';
+      state.feedLoaded = true;
+      state.feedOpen = false;
+      state.publication = PUBS[0];
+      state.pubOpen = false;
+      state.naming = false;
+      state.sampleIndex = 0;
+    }
+    render();
+  }
+
+  document.getElementById('scene-bar').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-scene]');
+    if (!btn) return;
+    document.querySelectorAll('#scene-bar button').forEach((b) => b.classList.toggle('on', b === btn));
+    applyScene(btn.getAttribute('data-scene'));
+  });
+
+  stage.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const act = btn.getAttribute('data-act');
+    if (act === 'load') {
+      if (state.feedUrl.trim().length <= 8) return;
+      state.feedLoaded = true;
+      state.feedOpen = false;
+      state.pubOpen = true;
+      if (state.scene === 'empty') state.naming = true;
+    } else if (act === 'open-feed') {
+      state.feedOpen = true;
+      state.pickerOpen = false;
+      state.sampleOpen = false;
+    } else if (act === 'open-pub') {
+      state.pubOpen = true;
+      state.pickerOpen = false;
+    } else if (act === 'toggle-picker') {
+      state.pickerOpen = !state.pickerOpen;
+    } else if (act === 'pick') {
+      state.publication = PUBS.find((p) => p.id === btn.getAttribute('data-id'));
+      state.pickerOpen = false;
+      state.pubOpen = false;
+      state.naming = false;
+    } else if (act === 'new-pub') {
+      state.naming = true;
+      state.newName = '';
+      state.pickerOpen = false;
+    } else if (act === 'cancel-name') {
+      state.naming = false;
+      state.newName = '';
+    } else if (act === 'create') {
+      const name = state.newName.trim();
+      if (!name) return;
+      state.publication = {
+        id: 'new',
+        name,
+        letter: name.slice(0, 1).toUpperCase(),
+        accent: '#5A45D6',
+        sealed: false
+      };
+      state.naming = false;
+      state.pubOpen = false;
+      state.newName = '';
+    } else if (act === 'toggle-sample') {
+      state.sampleOpen = !state.sampleOpen;
+    } else if (act === 'sample') {
+      state.sampleIndex = Number(btn.getAttribute('data-i'));
+      state.sampleOpen = false;
+    } else if (act === 'open-route') {
+      state.routeOpen = btn.getAttribute('data-id') || '';
+    } else if (act === 'close-route') {
+      state.routeOpen = '';
+    }
+    render();
+  });
+
+  applyScene('first');
+})();
+</script>
+</body>
+</html>

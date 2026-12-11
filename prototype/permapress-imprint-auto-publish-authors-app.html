@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Authors point to identities (click-through)</title>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --geist:'Geist Variable','Geist',-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono Variable','Geist Mono',ui-monospace,monospace;
+  --serif:'Newsreader',Georgia,serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.guide .note{margin-left:auto;color:var(--ink-3);}
+
+/* ---- page ---- */
+.head{display:flex;align-items:center;gap:10px;height:56px;padding:0 20px;border-bottom:1px solid var(--rule);}
+.head .back{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--ink-2);text-decoration:none;}
+.head .sep{color:var(--field);}
+.head h1{font-size:15px;font-weight:700;margin:0;}
+.head .tabs{display:flex;margin-left:14px;}
+.head .tab{font-size:13.5px;font-weight:600;color:var(--ink-3);padding:17px 12px;border:0;background:none;}
+.head .tab.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink);}
+.head .grow{flex:1;}
+.pill{border-radius:9999px;padding:8px 16px;font-size:13.5px;font-weight:600;border:1px solid var(--field);background:var(--paper);}
+.pill.press{background:var(--press);border-color:var(--press);color:#fff;}
+.panels{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(0,0.9fr);min-height:calc(100vh - 56px - 41px);}
+.steps{background:var(--wash);border-right:1px solid var(--rule);padding:18px 10px;}
+.steps ol{list-style:none;margin:0;padding:0;}
+.steps li{display:flex;gap:10px;padding:9px 10px;border-radius:10px;}
+.steps li.on{background:var(--paper);box-shadow:0 0 0 1px var(--rule);}
+.steps .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--field);display:flex;align-items:center;justify-content:center;font:500 11px var(--mono);color:var(--ink-3);background:var(--paper);}
+.steps li.on .n{border-color:var(--ink);color:var(--ink);}
+.steps .t{font-size:13.5px;font-weight:600;}
+.steps .f{font-size:12px;color:var(--ink-3);}
+.settings{padding:22px 28px 60px;border-right:1px solid var(--rule);}
+.settings h2{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0 0 2px;}
+.info{width:18px;height:18px;border-radius:50%;border:1px solid var(--field);background:none;font:600 11px var(--geist);color:var(--ink-3);display:inline-flex;align-items:center;justify-content:center;padding:0;}
+
+/* ---- the author list ---- */
+.listhead{display:flex;align-items:baseline;gap:10px;margin:18px 0 6px;}
+.listhead .lbl{font-size:12.5px;font-weight:700;}
+.listhead .count{font-size:12.5px;color:var(--ink-3);margin-left:auto;}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule);}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1.4fr);align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--rule);border-radius:2px;transition:background-color 180ms ease-out;}
+.row.linked{background:var(--rule);}
+.val{justify-self:start;max-width:100%;font:500 12.5px var(--mono);background:var(--wash);border:1px solid var(--rule);border-radius:5px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.row .meta{display:block;font-size:11.5px;color:var(--ink-3);margin-top:3px;padding-left:2px;}
+.arrow{color:var(--line);font-size:14px;text-align:center;}
+.target{position:relative;min-width:0;}
+.tbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:none;text-align:left;}
+.tbtn:hover{border-color:var(--field);}
+.tbtn.empty{border:1px dashed var(--line);color:var(--ink-3);}
+.tbtn .who{min-width:0;flex:1;}
+.tbtn .nm{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tbtn .sub{display:block;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tbtn.suggested .nm{color:var(--ink-2);font-weight:500;}
+.chev{flex:none;color:var(--ink-3);font-size:11px;}
+.use{flex:none;border-radius:9999px;border:1px solid var(--ink);background:var(--paper);font-size:12px;font-weight:700;padding:3px 11px;}
+.av{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:#fff;}
+.av.ghost{background:none;border:1.5px dashed var(--line);}
+.av.sm{width:18px;height:18px;font-size:8.5px;}
+.stack{display:inline-flex;}
+.stack .av{box-shadow:0 0 0 2px var(--paper);}
+.stack .av+.av{margin-left:-6px;}
+.seal{flex:none;display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--seal);position:relative;}
+.seal::after{content:'';position:absolute;left:4px;top:2.5px;width:3px;height:6px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);}
+.chip{flex:none;border-radius:9999px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;padding:1px 8px;}
+.links{display:flex;gap:16px;margin-top:10px;}
+.link{border:0;background:none;padding:0;font-size:12.5px;font-weight:600;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--field);text-underline-offset:3px;}
+.link:hover{color:var(--ink);text-decoration-color:var(--ink);}
+.addrow{display:flex;gap:8px;align-items:center;margin-top:10px;}
+.addrow input{font:500 12.5px var(--mono);border:0;border-bottom:1px solid var(--field);padding:4px 2px;width:220px;}
+.addrow input:focus{outline:none;border-color:var(--ink);}
+
+/* ---- settings under the list ---- */
+.rules{margin-top:28px;border-top:1px solid var(--rule);}
+.rule{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--rule);font-size:13px;}
+.rule .txt{flex:1;}
+.rule .txt small{display:block;color:var(--ink-3);font-size:11.5px;}
+.switch{flex:none;width:34px;height:20px;border-radius:9999px;border:0;background:var(--field);position:relative;padding:0;transition:background-color 150ms;}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform 150ms;}
+.switch[aria-checked="true"]{background:var(--ink);}
+.switch[aria-checked="true"]::after{transform:translateX(14px);}
+.dd{position:relative;}
+.ddbtn{display:inline-flex;align-items:center;gap:6px;border:0;border-bottom:1px solid var(--field);background:none;padding:3px 2px;font-size:13px;font-weight:600;}
+
+/* ---- popover ---- */
+.pop{position:absolute;z-index:20;top:calc(100% + 4px);left:0;width:300px;background:var(--paper);border:1px solid var(--field);border-radius:10px;box-shadow:0 8px 28px rgba(15,20,25,.12);overflow:hidden;}
+.pop.right{left:auto;right:0;}
+.pop .search{width:100%;border:0;border-bottom:1px solid var(--rule);padding:9px 12px;font-size:13px;}
+.pop .search:focus{outline:none;}
+.pop .grp{padding:6px 0;}
+.pop .gh{padding:4px 12px;font-size:11px;font-weight:600;color:var(--ink-3);}
+.pop .opt{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:7px 12px;text-align:left;font-size:13px;}
+.pop .opt:hover{background:var(--wash);}
+.pop .opt .ck{margin-left:auto;font-size:12px;}
+.pop .foot{border-top:1px solid var(--rule);}
+.pop .foot .opt b{display:block;font-size:13px;}
+.pop .foot .opt small{display:block;font-size:11.5px;color:var(--ink-3);}
+.pop .people{padding:10px 12px;}
+.pop .people p{margin:0 0 8px;font-size:12px;color:var(--ink-3);}
+.pop .prow{display:grid;grid-template-columns:30px 1fr;align-items:center;gap:6px;margin-bottom:6px;font-size:12px;color:var(--ink-3);}
+.pop .prow select{width:100%;border:1px solid var(--field);border-radius:6px;padding:5px 6px;font-size:13px;background:var(--paper);}
+
+/* ---- preview ---- */
+.preview{background:var(--wash);background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:24px 24px;padding:18px 24px;}
+.pvhead{display:flex;align-items:center;gap:6px;margin-bottom:12px;font-size:13px;}
+.pvhead b{font-size:14px;}
+.pvhead .nav{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--ink-3);font-size:12.5px;}
+.pvhead .nav button{width:26px;height:26px;border-radius:50%;border:1px solid var(--field);background:var(--paper);font-size:12px;}
+.page{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:22px 30px 34px;}
+.mast{font-weight:800;font-size:13px;letter-spacing:-.01em;padding-bottom:12px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:6px;}
+.mast i{width:10px;height:10px;border-radius:2px;background:#0D7E57;display:inline-block;}
+.page h3{font:600 30px/1.12 var(--serif);letter-spacing:-.01em;margin:20px 0 8px;}
+.page .dek{font:400 16px/1.4 var(--serif);color:var(--ink-2);margin:0 0 14px;}
+.byline{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px;margin:0 -4px;border-radius:4px;transition:background-color 180ms ease-out,box-shadow 180ms ease-out;}
+.byline.linked{background:var(--rule);box-shadow:0 0 0 6px var(--rule);}
+.byline .raw{font:500 12px var(--mono);color:var(--ink-3);}
+.byline .when{color:var(--ink-3);}
+.held{margin:14px 0 0;padding:10px 12px;border-left:2px solid var(--ink);background:var(--wash);font-size:12.5px;color:var(--ink-2);}
+.body p{font:400 16px/1.6 var(--serif);margin:14px 0 0;}
+.body .ph{height:9px;border-radius:2px;background:var(--rule);margin:12px 0 0;}
+</style>
+</head>
+<body>
+
+<div class="guide" id="guide">
+  <b>State</b>
+  <button data-state="first" class="on">First visit</button>
+  <button data-state="returning">Returning, all pointed</button>
+  <button data-state="held">After a run, items held</button>
+  <span class="note">Try: <b>Use</b> on a suggestion, open a picker, hover a row, the switch under the list.</span>
+</div>
+
+<header class="head">
+  <a class="back" href="#">&larr; Back to Auto-publish</a>
+  <span class="sep">/</span>
+  <h1>Harbour Weekly feed</h1>
+  <nav class="tabs"><button class="tab on">Setup</button><button class="tab">Items</button></nav>
+  <span class="grow"></span>
+  <button class="pill">Run test</button>
+  <button class="pill press">Save</button>
+</header>
+
+<div class="panels">
+  <aside class="steps">
+    <ol>
+      <li><span class="n">1</span><span><span class="t">Feed</span><br><span class="f">harbourweekly.example.com/rss</span></span></li>
+      <li><span class="n">2</span><span><span class="t">Which items</span><br><span class="f">All items</span></span></li>
+      <li><span class="n">3</span><span><span class="t">Shape the post</span><br><span class="f">7 parts filled</span></span></li>
+      <li class="on"><span class="n">4</span><span><span class="t">Authors</span><br><span class="f" id="stepFact"></span></span></li>
+      <li><span class="n">5</span><span><span class="t">Publication</span><br><span class="f">Harbour Weekly</span></span></li>
+      <li><span class="n">6</span><span><span class="t">Publish</span><br><span class="f">Off</span></span></li>
+    </ol>
+  </aside>
+
+  <section class="settings">
+    <h2>Authors <button class="info" title="Each author your feed prints points to one of your identities. A post's byline shows the identity, and its record names it.">i</button></h2>
+    <div class="listhead"><span class="lbl">Authors in the feed</span><span class="count" id="count"></span></div>
+    <ul class="rows" id="rows"></ul>
+    <div class="links" id="links"></div>
+    <div class="rules" id="rules"></div>
+  </section>
+
+  <section class="preview">
+    <div class="pvhead"><b>Preview</b> <button class="info" title="The post the map makes from an item in your feed. Hover an author to see one of their items.">i</button>
+      <span class="nav"><button id="prev" aria-label="Previous item">&lsaquo;</button><span id="pos"></span><button id="next" aria-label="Next item">&rsaquo;</button></span>
+    </div>
+    <article class="page">
+      <div class="mast"><i></i>Harbour Weekly</div>
+      <h3 id="pvTitle"></h3>
+      <p class="dek" id="pvDek"></p>
+      <div class="byline" id="pvByline"></div>
+      <div id="pvHeld"></div>
+      <div class="body"><p id="pvBody"></p><div class="ph"></div><div class="ph" style="width:92%"></div><div class="ph" style="width:96%"></div><div class="ph" style="width:60%"></div></div>
+    </article>
+  </section>
+</div>
+
+<script>
+// Hues skip 190–225 (seal) and 275–310 (press), as every generated colour must.
+const IDENTITIES = [
+  { id: 'mira', name: 'Mira Chen', published: true, hue: 18 },
+  { id: 'tomas', name: 'Tomás Reyes', published: false, hue: 150 },
+  { id: 'desk', name: 'The Harbour Desk', published: true, hue: 40 },
+  { id: 'ana', name: 'Ana Ferreira', published: true, hue: 340 },
+]
+const VALUES = [
+  { value: 'Mira Chen', items: 6, suggest: ['mira'] },
+  { value: 'Tomás Reyes', items: 3, suggest: ['tomas'] },
+  { value: 'M. Chen', items: 1, suggest: ['mira'], looksLike: true },
+  { value: 'Mira Chen and Tomás Reyes', items: 2, parts: ['Mira Chen', 'Tomás Reyes'], suggest: ['mira', 'tomas'] },
+  { value: 'Staff', items: 4, suggest: [] },
+  { value: 'Ines Alvarez', items: 2, suggest: [] },
+]
+const ITEMS = [
+  { title: 'The harbour that moved', dek: 'The walkway opened in March. The water had other plans.', author: 'Mira Chen' },
+  { title: 'Ferry fares rise for the third year', dek: 'Commuters on the north route will pay a dollar more.', author: 'Staff' },
+  { title: 'Night shift on the container cranes', dek: 'Six hours with the crew that moves the port.', author: 'Mira Chen and Tomás Reyes' },
+  { title: 'A dredging plan, explained', dek: 'What the council approved and what it costs.', author: 'Tomás Reyes' },
+  { title: 'Letters: the walkway, again', dek: 'Readers on the closure.', author: 'Ines Alvarez' },
+  { title: 'Tide tables and the new marina', dek: 'A short history of a long argument.', author: 'M. Chen' },
+]
+const MODES = {
+  hold: 'Hold the item until it points to someone',
+  name: 'Publish with the name as printed',
+  as: 'Publish as The Harbour Desk',
+}
+
+let S
+function reset(state) {
+  S = {
+    state,
+    map: {},       // value -> [identity ids]
+    news: {},      // value -> true when a new identity is chosen
+    split: false,
+    mode: 'hold',
+    open: null,    // value whose picker is open, or 'mode'
+    adding: false,
+    added: [],
+    item: 0,
+    linked: null,
+    held: {},
+  }
+  if (state !== 'first') {
+    S.map = { 'Mira Chen': ['mira'], 'Tomás Reyes': ['tomas'], 'M. Chen': ['mira'], 'Mira Chen and Tomás Reyes': ['mira', 'tomas'], 'Staff': ['desk'] }
+    if (state === 'returning') S.map['Ines Alvarez'] = ['ana']
+    else S.held = { 'Ines Alvarez': 2 }
+  }
+  render()
+}
+
+const idn = (id) => IDENTITIES.find((i) => i.id === id)
+const initials = (name) => name.replace(/^The /, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('')
+const av = (i, sm) => `<span class="av${sm ? ' sm' : ''}" style="background:hsl(${i.hue} 45% 42%)">${initials(i.name)}</span>`
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+const allValues = () => [...VALUES, ...S.added.map((value) => ({ value, items: 0, suggest: [] }))]
+const visible = () => allValues().filter((v) => !(S.split && v.parts && !S.map[v.value]))
+const pointed = (v) => Boolean(S.map[v.value]?.length || S.news[v.value])
+const byline = (ids) => {
+  const names = ids.map((id) => idn(id).name)
+  return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names.at(-1)
+}
+// What a value prints as now: its identities, or with split on, its parts' identities.
+function resolve(value) {
+  if (S.map[value]?.length) return { ids: S.map[value] }
+  if (S.news[value]) return { newName: value }
+  const v = VALUES.find((x) => x.value === value)
+  if (S.split && v?.parts) {
+    const ids = v.parts.map((p) => S.map[p]?.[0]).filter(Boolean)
+    if (ids.length === v.parts.length) return { ids }
+  }
+  return null
+}
+
+function targetHtml(v) {
+  const ids = S.map[v.value]
+  if (ids?.length) {
+    const people = ids.map(idn)
+    const draft = people.some((p) => !p.published)
+    return `<button class="tbtn" data-open="${esc(v.value)}">
+      ${people.length > 1 ? `<span class="stack">${people.map((p) => av(p)).join('')}</span>` : av(people[0])}
+      <span class="who"><span class="nm">${esc(byline(ids))}</span>${people.length > 1 ? `<span class="sub">${people.length} people</span>` : draft ? '<span class="sub">Draft identity</span>' : ''}</span>
+      ${people.length === 1 && people[0].published ? '<span class="seal" title="Published identity"></span>' : ''}
+      ${S.held[v.value] ? `<span class="chip">${S.held[v.value]} held</span>` : ''}
+      <span class="chev">&#9662;</span></button>`
+  }
+  if (S.news[v.value]) {
+    return `<button class="tbtn" data-open="${esc(v.value)}"><span class="av ghost"></span>
+      <span class="who"><span class="nm">${esc(v.value)}</span><span class="sub">New identity · published when you save</span></span><span class="chev">&#9662;</span></button>`
+  }
+  if (v.suggest.length) {
+    const people = v.suggest.map(idn)
+    return `<div class="tbtn suggested">
+      ${people.length > 1 ? `<span class="stack">${people.map((p) => av(p)).join('')}</span>` : av(people[0])}
+      <span class="who"><span class="nm">${esc(byline(v.suggest))}</span><span class="sub">${v.parts ? `Suggested · ${v.parts.length} people` : v.looksLike ? 'Suggested · looks like this name' : 'Suggested'}</span></span>
+      <button class="use" data-use="${esc(v.value)}">Use</button>
+      <button class="tbtn" style="width:auto;min-height:0;padding:4px 6px" data-open="${esc(v.value)}" aria-label="Choose another"><span class="chev">&#9662;</span></button></div>`
+  }
+  return `<button class="tbtn empty" data-open="${esc(v.value)}"><span class="av ghost"></span>
+    <span class="who"><span class="nm">Choose an identity</span></span>
+    ${S.held[v.value] ? `<span class="chip">Holding ${S.held[v.value]}</span>` : ''}<span class="chev">&#9662;</span></button>`
+}
+
+function popHtml(v) {
+  const current = S.map[v.value] ?? []
+  if (v.parts && !S.split) {
+    const picks = current.length ? current : v.suggest
+    const opts = (sel) => IDENTITIES.map((i) => `<option value="${i.id}"${i.id === sel ? ' selected' : ''}>${esc(i.name)}</option>`).join('')
+    return `<div class="pop right" data-pop>
+      <div class="people"><p>This author names ${v.parts.length} people.</p>
+      ${v.parts.map((part, k) => `<label class="prow"><span>${k ? 'and' : 'is'}</span><select data-part="${k}">${opts(picks[k])}</select></label>`).join('')}
+      </div>
+      <div class="foot"><button class="opt" data-done="${esc(v.value)}"><b>Done</b></button></div></div>`
+  }
+  const suggest = v.suggest.map(idn)
+  const rest = IDENTITIES.filter((i) => !v.suggest.includes(i.id))
+  const opt = (i) => `<button class="opt" data-pick="${esc(v.value)}" data-id="${i.id}">${av(i, true)}<span>${esc(i.name)}</span>${i.published ? '<span class="seal"></span>' : ''}${current.includes(i.id) ? '<span class="ck">&#10003;</span>' : ''}</button>`
+  const exists = IDENTITIES.some((i) => i.name === v.value)
+  return `<div class="pop right" data-pop>
+    ${suggest.length ? `<div class="grp"><div class="gh">Suggested</div>${suggest.map(opt).join('')}</div>` : ''}
+    <div class="grp"><div class="gh">Your identities</div>${rest.map(opt).join('')}</div>
+    ${exists ? '' : `<div class="foot"><button class="opt" data-new="${esc(v.value)}"><span><b>New identity “${esc(v.value)}”</b><small>For someone without one yet. Published when you save.</small></span></button></div>`}
+    ${current.length || S.news[v.value] ? `<div class="foot"><button class="opt" data-clear="${esc(v.value)}"><small style="font-size:12.5px">Point to nobody</small></button></div>` : ''}
+  </div>`
+}
+
+function render() {
+  document.querySelectorAll('#guide [data-state]').forEach((b) => b.classList.toggle('on', b.dataset.state === S.state))
+  const vs = visible()
+  const sorted = [...vs.filter((v) => !pointed(v)), ...vs.filter(pointed)]
+  // Order is fixed on load so a row never jumps as you point it.
+  if (!S.order || S.orderFor !== S.state + S.split + S.added.length) {
+    S.order = sorted.map((v) => v.value)
+    S.orderFor = S.state + S.split + S.added.length
+  }
+  const rows = S.order.map((value) => vs.find((v) => v.value === value)).filter(Boolean)
+  const need = vs.filter((v) => !pointed(v)).length
+  document.getElementById('count').textContent = need ? `${need} need an identity` : 'Each points to an identity'
+  document.getElementById('stepFact').textContent = need ? `${need} need an identity` : `${vs.length} authors`
+  document.getElementById('rows').innerHTML = rows.map((v) => `
+    <li class="row${S.linked === v.value ? ' linked' : ''}" data-row="${esc(v.value)}">
+      <span style="min-width:0"><code class="val" title="${esc(v.value)}">${esc(v.value)}</code>
+        <span class="meta">${v.items ? `${v.items} item${v.items === 1 ? '' : 's'}` : 'Not in the feed yet'}</span></span>
+      <span class="arrow">&rarr;</span>
+      <span class="target">${targetHtml(v)}${S.open === v.value ? popHtml(v) : ''}</span>
+    </li>`).join('')
+
+  const suggestions = vs.filter((v) => !pointed(v) && v.suggest.length).length
+  document.getElementById('links').innerHTML = S.adding
+    ? `<div class="addrow"><input id="addInput" placeholder="Author, as the feed prints it" autofocus><button class="use" id="addOk">Add</button><button class="link" id="addCancel">Cancel</button></div>`
+    : `${suggestions > 1 ? `<button class="link" id="useAll">Use all ${suggestions} suggestions</button>` : ''}<button class="link" id="add">Add an author</button>`
+
+  const hasJoint = VALUES.some((v) => v.parts)
+  const fallback = S.mode === 'hold' ? 'Hold the item' : S.mode === 'name' ? 'Publish with the name as printed' : 'Publish as The Harbour Desk'
+  document.getElementById('rules').innerHTML = `
+    ${hasJoint ? `<div class="rule"><span class="txt">Treat <code class="val" style="font-size:11.5px">A and B</code> as two people<small>${S.split ? 'Each person points to an identity once, whoever they write with.' : 'An author that names several people is pointed as a whole.'}</small></span>
+      <button class="switch" role="switch" aria-checked="${S.split}" id="split" aria-label="Treat A and B as two people"></button></div>` : ''}
+    <div class="rule"><span class="txt">When a new author appears in the feed</span>
+      <span class="dd"><button class="ddbtn" data-open="mode">${fallback} <span class="chev">&#9662;</span></button>
+      ${S.open === 'mode' ? `<div class="pop right" data-pop style="width:290px"><div class="grp">${Object.entries(MODES).map(([k, t]) => `<button class="opt" data-mode="${k}"><span>${t}</span>${S.mode === k ? '<span class="ck">&#10003;</span>' : ''}</button>`).join('')}</div></div>` : ''}</span></div>`
+
+  renderPreview()
+}
+
+function renderPreview() {
+  const item = ITEMS[S.item]
+  document.getElementById('pos').textContent = `Item ${S.item + 1} of ${ITEMS.length}`
+  document.getElementById('pvTitle').textContent = item.title
+  document.getElementById('pvDek').textContent = item.dek
+  document.getElementById('pvBody').textContent = 'The walkway along the east basin opened in March to a ribbon, a brass band and a forecast of fair weather.'
+  const r = resolve(item.author)
+  const by = document.getElementById('pvByline')
+  by.classList.toggle('linked', S.linked === item.author || (S.split && VALUES.find((v) => v.value === item.author)?.parts?.includes(S.linked)))
+  let held = ''
+  if (r?.ids) {
+    const people = r.ids.map(idn)
+    by.innerHTML = `<span class="stack">${people.map((p) => av(p, true)).join('')}</span><span>By <b>${esc(byline(r.ids))}</b></span><span class="when">· Preview · 4 min read</span>`
+  } else if (r?.newName) {
+    by.innerHTML = `<span class="av sm ghost"></span><span>By <b>${esc(r.newName)}</b></span><span class="when">· Preview · 4 min read</span>`
+  } else {
+    by.innerHTML = `<span class="av sm ghost"></span><code class="raw">${esc(item.author)}</code><span class="when">· no identity yet</span>`
+    held = S.mode === 'hold'
+      ? `<p class="held">This item waits until <code class="raw">${esc(item.author)}</code> points to an identity.</p>`
+      : S.mode === 'name' ? `<p class="held">This item publishes with “${esc(item.author)}” as printed, and no identity.</p>`
+      : `<p class="held">This item publishes as The Harbour Desk.</p>`
+  }
+  document.getElementById('pvHeld').innerHTML = held
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button')
+  const inPop = e.target.closest('[data-pop]')
+  if (!t) { if (!inPop && S.open) { S.open = null; render() } return }
+  const d = t.dataset
+  if (d.state) return reset(d.state)
+  if (d.open !== undefined) { S.open = S.open === d.open ? null : d.open; return render() }
+  if (d.use) { const v = allValues().find((x) => x.value === d.use); S.map[d.use] = [...v.suggest]; delete S.news[d.use]; return render() }
+  if (d.pick) { S.map[d.pick] = [d.id]; delete S.news[d.pick]; S.open = null; return render() }
+  if (d.new) { S.news[d.new] = true; delete S.map[d.new]; S.open = null; return render() }
+  if (d.clear) { delete S.map[d.clear]; delete S.news[d.clear]; S.open = null; return render() }
+  if (d.done) { S.map[d.done] = [...inPop.querySelectorAll('select')].map((s) => s.value); S.open = null; return render() }
+  if (d.mode) { S.mode = d.mode; S.open = null; return render() }
+  if (t.id === 'split') { S.split = !S.split; return render() }
+  if (t.id === 'useAll') { visible().forEach((v) => { if (!pointed(v) && v.suggest.length) S.map[v.value] = [...v.suggest] }); return render() }
+  if (t.id === 'add') { S.adding = true; render(); document.getElementById('addInput')?.focus(); return }
+  if (t.id === 'addCancel') { S.adding = false; return render() }
+  if (t.id === 'addOk') { const val = document.getElementById('addInput').value.trim(); if (val) S.added.push(val); S.adding = false; return render() }
+  if (t.id === 'prev') { S.item = (S.item + ITEMS.length - 1) % ITEMS.length; return renderPreview() }
+  if (t.id === 'next') { S.item = (S.item + 1) % ITEMS.length; return renderPreview() }
+})
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && S.open) { S.open = null; render() }
+  if (e.key === 'Enter' && e.target.id === 'addInput') document.getElementById('addOk').click()
+})
+// Hovering a row lights it and the byline, and shows one of that author's items.
+document.getElementById('rows').addEventListener('pointerover', (e) => {
+  const row = e.target.closest('[data-row]')
+  const value = row?.dataset.row ?? null
+  if (value === S.linked || S.open) return
+  S.linked = value
+  const k = ITEMS.findIndex((i) => i.author === value || (S.split && VALUES.find((v) => v.value === i.author)?.parts?.includes(value)))
+  if (k >= 0) S.item = k
+  document.querySelectorAll('[data-row]').forEach((r) => r.classList.toggle('linked', r.dataset.row === value))
+  renderPreview()
+})
+document.getElementById('rows').addEventListener('pointerleave', () => {
+  S.linked = null
+  document.querySelectorAll('[data-row]').forEach((r) => r.classList.remove('linked'))
+  renderPreview()
+})
+
+reset('first')
+</script>
+</body>
+</html>

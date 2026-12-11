@@ -1,0 +1,587 @@
+<title>Banner Style Picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the authoring app's shell (topbar, side nav, manage page), with a prototype guide strip above it. Imprint is light-only, so this page commits to the light paper in both themes. */
+:root {
+  color-scheme: light;
+  --paper: #ffffff; --rule: #eff3f4; --wash: #f7f9f9; --field: #c5cdd3; --line: #7f8d9a;
+  --ink: #0f1419; --ink-2: #536471; --ink-3: #6a7783;
+  --seal: #0f6fde; --press: #c026d3; --press-2: #a21caf;
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 14.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-size: 12px; letter-spacing: -0.01em; }
+
+/* guide: prototype chrome, not product */
+.guide { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 16px; border-bottom: 1px solid var(--rule); background: var(--wash); font-size: 12.5px; color: var(--ink-2); }
+.guide b { color: var(--ink); margin-right: 4px; }
+.guide .sep { width: 1px; height: 16px; background: var(--field); margin: 0 8px; }
+.guide button { padding: 4px 11px; border-radius: 9999px; border: 1px solid var(--field); background: var(--paper); font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.guide button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); font-weight: 700; }
+.hintbar { padding: 9px 16px; border-bottom: 1px solid var(--rule); font-size: 12.5px; color: var(--ink-2); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.hintbar .step { font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+/* app shell */
+.topbar { display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--rule); }
+.wordmark { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: -0.02em; }
+.wm-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.crumbs { font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.crumbs b { color: var(--ink); }
+.shell { display: flex; min-height: calc(100vh - 130px); }
+.side { width: 200px; flex: 0 0 auto; border-right: 1px solid var(--rule); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+.navitem { display: block; width: 100%; padding: 7px 9px; border: none; border-radius: 6px; background: none; color: var(--ink-2); text-align: left; }
+.navitem[aria-current="page"] { background: var(--wash); color: var(--ink); font-weight: 700; }
+.main { flex: 1; min-width: 0; }
+.page { max-width: 56rem; padding: 0 40px 140px; }
+
+/* the head with its live band */
+.band { position: relative; height: 160px; margin: 0 -40px; }
+.band svg.art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.band.photo { background: linear-gradient(150deg, #9fb4be 0%, #7b96a6 46%, #4e6b7c 100%); }
+.band.photo::after { content: "Sample photograph"; position: absolute; left: 12px; bottom: 8px; font-size: 11px; color: rgba(255,255,255,.75); }
+.bandtools { position: absolute; right: 16px; bottom: 12px; display: flex; gap: 8px; opacity: 0; transition: opacity 160ms; }
+.band:hover .bandtools, .band:focus-within .bandtools, .band.open .bandtools, .band.hint .bandtools { opacity: 1; }
+.tool { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 9999px; border: none; background: rgba(15,20,25,.78); color: #fff; font-size: 12.5px; font-weight: 600; backdrop-filter: blur(4px); }
+.tool:hover { background: var(--ink); }
+.tool svg { width: 14px; height: 14px; }
+
+.pop { position: absolute; right: 16px; top: 12px; z-index: 5; width: min(460px, calc(100% - 32px)); background: var(--paper); border-radius: 12px; box-shadow: 0 10px 30px rgba(15,20,25,.16), 0 0 0 1px var(--rule); padding: 12px; display: grid; gap: 10px; }
+.pop[hidden] { display: none !important; }
+.pop .lab { font-size: 12px; font-weight: 600; color: var(--ink-2); display: flex; justify-content: space-between; }
+.sws { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sw { padding: 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--paper); text-align: left; }
+.sw .th { height: 38px; position: relative; }
+.sw .th svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sw span { display: block; padding: 4px 6px 5px; font-size: 11.5px; font-weight: 600; }
+.sw[aria-checked="true"] { box-shadow: 0 0 0 2px var(--ink); border-color: var(--ink); }
+.pop .note { font-size: 12px; color: var(--ink-3); margin: 0; }
+
+.irow { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; height: 48px; }
+.av { width: 96px; height: 96px; border-radius: 50%; margin-top: -48px; box-shadow: 0 0 0 4px var(--paper); flex: 0 0 auto; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 36px; position: relative; }
+.av.sq { width: 56px; height: 56px; border-radius: 14px; margin-top: -28px; font-size: 24px; }
+.slot { display: flex; align-items: center; gap: 14px; }
+.quiet { border: none; background: none; padding: 4px 2px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.quiet:hover { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 9999px; background: var(--press); color: #fff; font-size: 13.5px; font-weight: 700; border: none; }
+.btn:hover { background: var(--press-2); }
+.btn:disabled { background: var(--field); cursor: default; }
+.pending { font-size: 12.5px; color: var(--ink-3); }
+h1 { font-size: 27px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin: 16px 0 0; display: flex; align-items: center; gap: 8px; }
+h1 svg { width: 22px; height: 22px; }
+.fact { font-size: 12.5px; color: var(--ink-3); margin: 8px 0 0; }
+
+.form { max-width: 42rem; margin-top: 32px; display: flex; flex-direction: column; gap: 22px; }
+.fl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.fi { display: block; width: 100%; border: none; border-bottom: 1px solid var(--field); background: none; padding: 6px 0 7px; outline: none; font: inherit; font-size: 15px; }
+.fi:focus { border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+.sub { font-size: 12.5px; color: var(--ink-3); margin: 6px 0 0; }
+
+/* toast (0159) */
+.toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; background: var(--ink); color: #fff; border-radius: 10px; padding: 10px 14px; font-size: 13px; display: flex; gap: 14px; align-items: center; z-index: 30; }
+.toast[hidden] { display: none !important; }
+.toast button { background: none; border: none; color: #fff; font-weight: 700; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+
+/* preview guest */
+.guest { position: fixed; inset: 0; z-index: 40; background: var(--wash); display: flex; flex-direction: column; }
+.guest[hidden] { display: none !important; }
+.gbar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--rule); background: var(--paper); font-size: 13px; color: var(--ink-2); flex-wrap: wrap; }
+.gbar b { color: var(--ink); }
+.gbar .right { margin-left: auto; display: flex; gap: 8px; }
+.gbody { flex: 1; overflow: auto; padding: 24px 16px; }
+.gpage { max-width: 960px; margin: 0 auto; background: var(--paper); border: 1px solid var(--rule); }
+.gpage .pband { height: 160px; position: relative; overflow: hidden; }
+.gpage .pband svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gpage .pband.photo { background: linear-gradient(150deg, #9fb4be 0%, #7b96a6 46%, #4e6b7c 100%); }
+.gpage .phead { max-width: 720px; margin: 0 auto; padding: 0 32px 40px; }
+.gpage .desc { margin: 9px 0 0; font-size: 14.5px; color: var(--ink-2); max-width: 60ch; }
+.gpage .seg { display: inline-flex; padding: 3px; border: 1px solid var(--rule); border-radius: 9999px; }
+.seg button { height: 28px; padding: 0 13px; border: none; border-radius: 9999px; background: none; color: var(--ink-3); font-size: 12.5px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.gpage.phone { max-width: 375px; }
+.gpage.phone .pband { height: 100px; }
+.gpage.phone .phead { padding: 0 20px 32px; }
+.gpage.phone .av { width: 72px; height: 72px; margin-top: -36px; font-size: 28px; }
+.gpage.phone .av.sq { width: 44px; height: 44px; margin-top: -22px; font-size: 19px; }
+.gpage.phone h1 { font-size: 22px; }
+
+@media (max-width: 760px) {
+  .side { display: none; }
+  .page { padding: 0 16px 120px; }
+  .band { margin: 0 -16px; height: 100px; }
+  .av { width: 72px; height: 72px; margin-top: -36px; font-size: 28px; }
+  .av.sq { width: 44px; height: 44px; margin-top: -22px; font-size: 19px; }
+  .irow { height: auto; padding-top: 4px; flex-wrap: wrap; }
+  .sws { grid-template-columns: repeat(3, 1fr); }
+  .pop { top: 8px; right: 8px; width: calc(100% - 16px); }
+  h1 { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .bandtools { transition: none; } }
+</style>
+
+<div class="guide" role="group" aria-label="Prototype controls">
+  <b>Click-through</b>
+  <button id="g-id" aria-pressed="true">Identity</button>
+  <button id="g-pub" aria-pressed="false">Publication</button>
+  <span class="sep"></span>
+  <button id="g-uid">New seed uid</button>
+  <button id="g-reset">Start over</button>
+  <span class="sep"></span>
+  <span>Decisions 0203 and 0204. Assumes <span class="mono">bannerStyle</span> can be sealed.</span>
+</div>
+<div class="hintbar" id="hint"></div>
+
+<div class="topbar">
+  <div class="wordmark"><span class="wm-dot"></span>PermaPress</div>
+  <div class="crumbs" id="crumbs"></div>
+</div>
+<div class="shell">
+  <nav class="side" aria-label="App">
+    <button class="navitem">Posts</button>
+    <button class="navitem" id="nav-pub">Publications</button>
+    <button class="navitem" id="nav-id">Identities</button>
+    <button class="navitem">Settings</button>
+  </nav>
+  <main class="main">
+    <div class="page">
+      <div class="band" id="band">
+        <div class="bandtools">
+          <button class="tool" id="t-style" aria-haspopup="dialog" aria-expanded="false">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 9h12M6 3v10"/></svg>Style</button>
+          <button class="tool" id="t-photo"></button>
+        </div>
+        <div class="pop" id="pop" role="dialog" aria-label="Banner style" hidden>
+          <div class="lab"><span>Banner style</span><span class="mono" id="pop-acc"></span></div>
+          <div class="sws" role="radiogroup" aria-label="Banner style" id="sws"></div>
+          <p class="note" id="pop-note"></p>
+        </div>
+      </div>
+      <div class="irow">
+        <div class="av" id="av"></div>
+        <div class="slot">
+          <span class="pending" id="pending"></span>
+          <button class="quiet" id="b-preview">Preview</button>
+          <button class="btn" id="b-publish">Publish</button>
+        </div>
+      </div>
+      <h1 id="name"></h1>
+      <p class="fact" id="fact"></p>
+      <div class="form">
+        <div><label class="fl" for="f-name">Name</label><input class="fi" id="f-name"></div>
+        <div><label class="fl" for="f-desc">Description</label><textarea class="fi" id="f-desc" rows="2"></textarea></div>
+        <div><span class="fl">Banner</span><p class="sub" id="f-banner"></p></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="guest" id="guest" hidden>
+  <div class="gbar">
+    <b>Preview</b><span>How a reader will see this page after you publish.</span>
+    <div class="right">
+      <div class="seg" role="group" aria-label="Width"><button id="w-desk" aria-pressed="true">Desktop</button><button id="w-phone" aria-pressed="false">Phone</button></div>
+      <button class="quiet" id="g-close">Close preview</button>
+    </div>
+  </div>
+  <div class="gbody"><div class="gpage" id="gpage"></div></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ---- seed, colour and noise ---- */
+const PUB = ['#0D7E57','#C81E5A','#5A45D6','#A8620E','#3F5414','#4E4B45'];
+const hueOf = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
+const reserved = h => (h >= 190 && h <= 225) || (h >= 275 && h <= 310);
+const skip = h => { h = ((h % 360) + 360) % 360; let g = 0; while (reserved(h) && g++ < 24) h = (h + 30) % 360; return h; };
+const fnv = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const mulberry = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const norm = u => u.trim().toLowerCase().replace(/^0x/, '');
+const newUid = () => '0x' + Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
+const tint = (c, p) => `color-mix(in srgb, ${c} ${p}%, #ffffff)`;
+const f1 = n => Math.round(n * 10) / 10;
+
+function makeNoise(seed) {
+  const hash = (ix, iy) => { let h = seed ^ Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  const sm = t => t * t * (3 - 2 * t);
+  const noise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = sm(x - ix), fy = sm(y - iy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
+  return (x, y, oct = 4) => { let s = 0, amp = 0.5, f = 1, n = 0; for (let o = 0; o < oct; o++) { s += amp * noise(x * f + o * 17.3, y * f - o * 9.1); n += amp; amp *= 0.5; f *= 2.03; } return s / n; };
+}
+
+/* ---- the styles. Each gets (ctx) and returns SVG body markup on a 1200 x 160 frame. ---- */
+const W = 1200, H = 160;
+
+function guilloche({ a, r }) {
+  // Two families of waves whose phase advances line by line, so neighbours cross and weave as on a
+  // rose-engine plate. A slow third wave swells the weave so no stretch repeats.
+  const period = 150 + r() * 120, k = Math.PI * 2 / period;
+  const slow = 0.0023 + r() * 0.0015, ps = r() * 6.28, amp = 16 + r() * 10;
+  const fam = (n, sign, ph) => {
+    const dph = sign * (0.42 + r() * 0.2);
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const base = -24 + (H + 48) * i / (n - 1);
+      for (let x = -10, j = 0; x <= W + 10; x += 6, j++) {
+        const swell = 0.55 + 0.45 * Math.sin(slow * x + ps + i * 0.05);
+        const y = base + amp * swell * Math.sin(k * x + ph + i * dph) + 5 * Math.sin(k * 2.618 * x - i * 0.3);
+        d += (j ? 'L' : 'M') + x + ' ' + f1(y);
+      }
+    }
+    return d;
+  };
+  return `<path d="${fam(20, 1, r() * 6.28)}" fill="none" stroke="${a}" stroke-width="0.7" opacity="0.55"/><path d="${fam(20, -1, r() * 6.28)}" fill="none" stroke="${a}" stroke-width="0.7" opacity="0.4"/>`;
+}
+
+const P = p => f1(p[0]) + ' ' + f1(p[1]);
+// Ink drop (Jaffer): P' = C + (P - C) * sqrt(1 + r^2 / |P - C|^2)
+const drop = (pts, cx, cy, rad) => { const r2 = rad * rad; for (const p of pts) { const dx = p[0] - cx, dy = p[1] - cy, d2 = dx * dx + dy * dy || 1e-6, s = Math.sqrt(1 + r2 / d2); p[0] = cx + dx * s; p[1] = cy + dy * s; } };
+// Tine line through (bx,by) along unit (mx,my). Cusp falloff is λ/(d+λ); smooth is a Gaussian.
+const tineS = (pts, bx, by, mx, my, z, lam, smooth) => { const nx = -my, ny = mx;
+  for (const p of pts) { const d = Math.abs((p[0] - bx) * nx + (p[1] - by) * ny); const m = smooth ? z * Math.exp(-((d / lam) ** 2)) : z * lam / (d + lam); p[0] += m * mx; p[1] += m * my; } };
+const vortex = (pts, cx, cy, z, lam) => { for (const p of pts) { const dx = p[0] - cx, dy = p[1] - cy, d = Math.hypot(dx, dy), t = z * Math.exp(-((d / lam) ** 2)), c = Math.cos(t), s = Math.sin(t); p[0] = cx + dx * c - dy * s; p[1] = cy + dx * s + dy * c; } };
+const stripes = step => { const lines = []; for (let i = 0; i < 26; i++) { const y = -40 + i * 10, L = []; for (let x = -60; x <= W + 60; x += step) L.push([x, y]); lines.push(L); } return lines; };
+const fillStripes = (lines, a) => { let out = ''; for (let i = 0; i < lines.length - 1; i += 2) {
+  const d = 'M' + lines[i].map(P).join('L') + 'L' + lines[i + 1].slice().reverse().map(P).join('L') + 'Z';
+  out += `<path d="${d}" fill="${a}" opacity="${[0.22, 0.12, 0.32][(i / 2) % 3]}"/>`; } return out; };
+
+
+function swirl({ a, r }) {
+  // Stripes turned by four to six vortices with a Gaussian falloff, as a stylus drawn in circles
+  // marbles the bath.
+  const L = stripes(3.5), pts = L.flat();
+  for (let q = 0, n = 4 + Math.floor(r() * 3); q < n; q++) vortex(pts, (q + 0.3 + r() * 0.4) / n * W, 30 + r() * (H - 60), (r() < 0.5 ? -1 : 1) * (2.2 + r() * 2), 45 + r() * 40);
+  return fillStripes(L, a);
+}
+
+function stone({ a, r }) {
+  // Ebru's battal: ringed ink drops, each pushing every earlier drop aside. Nothing is combed.
+  const shapes = [];
+  const n = 26 + Math.floor(r() * 10);
+  for (let k = 0; k < n; k++) {
+    const cx = r() * W, cy = r() * H, rings = 2 + Math.floor(r() * 3), r0 = 10 + r() * 22;
+    for (let j = rings; j >= 1; j--) {
+      const rad = r0 * j / rings;
+      drop(shapes.flatMap(sh => sh.pts), cx, cy, rad);
+      const pts = []; for (let t = 0; t < 72; t++) { const th = t / 72 * Math.PI * 2; pts.push([cx + rad * Math.cos(th), cy + rad * Math.sin(th)]); }
+      shapes.push({ pts, o: [0.3, 0.12, 0.22][(k + j) % 3] });
+    }
+  }
+  return `<rect width="${W}" height="${H}" fill="${a}" opacity="0.1"/>` + shapes.map(sh => `<path d="M${sh.pts.map(P).join('L')}Z" fill="${a}" opacity="${sh.o}"/>`).join('');
+}
+
+function voronoi({ a, r, n }) {
+  // Sites thinned by noise, cells clipped by bisector half-planes, filled by noise tone.
+  const sites = [];
+  for (let y = -10; y < H + 10; y += 11) for (let x = -10; x < W + 10; x += 11) {
+    const px = x + r() * 11, py = y + r() * 11; if (r() < 0.25 + n(px / 300, py / 300) * 0.75) sites.push([px, py]);
+  }
+  const clip = (poly, a0, b0, c0) => { const out = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length];
+    const fp = a0 * p[0] + b0 * p[1] - c0, fq = a0 * q[0] + b0 * q[1] - c0;
+    if (fp <= 0) out.push(p); if (fp * fq < 0) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); } } return out; };
+  let edges = '', fills = ['', '', ''];
+  for (const s of sites) {
+    let poly = [[s[0] - 40, s[1] - 40], [s[0] + 40, s[1] - 40], [s[0] + 40, s[1] + 40], [s[0] - 40, s[1] + 40]];
+    for (const t of sites) { if (t === s) continue; const dx = t[0] - s[0], dy = t[1] - s[1]; if (dx * dx + dy * dy > 3200) continue;
+      poly = clip(poly, dx, dy, (dx * (s[0] + t[0]) + dy * (s[1] + t[1])) / 2); if (poly.length < 3) break; }
+    if (poly.length < 3) continue;
+    const d = 'M' + poly.map(P).join('L') + 'Z'; edges += d;
+    const tone = Math.floor(n(s[0] / 160 + 50, s[1] / 160) * 3.2); if (tone < 3) fills[tone] += d;
+  }
+  return fills.map((f, i) => `<path d="${f}" fill="${a}" opacity="${[0.04, 0.12, 0.22][i]}"/>`).join('') + `<path d="${edges}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.45"/>`;
+}
+
+function packing({ a, r, n }) {
+  const cs = [], cell = 24, grid = new Map(), key = (i, j) => i + ',' + j;
+  for (let t = 0; t < 9000; t++) {
+    const x = r() * W, y = r() * H, maxR = 4 + Math.pow(n(x / 260, y / 260), 2) * 46;
+    let rad = maxR; const gi = Math.floor(x / cell), gj = Math.floor(y / cell);
+    for (let i = gi - 3; i <= gi + 3 && rad > 1.5; i++) for (let j = gj - 3; j <= gj + 3; j++) for (const c of grid.get(key(i, j)) || []) { rad = Math.min(rad, Math.hypot(c[0] - x, c[1] - y) - c[2] - 1.5); }
+    if (rad < 2) continue;
+    const c = [x, y, rad]; cs.push(c);
+    for (let i = Math.floor((x - rad) / cell); i <= Math.floor((x + rad) / cell); i++) for (let j = Math.floor((y - rad) / cell); j <= Math.floor((y + rad) / cell); j++) { const k = key(i, j); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c); }
+  }
+  let d = '', f = '';
+  cs.forEach((c, i) => { const s = `M${f1(c[0] - c[2])} ${f1(c[1])}a${f1(c[2])} ${f1(c[2])} 0 1 0 ${f1(2 * c[2])} 0a${f1(c[2])} ${f1(c[2])} 0 1 0 ${f1(-2 * c[2])} 0`; d += s; if (i % 3 === 0) f += s; });
+  return `<path d="${f}" fill="${a}" opacity="0.16"/><path d="${d}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.5"/>`;
+}
+
+function lsystem({ a, r }) {
+  // Bracketed L-system plants rising from the lower edge.
+  let d = '';
+  const rule = 'F[+F]F[-F][F]';
+  for (let x0 = 20 + r() * 40; x0 < W; x0 += 70 + r() * 90) {
+    let s = 'F'; const gens = 4; for (let g = 0; g < gens; g++) s = s.replace(/F/g, rule);
+    const ang = (20 + r() * 9) * Math.PI / 180, step = 2.2 + r() * 1.6;
+    let x = x0, y = H + 4, t = -Math.PI / 2 + (r() - 0.5) * 0.4; const st = [];
+    d += `M${f1(x)} ${f1(y)}`;
+    for (const c of s) {
+      if (c === 'F') { x += Math.cos(t) * step; y += Math.sin(t) * step; d += `L${f1(x)} ${f1(y)}`; }
+      else if (c === '+') t += ang; else if (c === '-') t -= ang;
+      else if (c === '[') st.push([x, y, t]); else if (c === ']') { [x, y, t] = st.pop(); d += `M${f1(x)} ${f1(y)}`; }
+    }
+  }
+  return `<path d="${d}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.55" stroke-linecap="round"/>`;
+}
+
+function contour({ a, n }) {
+  // Marching squares on fBm. Every fifth level is an index contour, as on a survey map.
+  const g = 8, cols = W / g + 1, rowsN = H / g + 1, v = [];
+  for (let j = 0; j < rowsN; j++) for (let i = 0; i < cols; i++) v.push(n(i * g / 230, j * g / 230, 5));
+  let lo = 1, hi = 0; for (const x of v) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  const levels = 22, at = (i, j) => v[j * cols + i];
+  let thin = '', thick = '';
+  for (let l = 1; l < levels; l++) {
+    const t = lo + (hi - lo) * l / levels; let d = '';
+    for (let j = 0; j < rowsN - 1; j++) for (let i = 0; i < cols - 1; i++) {
+      const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+      const c = (q[0] > t) | (q[1] > t) << 1 | (q[2] > t) << 2 | (q[3] > t) << 3;
+      if (c === 0 || c === 15) continue;
+      const x = i * g, y = j * g, lerp = (p, q2) => (t - p) / (q2 - p) * g;
+      const e = [[x + lerp(q[0], q[1]), y], [x + g, y + lerp(q[1], q[2])], [x + lerp(q[3], q[2]), y + g], [x, y + lerp(q[0], q[3])]];
+      const segs = { 1: [[3, 0]], 2: [[0, 1]], 3: [[3, 1]], 4: [[1, 2]], 5: [[3, 0], [1, 2]], 6: [[0, 2]], 7: [[3, 2]], 8: [[2, 3]], 9: [[0, 2]], 10: [[0, 1], [2, 3]], 11: [[1, 2]], 12: [[1, 3]], 13: [[0, 1]], 14: [[0, 3]] }[c];
+      for (const [s0, s1] of segs) d += `M${f1(e[s0][0])} ${f1(e[s0][1])}L${f1(e[s1][0])} ${f1(e[s1][1])}`;
+    }
+    if (l % 5 === 0) thick += d; else thin += d;
+  }
+  return `<path d="${thin}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.4" stroke-linecap="round"/><path d="${thick}" fill="none" stroke="${a}" stroke-width="1.6" opacity="0.55" stroke-linecap="round"/>`;
+}
+
+function truchet({ a, r }) {
+  // Multi-scale Truchet: a quadtree of squares, each carrying two quarter-arcs. Smaller cells sit on top.
+  const leaves = [];
+  const split = (x, y, s, depth) => {
+    const p = [0.75, 0.55, 0.4, 0][depth];
+    if (s > 20 && r() < p) { const h = s / 2; split(x, y, h, depth + 1); split(x + h, y, h, depth + 1); split(x, y + h, h, depth + 1); split(x + h, y + h, h, depth + 1); }
+    else leaves.push([x, y, s, depth]);
+  };
+  for (let x = 0; x < W; x += 160) split(x, 0, 160, 0);
+  let fills = '', arcs = '';
+  for (const [x, y, s, depth] of leaves) {
+    const h = s / 2, flip = r() < 0.5;
+    if ((Math.round(x / s) + Math.round(y / s) + depth) % 2) fills += `M${x} ${y}h${s}v${s}h${-s}Z`;
+    const sw = f1(Math.max(1.2, s * 0.09));
+    arcs += flip
+      ? `<path d="M${x + h} ${y}A${h} ${h} 0 0 1 ${x} ${y + h}M${x + s} ${y + h}A${h} ${h} 0 0 0 ${x + h} ${y + s}" stroke-width="${sw}"/>`
+      : `<path d="M${x + h} ${y}A${h} ${h} 0 0 0 ${x + s} ${y + h}M${x} ${y + h}A${h} ${h} 0 0 1 ${x + h} ${y + s}" stroke-width="${sw}"/>`;
+  }
+  return `<path d="${fills}" fill="${a}" opacity="0.07"/><g fill="none" stroke="${a}" opacity="0.5">${arcs}</g>`;
+}
+
+function penrose({ a, r }) {
+  // Penrose P3 by Robinson-triangle subdivision. Aperiodic: no part of it repeats by translation.
+  const phi = (1 + Math.sqrt(5)) / 2;
+  const cx = r() * W, cy = H / 2 + (r() - 0.5) * 400, R = 1500, rot = r() * Math.PI * 2;
+  let tris = [];
+  for (let i = 0; i < 10; i++) {
+    let b = [cx + R * Math.cos(rot + (2 * i - 1) * Math.PI / 10), cy + R * Math.sin(rot + (2 * i - 1) * Math.PI / 10)];
+    let c = [cx + R * Math.cos(rot + (2 * i + 1) * Math.PI / 10), cy + R * Math.sin(rot + (2 * i + 1) * Math.PI / 10)];
+    if (i % 2 === 0) [b, c] = [c, b];
+    tris.push([0, [cx, cy], b, c]);
+  }
+  const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const touches = ([, A, B, C]) => { const xs = [A[0], B[0], C[0]], ys = [A[1], B[1], C[1]];
+    return Math.max(...xs) > -20 && Math.min(...xs) < W + 20 && Math.max(...ys) > -20 && Math.min(...ys) < H + 20; };
+  for (let gen = 0; gen < 8; gen++) {
+    const next = [];
+    for (const [k, A, B, C] of tris) {
+      if (k === 0) { const P = lerp(A, B, 1 / phi); next.push([0, C, P, B], [1, P, C, A]); }
+      else { const Q = lerp(B, A, 1 / phi), Rr = lerp(B, C, 1 / phi); next.push([1, Rr, C, A], [1, Q, Rr, B], [0, Rr, Q, A]); }
+    }
+    tris = next.filter(touches);
+  }
+  let thin = '', thick = '', edges = '';
+  const P = p => f1(p[0]) + ' ' + f1(p[1]);
+  for (const [k, A, B, C] of tris) {
+    const d = `M${P(A)}L${P(B)}L${P(C)}Z`;
+    if (k === 0) thin += d; else thick += d;
+    edges += `M${P(C)}L${P(A)}L${P(B)}`;
+  }
+  return `<path d="${thin}" fill="${a}" opacity="0.2"/><path d="${thick}" fill="${a}" opacity="0.06"/><path d="${edges}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.4" stroke-linejoin="round"/>`;
+}
+
+function ridgelines({ a, n, r, ground }) {
+  // Stacked plots that occlude the ones behind, after the Unknown Pleasures cover.
+  const rows = 17, gap = 9.5; let out = '';
+  const centre = 0.25 + r() * 0.5;
+  for (let i = 0; i < rows; i++) {
+    const base = 16 + i * gap; let d = `M-10 ${H + 10}`;
+    for (let x = -10; x <= W + 10; x += 6) {
+      const env = Math.exp(-Math.pow((x / W - centre) / 0.28, 2)) * 0.8 + n(x / 400, i * 0.5 + 40, 2) * 0.5;
+      const pk = Math.pow(n(x / 70, i * 0.9, 4), 3) * 150 * env;
+      d += `L${x} ${f1(base - pk + 24)}`;
+    }
+    d += `L${W + 10} ${H + 10}Z`;
+    out += `<path d="${d}" fill="${ground}" stroke="${a}" stroke-width="0.9" stroke-opacity="0.6"/>`;
+  }
+  return out;
+}
+
+function flow({ a, n, r }) {
+  // Streamlines through an fBm angle field, after Tyler Hobbs's flow-field essay.
+  const ang = (x, y) => n(x / 340, y / 340, 3) * Math.PI * 4;
+  let d = '';
+  for (let y0 = -8; y0 < H + 8; y0 += 20) for (let x0 = -20; x0 < W; x0 += 20) {
+    let x = x0 + r() * 10, y = y0 + r() * 10; d += `M${f1(x)} ${f1(y)}`;
+    const len = 10 + Math.floor(r() * 18);
+    for (let s = 0; s < len; s++) { const t = ang(x, y); x += Math.cos(t) * 5; y += Math.sin(t) * 5; d += `L${f1(x)} ${f1(y)}`; }
+  }
+  return `<path d="${d}" fill="none" stroke="${a}" stroke-width="0.9" opacity="0.38" stroke-linecap="round"/>`;
+}
+
+function halftone({ a, n }) {
+  // An AM halftone screen at 45 degrees, the angle presses give the black plate. Dot size follows
+  // fBm tone. Dots are binned by size and drawn as round-capped zero-length strokes.
+  const pitch = 9, c = Math.SQRT1_2, bins = Array.from({ length: 9 }, () => '');
+  for (let v = -W; v < W + H; v += pitch) for (let u = -H; u < W + H; u += pitch) {
+    const x = (u - v) * c, y = (u + v) * c;
+    if (x < -6 || x > W + 6 || y < -6 || y > H + 6) continue;
+    let t = n(x / 260, y / 260, 4); t = Math.min(1, Math.max(0, (t - 0.28) / 0.46));
+    const b = Math.round(t * 8);
+    if (b) bins[b] += `M${f1(x)} ${f1(y)}h0`;
+  }
+  return bins.map((d, b) => d ? `<path d="${d}" stroke="${a}" stroke-width="${f1(b / 8 * pitch * 0.95)}" stroke-linecap="round" opacity="0.42"/>` : '').join('');
+}
+
+function stipple({ a, n, r }) {
+  // Hedcut-style stippling: dots on a jittered grid, kept with a probability set by hill-shading
+  // a fractal surface, so dense dots read as the shadowed side of soft forms.
+  const pitch = 4.2, light = [-0.6, -0.8], e = 3;
+  let d = '';
+  for (let y = 0; y < H; y += pitch) for (let x = 0; x < W; x += pitch) {
+    const px = x + (r() - 0.5) * pitch, py = y + (r() - 0.5) * pitch;
+    const h = q => n(q[0] / 210, q[1] / 210, 4);
+    const gx = (h([px + e, py]) - h([px - e, py])) * 260, gy = (h([px, py + e]) - h([px, py - e])) * 260;
+    const len = Math.hypot(gx, gy, 1);
+    const shade = (light[0] * -gx + light[1] * -gy + 0.35) / len;
+    const dens = Math.min(1, Math.max(0, 0.5 - shade * 1.1 + (0.5 - h([px, py])) * 0.6)) ** 1.2;
+    if (r() < dens) d += `M${f1(px)} ${f1(py)}h0`;
+  }
+  return `<path d="${d}" stroke="${a}" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>`;
+}
+
+
+const KINDS = {
+  id: { nav: 'Identities', name: 'Ines Okafor', initial: 'I', desc: 'Freelance. Fisheries, ports and the people who keep them running.', fact: 'Public at permapress.pub/identities/ines-okafor-' },
+  pub: { nav: 'Publications', name: 'Salt Line', initial: 'S', desc: 'Reporting on the working waterfront, from the Gulf to the Bay of Fundy.', fact: 'Public at saltline.permapress.pub · seed ' },
+};
+// 0204: Tint plus six styles per kind.
+const KIND_STYLES = {
+  pub: ['tint', 'guilloche', 'truchet', 'penrose', 'halftone', 'voronoi', 'lsystem'],
+  id: ['tint', 'swirl', 'contour', 'ridgelines', 'stipple', 'stone', 'packing'],
+};
+const FN = { guilloche, truchet, penrose, halftone, voronoi, lsystem, swirl, contour, ridgelines, stipple, stone, packing };
+const LABEL = { tint: 'Tint', guilloche: 'Guilloche', truchet: 'Truchet', penrose: 'Penrose', halftone: 'Halftone', voronoi: 'Voronoi', lsystem: 'Plants',
+  swirl: 'Swirl', contour: 'Contour', ridgelines: 'Ridgelines', stipple: 'Stipple', stone: 'Stone', packing: 'Packing' };
+
+const fresh = () => ({ kind: S?.kind || 'id', uid: S?.uid || '0x6a3f1c90b2e44d7a8f05c3e19d2b7a6e40c8f1d3925e7b0a4c6d81f2e3b5a902',
+  style: 'tint', photo: false, live: { style: 'tint', photo: false }, popOpen: false, preview: false, width: 'desk', toast: null, touched: false });
+let S = null; S = fresh();
+
+const accent = () => S.kind === 'pub' ? PUB[hueOf(norm(S.uid)) % 6] : `hsl(${skip(hueOf(norm(S.uid)))} 62% 40%)`;
+const artCache = new Map();
+let gradN = 0;
+function art(style) {
+  const a = accent(), u = norm(S.uid), key = S.kind + u + style;
+  if (artCache.has(key)) return artCache.get(key);
+  let body;
+  if (style === 'tint') body = `<rect width="${W}" height="${H}" fill="${tint(a, 14)}"/>`;
+  else {
+    const seed = fnv(u + ':' + style), ground = tint(a, 7), id = 'calm' + (gradN++);
+    body = `<rect width="${W}" height="${H}" fill="${ground}"/>` + FN[style]({ a, r: mulberry(seed), n: makeNoise(seed), ground })
+      + `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="${ground}" stop-opacity="0"/><stop offset="1" stop-color="${ground}" stop-opacity="0.92"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>`;
+  }
+  const svg = `<svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMid slice" aria-hidden="true">${body}</svg>`;
+  artCache.set(key, svg);
+  return svg;
+}
+const seal = `<svg viewBox="0 0 22 22" role="img" aria-label="Sealed"><circle cx="11" cy="11" r="10" fill="var(--seal)"/><path d="M6.5 11.3l3 3 6-6.3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const dirty = () => S.style !== S.live.style || S.photo !== S.live.photo;
+const $ = id => document.getElementById(id);
+
+function hint() {
+  if (S.preview) return ['Preview', 'This is the host page a reader gets. Switch to Phone to see the 100px band, then close.'];
+  if (S.toast) return ['Done', 'Published. Try <b>Upload photo</b>, then <b>Remove photo</b>: the sealed style comes back.'];
+  if (S.photo) return ['Photo', 'A photograph replaces the style. <b>Remove photo</b> brings the style back. Style is disabled while a photo is set.'];
+  if (S.popOpen) return ['Pick', 'Each thumbnail is drawn from this seed\'s uid and accent. The band changes as you pick. Press Esc or click outside to close.'];
+  if (dirty()) return ['Publish', 'The band shows your change; the public page doesn\'t have it yet. <b>Preview</b> shows the reader\'s view, <b>Publish</b> seals it.'];
+  return ['Start', 'This identity has no banner photograph, so it draws <b>Tint</b>. Hover the band and click <b>Style</b>.'];
+}
+
+function render() {
+  const k = KINDS[S.kind], a = accent();
+  $('g-id').setAttribute('aria-pressed', S.kind === 'id');
+  $('g-pub').setAttribute('aria-pressed', S.kind === 'pub');
+  $('nav-id').toggleAttribute('aria-current', S.kind === 'id'); if (S.kind === 'id') $('nav-id').setAttribute('aria-current', 'page');
+  $('nav-pub').toggleAttribute('aria-current', S.kind === 'pub'); if (S.kind === 'pub') $('nav-pub').setAttribute('aria-current', 'page');
+  $('crumbs').innerHTML = `${k.nav} / <b>${k.name}</b>`;
+  const [step, text] = hint(); $('hint').innerHTML = `<span class="step">${step}</span><span>${text.replace('This identity', S.kind === 'pub' ? 'This publication' : 'This identity')}</span>`;
+
+  const band = $('band');
+  band.classList.toggle('photo', S.photo);
+  band.classList.toggle('open', S.popOpen);
+  band.classList.toggle('hint', !S.touched);
+  band.querySelectorAll('svg.art').forEach(n => n.remove());
+  if (!S.photo) band.insertAdjacentHTML('afterbegin', art(S.style));
+  $('t-style').disabled = S.photo; $('t-style').style.display = S.photo ? 'none' : '';
+  $('t-style').setAttribute('aria-expanded', S.popOpen);
+  $('t-photo').textContent = S.photo ? 'Remove photo' : 'Upload photo';
+
+  $('pop').hidden = !S.popOpen;
+  $('pop-acc').textContent = `uid ${norm(S.uid).slice(0, 8)}`;
+  $('sws').innerHTML = KIND_STYLES[S.kind].map(st => `<button class="sw" role="radio" aria-checked="${S.style === st}" data-st="${st}"><div class="th">${art(st)}</div><span>${LABEL[st]}</span></button>`).join('');
+  $('pop-note').textContent = S.style === S.live.style ? `${LABEL[S.style]} is what readers see now.` : `Readers see ${LABEL[S.live.style]} until you publish.`;
+
+  $('av').className = 'av' + (S.kind === 'pub' ? ' sq' : '');
+  $('av').style.background = a; $('av').textContent = k.initial;
+  $('name').innerHTML = k.name + seal;
+  $('fact').innerHTML = `${k.fact}<span class="mono">${norm(S.uid).slice(0, 8)}</span>`;
+  $('f-name').value = k.name; $('f-desc').value = k.desc;
+  $('f-banner').textContent = S.photo ? 'A photograph. Set its focal point in the band.' : `No photograph. Drawn as ${LABEL[S.style]} in this ${S.kind === 'pub' ? 'publication' : 'identity'}'s colour. Change it from the band.`;
+
+  $('pending').textContent = dirty() ? 'Banner changed, not published' : '';
+  $('b-publish').disabled = !dirty();
+
+  $('guest').hidden = !S.preview;
+  if (S.preview) {
+    $('w-desk').setAttribute('aria-pressed', S.width === 'desk'); $('w-phone').setAttribute('aria-pressed', S.width === 'phone');
+    const gp = $('gpage'); gp.className = 'gpage' + (S.width === 'phone' ? ' phone' : '');
+    gp.innerHTML = `<div class="pband${S.photo ? ' photo' : ''}">${S.photo ? '' : art(S.style)}</div>
+      <div class="phead"><div class="av${S.kind === 'pub' ? ' sq' : ''}" style="background:${a}">${k.initial}</div>
+      <h1>${k.name}${seal}</h1><p class="desc">${k.desc}</p></div>`;
+  }
+
+  const t = $('toast'); t.hidden = !S.toast;
+  if (S.toast) t.textContent = S.toast;
+}
+
+let toastTimer;
+function act(fn) { fn(); S.touched = true; render(); }
+$('t-style').onclick = e => { e.stopPropagation(); act(() => { S.popOpen = !S.popOpen; }); };
+$('t-photo').onclick = e => { e.stopPropagation(); act(() => { S.photo = !S.photo; S.popOpen = false; S.toast = null; }); };
+$('sws').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; e.stopPropagation(); act(() => { S.style = b.dataset.st; S.toast = null; }); };
+$('pop').onclick = e => e.stopPropagation();
+document.addEventListener('click', () => { if (S.popOpen) act(() => { S.popOpen = false; }); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') act(() => { S.popOpen = false; S.preview = false; }); });
+$('b-preview').onclick = () => act(() => { S.preview = true; S.popOpen = false; });
+$('g-close').onclick = () => act(() => { S.preview = false; });
+$('w-desk').onclick = () => act(() => { S.width = 'desk'; });
+$('w-phone').onclick = () => act(() => { S.width = 'phone'; });
+$('b-publish').onclick = () => act(() => {
+  S.live = { style: S.style, photo: S.photo }; S.popOpen = false;
+  S.toast = S.photo ? 'Published. The banner is your photograph.' : `Published. The banner is ${LABEL[S.style]}.`;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; render(); }, 6000);
+});
+$('g-id').onclick = () => { S.kind = 'id'; S = { ...fresh(), kind: 'id', uid: S.uid }; render(); };
+$('g-pub').onclick = () => { S.kind = 'pub'; S = { ...fresh(), kind: 'pub', uid: S.uid }; render(); };
+$('nav-id').onclick = $('g-id').onclick; $('nav-pub').onclick = $('g-pub').onclick;
+$('g-uid').onclick = () => act(() => { S.uid = newUid(); });
+$('g-reset').onclick = () => { S = { ...fresh(), kind: S.kind, uid: S.uid }; render(); };
+render();
+</script>

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auto-publish as a live line</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f1419}a:hover{color:#536471}
+.ap{font-family:'Geist',system-ui,sans-serif;color:#0f1419;background:#fff;min-height:900px;display:flex;flex-direction:column}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.top{min-height:68px;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 28px;border-bottom:1px solid #eff3f4;box-sizing:border-box}
+.crumb{font-size:13px;color:#536471}
+.ttl{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.grow{flex:1}
+.btn{font:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:9px 17px;border:1px solid #c5cdd3;background:#fff;color:#0f1419;cursor:pointer;min-height:40px}
+.btn:hover{border-color:#0f1419}
+.btn.sm{font-size:12.5px;padding:6px 12px;min-height:32px}
+.sw{font:inherit;display:inline-flex;align-items:center;gap:10px;background:none;border:0;cursor:pointer;font-size:13.5px;font-weight:600;color:#0f1419;min-height:44px}
+.track{width:46px;height:26px;border-radius:13px;background:#c5cdd3;position:relative;transition:background .3s}
+.track i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:left .3s cubic-bezier(.65,0,.35,1)}
+.sw.on .track{background:#c026d3}
+.sw.on .track i{left:23px}
+.clock{display:inline-flex;align-items:center;gap:9px;font-size:13px;color:#536471}
+.hero{padding:34px 28px 0;position:relative}
+.hk{font-size:12px;font-weight:600;color:#536471;margin:0 0 4px}
+.line{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:18px}
+.rail{position:absolute;left:8.333%;right:8.333%;top:53px;height:4px;border-radius:2px;background:#0f1419}
+.off .rail{background:#c5cdd3}
+.lane{position:absolute;left:8.333%;right:8.333%;top:49px;height:12px}
+.tk{position:absolute;top:0;width:12px;height:12px;margin-left:-6px;border-radius:6px;background:#fff;border:3px solid #0f1419;box-sizing:border-box;opacity:0}
+.tk.a{animation:pub 9s linear infinite}
+.tk.b{animation:pub 9s linear infinite;animation-delay:-3s}
+.tk.c{animation:skip 9s linear infinite;animation-delay:-5.5s}
+.tk.d{animation:hold 9s linear infinite;animation-delay:-1.5s}
+.tk.e{animation:pub 9s linear infinite;animation-delay:-7s}
+.off .tk{animation-play-state:paused;opacity:0!important;visibility:hidden}
+@keyframes pub{0%{left:0;opacity:0}5%{opacity:1}88%{border-color:#0f1419;background:#fff}92%{border-color:#0f6fde;background:#0f6fde}97%{opacity:1}100%{left:100%;opacity:0;border-color:#0f6fde;background:#0f6fde}}
+@keyframes skip{0%{left:0;opacity:0;transform:none}5%{opacity:1}20%{left:20%;transform:none}32%{left:20%;transform:translateY(54px);opacity:1}40%{left:20%;transform:translateY(54px);opacity:0}100%{left:20%;opacity:0}}
+@keyframes hold{0%{left:0;opacity:0;transform:none}5%{opacity:1}45%{left:60%;transform:none}57%{left:60%;transform:translateY(54px);opacity:1}66%{left:60%;transform:translateY(54px);opacity:0}100%{left:60%;opacity:0}}
+.train{position:absolute;top:-4px;width:20px;height:20px;margin-left:-10px;border-radius:10px;background:#0f1419;box-shadow:0 0 0 6px rgba(15,20,25,.12)}
+.ta .train{animation:trainA 4.4s cubic-bezier(.45,0,.55,1) forwards}
+.tb .train{animation:trainB 4.4s cubic-bezier(.45,0,.55,1) forwards}
+@keyframes trainA{0%{left:0;opacity:0}6%{opacity:1}86%{background:#0f1419}94%{background:#0f6fde;box-shadow:0 0 0 6px #e9f1fd}99%{opacity:1}100%{left:100%;opacity:0;background:#0f6fde}}
+@keyframes trainB{0%{left:0;opacity:0}6%{opacity:1}86%{background:#0f1419}94%{background:#0f6fde;box-shadow:0 0 0 6px #e9f1fd}99%{opacity:1}100%{left:100%;opacity:0;background:#0f6fde}}
+.idle .train{display:none}
+.st{font:inherit;background:none;border:0;cursor:pointer;color:#0f1419;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6px;position:relative;z-index:2}
+.st .nm{font-size:13.5px;font-weight:700;height:22px;white-space:nowrap}
+.st .fx{font-size:11.5px;color:#536471;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.st .ring{width:26px;height:26px;border-radius:13px;background:#fff;border:4px solid #0f1419;box-sizing:border-box;margin-top:2px;transition:transform .25s}
+.off .st .ring{border-color:#c5cdd3}
+.st:hover .ring{transform:scale(1.15)}
+.st.sel .ring{background:#0f1419}
+.st .cnt{font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:#536471;margin-top:8px;height:16px}
+.st.end .ring{border-color:#0f6fde}
+.st.end.sel .ring{background:#0f6fde}
+.sid{display:flex;flex-direction:column;align-items:center;margin-top:-4px}
+.sid i{display:block;width:2px;height:22px;background:#c5cdd3}
+.sid .bx{font:inherit;border:1px dashed #7f8d9a;border-radius:10px;padding:7px 12px;font-size:12px;background:#fff;color:#0f1419;cursor:pointer;min-height:36px}
+.sid .bx b{font-weight:700}
+.sid .bx.need{border:2px solid #0f1419;animation:need 2s ease-in-out infinite}
+@keyframes need{0%,100%{box-shadow:0 0 0 0 rgba(15,20,25,.18)}50%{box-shadow:0 0 0 7px rgba(15,20,25,0)}}
+.panel{margin:22px 28px 0;border:1px solid #c5cdd3;border-radius:16px;position:relative;animation:open .38s cubic-bezier(.65,0,.35,1)}
+@keyframes open{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.carets{position:absolute;left:0;right:0;top:-9px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));pointer-events:none}
+.caret{justify-self:center;width:16px;height:16px;background:#fff;border-left:1px solid #c5cdd3;border-top:1px solid #c5cdd3;transform:rotate(45deg);visibility:hidden}
+.caret.on{visibility:visible}
+.pin{display:flex;flex-wrap:wrap;gap:0}
+.pc{flex:1 1 380px;padding:20px 24px;min-width:0}
+.pr{flex:1 1 320px;padding:20px 24px;border-left:1px solid #eff3f4;min-width:0}
+.pt{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0}
+.pd{font-size:13px;color:#536471;margin:6px 0 14px;line-height:1.45}
+.lab{display:block;font-size:12.5px;font-weight:600;color:#536471;margin:14px 0 7px}
+.sent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px}
+.pick{font:inherit;font-size:13px;border:0;border-bottom:1px solid #c5cdd3;background:transparent;padding:5px 2px;cursor:pointer;color:#0f1419;display:inline-flex;gap:6px;align-items:center}
+.chip{font:inherit;font-size:12.5px;border:1px solid #c5cdd3;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:#0f1419;min-height:32px}
+.chip.on{border-color:#0f1419;box-shadow:inset 0 0 0 1px #0f1419}
+.mini{list-style:none;margin:0;padding:0}
+.mini li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eff3f4;font-size:12.5px}
+.mini li .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini li .m{color:#536471;font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px}
+.mf{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 12px;font-size:12.5px;padding:7px 0;border-bottom:1px solid #eff3f4}
+.mf b{font-weight:600}
+.arr{margin:28px 28px 28px}
+.ah{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.at{font-size:15px;font-weight:700;margin:0}
+.row{display:grid;grid-template-columns:96px minmax(0,1.4fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #eff3f4;font-size:13px}
+.row .tm{font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:#536471}
+.row .it{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .wh{display:flex;gap:7px;align-items:center;color:#536471;min-width:0}
+.row .wh span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .wh.strong{color:#0f1419;font-weight:600}
+.row.new{animation:arrive .6s cubic-bezier(.65,0,.35,1)}
+@keyframes arrive{from{opacity:0;transform:translateY(-10px);background:#f7f9f9}to{opacity:1;transform:none;background:transparent}}
+.lnk{font-size:12.5px;font-weight:600;color:#536471;text-decoration:none;white-space:nowrap}
+.lnk:hover{color:#0f1419;text-decoration:underline}
+.ic{width:15px;height:15px;flex:none}
+@media (max-width:760px){.row{grid-template-columns:minmax(0,1fr) auto}.row .tm,.row .wh{grid-column:1}.st .fx{display:none}}
+</style>
+</helmet>
+<div class="ap {{offCls}}">
+  <header class="top">
+    <span class="crumb">Auto-publish /</span>
+    <span class="ttl">Harbor Notes</span>
+    <span class="grow"></span>
+    <span class="clock">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="#eff3f4" stroke-width="3"></circle><circle cx="11" cy="11" r="9" fill="none" stroke="#0f1419" stroke-width="3" stroke-dasharray="56.5" stroke-dashoffset="{{ringOffset}}" transform="rotate(-90 11 11)" stroke-linecap="round"></circle></svg>
+      <span aria-live="polite">{{clockText}}</span>
+    </span>
+    <button type="button" class="btn sm" onClick="{{checkNow}}">Check now</button>
+    <button type="button" class="sw {{swCls}}" role="switch" aria-checked="{{on}}" onClick="{{toggle}}"><span class="track"><i></i></span>{{swLabel}}</button>
+  </header>
+
+  <section class="hero" aria-label="The line">
+    <p class="hk">harbornotes.substack.com/feed → harbornotes.permapress.xyz</p>
+    <div class="line">
+      <i class="rail"></i>
+      <div class="lane {{trainCls}}">
+        <i class="tk a"></i><i class="tk b"></i><i class="tk c"></i><i class="tk d"></i><i class="tk e"></i>
+        <i class="train"></i>
+      </div>
+      <sc-for list="{{stations}}" as="s" hint-placeholder-count="6">
+        <button type="button" class="st {{s.cls}}" onClick="{{s.go}}" aria-expanded="{{s.sel}}">
+          <span class="nm">{{s.name}}</span>
+          <span class="fx">{{s.fact}}</span>
+          <span class="ring"></span>
+          <span class="cnt">{{s.count}}</span>
+        </button>
+      </sc-for>
+      <div></div>
+      <div class="sid"><i></i><button type="button" class="bx" onClick="{{goFilter}}"><b>{{skipped}}</b> skipped</button></div>
+      <div></div>
+      <div class="sid"><i></i><button type="button" class="bx need" onClick="{{goByline}}"><b>1</b> waiting for you</button></div>
+      <div></div>
+      <div></div>
+    </div>
+  </section>
+
+  <sc-if value="{{open}}" hint-placeholder-val="{{false}}">
+    <section class="panel" aria-label="{{selName}}">
+      <div class="carets" aria-hidden="true"><sc-for list="{{stations}}" as="s" hint-placeholder-count="6"><i class="caret {{s.caret}}"></i></sc-for></div>
+      <div class="pin">
+        <div class="pc">
+          <div style="display:flex;gap:10px;align-items:flex-start"><div class="grow"><h2 class="pt">{{selName}}</h2><p class="pd">{{selDesc}}</p></div><button type="button" class="btn sm" onClick="{{close}}">Close</button></div>
+          <sc-if value="{{i0}}" hint-placeholder-val="{{false}}">
+            <span class="lab" style="margin-top:0">Feed URL</span><div class="mono" style="font-size:13px;border-bottom:1px solid #c5cdd3;padding:8px 0">https://harbornotes.substack.com/feed</div>
+            <span class="lab">Check every</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="chip on">15 min</button><button type="button" class="chip">Hour</button><button type="button" class="chip">Day</button></div>
+          </sc-if>
+          <sc-if value="{{i1}}" hint-placeholder-val="{{false}}">
+            <div class="sent">Publish only when <button type="button" class="pick mono">category</button><button type="button" class="pick">is not</button><button type="button" class="pick">Sponsored</button></div>
+            <div style="margin-top:12px"><button type="button" class="btn sm">Add a condition</button></div>
+          </sc-if>
+          <sc-if value="{{i2}}" hint-placeholder-val="{{false}}">
+            <div class="mf"><b>Title</b><span class="mono">title</span></div>
+            <div class="mf"><b>Body</b><span class="mono">content:encoded · clean HTML</span></div>
+            <div class="mf"><b>Summary</b><span class="mono">description</span></div>
+            <div class="mf"><b>Feature image</b><span class="mono">media:thumbnail · save the file</span></div>
+            <div class="mf"><b>Audio</b><span class="mono">enclosure · save the file</span></div>
+            <div class="mf"><b>Date</b><span class="mono">pubDate</span></div>
+            <div style="margin-top:12px"><button type="button" class="btn sm">Open the full map</button></div>
+          </sc-if>
+          <sc-if value="{{i3}}" hint-placeholder-val="{{false}}">
+            <div class="mf"><b>Dana Ruiz</b><span>Dana Ruiz · 19 posts</span></div>
+            <div class="mf"><b>J. Okafor</b><span><button type="button" class="btn sm">Choose a person</button></span></div>
+            <span class="lab">When a name is new</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="chip on">Hold the post and ask me</button><button type="button" class="chip">Publish without a byline</button></div>
+          </sc-if>
+          <sc-if value="{{i4}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px"><span style="width:28px;height:28px;border-radius:7px;background:#a8620e;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800">H</span>Harbor Notes</div>
+            <p class="pd" style="margin-top:10px">Changing the publication applies to new items only. Posts already published stay where they are.</p>
+          </sc-if>
+          <sc-if value="{{i5}}" hint-placeholder-val="{{false}}">
+            <p class="pd" style="margin-top:0">Text and files go to Arweave. Each version is attested on OP Sepolia by your wallet.</p>
+            <span class="lab">When an item changes in the feed</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="chip on">Publish an update</button><button type="button" class="chip">Leave it</button></div>
+          </sc-if>
+        </div>
+        <div class="pr">
+          <span class="lab" style="margin-top:0">Through here lately</span>
+          <ul class="mini"><sc-for list="{{recent}}" as="x" hint-placeholder-count="4"><li><span class="t">{{x.title}}</span><span class="m">{{x.note}}</span></li></sc-for></ul>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <section class="arr" aria-label="Arrivals">
+    <div class="ah"><h2 class="at">Arrivals</h2><span style="font-size:12.5px;color:#536471">Every item the line has seen, newest first</span></div>
+    <sc-for list="{{arrivals}}" as="a" hint-placeholder-count="6">
+      <div class="row {{a.cls}}">
+        <span class="tm">{{a.time}}</span>
+        <span class="it">{{a.title}}</span>
+        <span class="wh {{a.whCls}}">
+          <sc-if value="{{a.isPub}}" hint-placeholder-val="{{true}}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#0f6fde"></circle><path d="M5 8.2l2 2 4-4.2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+          <sc-if value="{{a.isOther}}" hint-placeholder-val="{{false}}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle></svg></sc-if>
+          <span>{{a.where}}</span>
+        </span>
+        <span>
+          <sc-if value="{{a.view}}" hint-placeholder-val="{{true}}"><a class="lnk" href="https://harbornotes.permapress.xyz/">View page</a></sc-if>
+          <sc-if value="{{a.assign}}" hint-placeholder-val="{{false}}"><button type="button" class="btn sm">Assign</button></sc-if>
+          <sc-if value="{{a.retry}}" hint-placeholder-val="{{false}}"><button type="button" class="btn sm">Try again</button></sc-if>
+        </span>
+      </div>
+    </sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const STATIONS = [
+  { name: 'Feed', fact: 'Substack · 15 min', count: '27 seen', d: 'Where items come from, and how often the line checks.' },
+  { name: 'Only some', fact: 'not Sponsored', count: '25 kept', d: 'Items that fail the rule are skipped and never published.' },
+  { name: 'Shape', fact: '9 fields', count: '25 shaped', d: 'Which part of an item fills each part of the post.' },
+  { name: 'Byline', fact: 'dc:creator', count: '24 signed', d: 'Names in the feed become people who sign posts.' },
+  { name: 'Into', fact: 'Harbor Notes', count: '24 placed', d: 'The title these posts appear in.' },
+  { name: 'Published', fact: 'Arweave + EAS', count: '', d: 'Each post that gets here is stored and attested.' },
+];
+const BASE = [
+  { time: 'Today 08:12', title: 'Council votes to reopen the ferry pier', where: 'Published', kind: 'pub' },
+  { time: 'Today 08:12', title: 'What the drought means for the reservoir', where: 'Waiting at Byline: who is J. Okafor?', kind: 'held' },
+  { time: 'Mon 18:04', title: 'Ep. 41: The tide gauge', where: 'Published', kind: 'pub' },
+  { time: 'Sun 09:01', title: 'Sponsored: Spring sale at Marlow’s', where: 'Skipped at Only some: category is Sponsored', kind: 'skip' },
+  { time: '18 Oct 07:40', title: 'Ep. 40: Low water', where: 'Stopped at Published: Arweave upload timed out', kind: 'fail' },
+  { time: '16 Oct 06:15', title: 'The last net loft on Quay Street', where: 'Published', kind: 'pub' },
+];
+const INCOMING = ['Harbor lights festival: the full schedule', 'Letters: the pier vote', 'Ep. 42: Fog signals'];
+const RECENT = [
+  [{ title: 'Council votes to reopen the ferry pier', note: '08:12' }, { title: 'What the drought means…', note: '08:12' }, { title: 'Ep. 41: The tide gauge', note: 'Mon' }, { title: 'Sponsored: Spring sale…', note: 'Sun' }],
+  [{ title: 'Sponsored: Spring sale at Marlow’s', note: 'skipped' }, { title: 'Sponsored: Boat show tickets', note: 'skipped' }, { title: 'Council votes to reopen…', note: 'kept' }],
+  [{ title: 'Council votes to reopen the ferry pier', note: '9 fields' }, { title: 'Ep. 41: The tide gauge', note: '9 fields, audio' }, { title: 'The last net loft…', note: '8 fields' }],
+  [{ title: 'What the drought means…', note: 'J. Okafor ?' }, { title: 'Council votes to reopen…', note: 'Dana Ruiz' }, { title: 'Ep. 41: The tide gauge', note: 'Dana Ruiz' }],
+  [{ title: 'Council votes to reopen…', note: 'Harbor Notes' }, { title: 'Ep. 41: The tide gauge', note: 'Harbor Notes' }],
+  [{ title: 'Council votes to reopen…', note: '0x8f3a…' }, { title: 'Ep. 41: The tide gauge', note: '0x21c9…' }, { title: 'Ep. 40: Low water', note: 'timed out' }],
+];
+const PERIOD = 25;
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { on: true, left: 18, checking: false, sel: null, fresh: [], published: 23, train: 0 }; }
+  componentDidMount() { this.t = setInterval(() => this.tick(), 1000); }
+  componentWillUnmount() { clearInterval(this.t); clearTimeout(this.c); }
+  tick() {
+    const s = this.state;
+    if (!s.on || s.checking) return;
+    if (s.left <= 1) this.check(); else this.setState({ left: s.left - 1 });
+  }
+  check() {
+    if (this.state.checking || !this.state.on) return;
+    this.setState({ checking: true, train: this.state.train + 1 });
+    clearTimeout(this.c);
+    this.c = setTimeout(() => {
+      const n = this.state.fresh.length;
+      const title = INCOMING[n % INCOMING.length];
+      this.setState({ checking: false, left: PERIOD, published: this.state.published + 1,
+        fresh: [{ time: 'Just now', title, where: 'Published', kind: 'pub', id: n }, ...this.state.fresh].slice(0, 3) });
+    }, 4400);
+  }
+  renderVals() {
+    const { on, left, checking, sel, fresh, published, train } = this.state;
+    const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
+    const stations = STATIONS.map((s, i) => ({ ...s, count: i === 5 ? published + ' published' : s.count,
+      sel: sel === i, cls: [sel === i ? 'sel' : '', i === 5 ? 'end' : ''].join(' '), caret: sel === i ? 'on' : '',
+      go: () => this.setState({ sel: this.state.sel === i ? null : i }) }));
+    const rows = [...fresh, ...BASE].map((a, i) => ({ ...a, cls: a.time === 'Just now' && i === 0 ? 'new' : '',
+      isPub: a.kind === 'pub', isOther: a.kind !== 'pub', view: a.kind === 'pub', assign: a.kind === 'held', retry: a.kind === 'fail',
+      whCls: a.kind === 'held' || a.kind === 'fail' ? 'strong' : '' }));
+    const out = {
+      on, offCls: on ? '' : 'off', swCls: on ? 'on' : '', swLabel: on ? 'On' : 'Paused',
+      toggle: () => this.setState({ on: !this.state.on }),
+      checkNow: () => this.check(),
+      clockText: !on ? 'Paused' : checking ? 'Checking the feed…' : `Next check in ${mm}:${ss}`,
+      ringOffset: on ? String(56.5 * (left / PERIOD)) : '56.5',
+      trainCls: train === 0 ? 'idle' : (train % 2 ? 'ta' : 'tb'),
+      stations, arrivals: rows, skipped: 2,
+      goFilter: () => this.setState({ sel: 1 }), goByline: () => this.setState({ sel: 3 }),
+      open: sel !== null, selName: sel !== null ? STATIONS[sel].name : '', selDesc: sel !== null ? STATIONS[sel].d : '',
+      recent: sel !== null ? RECENT[sel] : [], close: () => this.setState({ sel: null }),
+    };
+    for (let i = 0; i < 6; i++) out['i' + i] = sel === i;
+    return out;
+  }
+}
+</script>
+</body>
+</html>

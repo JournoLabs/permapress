@@ -1,0 +1,32 @@
+---
+export const prerender = false
+
+import PortfolioView from '../../components/public/PortfolioView.astro'
+import { resolveSlugTrunc } from '../../lib/resolve'
+import { loadPortfolioPage } from '../../lib/recordPages'
+import {
+  liveIndexCacheHeaders,
+  negativeCacheHeaders,
+} from '../../lib/cacheHeaders'
+
+const { id } = Astro.params
+if (!id) {
+  return new Response(null, { status: 404 })
+}
+
+const resolved = await resolveSlugTrunc('portfolio', id)
+if (resolved.status === 'not_found') {
+  return new Response(null, { status: 404, headers: negativeCacheHeaders() })
+}
+if (resolved.status === 'redirect') {
+  return Astro.redirect(resolved.location, 301)
+}
+
+const page = await loadPortfolioPage(resolved.seed)
+
+// A live index (principle 32, 0054): the clips move without the portfolio's version, so the page
+// is never cached as if that version covered them.
+Astro.response.headers.set('Cache-Control', liveIndexCacheHeaders()['Cache-Control'])
+---
+
+<PortfolioView page={page} />

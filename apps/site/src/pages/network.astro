@@ -1,0 +1,20 @@
+---
+export const prerender = false
+
+import PublicLayout from '../layouts/PublicLayout.astro'
+import Masthead from '../components/public/Masthead.astro'
+import { HostFooter } from '@permapress/reader'
+import NetworkGateway from '../components/public/NetworkGateway.astro'
+import { liveIndexCacheHeaders } from '../lib/cacheHeaders'
+
+Astro.response.headers.set('Cache-Control', liveIndexCacheHeaders()['Cache-Control'])
+---
+
+<PublicLayout
+  title="Network · PermaPress"
+  description="What is published on this host: publications, posts, and identities."
+>
+  <Masthead variant="host" />
+  <NetworkGateway />
+  <HostFooter />
+</PublicLayout>

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Inclusion (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --danger:#B3261E;
+  --pub-1:#0D7E57; --pub-4:#A8620E; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;display:flex;flex-direction:column;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input{font:inherit;color:inherit;}
+button{cursor:pointer;}
+a{color:inherit;}
+
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);position:relative;z-index:6;}
+.guide b{color:var(--ink);}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.guide .hint{margin-left:auto;color:var(--ink-3);max-width:38rem;}
+.guide .study{margin-left:8px;font-weight:600;color:var(--ink);
+  text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+
+.app{flex:1;display:flex;flex-direction:column;min-height:0;}
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;
+  border-bottom:1px solid var(--rule);flex:0 0 auto;}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;
+  border:none;background:none;padding:0;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--seal);}
+.crumbs{font-size:13px;color:var(--ink-2);}
+.crumbs button{border:none;background:none;padding:0;font-weight:600;color:var(--ink);}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.role{font-size:12.5px;color:var(--ink-3);}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;
+  border-radius:9999px;border:1px solid var(--line);font-size:12.5px;font-weight:700;
+  background:var(--paper);}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+
+.shell{display:flex;flex:1;min-height:0;}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px 18px;
+  display:flex;flex-direction:column;gap:4px;overflow:auto;}
+.zone-label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--ink-3);padding:10px 9px 6px;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;
+  border:none;border-radius:6px;background:none;color:var(--ink-2);text-align:left;}
+.navitem:hover{color:var(--ink);}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.main{flex:1;min-width:0;overflow:auto;position:relative;}
+
+.page{max-width:42rem;padding:0 0 80px;}
+.banner{height:120px;position:relative;background:var(--wash);}
+.banner.harbour::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+.head{padding:0 40px 26px;max-width:42rem;}
+.head-top{display:flex;align-items:flex-end;gap:16px;height:28px;}
+.mkwrap{margin-top:-28px;}
+.pmk{width:56px;height:56px;border-radius:14px;background:var(--pub-1);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;
+  letter-spacing:-0.03em;box-shadow:0 0 0 4px var(--paper);}
+.pmk.sm{width:28px;height:28px;border-radius:7px;font-size:13px;box-shadow:none;}
+.pmk.salt{background:var(--pub-4);}
+.head-act{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.pname{display:flex;align-items:center;gap:8px;margin:16px 0 0;
+  font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;}
+.seal{width:18px;height:18px;color:var(--seal);flex:0 0 auto;}
+.pdesc{margin:9px 0 0;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch;}
+.facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px;
+  font-size:12.5px;color:var(--ink-3);}
+.facts .sep{color:var(--rule);}
+.staffline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.who{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;}
+
+.pad{padding:8px 40px 0;}
+.sec-lab{display:flex;align-items:center;gap:12px;margin:22px 0 14px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.sec-lab .r{font-size:12.5px;color:var(--ink-3);}
+
+.act{display:inline-flex;align-items:center;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;}
+.act:hover{background:var(--wash);}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;}
+.btn:hover{background:var(--press-2);}
+.btn.sm{padding:6px 14px;font-size:12.5px;}
+.iconbtn{width:32px;height:32px;border-radius:9999px;border:none;background:none;
+  color:var(--ink-3);display:flex;align-items:center;justify-content:center;}
+.iconbtn:hover{background:var(--wash);color:var(--ink);}
+.quiet{border:none;background:none;padding:0;font-size:12.5px;color:var(--ink-3);}
+.quiet:hover{color:var(--ink);}
+.add-name{border:none;background:none;padding:0;font-weight:600;
+  text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.add-name:hover{text-decoration-color:var(--ink);}
+.fld-h{font-size:12.5px;color:var(--ink-3);margin:8px 0 0;max-width:36rem;line-height:1.45;}
+.fact{font-size:12.5px;color:var(--ink-3);}
+.take{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:36rem;}
+.take p{margin:0;}
+.empty-bit{color:var(--ink-2);margin:0 0 10px;}
+
+.av{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:800;font-size:9px;flex:0 0 auto;}
+.av.lg{width:28px;height:28px;font-size:11px;}
+.av.mara{background:#A8620E;}
+.av.sam{background:#4E4B45;}
+.av.dev{background:#3F5414;}
+
+.chip{display:inline-flex;align-items:center;gap:8px;padding:4px 8px 4px 4px;margin:0 8px 8px 0;}
+.chip .x{width:22px;height:22px;border:none;background:none;color:var(--ink-3);
+  border-radius:9999px;}
+.chip .x:hover{background:var(--wash);color:var(--ink);}
+
+.srow,.pcard{display:flex;align-items:center;gap:12px;padding:14px 0;
+  border-bottom:1px solid var(--rule);width:100%;text-align:left;
+  border-left:none;border-right:none;border-top:none;background:none;}
+.srow:first-of-type,.list .srow:first-child{border-top:1px solid var(--rule);}
+.srow-body{min-width:0;flex:1;}
+.srow-t{display:block;font-weight:700;letter-spacing:-0.015em;}
+.srow-m{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-3);}
+.pc-t{font-size:17px;font-weight:700;letter-spacing:-0.015em;margin:0 0 4px;}
+.pc-x{margin:0;color:var(--ink-2);font-size:14.5px;}
+.pcard{display:block;padding:18px 0;}
+
+.guest{position:absolute;inset:0;background:var(--paper);z-index:3;overflow:auto;}
+.guest-bar{display:flex;align-items:center;gap:12px;padding:12px 24px;
+  border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--paper);}
+.guest-bar .sp{margin-left:auto;font-size:12.5px;color:var(--ink-3);}
+.guest-body{max-width:36rem;padding:32px 40px 80px;}
+.guest-body h2{font-size:22px;font-weight:800;letter-spacing:-0.025em;margin:0 0 8px;line-height:1.2;}
+.by{display:flex;align-items:center;gap:8px;margin:0 0 14px;}
+.dek{margin:0 0 18px;color:var(--ink-2);line-height:1.6;}
+.guest-acts{display:flex;align-items:center;gap:10px;}
+.steps{display:flex;gap:16px;font-size:12.5px;color:var(--ink-3);}
+.steps b{color:var(--ink);}
+
+.sheet{padding:28px 40px 40px;max-width:36rem;}
+.sheet h3{margin:0 0 18px;font-size:15px;font-weight:700;}
+.fld{margin:0 0 22px;}
+.fld-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:7px;}
+.inp{display:block;width:100%;border:none;border-bottom:1px solid var(--field);
+  background:none;padding:0 0 6px;outline:none;text-align:left;}
+.inp:focus{border-bottom-color:var(--ink);border-bottom-width:2px;padding-bottom:5px;}
+.inp.ph{color:var(--ink-3);}
+
+.menu{border:1px solid var(--rule);}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:11px 12px;border:none;border-bottom:1px solid var(--rule);background:var(--paper);}
+.menu button:last-child{border-bottom:none;}
+.menu button:hover{background:var(--wash);}
+.menu .t{font-weight:700;letter-spacing:-0.015em;}
+.menu .m{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px;}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:14px;padding:10px 14px;border:1px solid var(--rule);
+  background:var(--paper);font-size:13.5px;z-index:8;min-width:20rem;max-width:36rem;
+  box-shadow:0 8px 24px rgba(15,20,25,.06);}
+.toast button{margin-left:auto;border:none;background:none;font-weight:700;
+  text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+
+.mast{height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--rule);}
+.mast-right{margin-left:auto;font-size:13px;color:var(--ink-2);border:none;background:none;}
+.pub-page .head{padding:0 24px 26px;}
+.pub-page .pad{padding:8px 24px 40px;}
+
+.picker{border:1px solid var(--rule);margin-top:8px;background:var(--paper);}
+.picker button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:10px 12px;border:none;border-bottom:1px solid var(--rule);background:none;}
+.picker button:last-child{border-bottom:none;}
+.picker button:hover{background:var(--wash);}
+
+.in-fact{display:flex;align-items:center;gap:6px;}
+
+@media (max-width:880px){
+  .side{display:none;}
+  .head,.pad,.guest-body,.sheet{padding-left:18px;padding-right:18px;}
+  .guide .hint{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="guide" id="guide">
+  <b>Flow</b>
+  <button type="button" data-flow="open" class="on">Open the door</button>
+  <button type="button" data-flow="submit">Submit</button>
+  <button type="button" data-flow="accept">Accept</button>
+  <button type="button" data-flow="decline">Decline</button>
+  <button type="button" data-flow="withdraw">Withdraw</button>
+  <button type="button" data-flow="pull">Pull a post</button>
+  <button type="button" data-flow="remove">Remove</button>
+  <button type="button" data-flow="public">Public slot</button>
+  <button type="button" data-flow="own">Own post</button>
+  <a class="study" href="./permapress-imprint-inclusion.html">Study</a>
+  <span class="hint" id="hint">The Ledger is closed. Staff is empty. Take submissions, then add Mara to the masthead.</span>
+  <span id="visitor-switch" hidden>
+    Visitor
+    <button type="button" data-visitor="sam">Sam</button>
+    <button type="button" data-visitor="out">Logged out</button>
+    <button type="button" data-visitor="owner">Owner</button>
+  </span>
+</div>
+
+<div class="app">
+  <div class="topbar">
+    <button type="button" class="wordmark" data-act="home"><i class="wm-dot"></i> PermaPress</button>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="tb-right">
+      <span class="role" id="role"></span>
+      <span class="connect" id="connect"><i></i> <span id="wallet">0x8f42…3a12</span></span>
+    </div>
+  </div>
+  <div class="shell">
+    <nav class="side" id="side"></nav>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+const SEAL = '<svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>'
+
+const HINTS = {
+  open: 'The Ledger is closed. Staff is empty. Take submissions, then add Mara to the masthead.',
+  submit: 'You are Sam. Pier 9 is published and unaffiliated. Submit it to The Ledger.',
+  accept: 'Two offers are waiting. Open Pier 9. Accept does not add Sam to staff.',
+  decline: 'Review Pier 9 and decline it. Undo is on the toast. Sam’s post is unchanged.',
+  withdraw: 'Sam offered Pier 9. Withdraw before anyone accepts. The post stays at /posts/…',
+  pull: 'No one offered this piece. Add a post, then Accept — same Inclusion, no hiring.',
+  remove: 'Pier 9 is in the title. Remove it. The post remains published. Undo reseals.',
+  public: 'Toggle the visitor. Submit is drawn only when the title is open and you are not the owner.',
+  own: 'Mara assigns her own post to The Ledger. That is the Publication field, not Submit.',
+}
+
+const PEOPLE = {
+  mara: { name: 'Mara Chen', av: 'mara', ini: 'MC', wallet: '0x8f42…3a12' },
+  sam: { name: 'Sam Ortiz', av: 'sam', ini: 'SO', wallet: '0x19aa…c4e0' },
+  visitor: { name: 'Visitor', av: 'dev', ini: 'V', wallet: '0x44c1…9b20' },
+}
+
+const POSTS = {
+  pier: { id: 'pier', title: 'The assessment of Pier 9', dek: 'What the bond counsel left out of the harbour assessment, and why the levy still names a pier that has not been load-rated since 1998.', author: 'sam', mins: '11 min', when: '3 hours ago' },
+  levy: { id: 'levy', title: 'The levy that named a ghost', dek: 'How an assessment line survived three councils.', author: 'mara', mins: '9 min', when: '12 Sep 2026' },
+  notes: { id: 'notes', title: 'Notes from the levy hearing', dek: 'A Tuesday night, a room that was too small, and a motion that was not.', author: 'dev', mins: '6 min', when: 'yesterday' },
+  pier2: { id: 'pier2', title: 'A pier by any other name', dek: 'The naming history, briefly.', author: 'sam', mins: '8 min', when: '2 Sep 2026' },
+}
+
+let flow = 'open'
+let screen = 'owner-pub'
+let guest = null
+let toast = null
+let addingStaff = false
+let pulling = false
+let publicVisitor = 'sam' // sam | out | owner
+let world
+
+function resetWorld(preset) {
+  world = {
+    open: false,
+    staff: [],
+    submissions: [],
+    included: ['levy'],
+    samOffer: 'none', // none | waiting | in
+    notesOffer: 'none',
+    ownAssigned: false,
+    pendingStaff: false,
+  }
+  addingStaff = false
+  pulling = false
+  guest = null
+  toast = null
+  if (preset === 'public') {
+    world.open = true
+    world.staff = ['mara']
+  }
+  if (preset === 'submit' || preset === 'withdraw') {
+    world.open = true
+    world.staff = ['mara']
+    if (preset === 'withdraw') {
+      world.samOffer = 'waiting'
+      world.submissions = ['pier']
+    }
+  }
+  if (preset === 'accept' || preset === 'decline') {
+    world.open = true
+    world.staff = ['mara']
+    world.samOffer = 'waiting'
+    world.notesOffer = 'waiting'
+    world.submissions = ['pier', 'notes']
+  }
+  if (preset === 'pull') {
+    world.open = true
+    world.staff = ['mara']
+  }
+  if (preset === 'remove') {
+    world.open = true
+    world.staff = ['mara']
+    world.samOffer = 'in'
+    world.included = ['pier', 'levy']
+  }
+  if (preset === 'own') {
+    world.staff = ['mara']
+  }
+}
+
+function roleFor() {
+  if (screen.startsWith('sam') || (screen === 'public-ledger' && publicVisitor === 'sam')) return 'sam'
+  if (screen === 'public-ledger' && publicVisitor === 'out') return 'out'
+  return 'mara'
+}
+
+function waitingCount() {
+  return world.submissions.length
+}
+
+function setFlow(next) {
+  flow = next
+  resetWorld(next)
+  if (next === 'submit' || next === 'withdraw') screen = 'sam-post'
+  else if (next === 'public') { screen = 'public-ledger'; publicVisitor = 'sam' }
+  else if (next === 'own') screen = 'own-post'
+  else screen = 'owner-pub'
+  guest = next === 'accept' || next === 'decline' ? null : null
+  render()
+}
+
+function showToast(text, undo) {
+  toast = { text, undo }
+  render()
+}
+
+function clearToast() {
+  toast = null
+  render()
+}
+
+function nav(to, g) {
+  screen = to
+  guest = g || null
+  addingStaff = false
+  pulling = false
+  render()
+}
+
+function person(id) {
+  if (id === 'dev') return { name: 'Dev Khanna', av: 'dev', ini: 'DK' }
+  return PEOPLE[id]
+}
+
+function offerStatus(id) {
+  if (id === 'pier') return world.samOffer
+  if (id === 'notes') return world.notesOffer
+  return 'none'
+}
+
+function acceptPost(id) {
+  world.submissions = world.submissions.filter((x) => x !== id)
+  if (id === 'pier') world.samOffer = 'in'
+  if (id === 'notes') world.notesOffer = 'in'
+  if (!world.included.includes(id)) world.included.unshift(id)
+  guest = { kind: 'accepting', id }
+  render()
+  setTimeout(() => {
+    guest = null
+    screen = 'owner-pub'
+    showToast('In The Ledger. Sam Ortiz is not on staff.')
+  }, 900)
+}
+
+function declinePost(id) {
+  const copy = [...world.submissions]
+  world.submissions = world.submissions.filter((x) => x !== id)
+  if (id === 'pier') world.samOffer = 'none'
+  if (id === 'notes') world.notesOffer = 'none'
+  guest = null
+  screen = 'owner-pub'
+  showToast('Declined ' + POSTS[id].title + '.', () => {
+    world.submissions = copy
+    if (id === 'pier') world.samOffer = 'waiting'
+    if (id === 'notes') world.notesOffer = 'waiting'
+    toast = null
+    render()
+  })
+}
+
+function withdrawPier() {
+  const had = world.samOffer
+  world.samOffer = 'none'
+  world.submissions = world.submissions.filter((x) => x !== 'pier')
+  showToast('Withdrawn. The post is unchanged.', () => {
+    if (had === 'waiting') {
+      world.samOffer = 'waiting'
+      if (!world.submissions.includes('pier')) world.submissions.unshift('pier')
+    }
+    toast = null
+    render()
+  })
+}
+
+function removePier() {
+  const had = world.included.includes('pier')
+  world.included = world.included.filter((x) => x !== 'pier')
+  world.samOffer = 'none'
+  showToast('Removed from The Ledger. The post is still published.', () => {
+    if (had) {
+      world.included.unshift('pier')
+      world.samOffer = 'in'
+    }
+    toast = null
+    render()
+  })
+}
+
+function submitPier() {
+  world.samOffer = 'waiting'
+  if (!world.submissions.includes('pier')) world.submissions.unshift('pier')
+  guest = null
+  showToast('Submitted to The Ledger.')
+}
+
+function renderGuide() {
+  document.querySelectorAll('[data-flow]').forEach((b) => {
+    b.classList.toggle('on', b.dataset.flow === flow)
+  })
+  document.getElementById('hint').textContent = HINTS[flow]
+  const vs = document.getElementById('visitor-switch')
+  const publicMode = flow === 'public'
+  vs.hidden = !publicMode
+  if (publicMode) {
+    vs.querySelectorAll('[data-visitor]').forEach((b) => {
+      b.classList.toggle('on', b.dataset.visitor === publicVisitor)
+    })
+  }
+}
+
+function renderChrome() {
+  const role = roleFor()
+  const side = document.getElementById('side')
+  const crumbs = document.getElementById('crumbs')
+  const roleEl = document.getElementById('role')
+  const wallet = document.getElementById('wallet')
+  const publicMode = screen === 'public-ledger' || (guest && guest.kind === 'public-pick')
+
+  if (publicMode) {
+    side.innerHTML = ''
+    side.style.display = 'none'
+    crumbs.innerHTML = ''
+    roleEl.textContent = publicVisitor === 'out' ? 'Logged out' : publicVisitor === 'owner' ? 'Owner on the host' : 'Sam on the host'
+    wallet.textContent = publicVisitor === 'out' ? 'Not connected' : publicVisitor === 'owner' ? PEOPLE.mara.wallet : PEOPLE.sam.wallet
+    return
+  }
+  side.style.display = ''
+
+  const isOwner = role === 'mara'
+  const postsOn = screen === 'sam-post' || screen === 'own-post'
+  const pubsOn = screen === 'owner-pub'
+  side.innerHTML = `
+    <div class="zone-label">${isOwner ? 'Mara Chen' : 'Sam Ortiz'}</div>
+    <button class="navitem ${postsOn ? 'on' : ''}" data-act="${isOwner ? 'own-post' : 'sam-post'}">Posts</button>
+    ${isOwner
+      ? `<button class="navitem ${pubsOn ? 'on' : ''}" data-act="owner-pub">Publications</button>
+         <button class="navitem" type="button" disabled style="opacity:.45">Feeds</button>`
+      : `<button class="navitem" type="button" disabled style="opacity:.45">Publications</button>`}
+  `
+  if (screen === 'owner-pub') crumbs.innerHTML = `Publications / <button type="button" data-act="owner-pub">The Ledger</button>`
+  else if (screen === 'sam-post') crumbs.innerHTML = `Posts / <button type="button">The assessment of Pier 9</button>`
+  else if (screen === 'own-post') crumbs.innerHTML = `Posts / <button type="button">The levy that named a ghost</button>`
+  else crumbs.innerHTML = ''
+  roleEl.textContent = isOwner ? 'Owner' : 'Author'
+  wallet.textContent = isOwner ? PEOPLE.mara.wallet : PEOPLE.sam.wallet
+}
+
+function staffChips() {
+  if (!world.staff.length && !addingStaff) {
+    return `<p class="empty-bit">No staff. The head names the title only.</p>
+      <button class="add-name" data-act="add-staff">Add a name</button>
+      <p class="fld-h">Printed in the head of the public page. Not a permission.</p>`
+  }
+  const chips = world.staff.map((id) => {
+    const p = person(id)
+    return `<span class="chip"><span class="av lg ${p.av}">${p.ini}</span>${p.name}
+      <button class="x" data-act="drop-staff" data-id="${id}" aria-label="Remove ${p.name}">×</button></span>`
+  }).join('')
+  const picker = addingStaff ? `
+    <div class="picker">
+      <button type="button" data-act="pick-staff" data-id="mara"><span class="av mara">MC</span> Mara Chen</button>
+      <button type="button" data-act="pick-staff" data-id="sam"><span class="av sam">SO</span> Sam Ortiz</button>
+    </div>` : `<div><button class="add-name" data-act="add-staff">Add a name</button></div>`
+  const pending = world.pendingStaff ? `<p class="fld-h">Unpublished change. Publish commits the masthead.</p>` : `<p class="fld-h">Printed in the head of the public page. Not a permission.</p>`
+  return `${chips}${picker}${pending}`
+}
+
+function inbox() {
+  const n = waitingCount()
+  const door = world.open
+    ? `<div class="take"><p>Taking submissions.</p><button class="act" data-act="close-door">Stop taking submissions</button></div>`
+    : `<div class="take"><p>Not taking submissions.</p><button class="act" data-act="open-door">Take submissions</button></div>`
+  const rows = world.submissions.map((id) => {
+    const p = POSTS[id]
+    const a = person(p.author)
+    return `<div class="srow">
+      <span class="av ${a.av}">${a.ini}</span>
+      <span class="srow-body"><span class="srow-t">${p.title}</span>
+      <span class="srow-m">${a.name} · offered ${p.when}</span></span>
+      <button class="act" data-act="review" data-id="${id}">Review</button>
+    </div>`
+  }).join('')
+  const empty = door && !rows ? `<p class="empty-bit" style="margin-top:16px">No submissions.</p>` : ''
+  const pull = `
+    <p style="margin:16px 0 8px"><button class="add-name" data-act="pull">Add a post</button></p>
+    <p class="fld-h">A sealed post you did not wait for.</p>
+    ${pulling ? `<div class="picker">
+      <button type="button" data-act="review" data-id="notes"><span class="srow-t">Notes from the levy hearing</span></button>
+      <button type="button" data-act="review" data-id="pier"><span class="srow-t">The assessment of Pier 9</span></button>
+    </div>` : ''}`
+  return `<div class="sec-lab"><h3>Submissions</h3><i></i>${n ? `<span class="r">${n} waiting</span>` : ''}</div>
+    ${door}
+    <p class="fld-h" style="margin-bottom:16px">Anyone with a published post can offer it. Accepting a piece does not add the writer to staff.</p>
+    ${rows}${empty}${pull}`
+}
+
+function archive(owner) {
+  const ids = world.included
+  if (!ids.length) return `<p class="empty-bit">No posts in this title yet.</p>`
+  return ids.map((id) => {
+    const p = POSTS[id]
+    const a = person(p.author)
+    const remove = owner && id !== 'levy' ? `<button class="quiet" data-act="remove" data-id="${id}">Remove from publication</button>` : ''
+    if (owner) {
+      return `<div class="srow">
+        <span class="av ${a.av}">${a.ini}</span>
+        <span class="srow-body"><span class="srow-t">${p.title}</span>
+        <span class="srow-m">${a.name} · in The Ledger</span></span>
+        ${remove}
+      </div>`
+    }
+    return `<article class="pcard">
+      <div class="facts" style="margin:0 0 6px"><span class="av ${a.av}">${a.ini}</span> ${a.name} · ${p.mins}</div>
+      <h3 class="pc-t">${p.title}</h3>
+      <p class="pc-x">${p.dek}</p>
+    </article>`
+  }).join('')
+}
+
+function ownerPub() {
+  return `<div class="page">
+    <div class="banner harbour"></div>
+    <div class="head">
+      <div class="head-top">
+        <span class="mkwrap"><span class="pmk">L</span></span>
+        <span class="head-act">
+          ${world.pendingStaff ? `<button class="btn sm" data-act="publish-staff">Publish</button>` : `<span class="fact">Attested 4 Jan 2026</span>`}
+          <button class="iconbtn" type="button" aria-label="More">···</button>
+        </span>
+      </div>
+      <div class="pname">The Ledger ${SEAL}</div>
+      <p class="pdesc">Municipal finance in coastal towns. Bonds, assessments, and the projects they never quite funded.</p>
+      <div class="facts"><span>permapress.xyz/the-ledger</span><span class="sep">·</span><span>sealed 4 Jan 2026</span></div>
+    </div>
+    <div class="pad">
+      <div class="sec-lab"><h3>Staff</h3><i></i></div>
+      ${staffChips()}
+      ${inbox()}
+      <div class="sec-lab"><h3>Posts</h3><i></i></div>
+      ${archive(true)}
+    </div>
+  </div>`
+}
+
+function reviewGuest(id) {
+  const p = POSTS[id]
+  const a = person(p.author)
+  const onStaff = world.staff.includes(p.author)
+  return `<div class="guest">
+    <div class="guest-bar">
+      <button class="act" data-act="owner-pub">Back</button>
+      <span class="fact">Review</span>
+      <span class="sp">The Ledger</span>
+    </div>
+    <div class="guest-body">
+      <h2>${p.title}</h2>
+      <p class="by"><span class="av ${a.av}">${a.ini}</span> ${a.name}</p>
+      <p class="dek">${p.dek}</p>
+      <p class="fact" style="margin-bottom:18px">Offered ${p.when}. ${a.name} is ${onStaff ? 'on staff' : 'not on staff'}.</p>
+      <div class="guest-acts">
+        <button class="btn" data-act="accept" data-id="${id}">Accept</button>
+        <button class="act" data-act="decline" data-id="${id}">Decline</button>
+      </div>
+    </div>
+  </div>`
+}
+
+function acceptingGuest(id) {
+  const p = POSTS[id]
+  return `<div class="guest">
+    <div class="guest-bar">
+      <span class="fact">Accepting</span>
+      <span class="sp"><span class="steps"><b>Preparing</b> Uploading Attesting</span></span>
+    </div>
+    <div class="guest-body">
+      <h2>${p.title}</h2>
+      <p class="dek">The run is Inclusion, not a new version of the author’s post.</p>
+    </div>
+  </div>`
+}
+
+function samPost() {
+  const st = world.samOffer
+  let submit = ''
+  if (st === 'waiting') {
+    submit = `<div class="take"><p>Submitted to The Ledger. Waiting.</p>
+      <button class="act" data-act="withdraw">Withdraw</button></div>`
+  } else if (st === 'in') {
+    submit = `<p class="in-fact">In The Ledger ${SEAL}</p>
+      <p class="fld-h">There is a record of this and you can check it. You are not on the masthead.</p>`
+  } else {
+    submit = `<div class="take"><p>Not submitted.</p>
+      <button class="act" data-act="submit-open">Submit</button></div>
+      <p class="fld-h">Offer this published post to a title that is taking submissions.</p>`
+  }
+  return `<div class="sheet">
+    <h3>Details</h3>
+    <div class="fld">
+      <span class="fld-l">Title</span>
+      <div class="inp">The assessment of Pier 9</div>
+    </div>
+    <div class="fld">
+      <span class="fld-l">Publication</span>
+      <div class="inp ph">None</div>
+      <p class="fld-h">Titles you own. Publishing with one puts the post in that title.</p>
+    </div>
+    <div class="fld">
+      <span class="fld-l">Submit</span>
+      ${submit}
+    </div>
+  </div>`
+}
+
+function submitPick() {
+  const closedNote = world.open ? '' : `<p class="fld-h">The Ledger is not taking submissions, so it is not listed.</p>`
+  const ledger = world.open ? `<button type="button" data-act="submit-ledger">
+      <span class="pmk sm">L</span>
+      <span><span class="t">The Ledger</span><span class="m">permapress.xyz/the-ledger</span></span>
+    </button>` : ''
+  return `<div class="guest">
+    <div class="guest-bar">
+      <button class="act" data-act="sam-post">Back</button>
+      <span class="fact">Submit</span>
+    </div>
+    <div class="sheet">
+      <p class="fld-h" style="margin-top:0;margin-bottom:14px">Titles taking submissions.</p>
+      <div class="menu">
+        ${ledger}
+        <button type="button">
+          <span class="pmk sm salt">S</span>
+          <span><span class="t">Salt Line</span><span class="m">permapress.xyz/salt-line</span></span>
+        </button>
+      </div>
+      ${closedNote}
+    </div>
+  </div>`
+}
+
+function ownPost() {
+  const assigned = world.ownAssigned
+  return `<div class="sheet">
+    <h3>Details</h3>
+    <div class="fld">
+      <span class="fld-l">Title</span>
+      <div class="inp">The levy that named a ghost</div>
+    </div>
+    <div class="fld">
+      <span class="fld-l">Publication</span>
+      ${assigned ? `<div class="inp">The Ledger</div>
+        <p style="margin:10px 0 0"><button class="quiet" data-act="unassign">Remove from publication</button></p>`
+        : `<button class="inp" data-act="assign-ledger" style="display:flex;justify-content:space-between">Select publication… <span style="color:var(--ink-3)">▾</span></button>
+        <p class="fld-h">Titles you own. Publishing with one puts the post in that title.</p>`}
+    </div>
+    <div class="fld">
+      <span class="fld-l">Submit</span>
+      <p class="fact">You own The Ledger. Assign it above. Submit is for other titles.</p>
+    </div>
+  </div>`
+}
+
+function publicLedger() {
+  const visitor = publicVisitor
+  const showSubmit = world.open && visitor === 'sam'
+  const staff = world.staff.map((id) => {
+    const p = person(id)
+    return `<span class="who"><span class="av ${p.av}">${p.ini}</span> ${p.name}</span>`
+  }).join('')
+  return `<div class="pub-page">
+    <div class="mast">
+      <span class="wordmark" style="cursor:default"><i class="wm-dot"></i> PermaPress</span>
+      <button class="mast-right" type="button">${visitor === 'out' ? '' : 'Open PermaPress'}</button>
+    </div>
+    <div class="banner harbour"></div>
+    <div class="head">
+      <div class="head-top">
+        <span class="mkwrap"><span class="pmk">L</span></span>
+        <span class="head-act">${showSubmit ? `<button class="act" data-act="public-pick">Submit</button>` : ''}</span>
+      </div>
+      <div class="pname">The Ledger ${SEAL}</div>
+      <p class="pdesc">Municipal finance in coastal towns. Bonds, assessments, and the projects they never quite funded.</p>
+      ${staff ? `<div class="staffline">${staff}</div>` : ''}
+      <div class="facts"><span><b>${world.included.length}</b> posts</span><span class="sep">·</span><span>permapress.xyz/the-ledger</span></div>
+    </div>
+    <div class="pad">
+      <div class="sec-lab"><h3>Posts</h3><i></i></div>
+      ${archive(false)}
+    </div>
+  </div>`
+}
+
+function publicPick() {
+  return `<div class="guest">
+    <div class="guest-bar">
+      <button class="act" data-act="public-ledger">Back</button>
+      <span class="fact">Submit to The Ledger</span>
+    </div>
+    <div class="sheet">
+      <div class="menu">
+        <button type="button" data-act="public-submit-pier">
+          <span><span class="t">The assessment of Pier 9</span><span class="m">Published · 11 min</span></span>
+        </button>
+        <button type="button">
+          <span><span class="t">A pier by any other name</span><span class="m">Published · 8 min</span></span>
+        </button>
+      </div>
+    </div>
+  </div>`
+}
+
+function renderMain() {
+  const main = document.getElementById('main')
+  let html = ''
+  if (screen === 'owner-pub') html = ownerPub()
+  else if (screen === 'sam-post') html = samPost()
+  else if (screen === 'own-post') html = ownPost()
+  else if (screen === 'public-ledger') html = publicLedger()
+  if (guest?.kind === 'review') html += reviewGuest(guest.id)
+  if (guest?.kind === 'accepting') html += acceptingGuest(guest.id)
+  if (guest?.kind === 'submit-pick') html += submitPick()
+  if (guest?.kind === 'public-pick') html += publicPick()
+  main.innerHTML = html
+}
+
+function renderToast() {
+  const el = document.getElementById('toast')
+  if (!toast) { el.hidden = true; el.innerHTML = ''; return }
+  el.hidden = false
+  el.className = 'toast'
+  el.innerHTML = `${toast.text}${toast.undo ? '<button type="button" data-act="undo">Undo</button>' : '<button type="button" data-act="dismiss">Dismiss</button>'}`
+}
+
+function render() {
+  renderGuide()
+  renderChrome()
+  renderMain()
+  renderToast()
+}
+
+document.body.addEventListener('click', (e) => {
+  const flowBtn = e.target.closest('[data-flow]')
+  if (flowBtn) { setFlow(flowBtn.dataset.flow); return }
+  const vis = e.target.closest('[data-visitor]')
+  if (vis) {
+    publicVisitor = vis.dataset.visitor
+    guest = null
+    screen = 'public-ledger'
+    render()
+    return
+  }
+  const t = e.target.closest('[data-act]')
+  if (!t) return
+  const act = t.dataset.act
+  const id = t.dataset.id
+  if (act === 'home') { setFlow(flow); return }
+  if (act === 'owner-pub') { guest = null; nav('owner-pub'); return }
+  if (act === 'sam-post') { guest = null; nav('sam-post'); return }
+  if (act === 'own-post') { guest = null; nav('own-post'); return }
+  if (act === 'public-ledger') { guest = null; nav('public-ledger'); return }
+  if (act === 'open-door') { world.open = true; render(); return }
+  if (act === 'close-door') { world.open = false; render(); return }
+  if (act === 'add-staff') { addingStaff = !addingStaff; render(); return }
+  if (act === 'pick-staff') {
+    if (!world.staff.includes(id)) world.staff.push(id)
+    world.pendingStaff = true
+    addingStaff = false
+    render()
+    return
+  }
+  if (act === 'drop-staff') {
+    world.staff = world.staff.filter((x) => x !== id)
+    world.pendingStaff = true
+    render()
+    return
+  }
+  if (act === 'publish-staff') { world.pendingStaff = false; showToast('Published the masthead.'); return }
+  if (act === 'review') { guest = { kind: 'review', id }; render(); return }
+  if (act === 'accept') { acceptPost(id); return }
+  if (act === 'decline') { declinePost(id); return }
+  if (act === 'submit-open') { guest = { kind: 'submit-pick' }; render(); return }
+  if (act === 'submit-ledger') { submitPier(); nav('sam-post'); return }
+  if (act === 'withdraw') { withdrawPier(); return }
+  if (act === 'pull') { pulling = !pulling; render(); return }
+  if (act === 'remove') { removePier(); return }
+  if (act === 'assign-ledger') {
+    world.ownAssigned = true
+    if (!world.included.includes('levy')) world.included.unshift('levy')
+    showToast('In The Ledger. You attested both seeds.')
+    return
+  }
+  if (act === 'unassign') {
+    world.ownAssigned = false
+    showToast('Removed from The Ledger.')
+    return
+  }
+  if (act === 'public-pick') { guest = { kind: 'public-pick' }; render(); return }
+  if (act === 'public-submit-pier') { submitPier(); guest = null; showToast('Submitted to The Ledger.'); return }
+  if (act === 'undo') { toast.undo(); return }
+  if (act === 'dismiss') { clearToast(); return }
+})
+
+resetWorld('open')
+render()
+</script>
+</body>
+</html>

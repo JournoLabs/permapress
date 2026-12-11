@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the run</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --danger:#B3261E;
+  --danger-soft:#FBEDEB;
+  --pub-1:#0D7E57; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#7A2E8F; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono',var(--mono);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:64ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:64ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:54ch;}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.01em;}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:168px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:148px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+.cut{color:#C3372F;font-weight:700;}
+.keep{color:#007A52;font-weight:700;}
+
+.bug{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug:last-child{margin-bottom:0;}
+.bug.hot{border-left-color:var(--danger);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.bug .where{display:block;margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--ink-3);}
+
+.cand{border:1px solid var(--rule);margin-bottom:22px;}
+.cand:last-child{margin-bottom:0;}
+.cand-h{display:flex;align-items:baseline;gap:12px;padding:16px 20px 0;flex-wrap:wrap;}
+.cand-h h3{font-size:16px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.cand-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.cand > p{margin:8px 20px 16px;font-size:13.5px;line-height:1.6;color:var(--ink-2);max-width:70ch;}
+.cand-stage{border-top:1px solid var(--rule);background:var(--paper);padding:22px 24px;}
+.cand-note{border-top:1px solid var(--rule);margin:0;padding:14px 20px;
+  font-size:13px;line-height:1.6;color:var(--ink-2);}
+.cand-note b{color:var(--ink);}
+.cand.win{border-color:var(--ink);}
+.cand.lose{opacity:.94;}
+
+.twoup{display:flex;gap:26px;flex-wrap:wrap;}
+.twoup > div{flex:1;min-width:300px;}
+.demo{border:1px solid var(--rule);overflow:hidden;background:var(--paper);}
+#play-root{overflow:visible;}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;}
+
+/* =================================================================
+   PRODUCT ATOMS
+   ================================================================= */
+.pp{font-family:var(--geist);color:var(--ink);}
+.pp input,.pp textarea,.pp button{font:inherit;color:inherit;}
+.pp button{cursor:pointer;}
+
+.fld{margin:0 0 22px;max-width:36rem;}
+.fld:last-child{margin-bottom:0;}
+.fld-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:7px;}
+.fld-h{font-size:12.5px;color:var(--ink-3);margin-top:7px;line-height:1.45;}
+
+.inp{
+  display:block;width:100%;
+  border:none;border-radius:0;
+  border-bottom:1px solid var(--line);
+  background:none;font-family:inherit;color:var(--ink);
+  padding:0 0 6px;outline:none;
+}
+.inp:hover{border-bottom-color:var(--ink-3);}
+.inp:focus{border-bottom-color:var(--ink);}
+.inp:focus-visible{outline:2px solid var(--seal);outline-offset:3px;}
+.inp::placeholder{color:var(--ink-3);}
+.inp:disabled{color:var(--ink-3);border-bottom-color:var(--rule);cursor:not-allowed;}
+.inp.name{font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;
+  width:auto;max-width:100%;field-sizing:content;min-width:8ch;}
+.inp.deck{font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch;
+  resize:none;padding-bottom:5px;}
+
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;}
+.act:hover{background:var(--wash);}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;border:none;
+  cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn:hover{background:#272C30;}
+.btn:disabled{background:var(--rule);color:var(--ink-3);cursor:not-allowed;}
+.btn.quiet{background:var(--paper);color:var(--ink);border:1px solid var(--line);}
+.btn.quiet:hover{background:var(--wash);}
+.btn.sm{padding:6px 14px;font-size:12.5px;}
+.iconbtn{width:32px;height:32px;border-radius:9999px;display:flex;align-items:center;
+  justify-content:center;color:var(--ink-3);border:none;background:none;cursor:pointer;flex:0 0 auto;}
+.iconbtn:hover{background:var(--wash);color:var(--ink);}
+.fact{font-size:12.5px;color:var(--ink-3);}
+.fact b{color:var(--ink);font-weight:700;}
+
+.banner{height:160px;position:relative;background:var(--wash);
+  border-bottom:1px solid var(--rule);}
+.banner.photo{border-bottom-color:transparent;}
+.banner.photo.harbour::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+.banner .badd{position:absolute;right:20px;top:16px;z-index:2;}
+.head{padding:0 24px 26px;position:relative;}
+.head-top{display:flex;align-items:flex-end;gap:16px;}
+.head-act{margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:2px;
+  position:relative;}
+.pub-top{height:28px;}
+.mkwrap{margin-top:-28px;flex:0 0 auto;}
+.pmk{width:56px;height:56px;border-radius:14px;overflow:hidden;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:24px;
+  letter-spacing:-0.03em;box-shadow:0 0 0 4px var(--paper);background:var(--pub-1);}
+.id-top{height:48px;}
+.avwrap{margin-top:-48px;flex:0 0 auto;margin-left:-4px;}
+.av{width:96px;height:96px;border-radius:50%;overflow:hidden;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:34px;
+  letter-spacing:-0.03em;box-shadow:0 0 0 4px var(--paper);background:#DDE3E6;}
+.ph{position:relative;overflow:hidden;}
+.ph::after{content:'';position:absolute;inset:0;}
+.ph-mara::after{background:linear-gradient(150deg,#C4A99A 0%,#9E8271 48%,#6F5A4C 100%);}
+.nameedit{display:flex;align-items:center;gap:8px;margin-top:14px;}
+.nameedit .seal{width:24px;height:24px;color:var(--seal);flex:0 0 auto;display:block;}
+.fieldnote{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.5;}
+.facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px;
+  font-size:12.5px;color:var(--ink-3);}
+.facts b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;}
+.facts .sep{color:var(--rule);}
+.facts .addr{font-family:var(--geist-mono);font-size:11.5px;letter-spacing:-0.01em;}
+.more{display:flex;align-items:center;gap:8px;padding:14px 24px 22px;
+  font-size:12.5px;color:var(--ink-3);}
+
+/* run chip — the thing Publish becomes */
+.rchip{display:inline-flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;
+  border-radius:9999px;border:1px solid var(--line);background:var(--paper);
+  font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;
+  font-family:inherit;white-space:nowrap;}
+.rchip:hover{background:var(--wash);}
+.rchip .dot{width:6px;height:6px;border-radius:50%;background:var(--ink);flex:0 0 auto;}
+.rchip.live .dot{animation:pulse 1.4s ease-in-out infinite;}
+.rchip .pct{font-family:var(--geist-mono);font-size:11px;font-weight:500;
+  color:var(--ink-2);font-variant-numeric:tabular-nums;}
+.rchip .x{
+  width:22px;height:22px;border-radius:9999px;border:none;background:none;
+  color:var(--ink-3);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;padding:0;}
+.rchip .x:hover{background:var(--wash);color:var(--ink);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.28}}
+@media (prefers-reduced-motion:reduce){
+  .rchip.live .dot{animation:none;}
+}
+
+/* run inspector — one component, three homes */
+.insp{width:340px;border:1px solid var(--rule);background:var(--paper);
+  box-shadow:0 10px 34px rgba(15,20,25,.09);}
+.insp-h{padding:16px 18px 12px;}
+.insp-k{font-family:var(--geist-mono);font-size:10.5px;color:var(--ink-3);
+  letter-spacing:.04em;text-transform:uppercase;margin:0 0 4px;}
+.insp-t{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.insp-s{font-size:12.5px;color:var(--ink-3);margin:6px 0 0;line-height:1.5;}
+.insp-s b{color:var(--ink);font-weight:600;}
+.steps{border-top:1px solid var(--rule);padding:4px 0;}
+.step{display:flex;align-items:baseline;gap:12px;padding:9px 18px;}
+.step .n{font-family:var(--geist-mono);font-size:11px;color:var(--ink-3);
+  width:14px;flex:0 0 auto;}
+.step .b{min-width:0;}
+.step .nm{font-size:13px;font-weight:600;letter-spacing:-0.01em;color:var(--ink-3);}
+.step .ds{font-size:12px;color:var(--ink-3);margin-top:1px;}
+.step.done .nm{color:var(--ink-2);font-weight:400;}
+.step.now .nm{color:var(--ink);font-weight:700;}
+.step.now .ds{color:var(--ink-2);}
+.step.fail .nm{color:var(--ink);font-weight:700;}
+.insp-f{border-top:1px solid var(--rule);padding:12px 18px 14px;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.insp-note{border-top:1px solid var(--rule);padding:12px 18px 14px;
+  font-size:12.5px;line-height:1.55;color:var(--ink-2);}
+.insp-note b{color:var(--ink);}
+.anchor{position:relative;}
+.insp.pop{position:absolute;top:calc(100% + 10px);right:0;z-index:6;}
+
+/* refused fuchsia panel */
+.ship{display:flex;min-height:320px;background:#F9FAFB;}
+.ship-form{flex:1;padding:22px 24px;opacity:.42;filter:grayscale(.15);}
+.ship-pan{width:300px;flex:0 0 300px;background:#fff;border-left:1px solid #E5E7EB;
+  padding:22px 20px;box-shadow:-8px 0 24px rgba(15,20,25,.06);}
+.ship-pan h3{margin:0 0 16px;font-size:14px;font-weight:700;}
+.fstep{display:flex;gap:12px;padding-bottom:18px;position:relative;}
+.fstep:last-child{padding-bottom:0;}
+.fstep::before{content:'';position:absolute;left:11px;top:24px;bottom:0;width:2px;background:#E5E7EB;}
+.fstep:last-child::before{display:none;}
+.fdot{width:24px;height:24px;border-radius:50%;flex:0 0 auto;display:flex;
+  align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.fstep.ok .fdot{background:#C026D3;color:#fff;}
+.fstep.now .fdot{border:2px solid #C026D3;background:#fff;color:#C026D3;}
+.fstep.now .ft{color:#C026D3;font-weight:600;}
+.fstep.wait .fdot{border:2px solid #D1D5DB;background:#fff;}
+.ft{font-size:13px;font-weight:600;color:#111827;}
+.fd{font-size:12px;color:#6B7280;margin-top:2px;}
+.fuch{display:inline-flex;margin-top:16px;}
+.fuch button{background:#C026D3;color:#fff;border:none;padding:8px 12px;
+  font:inherit;font-size:13px;font-weight:600;cursor:pointer;border-radius:6px;}
+
+/* run rows — the list formerly called Activity */
+.rlist{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+.rrow{display:flex;align-items:center;gap:14px;padding:13px 4px 13px 2px;
+  border-bottom:1px solid var(--rule);}
+.rrow:last-child{border-bottom:none;}
+.rrow:hover{background:var(--wash);}
+.rslot{width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:800;font-size:16px;letter-spacing:-0.03em;}
+.rslot.sq{border-radius:10px;}
+.rslot.circ{border-radius:50%;}
+.rslot.doc{border-radius:4px;background:var(--wash);color:var(--ink);
+  font-size:11px;font-weight:700;letter-spacing:0;color:var(--ink-2);}
+.rbody{min-width:0;flex:1;}
+.rtitle{font-weight:700;letter-spacing:-0.012em;font-size:13.5px;}
+.rmeta{font-size:12px;color:var(--ink-3);margin-top:2px;}
+.rright{margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:10px;}
+.pageh{padding:28px 4px 8px;}
+.pageh h1{font-size:22px;font-weight:800;letter-spacing:-0.03em;margin:0 0 6px;}
+.pageh p{margin:0;font-size:13.5px;color:var(--ink-2);}
+
+/* post schematic */
+.posthead{padding:22px 24px 18px;}
+.posthead .kicker{font-size:12px;color:var(--ink-3);margin:0 0 8px;}
+.post-title{font-size:22px;font-weight:800;letter-spacing:-0.03em;line-height:1.2;
+  border:none;border-bottom:1px solid var(--line);background:none;width:100%;
+  padding:0 0 6px;font-family:inherit;color:var(--ink);}
+
+.states{display:flex;flex-direction:column;gap:0;border:1px solid var(--rule);}
+.st{display:flex;align-items:flex-start;gap:20px;padding:18px 22px;
+  border-bottom:1px solid var(--rule);}
+.st:last-child{border-bottom:none;}
+.st .k{width:100px;flex:0 0 auto;font-family:var(--mono);font-size:11px;color:var(--ink-3);
+  padding-top:6px;}
+.st .v{flex:1;min-width:0;}
+
+.play{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;background:var(--wash);
+  border-bottom:1px solid var(--rule);}
+.play button{padding:5px 11px;border-radius:9999px;border:1px solid var(--line);
+  background:var(--paper);font:inherit;font-size:12px;font-weight:700;color:var(--ink);
+  cursor:pointer;}
+.play button:hover{background:var(--wash);}
+.play button.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.play .hint{font-size:12px;color:var(--ink-3);align-self:center;margin-left:4px;}
+
+.dlg{width:100%;max-width:400px;border:1px solid var(--rule);border-radius:12px;
+  background:var(--paper);box-shadow:0 10px 34px rgba(15,20,25,.09);overflow:hidden;}
+.dlg-b{padding:22px 24px 18px;}
+.dlg-b h3{margin:0 0 9px;font-size:16.5px;font-weight:700;letter-spacing:-0.022em;}
+.dlg-b p{margin:0 0 12px;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.dlg-b p:last-child{margin-bottom:0;}
+.dlg-b p b{color:var(--ink);}
+.dlg-f{display:flex;justify-content:flex-end;gap:9px;padding:14px 24px;
+  border-top:1px solid var(--rule);}
+
+.phones{display:flex;gap:28px;flex-wrap:wrap;}
+.phone{width:260px;flex:0 0 auto;border:1px solid var(--rule);height:420px;
+  display:flex;flex-direction:column;overflow:hidden;position:relative;background:var(--paper);}
+.phone .topbar{height:48px;flex:0 0 48px;display:flex;align-items:center;
+  padding:0 12px;border-bottom:1px solid var(--rule);font-weight:700;font-size:13.5px;
+  letter-spacing:-0.02em;}
+.phone .pane{padding:16px 14px;flex:1;}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);
+  border-top:1px solid var(--rule);box-shadow:0 -8px 28px rgba(15,20,25,.08);z-index:3;}
+.scrim{position:absolute;inset:0;background:rgba(15,20,25,.28);z-index:2;}
+
+.modal-stage{position:relative;min-height:300px;background:var(--wash);}
+.modal-stage .scrim{position:absolute;}
+.modal-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(380px,86%);z-index:3;background:var(--paper);border:1px solid var(--rule);
+  border-radius:12px;box-shadow:0 12px 40px rgba(15,20,25,.12);padding:22px 22px 18px;}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.grid3,.verdict{display:block;}
+  .grid2 > div,.grid3 > div,.verdict > div{
+    border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.grid3 > div:last-child,
+  .verdict > div:last-child{border-bottom:none;}
+  .tr{flex-wrap:wrap;gap:8px;}
+  .tr .c1,.tr .c2{width:auto;}
+  .insp.pop{position:static;width:auto;margin-top:12px;box-shadow:none;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 15</div>
+  <h1>The run</h1>
+  <p>Study 14 stopped at the press. This one is the machine that press starts — the same
+  machine for a publication, an identity and a post — and the question that machine
+  raises the moment it is no longer instant: what is the form, while the record is
+  being written?</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>Why this is one study</h2></div>
+
+  <p class="sec-lede">The shipped product already treats three content types as one job.
+  Pressing the fuchsia split on a publication, an identity or a post writes the same
+  <code>PublishProcess</code>, opens the same side panel, and walks the same five
+  implementation steps. That instinct is right. The panel is not. Neither is the idea
+  that the form and the process are two screens that happen to share a seed id.</p>
+
+  <p class="law">Publish starts a run of a snapshot. The form is not the run, and the
+  run is not a panel.</p>
+
+  <p class="sec-lede">Study 14 left four promises: one ink entrance, no version choice
+  on the page, no layout change when the process starts, no second colour. This document
+  has to honour those and answer the question they create. If the page does not change
+  layout, where do the steps live? If the form stays on screen, may the author keep
+  typing? If they may, and the run fails, which version did they think they were
+  publishing — and which one does Retry send?</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>What ships</h2></div>
+
+  <p class="sec-lede">A side panel. A fuchsia stepper that names reimbursement requests.
+  A disabled <em>Publishing</em> on the form, or the same split still sitting there
+  depending on the route. An Activity page whose rows are
+  <code>Post · seedLocalId</code>. Green checks, amber cancel, a red banner, a red
+  Cancel next to a fuchsia Retry. The form behind the panel stays editable the whole
+  time, and nothing says whether those keystrokes are in the run or after it.</p>
+
+  <div class="bug hot">
+    <h4>The panel covers the thing it is publishing</h4>
+    <p>Pressing Publish opens a 300-wide column over the form. The author came to
+    watch a record leave the building and is now staring at a progress widget that
+    hides the words. Study 14 already promised the page would not navigate. It did
+    not promise a second page taped to the right edge.
+    <span class="where">SidePanel.tsx · PublishSteps.tsx · IdentityEditPage.tsx</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>Five steps, two of them are the bundler talking to itself</h4>
+    <p><em>Creating transactions</em>, <em>Requesting reimbursement</em>,
+    <em>Confirming transaction</em>, <em>Uploading data</em>,
+    <em>Creating attestations</em>. An author who has never heard of a bundler is
+    being asked to supervise one. The only two networks that matter — Arweave and
+    EAS — are buried in steps four and five, and the first step silently includes
+    schema registration and a wallet prompt.
+    <span class="where">publishStepMapping.ts · PublishStep.tsx</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>The form is live and the run is live and neither one knows</h4>
+    <p>Local-first already patches on change. The publish machine reads the item as
+    it goes. Type during an upload and you may be revising the bytes that are
+    leaving, or you may not, depending on which actor has copied what. There is no
+    snapshot line, so a failure cannot tell the truth about what failed.
+    <span class="where">usePublishHandler.ts · FormField.tsx · @seedprotocol/publish</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>Activity is a log of machines, labelled like a wallet</h4>
+    <p>The page mixes publish runs with EAS sync jobs the author did not start.
+    Rows lead with a schema id. Detail is a definition list of process ids.
+    <em>Clear completed</em> is a janitor control on a page that should be a
+    history of records leaving.
+    <span class="where">ActivityPage.tsx · ActivityListItem.tsx · ActivityDetailPage.tsx</span></p>
+  </div>
+
+  <div class="demo">
+    <div class="ship">
+      <div class="ship-form pp">
+        <div style="font-size:22px;font-weight:800;letter-spacing:-0.03em">The Ledger</div>
+        <p style="color:var(--ink-2);max-width:36ch;margin:10px 0 0;font-size:13.5px">Municipal finance in coastal towns. Bonds, assessments, and the projects they never quite funded.</p>
+        <p style="margin:14px 0 0;font-size:12px;color:var(--ink-3)">The form, dimmed, under the panel that opened when Publish was pressed.</p>
+      </div>
+      <div class="ship-pan">
+        <h3>Publish process</h3>
+        <div class="fstep ok"><span class="fdot">✓</span><div><div class="ft">Creating transactions</div><div class="fd">Preparing Arweave transactions...</div></div></div>
+        <div class="fstep now"><span class="fdot">●</span><div><div class="ft">Requesting reimbursement</div><div class="fd">Sending reimbursement request...</div></div></div>
+        <div class="fstep wait"><span class="fdot"></span><div><div class="ft">Confirming transaction</div><div class="fd">Waiting for confirmation...</div></div></div>
+        <div class="fstep wait"><span class="fdot"></span><div><div class="ft">Uploading data</div><div class="fd">Uploading to Arweave...</div></div></div>
+        <div class="fstep wait"><span class="fdot"></span><div><div class="ft">Creating attestations</div><div class="fd">Creating EAS attestations...</div></div></div>
+        <div class="fuch"><button type="button">Cancel</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">As shipped. A second colour, a second surface, and a list of jobs
+  the author cannot act on. This is the object study 14 refused to start from.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>What the best of breed actually do</h2></div>
+
+  <p class="sec-lede">The products that already run sequential, fallible, restartable
+  jobs fall into two families. One freezes a snapshot and lets the source keep
+  moving. The other locks the form because the form <em>is</em> the payload being
+  signed. PermaPress has been pretending it is the second while lasting as long
+  as the first.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">product</span><span class="c2">object</span><span class="c3">source, while it runs</span></div>
+    <div class="tr"><span class="c1">Vercel</span><span class="c2">deploy of a SHA</span>
+      <span class="c3">The repo stays editable. A new push is a new deploy, not a
+      mutation of the one in flight. Redeploy retries the same SHA.</span></div>
+    <div class="tr"><span class="c1">GitHub Actions</span><span class="c2">run of a commit</span>
+      <span class="c3">Same rule. <em>Re-run jobs</em> is the snapshot again.
+      <em>Re-run failed jobs</em> is resume — the successful steps stand.
+      Cancel is first-class. The Actions tab is the history; the PR checks are
+      the in-place view of the same object.</span></div>
+    <div class="tr"><span class="c1">App Store Connect</span><span class="c2">a build</span>
+      <span class="c3">The binary is the snapshot. You do not edit a build that
+      is Processing. You upload another one. History is a list of binaries,
+      not a live status of the Xcode project.</span></div>
+    <div class="tr"><span class="c1">Framer / Webflow</span><span class="c2">a site publish</span>
+      <span class="c3">The canvas stays live. A chip in the chrome names the
+      current publish. Failure offers publish-again of what is on the canvas
+      now, which works because the publish is short and the canvas is the
+      snapshot.</span></div>
+    <div class="tr"><span class="c1">iCloud Photos</span><span class="c2">an upload</span>
+      <span class="c3">The camera roll stays. Retry sends the same file. A new
+      photo does not join an in-flight upload.</span></div>
+    <div class="tr"><span class="c1">Figma</span><span class="c2">library publish</span>
+      <span class="c3">The file stays editable. Version history is a different
+      object. The publish itself is a modal you are meant to watch for thirty
+      seconds, which is why a modal works there and not here.</span></div>
+    <div class="tr"><span class="c1">Uniswap</span><span class="c2">a signed tx</span>
+      <span class="c3">The form locks. The amounts on screen are the payload.
+      Failure means start over from whatever is in the fields now. Duration
+      is one signature. History lives in the wallet, as Activity.</span></div>
+    <div class="tr"><span class="c1">ENS</span><span class="c2">commit, then register</span>
+      <span class="c3">The name locks after the commitment, because the
+      commitment is of that name. You cannot change it without starting again.</span></div>
+    <div class="tr"><span class="c1">Safe</span><span class="c2">a queued tx</span>
+      <span class="c3">The queue <em>is</em> the snapshot list. Reject removes
+      a queued item. The Safe itself is not locked.</span></div>
+    <div class="tr"><span class="c1">Ghost / Substack</span><span class="c2">a save</span>
+      <span class="c3">Instant. There is no process. Using these as the model
+      is how a publishing product on two networks grew a CMS split-button.</span></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:28px">What we take, and what the theme
+  forbids us to take.</p>
+
+  <div class="grid2">
+    <div>
+      <h4>Take</h4>
+      <p>Vercel and GitHub’s object: a run of a frozen payload, with the source
+      left open. GitHub’s two retries: restart the snapshot, or resume from the
+      step that failed. The split of in-place status and a history of runs.
+      App Store’s refusal to let you edit a binary that is already Processing.
+      iCloud’s retry of the same bytes.</p>
+    </div>
+    <div>
+      <h4>Refuse</h4>
+      <p>Uniswap’s lock — right for one signature, wrong for a confirmation that
+      can last minutes. Vercel’s green Ready and GitHub’s green checks. GitHub’s
+      yellow pending. MetaMask’s word <em>Activity</em>, which is how a wallet
+      describes itself and is why our history page currently reads like one.
+      Ghost’s instant Publish, which this medium cannot do.</p>
+    </div>
+  </div>
+
+  <p class="law">The products that last more than a signature never lock the
+  source. They freeze what left, and they say so.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>The question that decides everything</h2></div>
+
+  <p class="sec-lede">May the author keep typing? Study 14 already said the page
+  stays the page. Local-first already patches on change. A lock would be a second
+  mode on a surface that has spent two studies refusing a second mode. It would
+  also be a lie about duration: wallet, reimbursement, Arweave, EAS. Writers do
+  not sit on their hands for that.</p>
+
+  <p class="sec-lede">Leaving the form open without a rule is the other lie. The
+  author presses Publish on <em>Harbour bonds</em>. While Uploading they change
+  the title to <em>The bond the council buried</em>. The run fails. Retry — of
+  which? If Retry silently includes the new title, they did not publish what they
+  pressed. If it silently excludes it, they are looking at a title they believe
+  just failed to seal. Either way they will invent a model, and it will be
+  wrong.</p>
+
+  <div class="grid3">
+    <div>
+      <h4>A. Lock the form</h4>
+      <p>Honest about this run. Hostile about the next one. Creates an edit mode
+      and a locked mode, which is a second layout. Right for Uniswap. Wrong for
+      a two-network seal.</p>
+    </div>
+    <div>
+      <h4>B. Stay open, merge on fail</h4>
+      <p>The confused path. Retry becomes “whatever is in the fields now,” which
+      is a new run pretending to be the old one. The author cannot tell whether
+      the first press did anything.</p>
+    </div>
+    <div>
+      <h4>C. Stay open, freeze the run</h4>
+      <p>The form is the next record. The run is the one that left. Failure talks
+      about the snapshot. A moved form does not get Retry; it gets Publish.</p>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="yes"><h4>C</h4><p>The page stays the form. The run is of what
+    the fields held when Publish was pressed. Later keystrokes are local, and
+    they wait. This is Vercel’s SHA, applied to a document that has no git.</p></div>
+    <div class="no"><h4>A and B</h4><p>A fights studies 09 and 14. B is how you
+    get the support letter that begins <em>I thought I published the first
+    version</em>.</p></div>
+  </div>
+
+  <p class="law">Edits after the press are the next record. They are never a
+  patch on the run that is already in the air.</p>
+
+  <p class="sec-lede">This is also an SDK rule, not only a drawing. The machine
+  must copy the payload at <code>createPublish</code> and refuse later local
+  patches. If it currently re-reads the live item during upload, the UI cannot
+  tell the truth and the study is papering over a defect. Name that copy the
+  snapshot. Persist enough of it that a failed run can still say what it was of.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>Where the run lives</h2></div>
+
+  <p class="sec-lede">Study 14: the page does not change layout when the process
+  starts, and we do not navigate to a progress route. That kills two of the
+  obvious homes. The side panel is the one we already have. A blocking modal is
+  the Uniswap reflex. A toast is Linear — too quiet for a wallet prompt on two
+  networks.</p>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>Side panel</h3><span class="k">A · as shipped</span></div>
+    <p>A second column that covers the form. Steps, retry and cancel all fit.
+    So would a settings page. Chrome already spent its one hairline; a sliding
+    column is a second frame.</p>
+    <div class="cand-note"><b>Refused.</b> It is a layout change, it hides the
+    words, and it taught the product that “process UI” means “whatever fits in
+    300px of fuchsia.”</div>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>Blocking modal</h3><span class="k">B</span></div>
+    <p>Right when the job is one signature you must watch. Wrong when
+    confirmation can outlast a coffee. The author would be imprisoned on a
+    progress dialog they cannot usefully cancel faster by staring at.</p>
+    <div class="cand-stage">
+      <div class="modal-stage">
+        <div class="scrim"></div>
+        <div class="modal-box pp">
+          <div class="insp-k">Publication</div>
+          <div class="insp-t" style="margin-bottom:14px">Publishing The Ledger</div>
+          <div class="step now" style="padding-left:0"><span class="n">2</span><div class="b"><div class="nm">Uploading</div><div class="ds">41% · confirm in your wallet if asked</div></div></div>
+          <div style="margin-top:16px"><button class="btn sm quiet" type="button">Stop</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="cand-note"><b>Refused.</b> A modal is a lock with extra chrome.
+    Figma can use one because library publish is short. Ours is not.</div>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>Toast, and the history page</h3><span class="k">C</span></div>
+    <p>The press produces a toast. Steps live only on Activity. Quiet, and
+    quiet is how a first publish — wallet, then a minute of Arweave — becomes a
+    disappearing act.</p>
+    <div class="cand-note"><b>Refused as the only surface.</b> A toast may
+    announce that a run started. It may not be the place the steps live.</div>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>Inline card that pushes the form</h3><span class="k">D</span></div>
+    <p>A run card drops in under the head. Visible without a click. Also a
+    layout change the moment Publish is pressed, which study 14 already forbade,
+    and a jump of the words the author is still allowed to edit.</p>
+    <div class="cand-note"><b>Refused.</b> Visibility is not worth moving the
+    page. The slot they just pressed is the slot that should answer.</div>
+  </div>
+
+  <div class="cand win">
+    <div class="cand-h"><h3>The slot becomes the run. The inspector is a guest.</h3>
+      <span class="k">E</span><span class="pick">Recommended</span></div>
+    <p>Publish is replaced, in the same slot, by a chip that names the current
+    step. Opening the chip shows the inspector — the same component that is a
+    row on the history page and the body of a past run. The inspector opens
+    itself once when a run starts, so a first-time author sees the steps. It
+    is dismissable. The chip remains. No second column. No layout shift.</p>
+    <div class="cand-note"><b>This is the component.</b> Compact in the head.
+    Expanded as an inspector. A row in the list. One object, three densities,
+    never a panel.</div>
+  </div>
+
+  <p class="law">The run occupies the slot Publish just left. Everything else
+  about it is the same component at a different density.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>The component, at three densities</h2></div>
+
+  <p class="sec-lede">Call it a run, not a process and not a job. Process is
+  what the SDK already named the machine. Job is CI. A run is the thing GitHub
+  already taught people: it started, can fail, can be stopped, can be retried,
+  and it is of something that no longer has to stay still.</p>
+
+  <div class="sub">Compact — the slot</div>
+  <div class="states pp">
+    <div class="st">
+      <span class="k">idle · draft</span>
+      <span class="v"><button class="btn sm" type="button">Publish</button>
+        <p class="fieldnote">Study 14. The only commit. Never attested, or attested
+        with pending local changes. Same verb.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">preparing</span>
+      <span class="v">
+        <span class="rchip live"><span class="dot"></span>Preparing
+          <span class="x" aria-label="Stop" title="Stop"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></span>
+        </span>
+        <p class="fieldnote">Snapshot is being taken. Wallet may appear. This is
+        still a fact with a stop, not a disabled Publish.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">uploading</span>
+      <span class="v">
+        <span class="rchip live"><span class="dot"></span>Uploading <span class="pct">41%</span>
+          <span class="x" aria-label="Stop"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></span>
+        </span>
+        <p class="fieldnote">Percent is observable, so it is legal. No spinner
+        in seal blue. The dot is ink, and it is the only motion.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">wallet</span>
+      <span class="v">
+        <span class="rchip live"><span class="dot"></span>Confirm in your wallet
+          <span class="x" aria-label="Stop"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></span>
+        </span>
+        <p class="fieldnote">A fact, in the slot, for the one moment the author
+        has something to do outside the page. We do not draw a wallet.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">attesting</span>
+      <span class="v">
+        <span class="rchip live"><span class="dot"></span>Attesting
+          <span class="x" aria-label="Stop"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></span>
+        </span>
+        <p class="fieldnote">Bytes are on Arweave. The signature is the last
+        step. Stopping here is how you get the recoverable state in §10.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">current</span>
+      <span class="v"><span class="fact">Sealed 2 Sep 2026</span>
+        <p class="fieldnote">No unpublished local changes. The date is the
+        attestation timestamp. Overflow still holds View attestation and New
+        version. Identity says Attested, not Sealed — 0022, unchanged.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">failed · same</span>
+      <span class="v"><button class="btn sm" type="button">Retry</button>
+        <p class="fieldnote">The form still matches the snapshot. Retry is the
+        action because there is one. The sentence lives in the inspector, not
+        on a red banner in the slot.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">failed · moved</span>
+      <span class="v"><button class="btn sm" type="button">Publish</button>
+        <p class="fieldnote">The page has moved since the press. Retry would
+        seal the old snapshot while the author looks at the new one. The
+        action is a new run of what is here. The failed run stays in history.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">sealed · pending</span>
+      <span class="v"><button class="btn sm" type="button">Publish</button>
+        <p class="fieldnote">The run succeeded and they typed during it. Those
+        keystrokes were never in the air. Publish is back because there is
+        something to attest. Same verb as draft.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">refused</span>
+      <span class="v"><button class="btn sm" type="button" disabled>Publishing</button>
+        <p class="fieldnote">Study 14’s placeholder for this slot. A disabled
+        primary whose label is a gerund. Principle 13: the right-hand column
+        is a fact or a button. This is neither.</p></span>
+    </div>
+  </div>
+  <p class="caption">The chip is a control outline, not an ink fill. Fill is
+  the commit. Once the commit has been made, the slot holds a fact — and Stop
+  is a quiet verb on that fact, not a red button standing in for it.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>Play it</h2></div>
+
+  <p class="sec-lede">A publication head from study 14, with the slot wired.
+  The form stays live. The inspector opens once. Type during a run and the
+  snapshot line updates to tell you those keystrokes are the next record.</p>
+
+  <div class="demo pp" id="play-root">
+    <div class="play">
+      <button type="button" data-play="start">Publish</button>
+      <button type="button" data-play="wallet">Need signature</button>
+      <button type="button" data-play="fail">Fail upload</button>
+      <button type="button" data-play="recover">Fail attest</button>
+      <button type="button" data-play="succeed">Succeed</button>
+      <button type="button" data-play="stop">Stop</button>
+      <button type="button" data-play="reset">Reset</button>
+      <span class="hint" id="play-hint">Press Publish. Then change the title if you want the moved-form path.</span>
+    </div>
+    <div class="banner photo harbour">
+      <button class="act badd" type="button">Change banner</button>
+    </div>
+    <div class="head">
+      <div class="head-top pub-top">
+        <span class="mkwrap"><span class="pmk">L</span></span>
+        <span class="head-act">
+          <button class="act" type="button">Change mark</button>
+          <span class="anchor" id="play-slot"></span>
+          <button class="iconbtn" type="button" aria-label="More">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+          </button>
+        </span>
+      </div>
+      <div class="nameedit">
+        <input class="inp name" id="play-name" value="The Ledger" aria-label="Publication name">
+        <svg class="seal" id="play-seal" hidden viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Sealed"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+      </div>
+      <textarea class="inp deck" rows="2" aria-label="Description">Municipal finance in coastal towns. Bonds, assessments, and the projects they never quite funded.</textarea>
+      <div class="facts">
+        <span class="addr">permapress.xyz/the-ledger</span>
+        <span class="sep">·</span>
+        <span id="play-fact">draft</span>
+      </div>
+    </div>
+    <div class="more" id="play-more">The archive continues underneath. The page does not navigate, and the panel does not open.</div>
+  </div>
+  <p class="caption">Worth sitting with the moved-form failure specifically.
+  Publish, change the title, fail the upload, and read what the inspector
+  says. Retry is not offered. That is the whole argument in one control.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>Three steps, not five</h2></div>
+
+  <p class="sec-lede">The author is watching two networks. Everything else is
+  our problem. Preparing is the snapshot, the schema check, the moment a wallet
+  may appear before anything has left. Uploading is Arweave, including the
+  bundler and the reimbursement the current stepper treats as a scene.
+  Attesting is EAS. If a step has nothing to do for this item — an identity
+  with no new bytes — it is omitted, not drawn as a skipped circle.</p>
+
+  <div class="twoup">
+    <div>
+      <div class="demo-lbl">Author-facing</div>
+      <div class="insp pp">
+        <div class="insp-h">
+          <div class="insp-k">Publication · run</div>
+          <div class="insp-t">The Ledger</div>
+          <div class="insp-s">Of the form as it was at 13:04. <b>Edits after that will be the next publish.</b></div>
+        </div>
+        <div class="steps">
+          <div class="step done"><span class="n">1</span><div class="b"><div class="nm">Preparing</div></div></div>
+          <div class="step now"><span class="n">2</span><div class="b"><div class="nm">Uploading</div><div class="ds">41%</div></div></div>
+          <div class="step"><span class="n">3</span><div class="b"><div class="nm">Attesting</div></div></div>
+        </div>
+        <div class="insp-f">
+          <button class="btn sm quiet" type="button">Stop</button>
+          <button class="act" type="button">View run</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="demo-lbl">As shipped, collapsed onto those three</div>
+      <div class="tbl">
+        <div class="tr h"><span class="c1">machine</span><span class="c2">shows as</span><span class="c3"></span></div>
+        <div class="tr"><span class="c1">checking</span><span class="c2">Preparing</span><span class="c3"></span></div>
+        <div class="tr"><span class="c1">creatingArweave*</span><span class="c2">Preparing</span><span class="c3"></span></div>
+        <div class="tr"><span class="c1">sendingReimbursement</span><span class="c2">Uploading</span><span class="c3"></span></div>
+        <div class="tr"><span class="c1">pollingForConfirmation</span><span class="c2">Uploading</span><span class="c3"></span></div>
+        <div class="tr"><span class="c1">uploading*</span><span class="c2">Uploading</span><span class="c3"></span></div>
+        <div class="tr"><span class="c1">creatingAttestations*</span><span class="c2">Attesting</span><span class="c3"></span></div>
+      </div>
+      <p class="caption">The machine does not get simpler. The author-facing list
+      does. Technical detail stays behind a disclosure on failure, the way the
+      shipped panel already hid a stack trace — without the red well.</p>
+    </div>
+  </div>
+
+  <p class="law">A step list is not a progress bar and it is not a trail of
+  seals. Completed steps are quieter ink. The current step is the name.
+  Failure is a sentence.</p>
+
+  <p class="sec-lede">No checkmarks. The check is the shape the seal exists to
+  avoid, and green is retired. No circles with fuchsia rings. The index is
+  mono because it is a position in a sequence, which is the one thing study 05
+  already said mono is for. The seal appears once, on the name, when the run
+  has produced a record a stranger can check — principle 16, unchanged.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>Failure is a sentence, not a colour</h2></div>
+
+  <p class="sec-lede">Principle 10: red means no copy of this exists anywhere
+  else. A failed run is not that. The draft is still on the seed. Bytes that
+  reached Arweave are still on Arweave. Painting the inspector
+  <code>--danger-soft</code> spends the one loud colour on a job that did not
+  finish, which is the common case on a bad gateway and the rare case in a
+  product about permanence. Principle 12 already retired yellow, so there is
+  no warning state to fall back on. That is fine. No state in this product is
+  a warning.</p>
+
+  <div class="twoup">
+    <div>
+      <div class="demo-lbl">Upload failed · form still matches</div>
+      <div class="insp pp">
+        <div class="insp-h">
+          <div class="insp-k">Publication · run</div>
+          <div class="insp-t">The Ledger</div>
+          <div class="insp-s">Of the form as it was at 13:04.</div>
+        </div>
+        <div class="steps">
+          <div class="step done"><span class="n">1</span><div class="b"><div class="nm">Preparing</div></div></div>
+          <div class="step fail"><span class="n">2</span><div class="b"><div class="nm">Uploading</div><div class="ds">The gateway did not accept the transaction.</div></div></div>
+          <div class="step"><span class="n">3</span><div class="b"><div class="nm">Attesting</div></div></div>
+        </div>
+        <div class="insp-f">
+          <button class="btn sm" type="button">Retry</button>
+          <button class="act" type="button">Details</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="demo-lbl">Upload failed · form has moved</div>
+      <div class="insp pp">
+        <div class="insp-h">
+          <div class="insp-k">Publication · run</div>
+          <div class="insp-t">The Ledger</div>
+          <div class="insp-s">Of the form as it was at 13:04, when the title was <b>The Ledger</b>.</div>
+        </div>
+        <div class="insp-note">The page has moved since. Retry would seal that
+          earlier form. <b>Publish</b> starts a new run of what is here now.
+          The failed run stays in history.</div>
+        <div class="insp-f">
+          <button class="btn sm" type="button">Publish</button>
+          <button class="act" type="button">Details</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">Resume is a different verb from restart</div>
+  <p class="sec-lede">GitHub already split these and we already have the second
+  one in the machine: <code>attestationFailureRecoverable</code>. The file is
+  on Arweave. The attestation did not land. Retry signs again. It does not
+  re-upload, and it does not pick up later edits. The inspector has to say
+  that, because the form may have moved and those edits are still the next
+  record.</p>
+
+  <div class="insp pp" style="max-width:340px">
+    <div class="insp-h">
+      <div class="insp-k">Post · run</div>
+      <div class="insp-t">Harbour bonds</div>
+      <div class="insp-s">Of the form as it was at 13:04. The file is on Arweave.</div>
+    </div>
+    <div class="steps">
+      <div class="step done"><span class="n">1</span><div class="b"><div class="nm">Preparing</div></div></div>
+      <div class="step done"><span class="n">2</span><div class="b"><div class="nm">Uploading</div></div></div>
+      <div class="step fail"><span class="n">3</span><div class="b"><div class="nm">Attesting</div><div class="ds">The signature did not land. Retry will sign the uploaded version, not later edits.</div></div></div>
+    </div>
+    <div class="insp-f">
+      <button class="btn sm" type="button">Retry</button>
+    </div>
+  </div>
+  <p class="caption">Resume keeps Retry even if the form has moved, because
+  Retry is not a new snapshot. The next Publish, after this run is done, is
+  how later edits leave.</p>
+
+  <div class="sub">Stop, not Cancel</div>
+  <p class="sec-lede"><em>Cancel</em> promises the thing did not happen. After
+  Uploading, bytes may already be on Arweave. <em>Stop</em> is the honest verb:
+  the machine ends; whatever already left, left. No confirm. Study 08 reserved
+  the dialog for the one action that cannot be walked back, and stopping a run
+  is not that — it does not retract a record, because there is not one yet.
+  A stopped run is a row in history, status <em>Stopped</em>, never
+  <em>Canceled</em> and never anything that sounds like Unpublish.</p>
+
+  <div class="sub">Removing a run from the list</div>
+  <p class="sec-lede">The row is local history. Deleting it does not touch
+  Arweave and does not touch EAS. The label is <em>Remove from this device</em>,
+  from 0033, even when the run failed — especially then, so we do not grow a
+  second word for “delete a log line.” Undo toast. If the run is still live,
+  Stop first, then the same label. Never a red fill. Never <em>Delete
+  permanently</em>.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">10</span><h2>New version is a confirm, not a mode</h2></div>
+
+  <p class="sec-lede">Study 14 left version policy to this document. The
+  primary Publish is the pending diff — whatever the SDK already calls a
+  patch — because that is the ordinary case: a changed deck, a new banner, a
+  typo in the name. <em>New version</em> stays in the overflow. It is a
+  deliberate full snapshot, and it earns the dialog study 08 already drew,
+  because it writes a new head even when the form looks the same as the last
+  sealed one.</p>
+
+  <div class="dlg pp">
+    <div class="dlg-b">
+      <h3>Publish a new version?</h3>
+      <p>This seals a full snapshot of the fields that have a value, and makes
+      it the head. It is not required for ordinary edits — Publish already
+      sends those.</p>
+      <p>Use this when you want a new record on purpose, not because a field
+      changed.</p>
+    </div>
+    <div class="dlg-f">
+      <button class="btn sm quiet" type="button">Back</button>
+      <button class="btn sm" type="button">Publish new version</button>
+    </div>
+  </div>
+  <p class="caption">Ink, not fuchsia. No “on-chain.” The overflow item that
+  opens this is <em>New version</em>, never <em>Update</em>. The run it starts
+  is the same component. The inspector’s kicker can say <em>New version</em>
+  so the history row can too.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">11</span><h2>The page formerly called Activity</h2></div>
+
+  <p class="sec-lede"><em>Activity</em> is what a wallet calls a list of
+  transactions it did not necessarily start. This page is a list of runs the
+  author did. GitHub already named it. So do we. The nav item moves to the
+  utility zone with Trash and Settings — it is a log, not a collection — and
+  the empty state is a fact, not a dashed well with a file icon.</p>
+
+  <p class="law">The history of runs is called Runs. It is the same component
+  as the inspector, at row density.</p>
+
+  <div class="demo pp">
+    <div class="pageh" style="padding-left:22px;padding-right:22px">
+      <h1>Runs</h1>
+      <p>Every publish that left this device. A row is a run, not an item.</p>
+    </div>
+    <div class="rlist" style="margin:0 22px 22px">
+      <div class="rrow">
+        <span class="rslot sq" style="background:var(--pub-1)">L</span>
+        <div class="rbody">
+          <div class="rtitle">The Ledger</div>
+          <div class="rmeta">Publication · Uploading 41% · started 13:04</div>
+        </div>
+        <div class="rright">
+          <span class="rchip live"><span class="dot"></span>Uploading <span class="pct">41%</span>
+            <span class="x" aria-label="Stop"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></span>
+          </span>
+        </div>
+      </div>
+      <div class="rrow">
+        <span class="rslot circ ph ph-mara"></span>
+        <div class="rbody">
+          <div class="rtitle">Mara Ellison</div>
+          <div class="rmeta">Identity · Didn’t finish · 2 Sep, 11:18</div>
+        </div>
+        <div class="rright"><button class="btn sm" type="button">Retry</button></div>
+      </div>
+      <div class="rrow">
+        <span class="rslot doc">Aa</span>
+        <div class="rbody">
+          <div class="rtitle">Harbour bonds</div>
+          <div class="rmeta">Post · Sealed · 2 Sep, 09:41</div>
+        </div>
+        <div class="rright"><span class="fact">Sealed 2 Sep 2026</span></div>
+      </div>
+      <div class="rrow">
+        <span class="rslot sq" style="background:var(--pub-2)">F</span>
+        <div class="rbody">
+          <div class="rtitle">Field Notes</div>
+          <div class="rmeta">Publication · Stopped · 1 Sep, 16:02</div>
+        </div>
+        <div class="rright"><span class="fact">Stopped</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Circles sign, squares contain, a post is a document.
+  Principle 03, on a list that is not any of those collections — which is why
+  the three kinds may share this page. They must not share Publications,
+  Identities, or Posts. The right-hand column is still a fact or a button,
+  never a badge and a button. <em>Clear completed</em> is refused; removing a
+  row is per-row, undoable, and named for the device.</p>
+
+  <div class="sub">What we drop from the shipped page</div>
+  <div class="tbl">
+    <div class="tr h"><span class="c1">as shipped</span><span class="c2">instead</span><span class="c3"></span></div>
+    <div class="tr"><span class="c1">Activity</span><span class="c2">Runs</span>
+      <span class="c3">A word that names the object.</span></div>
+    <div class="tr"><span class="c1">EAS sync rows</span><span class="c2">out</span>
+      <span class="c3">The author did not start them. They are infrastructure.
+      If they must be visible, they are a Settings fact, not a peer of a
+      publish.</span></div>
+    <div class="tr"><span class="c1">seedLocalId in the title</span><span class="c2">the name</span>
+      <span class="c3">The row is an address a stranger would recognise.</span></div>
+    <div class="tr"><span class="c1">green / amber icons</span><span class="c2">a sentence</span>
+      <span class="c3">Sealed, Didn’t finish, Stopped, Uploading. No glyph that
+      spends a retired colour.</span></div>
+    <div class="tr"><span class="c1">Clear completed</span><span class="c2">per-row remove</span>
+      <span class="c3">A janitor control on a history of records is how history
+      disappears by accident.</span></div>
+    <div class="tr"><span class="c1">detail as a dl of ids</span><span class="c2">the inspector</span>
+      <span class="c3">Opening a row is the expanded component, plus the
+      timestamps and the attestation link once one exists.</span></div>
+  </div>
+
+  <div class="sub">Empty</div>
+  <p class="sec-lede">No dashed box. No file icon. A sentence: <em>No runs yet.</em>
+  The next line is the action that produces one, if the author is on a form —
+  but this page is not a form, so the sentence stands alone. Principle 13.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">12</span><h2>One component, three kinds</h2></div>
+
+  <p class="sec-lede">The inspector does not grow a Publication mode. The
+  kicker names the kind. The slot on the source page is the same chip. The
+  row uses the shape the kind already owns. That is the whole adaptation.</p>
+
+  <div class="twoup">
+    <div>
+      <div class="demo-lbl">Identity · head slot</div>
+      <div class="demo pp">
+        <div class="banner"></div>
+        <div class="head">
+          <div class="head-top id-top">
+            <span class="avwrap"><span class="av ph ph-mara"></span></span>
+            <span class="head-act">
+              <span class="rchip live"><span class="dot"></span>Attesting
+                <span class="x" aria-label="Stop"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></span>
+              </span>
+              <button class="iconbtn" type="button" aria-label="More">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+              </button>
+            </span>
+          </div>
+          <div class="nameedit">
+            <input class="inp name" value="Mara Ellison" aria-label="Display name">
+          </div>
+          <div class="facts">
+            <span>attested 12 Mar 2026</span>
+            <span class="sep">·</span>
+            <span class="addr">0x8f42…3a12</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="demo-lbl">Post · editor slot, schematic</div>
+      <div class="demo pp">
+        <div class="posthead">
+          <div style="display:flex;align-items:flex-start;gap:12px">
+            <div style="flex:1;min-width:0">
+              <p class="kicker">The Ledger · draft</p>
+              <input class="post-title" value="Harbour bonds" aria-label="Post title">
+            </div>
+            <span class="rchip live" style="margin-top:18px"><span class="dot"></span>Uploading <span class="pct">12%</span>
+              <span class="x" aria-label="Stop"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></span>
+            </span>
+          </div>
+          <p class="fieldnote" style="margin-top:14px">The editor is still undrawn. Title and summary use study 14’s atoms. The slot is this study’s. The body is not invented here so the component can look finished.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Three pages, one chip. If a future surface grows a fourth
+  kind that uses the same machine, it gets the kicker and the shape — not a
+  new panel.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">13</span><h2>On a phone</h2></div>
+
+  <p class="sec-lede">Study 06 already decided mobile navigation is the same
+  nav in a sheet. The run inspector is not navigation. It is a guest on the
+  page, so it comes from the bottom — the one direction the nav does not use
+  — and the chip stays in the head. Dismiss the sheet and the chip remains.
+  That is the same rule as desktop, at a different edge.</p>
+
+  <div class="phones">
+    <div>
+      <div class="phone pp">
+        <div class="topbar">The Ledger</div>
+        <div class="pane">
+          <div class="pmk" style="width:44px;height:44px;font-size:18px;border-radius:11px;margin-bottom:10px">L</div>
+          <div style="font-size:20px;font-weight:800;letter-spacing:-0.03em">The Ledger</div>
+          <p style="font-size:13px;color:var(--ink-2);margin:8px 0 0">Municipal finance in coastal towns.</p>
+          <div style="margin-top:14px">
+            <span class="rchip live"><span class="dot"></span>Uploading <span class="pct">41%</span>
+              <span class="x" aria-label="Stop"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></span>
+            </span>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="insp" style="width:auto;border:none;box-shadow:none">
+            <div class="insp-h">
+              <div class="insp-k">Publication · run</div>
+              <div class="insp-t">The Ledger</div>
+              <div class="insp-s">Of the form as it was at 13:04.</div>
+            </div>
+            <div class="steps">
+              <div class="step done"><span class="n">1</span><div class="b"><div class="nm">Preparing</div></div></div>
+              <div class="step now"><span class="n">2</span><div class="b"><div class="nm">Uploading</div><div class="ds">41%</div></div></div>
+              <div class="step"><span class="n">3</span><div class="b"><div class="nm">Attesting</div></div></div>
+            </div>
+            <div class="insp-f">
+              <button class="btn sm quiet" type="button">Stop</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">The sheet is the inspector. It is not a different
+      information architecture.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">14</span><h2>Laws</h2></div>
+
+  <p class="sec-lede">The ones this document added, so they can be harvested
+  without rereading the comps.</p>
+
+  <p class="law">Publish starts a run of a snapshot. The form is not the run,
+  and the run is not a panel.</p>
+  <p class="law">The products that last more than a signature never lock the
+  source. They freeze what left, and they say so.</p>
+  <p class="law">Edits after the press are the next record. They are never a
+  patch on the run that is already in the air.</p>
+  <p class="law">The run occupies the slot Publish just left. Everything else
+  about it is the same component at a different density.</p>
+  <p class="law">A step list is not a progress bar and it is not a trail of
+  seals. Completed steps are quieter ink. The current step is the name.
+  Failure is a sentence.</p>
+  <p class="law">The history of runs is called Runs. It is the same component
+  as the inspector, at row density.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">also</span><span class="c2">from</span><span class="c3">applied here</span></div>
+    <div class="tr"><span class="c1">Publish is the only commit</span><span class="c2">S14 §12</span>
+      <span class="c3">The slot starts the run. It does not become the run’s
+      colour, spinner, or gerund.</span></div>
+    <div class="tr"><span class="c1">no layout change</span><span class="c2">S14 §12</span>
+      <span class="c3">Chip in the same slot. Inspector is a guest. Side panel
+      and inline card are refused.</span></div>
+    <div class="tr"><span class="c1">state a fact</span><span class="c2">S04 · 0013</span>
+      <span class="c3">Busy is a named step, not a disabled Publishing.
+      Current is a date. Failure offers Retry or Publish, never a badge.</span></div>
+    <div class="tr"><span class="c1">no second blue</span><span class="c2">S05 · 0008</span>
+      <span class="c3">No fuchsia stepper, no seal-blue spinner, no indigo
+      progress. The dot is ink.</span></div>
+    <div class="tr"><span class="c1">no publish green</span><span class="c2">S01 · 0001</span>
+      <span class="c3">Completed steps are not checks. Success is the date,
+      and the seal on the name.</span></div>
+    <div class="tr"><span class="c1">red is the only copy</span><span class="c2">S08 · 0032</span>
+      <span class="c3">A failed run is not that. No danger well. Remove from
+      this device is the destructive verb, and it is local history.</span></div>
+    <div class="tr"><span class="c1">never Unpublish</span><span class="c2">S08 · 0033</span>
+      <span class="c3">Stop, not Cancel. Stopped, not Canceled. Nothing on
+      this page implies a record can be withdrawn by deleting a row.</span></div>
+    <div class="tr"><span class="c1">undo beats confirm</span><span class="c2">S08 · 0035</span>
+      <span class="c3">Stop has no dialog. Remove from this device has a
+      toast. New version has a dialog because it writes a new head on
+      purpose.</span></div>
+    <div class="tr"><span class="c1">circles / squares</span><span class="c2">S02 · 0004</span>
+      <span class="c3">Runs rows use the kind’s shape. They still do not
+      share a collection list.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">15</span><h2>What this does not draw</h2></div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">surface</span><span class="c2">owner</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">the post editor</span><span class="c2">still overdue</span>
+      <span class="c3">Nine studies now. This one placed the slot. It did not
+      invent a body so the slot would have a home.</span></div>
+    <div class="tr"><span class="c1">premium typesetting</span><span class="c2">study 11 §09</span>
+      <span class="c3">Still a different object. Publishing a theme is not
+      this machine.</span></div>
+    <div class="tr"><span class="c1">Retract</span><span class="c2">open question 6</span>
+      <span class="c3">A run that succeeded is not retracted by anything on
+      this page. Overflow may grow the verb once the product decides.</span></div>
+    <div class="tr"><span class="c1">a wallet UI</span><span class="c2">the wallet</span>
+      <span class="c3">We name the wait. We do not skin MetaMask.</span></div>
+    <div class="tr"><span class="c1">queued runs</span><span class="c2">refused</span>
+      <span class="c3">One live run per seed. If they want the new edits in
+      the air, they Stop, then Publish. Vercel’s queue is for a repo that
+      can have two SHAs. A seed has one head.</span></div>
+    <div class="tr"><span class="c1">EAS sync as a run</span><span class="c2">Settings, if anywhere</span>
+      <span class="c3">The author did not press anything. Mixing it into
+      Runs is why Activity felt like a wallet.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">16</span><h2>What the machine has to guarantee</h2></div>
+
+  <p class="sec-lede">The drawing is a lie if the SDK re-reads the live item
+  after <code>createPublish</code>. These are implementation constraints, not
+  decorations.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">guarantee</span><span class="c2">why</span><span class="c3">if missing</span></div>
+    <div class="tr"><span class="c1">snapshot at start</span>
+      <span class="c2">The inspector’s first sentence.</span>
+      <span class="c3">Edits during upload become an accidental new version
+      of a run the author thought was already in the air.</span></div>
+    <div class="tr"><span class="c1">snapshot identity</span>
+      <span class="c2">Enough to know whether the form has moved — a hash
+      of the pending payload, or the copied field values.</span>
+      <span class="c3">Retry and Publish cannot be told apart, and §04
+      collapses into B.</span></div>
+    <div class="tr"><span class="c1">one live run per seed</span>
+      <span class="c2">The slot holds one fact.</span>
+      <span class="c3">The shipped <code>in_progress</code> error becomes a
+      user-facing puzzle again.</span></div>
+    <div class="tr"><span class="c1">resume ≠ restart</span>
+      <span class="c2">Recoverable attestation keeps Retry after the form
+      moves.</span>
+      <span class="c3">We either re-upload bytes that already landed, or we
+      refuse a signature the author is owed.</span></div>
+    <div class="tr"><span class="c1">stop is terminal</span>
+      <span class="c2">The row says Stopped. The slot returns to Publish or
+      the date.</span>
+      <span class="c3">The current bug where a stopped run can stay
+      <code>in_progress</code> until a local flag papers over it.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">17</span><h2>Open items</h2></div>
+
+  <p class="sec-lede"><b>Whether the snapshot is a content hash the UI can
+  show</b> is an SDK question this study now depends on. A title-and-time
+  sentence is enough to draw. A hash would make “form has moved” a fact
+  rather than a heuristic, and it would let a past run keep being retryable
+  from history without guessing. Cost it with the freeze at
+  <code>createPublish</code>.</p>
+
+  <p class="sec-lede"><b>How long a stopped-after-upload run keeps its
+  Arweave transaction as a resume target</b> is the recoverable-attestation
+  question applied to Stop. If we discard it, Stop-then-Publish re-uploads.
+  If we keep it, the next Publish of an unchanged form should resume. The
+  drawing assumes we keep it for the life of the row. Confirm before this
+  ships, because the sentence in the inspector changes.</p>
+
+  <p class="sec-lede"><b>The editor still hasn’t been drawn.</b> This study
+  gave it a slot. It did not give it a body. That remains the surface where
+  a writer spends the day, and it is now the only publish entrance without
+  a page.</p>
+
+  <p class="sec-lede"><b>Dark mode is still against white only.</b> A chip
+  outlined in <code>--line</code> on paper is a chip outlined in
+  <code>--line</code> on ink only if the line still clears AA. Same clock
+  as every study since 05.</p>
+
+  <p class="sec-lede" style="margin-bottom:0"><b>Retract is still a product
+  decision.</b> Nothing in this document is a withdrawal, and naming a
+  failed run <em>Didn’t finish</em> is there so nobody borrows
+  <em>Retracted</em> for a gateway timeout.</p>
+</section>
+
+</div>
+
+<script>
+(function () {
+  var SNAPSHOT_NAME = 'The Ledger';
+  var state = 'idle';
+  var moved = false;
+  var inspectorOpen = false;
+  var sealedOnce = false;
+
+  var slot = document.getElementById('play-slot');
+  var name = document.getElementById('play-name');
+  var seal = document.getElementById('play-seal');
+  var fact = document.getElementById('play-fact');
+  var more = document.getElementById('play-more');
+  var hint = document.getElementById('play-hint');
+
+  function formMoved() {
+    return name && name.value.trim() !== SNAPSHOT_NAME;
+  }
+
+  function stopSvg() {
+    return '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>';
+  }
+
+  function chip(label, pct) {
+    var extra = pct ? ' <span class="pct">' + pct + '</span>' : '';
+    return '<button type="button" class="rchip live" data-open="1"><span class="dot"></span>' +
+      label + extra +
+      '<span class="x" data-play="stop" aria-label="Stop">' + stopSvg() + '</span></button>';
+  }
+
+  function stepsHtml(current, failAt, failLine) {
+    var names = ['Preparing', 'Uploading', 'Attesting'];
+    var html = '<div class="steps">';
+    for (var i = 0; i < 3; i++) {
+      var cls = 'step';
+      var ds = '';
+      if (failAt === i) {
+        cls += ' fail';
+        ds = '<div class="ds">' + failLine + '</div>';
+      } else if (i < current) cls += ' done';
+      else if (i === current && failAt == null) {
+        cls += ' now';
+        if (i === 1 && state === 'uploading') ds = '<div class="ds">41%</div>';
+        if (state === 'wallet') ds = '<div class="ds">Confirm in your wallet.</div>';
+      }
+      html += '<div class="' + cls + '"><span class="n">' + (i + 1) + '</span><div class="b"><div class="nm">' +
+        names[i] + '</div>' + ds + '</div></div>';
+    }
+    return html + '</div>';
+  }
+
+  function inspector(opts) {
+    opts = opts || {};
+    var snapLine = 'Of the form as it was at 13:04, when the title was <b>' + SNAPSHOT_NAME + '</b>.';
+    if (state === 'preparing' || state === 'uploading' || state === 'wallet' || state === 'attesting') {
+      snapLine = 'Of the form as it was at 13:04.';
+      if (formMoved()) snapLine += ' <b>Edits after that will be the next publish.</b>';
+    }
+    var body = '';
+    if (opts.note) body += '<div class="insp-note">' + opts.note + '</div>';
+    else body += stepsHtml(opts.current, opts.failAt, opts.failLine);
+    var actions = opts.actions || '<button class="btn sm quiet" type="button" data-play="stop">Stop</button>';
+    return '<div class="insp pop" role="dialog" aria-label="Run">' +
+      '<div class="insp-h"><div class="insp-k">Publication · run</div>' +
+      '<div class="insp-t">' + SNAPSHOT_NAME + '</div>' +
+      '<div class="insp-s">' + snapLine + '</div></div>' +
+      body +
+      '<div class="insp-f">' + actions +
+      '<button class="act" type="button" data-close="1">Close</button></div></div>';
+  }
+
+  function render() {
+    moved = formMoved();
+    var html = '';
+    var open = inspectorOpen ? '' : '';
+
+    if (state === 'idle') {
+      html = '<button class="btn sm" type="button" data-play="start">Publish</button>';
+      fact.textContent = sealedOnce ? (moved ? 'sealed 2 Sep 2026 · pending edits' : 'sealed 2 Sep 2026') : 'draft';
+      seal.hidden = !sealedOnce;
+      more.textContent = 'The archive continues underneath. The page does not navigate, and the panel does not open.';
+    } else if (state === 'preparing') {
+      html = chip('Preparing') + (inspectorOpen ? inspector({ current: 0 }) : '');
+      fact.textContent = 'run started 13:04';
+      more.textContent = 'Snapshot is being taken. The fields stay live.';
+    } else if (state === 'uploading') {
+      html = chip('Uploading', '41%') + (inspectorOpen ? inspector({ current: 1 }) : '');
+      fact.textContent = 'run started 13:04';
+      more.textContent = moved
+        ? 'The title has moved. Those keystrokes are the next record, not this one.'
+        : 'Bytes are leaving. The fields stay live.';
+    } else if (state === 'wallet') {
+      html = chip('Confirm in your wallet') + (inspectorOpen ? inspector({ current: 1 }) : '');
+      fact.textContent = 'run started 13:04';
+      more.textContent = 'The wallet is a system surface. We name the wait in the slot.';
+    } else if (state === 'attesting') {
+      html = chip('Attesting') + (inspectorOpen ? inspector({ current: 2 }) : '');
+      fact.textContent = 'run started 13:04';
+      more.textContent = 'The file is on Arweave. The signature is the last step.';
+    } else if (state === 'failed-upload') {
+      if (moved) {
+        html = '<button class="btn sm" type="button" data-play="start">Publish</button>';
+        if (inspectorOpen) {
+          html += inspector({
+            note: 'The page has moved since. Retry would seal that earlier form. <b>Publish</b> starts a new run of what is here now. The failed run stays in history.',
+            actions: '<button class="btn sm" type="button" data-play="start">Publish</button>'
+          });
+        }
+        more.textContent = 'Failure of the snapshot, not of the page you are looking at.';
+      } else {
+        html = '<button class="btn sm" type="button" data-play="retry">Retry</button>';
+        if (inspectorOpen) {
+          html += inspector({
+            current: 1,
+            failAt: 1,
+            failLine: 'The gateway did not accept the transaction.',
+            actions: '<button class="btn sm" type="button" data-play="retry">Retry</button>'
+          });
+        }
+        more.textContent = 'The form still matches the snapshot, so Retry is honest.';
+      }
+      fact.textContent = 'last run didn’t finish';
+    } else if (state === 'failed-attest') {
+      html = '<button class="btn sm" type="button" data-play="retry">Retry</button>';
+      if (inspectorOpen) {
+        html += inspector({
+          current: 2,
+          failAt: 2,
+          failLine: 'The signature did not land. Retry will sign the uploaded version, not later edits.',
+          actions: '<button class="btn sm" type="button" data-play="retry">Retry</button>'
+        });
+      }
+      fact.textContent = 'file on Arweave · attestation pending';
+      more.textContent = 'Resume, not restart. Later edits still wait.';
+    } else if (state === 'success') {
+      sealedOnce = true;
+      if (moved) {
+        html = '<button class="btn sm" type="button" data-play="start">Publish</button>';
+        fact.textContent = 'sealed 2 Sep 2026 · pending edits';
+        more.textContent = 'The run succeeded. The keystrokes during it were never in the air.';
+      } else {
+        html = '<span class="fact">Sealed 2 Sep 2026</span>';
+        fact.textContent = 'sealed 2 Sep 2026';
+        more.textContent = 'Nothing to attest. The date is the attestation timestamp.';
+      }
+      seal.hidden = false;
+      inspectorOpen = false;
+    } else if (state === 'stopped') {
+      html = '<button class="btn sm" type="button" data-play="start">Publish</button>';
+      fact.textContent = sealedOnce ? 'sealed 2 Sep 2026' : 'draft';
+      more.textContent = 'Stopped. Whatever already left, left. The run is a row in history.';
+      inspectorOpen = false;
+    }
+
+    slot.innerHTML = html;
+  }
+
+  name.addEventListener('input', function () {
+    if (state === 'idle' && sealedOnce) render();
+    else if (state !== 'idle') render();
+  });
+
+  document.getElementById('play-root').addEventListener('click', function (e) {
+    var play = e.target.closest('[data-play]');
+    var openBtn = e.target.closest('[data-open]');
+    var closeBtn = e.target.closest('[data-close]');
+    if (closeBtn) {
+      inspectorOpen = false;
+      render();
+      return;
+    }
+    if (play) {
+      var cmd = play.getAttribute('data-play');
+      if (cmd === 'start' || cmd === 'retry') {
+        SNAPSHOT_NAME = name.value.trim() || 'The Ledger';
+        state = 'preparing';
+        inspectorOpen = true;
+        hint.textContent = 'Need signature, fail, succeed, or change the title and fail.';
+        window.setTimeout(function () {
+          if (state === 'preparing') {
+            state = 'uploading';
+            render();
+          }
+        }, 900);
+      } else if (cmd === 'wallet') {
+        if (state === 'idle') return;
+        state = 'wallet';
+        inspectorOpen = true;
+      } else if (cmd === 'fail') {
+        if (state === 'idle') return;
+        state = 'failed-upload';
+        inspectorOpen = true;
+        hint.textContent = formMoved()
+          ? 'The form moved. The slot says Publish, not Retry.'
+          : 'The form matches. Retry is honest.';
+      } else if (cmd === 'recover') {
+        if (state === 'idle') return;
+        state = 'failed-attest';
+        inspectorOpen = true;
+        hint.textContent = 'Resume: Retry signs the uploaded snapshot, even if you edited.';
+      } else if (cmd === 'succeed') {
+        if (state === 'idle') return;
+        state = 'success';
+        hint.textContent = formMoved()
+          ? 'Sealed — and Publish is back, because you typed during the run.'
+          : 'Sealed. The slot is a date.';
+      } else if (cmd === 'stop') {
+        if (state === 'idle' || state === 'success') return;
+        state = 'stopped';
+        hint.textContent = 'Stopped. Publish returns.';
+      } else if (cmd === 'reset') {
+        state = 'idle';
+        sealedOnce = false;
+        inspectorOpen = false;
+        SNAPSHOT_NAME = 'The Ledger';
+        name.value = 'The Ledger';
+        hint.textContent = 'Press Publish. Then change the title if you want the moved-form path.';
+      }
+      render();
+      return;
+    }
+    if (openBtn && !e.target.closest('.x')) {
+      inspectorOpen = !inspectorOpen;
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

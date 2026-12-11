@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: first-run feed map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --field:#C5CDD3;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --press:#C026D3;
+  --press-2:#A21CAF;
+  --danger:#B3261E;
+  --pub-1:#0D7E57;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono',var(--mono);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--wash);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input{font:inherit;color:inherit;}
+button{cursor:pointer;}
+
+/* —— review chrome —— */
+.review-bar{
+  position:sticky;top:0;z-index:40;
+  background:var(--paper);border-bottom:1px solid var(--rule);
+}
+.review-inner{max-width:1180px;margin:0 auto;padding:12px 20px 10px;}
+.review-kicker{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);}
+.review-title{margin:2px 0 10px;font-size:15px;font-weight:700;letter-spacing:-0.02em;}
+.states{display:flex;gap:6px;flex-wrap:wrap;}
+.states button{
+  border:1px solid var(--rule);background:var(--paper);color:var(--ink-2);
+  border-radius:9999px;padding:4px 11px;font-size:12px;font-weight:600;
+}
+.states button:hover{background:var(--wash);color:var(--ink);}
+.states button.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.states button.refused{opacity:.72;}
+.states button.refused.on{opacity:1;background:var(--ink-2);border-color:var(--ink-2);}
+.review-note{max-width:1180px;margin:0 auto;padding:14px 20px 0;color:var(--ink-2);font-size:13.5px;line-height:1.55;}
+.review-note b{color:var(--ink);}
+.screens{max-width:1180px;margin:0 auto;padding:16px 20px 80px;}
+
+.frame-wrap{display:none;}
+.frame-wrap.on{display:block;}
+.frame{
+  border:1px solid var(--rule);background:var(--paper);
+  min-height:720px;display:flex;overflow:hidden;
+}
+.side{width:220px;flex:0 0 220px;border-right:1px solid var(--rule);padding:16px 12px;
+  display:flex;flex-direction:column;gap:2px;}
+.word{font-family:var(--geist);font-size:15px;font-weight:700;letter-spacing:-0.03em;
+  padding:4px 8px 18px;}
+.nav{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;
+  color:var(--ink-2);font-size:13.5px;border:none;background:none;width:100%;text-align:left;}
+.nav.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.main{flex:1;min-width:0;padding:28px 36px 48px;position:relative;}
+.pageh h1{margin:0 0 6px;font-size:28px;font-weight:700;letter-spacing:-0.02em;font-family:var(--geist);}
+.pageh p{margin:0;font-size:14px;color:var(--ink-2);max-width:46ch;line-height:1.55;}
+
+/* —— product atoms —— */
+.pp{font-family:var(--geist);color:var(--ink);}
+.sec{margin-top:36px;}
+.sec-lab{display:flex;align-items:center;gap:12px;margin:0 0 14px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.fld{margin:0;max-width:36rem;}
+.fld-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:7px;}
+.fld-h{font-size:12.5px;color:var(--ink-3);margin-top:7px;line-height:1.45;}
+.inp{
+  display:block;width:100%;border:none;border-radius:0;
+  border-bottom:1px solid var(--field);background:none;
+  padding:0 0 6px;outline:none;
+}
+.inp:focus{border-bottom-color:var(--ink);border-bottom-width:2px;padding-bottom:5px;}
+.inp::placeholder{color:var(--ink-3);}
+.inp:disabled{color:var(--ink-3);border-bottom-color:var(--rule);}
+.inp.mono{font-family:var(--geist-mono);font-size:13px;letter-spacing:-0.01em;}
+button.inp{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer;}
+.row2{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;}
+.row2 .fld{flex:1;min-width:220px;max-width:none;}
+.act{display:inline-flex;align-items:center;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;color:var(--ink);}
+.act:hover{background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.btn{display:inline-flex;align-items:center;padding:8px 18px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;}
+.btn:hover{background:var(--press-2);color:#fff;}
+.btn.quiet{background:var(--paper);color:var(--ink);border:1px solid var(--line);}
+.btn.quiet:hover{background:var(--wash);}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.5;}
+.fact b{color:var(--ink);font-weight:700;}
+.linkish{border:none;background:none;padding:0;font:inherit;color:var(--ink);font-weight:700;
+  text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.pmk{width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:800;font-size:11px;flex:0 0 auto;background:var(--pub-1);}
+.idmk{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:800;font-size:11px;flex:0 0 auto;background:#A8620E;}
+.picked{display:flex;align-items:center;gap:8px;}
+.id-block{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);max-width:36rem;}
+.batch{margin:4px 0 12px;padding:0;list-style:none;}
+.batch li{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13.5px;
+  border-bottom:1px solid var(--rule);}
+.batch li:last-child{border-bottom:none;}
+.batch .k{font-size:12.5px;color:var(--ink-3);}
+.seal{display:inline-flex;flex:0 0 auto;color:var(--seal);}
+.empty-lede{font-size:14px;color:var(--ink-2);max-width:42ch;line-height:1.55;margin:8px 0 18px;}
+
+/* mapper rows */
+.map-lede{font-size:12.5px;color:var(--ink-3);margin:0 0 12px;}
+.tb{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+.tb .meta{margin-left:auto;font-size:12.5px;color:var(--ink-3);}
+.mrow{display:grid;grid-template-columns:7.5rem minmax(12rem,1fr) 6.5rem 4.5rem;
+  gap:10px 14px;align-items:end;padding:12px 0;border-bottom:1px solid var(--rule);}
+.mrow:last-child{border-bottom:none;}
+.mrow.is-authors{border-bottom:none;padding-bottom:8px;}
+.mprop{font-size:13.5px;font-weight:700;letter-spacing:-0.015em;padding-bottom:6px;}
+.mprop span{display:block;font-family:var(--geist-mono);font-size:11px;font-weight:400;color:var(--ink-3);}
+.lookup{display:grid;grid-template-columns:7.5rem 1fr;gap:10px 14px;align-items:start;
+  padding:0 0 14px;border-bottom:1px solid var(--rule);max-width:44rem;}
+.lookup-src{padding-top:6px;}
+.lookup-src .k{display:block;font-family:var(--geist-mono);font-size:11px;color:var(--ink-3);letter-spacing:-0.01em;}
+.lookup-src .v{font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.lookup-body{min-width:0;}
+.lookup-arrow{font-size:12.5px;color:var(--ink-3);margin:0 0 8px;}
+.menu{border:1px solid var(--rule);background:var(--paper);margin-top:8px;padding:6px 0;}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  padding:8px 12px;border:none;background:none;font-size:13.5px;}
+.menu button:hover{background:var(--wash);}
+.menu .new{font-weight:700;border-top:1px solid var(--rule);margin-top:4px;padding-top:10px;}
+.menu .hint{padding:4px 12px 8px;font-size:12.5px;color:var(--ink-3);}
+.sel{
+  -webkit-appearance:none;appearance:none;width:100%;
+  border:none;border-bottom:1px solid var(--field);background:transparent;
+  padding:2px 20px 6px 0;font-size:12.5px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236a7783' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 0 center;
+}
+.prev{border:none;background:none;padding:0 0 8px;font-size:12.5px;color:var(--ink-3);text-align:left;}
+.commit{display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--rule);}
+.runs{margin:0;padding:0;list-style:none;}
+.runs li{display:flex;flex-direction:column;gap:2px;padding:11px 0;border-bottom:1px solid var(--rule);}
+.runs li:first-child{border-top:1px solid var(--rule);}
+.runs .t{font-weight:700;letter-spacing:-0.015em;}
+.runs .m{font-family:var(--geist-mono);font-size:12.5px;color:var(--ink-3);letter-spacing:-0.01em;}
+
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);
+  border-radius:9999px;padding:6px 10px 6px 12px;font-size:12.5px;font-weight:600;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ink);}
+.chip .stop{width:22px;height:22px;border:none;border-radius:9999px;background:none;color:var(--ink-3);
+  display:inline-flex;align-items:center;justify-content:center;}
+
+/* dialog */
+.scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--ink) 36%,transparent);
+  display:flex;align-items:center;justify-content:center;padding:24px;}
+.dlg{width:min(28rem,100%);background:var(--paper);border:1px solid var(--rule);padding:22px 24px 20px;}
+.dlg h3{margin:0 0 10px;font-size:17px;font-weight:700;letter-spacing:-0.02em;}
+.dlg p{margin:0 0 10px;font-size:13.5px;color:var(--ink-2);line-height:1.55;}
+.dlg p:last-of-type{margin-bottom:0;}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+
+@media (max-width:900px){
+  .side{display:none;}
+  .main{padding:22px 18px 40px;}
+  .mrow{grid-template-columns:1fr 1fr;gap:8px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+
+<div class="review-bar">
+  <div class="review-inner">
+    <div class="review-kicker">Imprint · first-run feed map · review mocks</div>
+    <div class="review-title">Draft titles and identities created on this page are published together, at Save or Turn on.</div>
+    <nav class="states" id="states" aria-label="Flow states"></nav>
+  </div>
+</div>
+<p class="review-note" id="note"></p>
+<div class="screens" id="screens"></div>
+
+<script>
+const SEAL = `<span class="seal" title="Record" aria-label="Has a record">
+  <svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd" aria-hidden="true">
+    <path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/>
+  </svg>
+</span>`
+
+const MARK = `<span class="pmk">L</span>`
+
+function shell(nav, body, overlay){
+  return `
+  <div class="frame pp">
+    <aside class="side">
+      <div class="word">PermaPress</div>
+      <button type="button" class="nav">Posts</button>
+      <button type="button" class="nav ${nav === 'feeds' ? 'on' : ''}">Feeds</button>
+      <button type="button" class="nav">Publications</button>
+      <button type="button" class="nav">Identities</button>
+    </aside>
+    <div class="main">
+      ${body}
+      ${overlay || ''}
+    </div>
+  </div>`
+}
+
+const IDMARK = `<span class="idmk">M</span>`
+
+function authorsLookup(mode = 'unassigned', opts = {}){
+  const { sealed = false, fact } = opts
+  const chev = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A7783" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>`
+  let field = ''
+  let defaultFact = ''
+  if (mode === 'unassigned'){
+    defaultFact = 'A string is not an identity. Assign a person, or remove the authors map.'
+    field = `
+      <div class="row2">
+        <div class="fld">
+          <button type="button" class="inp" tabindex="-1" data-go="id-picker">
+            <span class="picked" style="color:var(--ink-3)">Select an identity…</span>
+            ${chev}
+          </button>
+        </div>
+        <button type="button" class="act" data-go="id-name">New identity</button>
+      </div>`
+  } else if (mode === 'picker'){
+    defaultFact = 'Pick a person you own, or name a new one. The source value stays Mira Chen.'
+    field = `
+      <div class="fld">
+        <button type="button" class="inp" tabindex="-1">
+          <span class="picked" style="color:var(--ink-3)">Select an identity…</span>
+          ${chev}
+        </button>
+        <div class="menu">
+          <p class="hint">No identities yet on this account.</p>
+          <button type="button" class="new" data-go="id-name">New identity</button>
+        </div>
+      </div>`
+  } else if (mode === 'picker-existing'){
+    defaultFact = 'This name is already a person you own. Assign it — do not create a second Mira Chen.'
+    field = `
+      <div class="fld">
+        <button type="button" class="inp" tabindex="-1">
+          <span class="picked" style="color:var(--ink-3)">Select an identity…</span>
+          ${chev}
+        </button>
+        <div class="menu">
+          <button type="button" data-go="id-draft">${IDMARK} Mira Chen <span class="k" style="margin-left:auto;font-size:12.5px;color:var(--ink-3)">Draft</span></button>
+          <button type="button">${IDMARK} Sam Ortiz</button>
+          <button type="button" class="new" data-go="id-name">New identity</button>
+        </div>
+      </div>`
+  } else if (mode === 'naming'){
+    defaultFact = 'You can add a portrait later. Other items that use this name will share it.'
+    field = `
+      <div class="fld">
+        <label class="fld-l">Name</label>
+        <input class="inp" value="Mira Chen">
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn" data-go="id-draft">Create</button>
+        <button type="button" class="act" data-go="mapped">Cancel</button>
+      </div>`
+  } else {
+    defaultFact = fact || (sealed
+      ? '<a class="linkish" href="#">Open Mira Chen</a>'
+      : 'Draft. author “Mira Chen” is this person.')
+    field = `
+      <div class="row2">
+        <div class="fld">
+          <button type="button" class="inp" tabindex="-1" data-go="id-picker-existing">
+            <span class="picked">${IDMARK} Mira Chen${sealed ? ' ' + SEAL : ''}</span>
+            ${chev}
+          </button>
+        </div>
+        <button type="button" class="act" data-go="id-name">New identity</button>
+      </div>`
+  }
+  return `
+    <div class="mrow is-authors">
+      <div class="mprop">authors<span>identity</span></div>
+      <select class="sel" tabindex="-1"><option>author</option></select>
+      <select class="sel" tabindex="-1"><option>lookup</option></select>
+      <span></span>
+    </div>
+    <div class="lookup">
+      <div class="lookup-src">
+        <span class="k">author</span>
+        <span class="v">Mira Chen</span>
+      </div>
+      <div class="lookup-body">
+        <p class="lookup-arrow">is</p>
+        ${field}
+        <p class="fld-h">${fact || defaultFact}</p>
+      </div>
+    </div>`
+}
+
+function mapper(authorsMode, opts){
+  const row = (prop, type, src, xform, preview) => `
+    <div class="mrow">
+      <div class="mprop">${prop}<span>${type}</span></div>
+      <select class="sel" tabindex="-1"><option>${src}</option></select>
+      <select class="sel" tabindex="-1"><option>${xform}</option></select>
+      <button type="button" class="prev">${preview ? 'Preview' : ''}</button>
+    </div>`
+  const authors = authorsMode
+    ? authorsLookup(authorsMode, opts)
+    : row('authors','identity','author','lookup','')
+  return `
+    <p class="map-lede">Choose a source for each property. Extract or file is a transform on that row. Publication is the one above. Authors is a person, not a string.</p>
+    <div class="tb">
+      <button type="button" class="act">Auto-map</button>
+      <button type="button" class="act">Required and mapped</button>
+      <span class="meta">5 mapped</span>
+    </div>
+    ${row('title','text','title','—','')}
+    ${row('slug','text','link','—','')}
+    ${row('html','html','content:encoded','extract','Preview')}
+    ${row('featureImage','file','media:content','file','Preview')}
+    ${authors}`
+}
+
+function batchList(){
+  return `
+    <p>This feed needs a record for:</p>
+    <ul class="batch">
+      <li>${MARK} The Ledger <span class="k">publication</span></li>
+      <li>${IDMARK} Mira Chen <span class="k">identity</span></li>
+    </ul>`
+}
+
+function pubDraft(opts = {}){
+  const { sealed = false, fact = 'Draft. A name is enough to map.' } = opts
+  return `
+    <section class="sec">
+      <div class="sec-lab"><h3>Publication</h3><i></i></div>
+      <div class="row2">
+        <div class="fld">
+          <button type="button" class="inp" tabindex="-1">
+            <span class="picked">${MARK} The Ledger${sealed ? ' ' + SEAL : ''}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A7783" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <p class="fld-h">${fact}</p>
+        </div>
+        <button type="button" class="act">New publication</button>
+      </div>
+    </section>`
+}
+
+function feed(url){
+  return `
+    <section class="sec">
+      <div class="sec-lab"><h3>Feed</h3><i></i></div>
+      <div class="row2">
+        <div class="fld">
+          <label class="fld-l">Feed URL</label>
+          <input class="inp mono" value="${url}" readonly>
+        </div>
+        <button type="button" class="act">Load sample</button>
+      </div>
+      ${url ? `<div class="fld" style="margin-top:18px">
+        <label class="fld-l">Sample</label>
+        <button type="button" class="inp" tabindex="-1">
+          <span>The harbour that moved</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A7783" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <p class="fld-h">1 of 24</p>
+      </div>` : ''}
+    </section>`
+}
+
+const states = [
+  {
+    id: 'empty',
+    label: '1 · No feeds',
+    note: '<b>Feeds empty.</b> A fact, then one weighted action. Map a feed is the page’s <code>--press</code>.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Feeds</h1>
+        <p>Map an RSS feed to a publication. Save paused, Run test, then Turn on.</p>
+      </div>
+      <p style="margin:48px 0 8px;font-size:15px;font-weight:700;letter-spacing:-0.02em">No feeds yet.</p>
+      <p class="empty-lede">Point a publication at an RSS feed and map its fields to posts. Turn on starts the pipeline.</p>
+      <button type="button" class="btn" data-go="name">Map a feed</button>
+    `)
+  },
+  {
+    id: 'name',
+    label: '2 · Name the title',
+    note: '<b>Create on this page.</b> A name is enough. No modal, no route to manage. Create is reversible, so there is no confirm.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Map a feed</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      <section class="sec">
+        <div class="sec-lab"><h3>Publication</h3><i></i></div>
+        <p class="fact" style="margin-bottom:12px">A feed publishes into a publication you own. A name is enough.</p>
+        <div class="fld">
+          <label class="fld-l">Name</label>
+          <input class="inp" value="The Ledger">
+          <p class="fld-h">You can add a mark and a description later.</p>
+        </div>
+        <div style="margin-top:14px">
+          <button type="button" class="btn" data-go="draft">Create</button>
+        </div>
+      </section>
+      <section class="sec">
+        <div class="sec-lab"><h3>Feed</h3><i></i></div>
+        <div class="fld">
+          <label class="fld-l">Feed URL</label>
+          <input class="inp mono" placeholder="https://" disabled>
+        </div>
+      </section>
+      <section class="sec">
+        <div class="sec-lab"><h3>Runs</h3><i></i></div>
+        <p class="fact">Select a publication to see recent mapped items.</p>
+      </section>
+    `)
+  },
+  {
+    id: 'draft',
+    label: '3 · Draft selected',
+    note: '<b>Stay.</b> The picker shows the draft. Feed unlocks. Do not mention Publish yet. Do not draw the seal.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Map a feed</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft()}
+      ${feed('')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Runs</h3><i></i></div>
+        <p class="fact">Runs appear after this publication is published and the map is saved.</p>
+      </section>
+    `)
+  },
+  {
+    id: 'mapped',
+    label: '4 · Assign author',
+    note: '<b>The source value is the string; the control is the person.</b> <code>author</code> “Mira Chen” is not an identity. The lookup sentence sits on the authors row — not a fifth section. New identity or pick. Save / Turn on wait.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Map a feed</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft()}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper('unassigned')}
+        <div class="commit">
+          <button type="button" class="act" disabled>Save</button>
+          <button type="button" class="act">Run test</button>
+          <button type="button" class="btn" disabled>Turn on</button>
+        </div>
+        <p class="fact" style="margin-top:10px">Create an identity for Mira Chen, or remove the authors map.</p>
+      </section>
+      <section class="sec">
+        <div class="sec-lab"><h3>Runs</h3><i></i></div>
+        <ul class="runs">
+          <li>
+            <span class="t">The harbour that moved</span>
+            <span class="m">Tested · not sealed · just now</span>
+          </li>
+        </ul>
+      </section>
+    `)
+  },
+  {
+    id: 'id-picker',
+    label: '4b · Empty picker',
+    note: '<b>First-run: there is no one to pick.</b> The menu states that fact, then offers New identity. Do not bounce to /identities.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Map a feed</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft()}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper('picker')}
+        <div class="commit">
+          <button type="button" class="act" disabled>Save</button>
+          <button type="button" class="act">Run test</button>
+          <button type="button" class="btn" disabled>Turn on</button>
+        </div>
+        <p class="fact" style="margin-top:10px">Create an identity for Mira Chen, or remove the authors map.</p>
+      </section>
+    `)
+  },
+  {
+    id: 'id-name',
+    label: '4c · Name the person',
+    note: '<b>Create on the row.</b> Name is prefilled from the source value. Circle comes after Create. No modal, no route. Cancel puts the empty assignment back.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Map a feed</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft()}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper('naming')}
+        <div class="commit">
+          <button type="button" class="act" disabled>Save</button>
+          <button type="button" class="act">Run test</button>
+          <button type="button" class="btn" disabled>Turn on</button>
+        </div>
+        <p class="fact" style="margin-top:10px">Create an identity for Mira Chen, or remove the authors map.</p>
+      </section>
+    `)
+  },
+  {
+    id: 'id-draft',
+    label: '5 · Identity assigned',
+    note: '<b>The assignment is the map.</b> author “Mira Chen” → this person. Circle, not square. Still a draft — the seal waits for Save / Turn on. The source string is unchanged.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Map a feed</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft()}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper('assigned')}
+        <div class="commit">
+          <button type="button" class="act" data-go="confirm-save">Save</button>
+          <button type="button" class="act">Run test</button>
+          <button type="button" class="btn" data-go="confirm-on">Turn on</button>
+        </div>
+        <p class="fact" style="margin-top:10px">Last test · The harbour that moved · not sealed (composed locally).</p>
+      </section>
+      <section class="sec">
+        <div class="sec-lab"><h3>Runs</h3><i></i></div>
+        <ul class="runs">
+          <li>
+            <span class="t">The harbour that moved</span>
+            <span class="m">Tested · not sealed · just now</span>
+          </li>
+        </ul>
+      </section>
+    `)
+  },
+  {
+    id: 'id-picker-existing',
+    label: '5b · Reassign',
+    note: '<b>Later visits.</b> The picker lists people you already named. Assigning an existing identity does not create a second record. New identity remains for a different source string.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Map a feed</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft()}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper('picker-existing')}
+        <div class="commit">
+          <button type="button" class="act" data-go="confirm-save">Save</button>
+          <button type="button" class="act">Run test</button>
+          <button type="button" class="btn" data-go="confirm-on">Turn on</button>
+        </div>
+        <p class="fact" style="margin-top:10px">Last test · The harbour that moved · not sealed (composed locally).</p>
+      </section>
+    `)
+  },
+  {
+    id: 'confirm-on',
+    label: '6 · Confirm Turn on',
+    note: '<b>One confirm, every draft this pipeline needs.</b> Not two dialogs. Not a silent seal at Create. The list is the extra commit. Already-sealed names are omitted.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Map a feed</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft()}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper('assigned')}
+        <div class="commit">
+          <button type="button" class="act">Save</button>
+          <button type="button" class="act">Run test</button>
+          <button type="button" class="btn">Turn on</button>
+        </div>
+      </section>
+    `, `
+      <div class="scrim">
+        <div class="dlg" role="dialog" aria-labelledby="c-on">
+          <h3 id="c-on">Publish 2 records and turn on</h3>
+          ${batchList()}
+          <p>A name is enough — you can add a mark or a portrait later.</p>
+          <p>New items will be sealed automatically. Existing feed items will not.</p>
+          <p>These records stay on the network. You can pause the feed.</p>
+          <div class="acts">
+            <button type="button" class="act" data-go="id-draft">Cancel</button>
+            <button type="button" class="btn" data-go="run">Publish and turn on</button>
+          </div>
+        </div>
+      </div>
+    `)
+  },
+  {
+    id: 'confirm-save',
+    label: '6b · Confirm Save',
+    note: '<b>Same list, paused.</b> Save still needs uids. The confirm publishes every draft the map is holding, then stores the pipeline paused.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Map a feed</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft()}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper('assigned')}
+        <div class="commit">
+          <button type="button" class="act">Save</button>
+          <button type="button" class="act">Run test</button>
+          <button type="button" class="btn">Turn on</button>
+        </div>
+      </section>
+    `, `
+      <div class="scrim">
+        <div class="dlg" role="dialog" aria-labelledby="c-save">
+          <h3 id="c-save">Publish 2 records</h3>
+          ${batchList()}
+          <p>The feed stays paused. Turn on when you want new items sealed into The Ledger as Mira Chen.</p>
+          <div class="acts">
+            <button type="button" class="act" data-go="id-draft">Cancel</button>
+            <button type="button" class="btn quiet" data-go="paused">Publish and save</button>
+          </div>
+        </div>
+      </div>
+    `)
+  },
+  {
+    id: 'run',
+    label: '7 · Records run',
+    note: '<b>One slot, sequential snapshots.</b> First The Ledger, then Mira Chen. Not a combined “batch run” object — each name is still a snapshot (0076 / 0077). The mapper stays editable. These runs are not feed-item rows.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Map a feed</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft({ sealed: true, fact: 'Published.' })}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper('assigned')}
+        <div class="commit">
+          <span class="chip">
+            <span class="dot" aria-hidden></span>
+            2 of 2 · Mira Chen · Uploading
+            <span style="font-family:var(--geist-mono);font-size:11px;color:var(--ink-2)">42%</span>
+            <button type="button" class="stop" aria-label="Stop"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></button>
+          </span>
+        </div>
+        <p class="fact" style="margin-top:10px">The Ledger published. Publishing Mira Chen. Then the feed turns on.</p>
+      </section>
+    `)
+  },
+  {
+    id: 'grant',
+    label: '8 · Wallet grant',
+    note: '<b>After both names have a record.</b> Automation enroll is a fact, not a second dialog. The first of these runs also deploys the managed account.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Feed map</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft({ sealed: true, fact: '<a class="linkish" href="#">Open The Ledger</a>' })}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper('assigned', { sealed: true, fact: '<a class="linkish" href="#">Open Mira Chen</a>' })}
+        <div class="commit">
+          <button type="button" class="act" disabled>Save</button>
+          <button type="button" class="act" disabled>Run test</button>
+          <button type="button" class="btn" disabled>Turn on</button>
+        </div>
+        <p class="fact" style="margin-top:10px">The Ledger and Mira Chen published. Approve publish automation in your wallet…</p>
+      </section>
+    `)
+  },
+  {
+    id: 'paused',
+    label: '9 · Saved · paused',
+    note: '<b>Save path after both runs.</b> Seal sits against each name. Turn on is now an ordinary --press — no second records confirm.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Feed map</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft({ sealed: true, fact: '<a class="linkish" href="#">Open The Ledger</a>' })}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper('assigned', { sealed: true, fact: '<a class="linkish" href="#">Open Mira Chen</a>' })}
+        <div class="commit">
+          <button type="button" class="act">Save</button>
+          <button type="button" class="act">Run test</button>
+          <button type="button" class="btn" data-go="on">Turn on</button>
+        </div>
+        <p class="fact" style="margin-top:10px">The Ledger and Mira Chen published · Saved · paused.</p>
+      </section>
+      <section class="sec">
+        <div class="sec-lab"><h3>Runs</h3><i></i></div>
+        <ul class="runs">
+          <li>
+            <span class="t">The harbour that moved</span>
+            <span class="m">Tested · not sealed · just now</span>
+          </li>
+        </ul>
+      </section>
+    `)
+  },
+  {
+    id: 'on',
+    label: '10 · Pipeline on',
+    note: '<b>What happens next.</b> Stay on the map. No success green. No “finish your profile” prompt. New posts attach publication + authors by sealed uid. Existing items are not sealed.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Feed map</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft({ sealed: true, fact: '<a class="linkish" href="#">Open The Ledger</a>' })}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper('assigned', { sealed: true, fact: '<a class="linkish" href="#">Open Mira Chen</a>' })}
+        <div class="commit">
+          <button type="button" class="act">Save</button>
+          <button type="button" class="act">Run test</button>
+          <button type="button" class="act">Pause</button>
+        </div>
+        <p class="fact" style="margin-top:10px">Pipeline on · 23 Sep 2026, 12:41.</p>
+      </section>
+      <section class="sec">
+        <div class="sec-lab"><h3>Runs</h3><i></i></div>
+        <ul class="runs">
+          <li>
+            <span class="t">The harbour that moved</span>
+            <span class="m">Tested · not sealed · 12:38</span>
+          </li>
+        </ul>
+        <p class="fact" style="margin-top:12px">Waiting for the next item. Existing feed items are not sealed.</p>
+      </section>
+    `)
+  },
+  {
+    id: 'first',
+    label: '11 · First post',
+    note: '<b>The proof.</b> The post lands in The Ledger and names Mira Chen because both now have a seed uid. Byline is a pointer (0070). Still no nag to add a mark or a portrait.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Feed map</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft({ sealed: true, fact: '<a class="linkish" href="#">Open The Ledger</a>' })}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper('assigned', { sealed: true, fact: '<a class="linkish" href="#">Open Mira Chen</a>' })}
+        <div class="commit">
+          <button type="button" class="act">Save</button>
+          <button type="button" class="act">Run test</button>
+          <button type="button" class="act">Pause</button>
+        </div>
+        <p class="fact" style="margin-top:10px">Pipeline on · 23 Sep 2026, 12:41.</p>
+      </section>
+      <section class="sec">
+        <div class="sec-lab"><h3>Runs</h3><i></i></div>
+        <ul class="runs">
+          <li>
+            <span class="t">Tide tables for the inner harbour</span>
+            <span class="m">Published · 0x8f3a1c02… · 14:02</span>
+          </li>
+          <li>
+            <span class="t">The harbour that moved</span>
+            <span class="m">Tested · not sealed · 12:38</span>
+          </li>
+        </ul>
+        <p class="fact" style="margin-top:12px">Publish automation is on for this account. <button type="button" class="linkish">Disconnect automation</button></p>
+      </section>
+    `)
+  },
+  {
+    id: 'refused',
+    label: 'As shipped · refused',
+    refused: true,
+    note: '<b>Refused.</b> Today Save / Turn on are hidden and the page states a problem that can only be solved elsewhere. Principle 13: offer the action when there is one. Banner and description are a different job — do not send the author there to seal a name.',
+    html: shell('feeds', `
+      <div class="pageh">
+        <h1>Map a feed</h1>
+        <p>Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>
+      </div>
+      ${pubDraft({ fact: 'Draft.' })}
+      ${feed('https://saltline.press/rss')}
+      <section class="sec">
+        <div class="sec-lab"><h3>Map</h3><i></i></div>
+        ${mapper()}
+        <div class="commit">
+          <button type="button" class="act">Run test</button>
+          <p class="fact">Publish <button type="button" class="linkish">The Ledger</button> to save this feed. Mapping can continue here.</p>
+        </div>
+        <p class="fact" style="margin-top:10px">Last test · The harbour that moved · not sealed (composed locally).</p>
+      </section>
+      <section class="sec">
+        <div class="sec-lab"><h3>Runs</h3><i></i></div>
+        <p class="fact">Runs appear after this publication is published and the map is saved.</p>
+      </section>
+    `)
+  }
+]
+
+const nav = document.getElementById('states')
+const note = document.getElementById('note')
+const root = document.getElementById('screens')
+
+states.forEach((s) => {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.dataset.id = s.id
+  b.textContent = s.label
+  if (s.refused) b.classList.add('refused')
+  b.addEventListener('click', () => show(s.id))
+  nav.appendChild(b)
+
+  const wrap = document.createElement('div')
+  wrap.className = 'frame-wrap'
+  wrap.id = 's-' + s.id
+  wrap.innerHTML = s.html
+  root.appendChild(wrap)
+})
+
+function show(id){
+  const s = states.find((x) => x.id === id) || states[0]
+  document.querySelectorAll('.frame-wrap').forEach((el) => el.classList.toggle('on', el.id === 's-' + s.id))
+  nav.querySelectorAll('button').forEach((el) => el.classList.toggle('on', el.dataset.id === s.id))
+  note.innerHTML = s.note
+  history.replaceState(null, '', '#' + s.id)
+}
+
+root.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-go]')
+  if (go) show(go.dataset.go)
+})
+
+show((location.hash || '#empty').slice(1))
+</script>
+</body>
+</html>

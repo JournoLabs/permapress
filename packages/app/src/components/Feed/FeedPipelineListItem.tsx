@@ -1,0 +1,231 @@
+import type { FC } from 'react'
+import { EllipsisVerticalIcon, Pencil, TrashIcon } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
+import { resolveAccent, shortenHex } from '@permapress/imprint'
+import { Mark, Row, State, StateFact, StateTag } from '~/components/imprint'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu'
+import type { FeedPipelineResponse } from '~/helpers/autoPublishApi'
+import { isKeyExposed, isPremiumEnded, KEY_EXPOSED_FACT, PREMIUM_ENDED_LIST_FACT } from '~/helpers/feedPipelineFacts'
+import { cn } from '~/lib/utils'
+
+type Props = {
+  pipeline: FeedPipelineResponse
+  publicationName?: string
+  /**
+   * The title's colour as the Publications list draws it (`resolveAccent` with its sealed family).
+   * Without it, the uid's colour.
+   */
+  accent?: string
+  /** Deleting, behind its Undo window (0158). */
+  pending?: boolean
+  onDelete: () => void
+}
+
+function truncateUrl(url: string, max = 48): string {
+  if (url.length <= max) return url
+  return `${url.slice(0, max - 1)}…`
+}
+
+type DraftProps = {
+  draftId: string
+  publicationName?: string
+  feedUrl?: string
+  publicationSeedUid?: string
+  /** As on `FeedPipelineListItem`. */
+  accent?: string
+  pending?: boolean
+  onDelete: () => void
+}
+
+const pendingProps = {
+  className: 'cursor-default [&>:not(:last-child)]:opacity-45',
+  'aria-busy': true,
+}
+const PENDING_TITLE = 'line-through decoration-line'
+
+const PendingState: FC = () => (
+  <Row.State>
+    <State>
+      <StateFact>Deleting…</StateFact>
+    </State>
+  </Row.State>
+)
+
+/** The standard row More (0097, 0158): Edit, a rule, then the delete, named for what it deletes. */
+const RowMore: FC<{ noun: string; href: string; verb: string; onDelete: () => void }> = ({
+  noun,
+  href,
+  verb,
+  onDelete,
+}) => (
+  <Row.Menu>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="flex items-center rounded-md p-1 text-ink-3 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={`Open ${noun} options`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <EllipsisVerticalIcon className="h-5 w-5" aria-hidden />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56" onClick={(e) => e.stopPropagation()}>
+        <DropdownMenuItem asChild>
+          <Link to={href} className="flex items-center px-4 py-2">
+            <Pencil className="mr-3 h-5 w-5 text-ink-3" aria-hidden />
+            Edit
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          destructive
+          className="flex items-center px-4 py-2 cursor-pointer"
+          onSelect={onDelete}
+        >
+          <TrashIcon className="mr-3 h-5 w-5" aria-hidden />
+          {verb}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </Row.Menu>
+)
+
+export const FeedMapDraftListItem: FC<DraftProps> = ({
+  draftId,
+  publicationName,
+  feedUrl,
+  publicationSeedUid,
+  accent: accentProp,
+  pending = false,
+  onDelete,
+}) => {
+  const navigate = useNavigate()
+  const href = `/auto-publish/draft/${encodeURIComponent(draftId)}`
+  const title = publicationName?.trim() || 'Untitled'
+  const accent = accentProp ?? resolveAccent('publication', { seedUid: publicationSeedUid })
+
+  return (
+    <Row
+      onClick={pending ? undefined : () => navigate(href)}
+      style={accent ? { ['--pub' as string]: accent } : undefined}
+      aria-label={`${title} draft`}
+      {...(pending ? pendingProps : null)}
+    >
+      <Row.Mark>
+        <Mark kind="pub" title={title} accent={accent} />
+      </Row.Mark>
+      <Row.Body
+        title={title}
+        titleClassName={cn(!publicationName?.trim() && 'text-ink-3', pending && PENDING_TITLE)}
+        meta={
+          feedUrl?.trim() ? (
+            <span className="truncate font-mono text-[12.5px]">{truncateUrl(feedUrl)}</span>
+          ) : (
+            <span>No feed URL yet</span>
+          )
+        }
+      />
+      {pending ? (
+        <PendingState />
+      ) : (
+        <Row.State>
+          <State>
+            <StateTag kind="draft">Draft</StateTag>
+          </State>
+          <RowMore noun="draft" href={href} verb="Delete draft" onDelete={onDelete} />
+        </Row.State>
+      )}
+    </Row>
+  )
+}
+
+const FeedPipelineListItem: FC<Props> = ({
+  pipeline,
+  publicationName,
+  accent: accentProp,
+  pending = false,
+  onDelete,
+}) => {
+  const navigate = useNavigate()
+  const href = `/auto-publish/${pipeline.id}`
+  const title = publicationName?.trim() || shortenHex(pipeline.publicationSeedUid)
+  const accent = accentProp ?? resolveAccent('publication', { seedUid: pipeline.publicationSeedUid })
+  const premiumEnded = isPremiumEnded(pipeline)
+  const keyExposed = isKeyExposed(pipeline)
+
+  return (
+    <Row
+      onClick={pending ? undefined : () => navigate(href)}
+      style={{ ['--pub' as string]: accent }}
+      aria-label={title}
+      {...(pending ? pendingProps : null)}
+    >
+      <Row.Mark>
+        <Mark kind="pub" title={title} accent={accent} />
+      </Row.Mark>
+      <Row.Body
+        title={title}
+        titleClassName={cn(!publicationName?.trim() && 'text-ink-3', pending && PENDING_TITLE)}
+        meta={
+          <>
+            <span className="truncate font-mono text-[12.5px]">
+              {truncateUrl(pipeline.feedUrl)}
+            </span>
+            {keyExposed ? (
+              <>
+                <span aria-hidden>·</span>
+                {/* Turned off when PermaPress stopped using the owner's key (0313). */}
+                <span className="whitespace-nowrap text-ink-3">{KEY_EXPOSED_FACT}</span>
+              </>
+            ) : premiumEnded ? (
+              <>
+                <span aria-hidden>·</span>
+                {/* Turned off when the subscription ended (0222): a fact, not an error. */}
+                <span className="whitespace-nowrap text-ink-3">{PREMIUM_ENDED_LIST_FACT}</span>
+              </>
+            ) : pipeline.lastError ? (
+              <>
+                <span aria-hidden>·</span>
+                <span className="line-clamp-1 max-w-[28ch]">
+                  {pipeline.lastError}
+                </span>
+              </>
+            ) : null}
+            {pipeline.heldAuthorCount ? (
+              <>
+                <span aria-hidden>·</span>
+                {/* Items waiting for the author to say who wrote them (0184, 0138). */}
+                <span className="whitespace-nowrap text-ink-3">
+                  {pipeline.heldAuthorCount} waiting
+                </span>
+              </>
+            ) : null}
+          </>
+        }
+      />
+      {pending ? (
+        <PendingState />
+      ) : (
+        <Row.State>
+          <State>
+            {pipeline.enabled ? (
+              <StateTag kind="live">On</StateTag>
+            ) : (
+              <StateFact>Paused</StateFact>
+            )}
+          </State>
+          <RowMore noun="auto-publish" href={href} verb="Delete" onDelete={onDelete} />
+        </Row.State>
+      )}
+    </Row>
+  )
+}
+
+export default FeedPipelineListItem

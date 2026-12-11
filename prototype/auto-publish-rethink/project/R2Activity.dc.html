@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auto-publish items</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f1419}a:hover{color:#536471}
+.ap{font-family:'Geist',system-ui,sans-serif;color:#0f1419;background:#fff;min-height:900px;display:flex;flex-direction:column}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.grow{flex:1}
+.top{min-height:58px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 20px;border-bottom:1px solid #eff3f4;box-sizing:border-box}
+.crumb{font-size:13px;color:#536471}
+.ttl{font-weight:700;font-size:15px;margin-left:-10px}
+.tabs{display:flex;gap:2px;margin-left:12px}
+.tab{font-size:13.5px;font-weight:600;color:#536471;text-decoration:none;padding:10px 12px;border-radius:8px}
+.tab:hover{color:#0f1419;background:#f7f9f9}
+.tab.on{color:#0f1419;box-shadow:inset 0 -2px 0 #0f1419;border-radius:0}
+.status{font-size:12.5px;color:#536471}
+.btn{font:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:9px 17px;border:1px solid #c5cdd3;background:#fff;color:#0f1419;cursor:pointer;min-height:40px}
+.btn:hover{border-color:#0f1419}
+.btn.sm{font-size:12.5px;padding:6px 12px;min-height:32px}
+.wrap{max-width:1180px;width:100%;margin:0 auto;padding:0 28px;box-sizing:border-box}
+.sec{padding-top:28px}
+.sh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.stt{font-size:15px;font-weight:700;margin:0}
+.sd{font-size:12.5px;color:#536471}
+.line{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:14px;padding-bottom:6px}
+.rail{position:absolute;left:8.333%;right:8.333%;top:45px;height:4px;border-radius:2px;background:#0f1419}
+.lane{position:absolute;left:8.333%;right:8.333%;top:41px;height:12px}
+.tk{position:absolute;top:0;width:12px;height:12px;margin-left:-6px;border-radius:6px;background:#fff;border:3px solid #0f1419;box-sizing:border-box;opacity:0}
+.tk.a{animation:pub 10s linear infinite}
+.tk.b{animation:pub 10s linear infinite;animation-delay:-3.4s}
+.tk.c{animation:skip 10s linear infinite;animation-delay:-6s}
+.tk.d{animation:hold 10s linear infinite;animation-delay:-1.6s}
+.tk.e{animation:pub 10s linear infinite;animation-delay:-7.6s}
+@keyframes pub{0%{left:0;opacity:0}5%{opacity:1}88%{border-color:#0f1419;background:#fff}92%{border-color:#0f6fde;background:#0f6fde}97%{opacity:1}100%{left:100%;opacity:0;border-color:#0f6fde;background:#0f6fde}}
+@keyframes skip{0%{left:0;opacity:0;transform:none}5%{opacity:1}20%{left:20%;transform:none}30%{left:20%;transform:translateY(30px);opacity:0}100%{left:20%;opacity:0}}
+@keyframes hold{0%{left:0;opacity:0;transform:none}5%{opacity:1}45%{left:60%;transform:none}55%{left:60%;transform:translateY(30px);opacity:0}100%{left:60%;opacity:0}}
+.st{font:inherit;background:none;border:0;cursor:pointer;color:#0f1419;display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 6px;position:relative;z-index:2;border-radius:12px}
+.st:hover{background:#f7f9f9}
+.st .nm{font-size:13px;font-weight:700;height:20px;white-space:nowrap}
+.st .ring{width:24px;height:24px;border-radius:12px;background:#fff;border:4px solid #0f1419;box-sizing:border-box;margin-top:6px}
+.st.on .ring{background:#0f1419}
+.st .cnt{font-size:12px;color:#536471;margin-top:8px;white-space:nowrap}
+.st .cnt b{color:#0f1419}
+.st.end .ring{border-color:#0f6fde}
+.st.end.on .ring{background:#0f6fde}
+.needs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:12px}
+.card{border:1px solid #c5cdd3;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.ck{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#536471;font-weight:600}
+.ct{font-size:15px;font-weight:700;line-height:1.3}
+.cd{font-size:13px;color:#536471;line-height:1.5}
+.ca{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.picker{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.person{font:inherit;display:inline-flex;gap:8px;align-items:center;border:1px solid #c5cdd3;background:#fff;border-radius:999px;padding:4px 12px 4px 4px;font-size:12.5px;cursor:pointer;color:#0f1419;min-height:32px}
+.person:hover{border-color:#0f1419}
+.av{width:24px;height:24px;border-radius:12px;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.done{font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.chip{font:inherit;font-size:12.5px;border:1px solid #c5cdd3;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:#0f1419;min-height:32px}
+.chip.on{background:#0f1419;border-color:#0f1419;color:#fff}
+.chip .c{color:#536471;margin-left:4px}
+.chip.on .c{color:#c5cdd3}
+.tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.tbl th{text-align:left;font-size:12px;font-weight:600;color:#536471;padding:9px 12px 9px 0;border-bottom:1px solid #eff3f4}
+.tbl td{padding:12px 12px 12px 0;border-bottom:1px solid #eff3f4;vertical-align:top}
+.tbl .t{font-weight:600}
+.tbl .s{font-size:12px;color:#536471;margin-top:2px}
+.out{display:inline-flex;gap:7px;align-items:flex-start}
+.out .why{display:block;font-size:12px;color:#536471;margin-top:2px}
+.ic{width:15px;height:15px;flex:none;margin-top:1px}
+.lnk{font-size:12.5px;font-weight:600;color:#536471;white-space:nowrap}
+.lnk:hover{color:#0f1419}
+.tblwrap{overflow-x:auto}
+.empty{font-size:13px;color:#536471;padding:16px 0}
+.ap{flex-direction:row!important}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{border-bottom-color:#dfe5e9}
+.rail{flex:0 0 56px;border-right:1px solid #dfe5e9;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0;box-sizing:border-box}
+.rl{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#536471;position:relative;text-decoration:none}
+.rl:hover{background:#f7f9f9;color:#0f1419}
+.rl.on{background:#f9e9fb;color:#c026d3}
+.rl.mk{font-weight:800;font-size:16px;color:#0f1419;margin-bottom:10px;letter-spacing:-.02em}
+.rl .badge{position:absolute;top:3px;right:2px;min-width:16px;height:16px;border-radius:8px;background:#0f1419;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box}
+.crumb{text-decoration:none}
+.crumb:hover{color:#0f1419;text-decoration:underline}
+</style>
+</helmet>
+<div class="ap">
+  <nav class="rail" aria-label="PermaPress">
+    <a class="rl mk" href="R2Arrive.dc.html" aria-label="PermaPress">P</a>
+    <a class="rl" href="#app" aria-label="Publications" title="Publications"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg></a>
+    <a class="rl" href="#app" aria-label="Portfolios" title="Portfolios"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></a>
+    <a class="rl" href="#app" aria-label="Posts" title="Posts"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"></path></svg></a>
+    <a class="rl" href="#app" aria-label="Identities" title="Identities"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></a>
+    <a class="rl on" href="R2Arrive.dc.html" aria-label="Auto-publish, {{badge}} need you" title="Auto-publish" aria-current="page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg><span class="badge">{{badge}}</span></a>
+    <span class="grow"></span>
+    <a class="rl" href="#app" aria-label="Files" title="Files"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path></svg></a>
+    <a class="rl" href="#app" aria-label="Runs" title="Runs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg></a>
+    <a class="rl" href="#app" aria-label="Settings" title="Settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></a>
+  </nav>
+  <div class="col">
+  <header class="top">
+    <a class="crumb" href="R2Arrive.dc.html">Auto-publish /</a>
+    <span class="ttl">Harbor Notes</span>
+    <nav class="tabs" aria-label="Sections"><a class="tab" href="R2Setup.dc.html">Setup</a><a class="tab on" href="R2Activity.dc.html" aria-current="page">Items</a></nav>
+    <span class="grow"></span>
+    <span class="status">On · checked 4 min ago · next check in 11 min</span>
+    <button class="btn" type="button">Check now</button>
+    <button class="btn" type="button">Pause</button>
+  </header>
+  <div class="wrap">
+    <section class="sec" aria-label="The last 7 days">
+      <div class="sh"><h2 class="stt">The last 7 days</h2><span class="sd">27 items came in. Click a step to see the items that stopped there.</span></div>
+      <div class="line">
+        <i class="rail"></i>
+        <div class="lane" aria-hidden="true"><i class="tk a"></i><i class="tk b"></i><i class="tk c"></i><i class="tk d"></i><i class="tk e"></i></div>
+        <sc-for list="{{stations}}" as="s" hint-placeholder-count="6">
+          <button type="button" class="st {{s.cls}}" onClick="{{s.go}}" aria-pressed="{{s.on}}">
+            <span class="nm">{{s.name}}</span>
+            <span class="ring"></span>
+            <span class="cnt"><b>{{s.n}}</b> {{s.word}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section class="sec" aria-label="Needs you">
+      <div class="sh"><h2 class="stt">Needs you</h2><span class="sd">{{needsText}}</span></div>
+      <div class="needs">
+        <div class="card">
+          <span class="ck">Waiting at Byline</span>
+          <span class="ct">What the drought means for the reservoir</span>
+          <span class="cd">The feed names J. Okafor as the author, and that name isn’t linked to a person yet. The post publishes as soon as it is, and later posts by J. Okafor will use the same person.</span>
+          <sc-if value="{{unassigned}}" hint-placeholder-val="{{true}}">
+            <div class="picker">
+              <button type="button" class="person" onClick="{{assign}}"><span class="av" style="background:#5a45d6">J</span>Jo Okafor</button>
+              <button type="button" class="person" onClick="{{assign}}"><span class="av" style="background:#0d7e57">D</span>Dana Ruiz</button>
+              <button type="button" class="btn sm">Add a new person</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{assigned}}" hint-placeholder-val="{{false}}">
+            <div class="ca"><span class="done"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#0f1419" stroke-width="1.5"></circle><path d="M5 8.2l2 2 4-4.2" stroke="#0f1419" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>Linked to Jo Okafor. Publishing now.</span></div>
+          </sc-if>
+        </div>
+        <div class="card">
+          <span class="ck">Stopped at Publish</span>
+          <span class="ct">Ep. 40: Low water</span>
+          <span class="cd">The audio file (61 MB) didn’t finish uploading to Arweave on 18 Oct. Nothing was attested, so trying again starts clean.</span>
+          <div class="ca"><button type="button" class="btn sm">Try again</button><span class="sd">Tried twice</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-label="All items" style="padding-bottom:40px">
+      <div class="sh"><h2 class="stt">All items</h2><span class="sd">Every item the feed has sent since you turned this on, newest first.</span></div>
+      <div class="chips" role="group" aria-label="Show">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="5"><button type="button" class="chip {{f.cls}}" onClick="{{f.go}}" aria-pressed="{{f.on}}">{{f.label}}<span class="c">{{f.n}}</span></button></sc-for>
+      </div>
+      <div class="tblwrap">
+        <table class="tbl">
+          <thead><tr><th style="width:38%">Item</th><th>Outcome</th><th>Processed</th><th><span style="position:absolute;left:-9999px">Action</span></th></tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+              <tr>
+                <td><div class="t">{{r.title}}</div><div class="s">In the feed {{r.feedDate}}</div></td>
+                <td>
+                  <span class="out">
+                    <sc-if value="{{r.isPub}}" hint-placeholder-val="{{true}}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#0f6fde"></circle><path d="M5 8.2l2 2 4-4.2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+                    <sc-if value="{{r.isOther}}" hint-placeholder-val="{{false}}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#7f8d9a" stroke-width="1.5"></circle></svg></sc-if>
+                    <span><b>{{r.outcome}}</b><span class="why">{{r.why}}</span></span>
+                  </span>
+                </td>
+                <td><span class="mono" style="font-size:12px;color:#536471">{{r.when}}</span></td>
+                <td style="text-align:right">
+                  <sc-if value="{{r.view}}" hint-placeholder-val="{{true}}"><a class="lnk" href="https://harbornotes.permapress.xyz/">View page</a><span class="sd"> · </span><a class="lnk" href="#runs">Run</a></sc-if>
+                  <sc-if value="{{r.retry}}" hint-placeholder-val="{{false}}"><button type="button" class="btn sm">Try again</button></sc-if>
+                  <sc-if value="{{r.link}}" hint-placeholder-val="{{false}}"><button type="button" class="btn sm" onClick="{{assign}}">Link a person</button></sc-if>
+                </td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <sc-if value="{{noRows}}" hint-placeholder-val="{{false}}"><p class="empty">Nothing here.</p></sc-if>
+      </div>
+    </section>
+  </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const ITEMS = [
+  { title: 'Harbor lights festival: the full schedule', feedDate: '24 Oct', when: 'Today 09:15', kind: 'pub' },
+  { title: 'Council votes to reopen the ferry pier', feedDate: '22 Oct', when: 'Wed 07:44', kind: 'pub' },
+  { title: 'What the drought means for the reservoir', feedDate: '17 Oct', when: 'Wed 07:44', kind: 'held' },
+  { title: 'Ep. 41: The tide gauge', feedDate: '20 Oct', when: 'Mon 18:04', kind: 'pub' },
+  { title: 'Sponsored: Spring sale at Marlow’s', feedDate: '19 Oct', when: 'Sun 09:01', kind: 'skip' },
+  { title: 'Ep. 40: Low water', feedDate: '18 Oct', when: 'Sat 07:40', kind: 'fail' },
+  { title: 'Sponsored: Boat show tickets', feedDate: '18 Oct', when: 'Sat 07:40', kind: 'skip' },
+  { title: 'The last net loft on Quay Street', feedDate: '16 Oct', when: '16 Oct 06:15', kind: 'pub' },
+  { title: 'Letters: what the pier means to us', feedDate: '15 Oct', when: '15 Oct 12:30', kind: 'pub' },
+];
+const OUT = {
+  pub: { outcome: 'Published', why: 'Live on Harbor Notes' },
+  held: { outcome: 'Waiting for you', why: 'Link J. Okafor to a person' },
+  skip: { outcome: 'Skipped', why: 'category is Sponsored' },
+  fail: { outcome: 'Didn’t publish', why: 'Audio upload to Arweave timed out' },
+};
+const STATIONS = [
+  { name: 'Feed', n: '27', word: 'came in', filter: 'all' },
+  { name: 'Which items', n: '2', word: 'skipped', filter: 'skip' },
+  { name: 'Shape', n: '25', word: 'shaped', filter: 'all' },
+  { name: 'Byline', n: '1', word: 'waiting', filter: 'held' },
+  { name: 'Publication', n: '24', word: 'placed', filter: 'all' },
+  { name: 'Publish', n: '23', word: 'published', filter: 'pub' },
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { filter: 'all', station: null, assigned: false }; }
+  renderVals() {
+    const { filter, station, assigned } = this.state;
+    const items = ITEMS.map((it) => (assigned && it.kind === 'held' ? { ...it, kind: 'pub', when: 'Just now' } : it));
+    const count = (k) => items.filter((i) => i.kind === k).length;
+    const filters = [
+      { id: 'all', label: 'All', n: items.length }, { id: 'pub', label: 'Published', n: count('pub') },
+      { id: 'held', label: 'Waiting for you', n: count('held') }, { id: 'fail', label: 'Didn’t publish', n: count('fail') },
+      { id: 'skip', label: 'Skipped', n: count('skip') },
+    ].map((f) => ({ ...f, on: filter === f.id, cls: filter === f.id ? 'on' : '', go: () => this.setState({ filter: f.id, station: null }) }));
+    const rows = items.filter((i) => filter === 'all' || i.kind === filter).map((i) => ({ ...i, ...OUT[i.kind],
+      isPub: i.kind === 'pub', isOther: i.kind !== 'pub', view: i.kind === 'pub', retry: i.kind === 'fail', link: i.kind === 'held' }));
+    const stations = STATIONS.map((s, i) => ({ ...s, n: i === 3 && assigned ? '0' : (i === 5 && assigned ? '24' : s.n), on: station === i,
+      cls: [station === i ? 'on' : '', i === 5 ? 'end' : ''].join(' '),
+      go: () => this.setState({ station: this.state.station === i ? null : i, filter: this.state.station === i ? 'all' : s.filter }) }));
+    return {
+      stations, filters, rows, noRows: rows.length === 0,
+      badge: assigned ? '1' : '2',
+      assigned, unassigned: !assigned, assign: () => this.setState({ assigned: true }),
+      needsText: assigned ? 'One item left.' : 'Two items can’t go further without you.',
+    };
+  }
+}
+</script>
+</body>
+</html>

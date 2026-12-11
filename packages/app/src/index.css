@@ -1,0 +1,471 @@
+@import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@permapress/imprint/styles.css";
+@import "@permapress/imprint/theme.css";
+@import "@permapress/reader/styles.css";
+
+/* The app ships light (0078) and nothing sets .dark, so `dark:` never applies. Kept so shadcn's
+   own `dark:` rules don't follow the OS colour scheme instead. */
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-heading: 'Geist';
+  --font-body: 'Geist';
+}
+
+html {
+  scroll-padding-top: 4rem;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+}
+
+/* Portfolio section name: the heading is the field (0201, principles 42–43). A hairline on hover,
+   ink at focus. */
+.portfolio-section-name {
+  display: block;
+  width: 100%;
+  min-width: 12ch;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--ink);
+  outline: none;
+}
+
+.portfolio-section-name::placeholder {
+  color: var(--ink-3);
+}
+
+.portfolio-section-name:hover:not(:focus) {
+  border-bottom-color: var(--field);
+}
+
+.portfolio-section-name:focus {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 1px;
+}
+
+/* The item sheet (0202) slides in from the right and back on 0098's motion. Selecting another row
+   replaces its contents without moving it. `data-state` is set to `closed` while it slides out. */
+.portfolio-item-sheet {
+  transform: translateX(0);
+  transition: transform var(--motion-sheet) var(--motion-sheet-ease);
+}
+
+@starting-style {
+  .portfolio-item-sheet {
+    transform: translateX(100%);
+  }
+}
+
+.portfolio-item-sheet[data-state='closed'] {
+  transform: translateX(100%);
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .portfolio-item-sheet {
+    transition-duration: var(--motion-sheet-wide);
+  }
+}
+
+/* The item sheet (0202) never covers the head: from 1000px the page narrows beside it, and below
+   1440px the app sidebar collapses while it is open. Below 1000px it covers the page. */
+@media (min-width: 1000px) {
+  /* The page narrows and widens with the sheet, on the same motion. */
+  #app-content {
+    transition: padding-right var(--motion-sheet-wide) var(--motion-sheet-ease);
+  }
+
+  html[data-item-sheet='open'] #app-content {
+    padding-right: 420px;
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1439px) {
+  html[data-item-sheet='open'] #left-nav {
+    display: none;
+  }
+
+  html[data-item-sheet='open'] #app-content {
+    padding-left: 0;
+  }
+}
+
+/* Headings take their size, weight and margin from their classes; preflight resets them. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading
+  }
+}
+
+/* In the base layer so font-* utilities (font-mono, font-sans) win over it. */
+@layer base {
+  div, span, p, a {
+    @apply font-body
+  }
+}
+
+/* In the base layer so cursor-* utilities (disabled:cursor-not-allowed) win over it. */
+@layer base {
+  button {
+    @apply cursor-pointer
+  }
+
+  .tiptap button {
+    @apply px-2 py-1 rounded-md border border-field bg-paper text-ink-2
+  }
+}
+
+/* ---------- Imprint · palette from @permapress/imprint; shadcn maps below ---------- */
+:root {
+  /* shadcn semantics → imprint */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--press);
+  --primary-foreground: #ffffff;
+  --secondary: var(--wash);
+  --secondary-foreground: var(--ink);
+  --muted: var(--wash);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--wash);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: var(--rule);
+  --input: var(--line);
+  --ring: var(--ink);
+  --radius: 0.5rem;
+}
+
+/* The Imprint colours and faces come from @permapress/imprint/theme.css. */
+@theme inline {
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --spacing-row: 62px;
+  --spacing-slot: 40px;
+  --spacing-seal: 15px;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Named class so tailwind-merge does not treat the size as a text-* colour. */
+.imprint-chrome {
+  font-size: var(--text-chrome);
+}
+
+/* Addressed field — 0074 / 0099 / 0100. Hairline on --field, never a well.
+   Focus thickens the line to --ink. No outline. */
+.imprint-field {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--field);
+  background: none;
+  padding: 0 0 6px;
+  font: inherit;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  outline: none;
+  box-shadow: none;
+}
+
+.imprint-field::placeholder {
+  color: var(--ink-3);
+}
+
+.imprint-field:hover:not(:disabled):not(:focus):not([aria-expanded='true']) {
+  border-bottom-color: var(--line);
+}
+
+.imprint-field:focus,
+.imprint-field[aria-expanded='true'] {
+  border-bottom-color: var(--ink);
+  border-bottom-width: 2px;
+  padding-bottom: 5px;
+}
+
+.imprint-field:focus-visible {
+  outline: none;
+}
+
+.imprint-field[aria-invalid='true'] {
+  border-bottom-color: var(--danger);
+  border-bottom-width: 2px;
+  padding-bottom: 5px;
+}
+
+.imprint-field[aria-invalid='true']:focus,
+.imprint-field[aria-invalid='true'][aria-expanded='true'] {
+  border-bottom-color: var(--danger);
+}
+
+.imprint-field:disabled {
+  color: var(--ink-3);
+  border-bottom-color: var(--rule);
+  cursor: not-allowed;
+}
+
+/* Address field — 0075. The host prefix in --ink-3, the editable segment mono, one hairline under
+   both; it behaves as .imprint-field does. */
+.imprint-address {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  border-bottom: 1px solid var(--field);
+  padding: 0 0 6px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.imprint-address:hover:not(:focus-within) {
+  border-bottom-color: var(--line);
+}
+
+.imprint-address:focus-within {
+  border-bottom-color: var(--ink);
+  border-bottom-width: 2px;
+  padding-bottom: 5px;
+}
+
+.imprint-address__fixed {
+  flex: none;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.imprint-address input,
+.imprint-address__fixed:last-child {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+}
+
+.imprint-address input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  outline: none;
+  box-shadow: none;
+}
+
+.imprint-address input::placeholder {
+  color: var(--ink-3);
+}
+
+button.imprint-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Imprint connect pill — study 06 / 0092; classes set by ImprintConnectButton.
+   Disconnected is quiet chrome (paper / --line / ink); connected stays the quieter sibling. */
+button.imprint-connect,
+.imprint-connect-slot button:not(.imprint-why-seed) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 6px 14px !important;
+  border-radius: 9999px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--paper) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+  min-width: 0 !important;
+  height: auto !important;
+  line-height: 1.2 !important;
+}
+
+button.imprint-connect:hover,
+.imprint-connect-slot button:not(.imprint-why-seed):hover {
+  background: var(--wash) !important;
+}
+
+button.imprint-connect:focus-visible,
+.imprint-connect-slot button:not(.imprint-why-seed):focus-visible {
+  outline: 2px solid var(--ink) !important;
+  outline-offset: 2px !important;
+}
+
+button.imprint-connect.imprint-connect--linked,
+.imprint-connect-slot button.imprint-connect--linked,
+.imprint-connect.imprint-connect--linked {
+  border: 1px solid var(--line) !important;
+  background: var(--paper) !important;
+  font-weight: 400 !important;
+  color: var(--ink-2) !important;
+}
+
+button.imprint-connect.imprint-connect--linked:hover,
+.imprint-connect-slot button.imprint-connect--linked:hover,
+.imprint-connect.imprint-connect--linked:hover {
+  background: var(--wash) !important;
+}
+
+/* Phone: connected control collapses to the status dot; address lives in the sheet footer */
+@media (max-width: 639px) {
+  .imprint-connect--linked {
+    padding: 8px !important;
+    gap: 0 !important;
+  }
+
+  .imprint-connect--linked .imprint-connect__addr {
+    display: none;
+  }
+
+  /* Signed out, the pill says *Sign in*; the ⓘ beside it still says why Seed (0297). */
+  .imprint-connect__seed {
+    display: none;
+  }
+}
+
+/* Reduced motion means nothing moves (0167): spinners and pulses hold still everywhere, not only
+   where a component remembered `motion-safe:`. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin,
+  .animate-pulse {
+    animation: none;
+  }
+}
+
+/* The Undo window's 2px rule drains left to right, and stops while sonner's timer does (0159). */
+.imprint-toast-drain {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: right;
+  animation-name: imprint-toast-drain;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+[data-sonner-toaster]:hover .imprint-toast-drain {
+  animation-play-state: paused;
+}
+
+@keyframes imprint-toast-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imprint-toast-drain {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+/* The toaster sits at the bottom centre of the content column, not the window: past `lg` the left
+   nav takes 15rem (0159). */
+@media (min-width: 1024px) {
+  .imprint-toaster[data-sonner-toaster][data-x-position='center'] {
+    left: calc(50% + 7.5rem);
+  }
+}
+
+/* A full-screen page has no left nav, so the toaster centres on the window. */
+@media (min-width: 1024px) {
+  :root:has([data-full-screen]) .imprint-toaster[data-sonner-toaster][data-x-position='center'] {
+    left: 50%;
+  }
+}
+
+/* Setup's hover links (0298): a part of the post and the map row that fills it light together.
+   A gray fill that fades in, never seal blue (principle 1). */
+.setup-post [data-map-field] {
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+.setup-post [data-map-field][data-linked] {
+  background-color: var(--rule);
+  box-shadow: 0 0 0 6px var(--rule);
+}
+/* The mapper's own row rule sets a transparent background, so this needs its classes to win. */
+.setup-settings .seed-field-mapper.imprint-mapper [data-property-name] {
+  transition: background-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+.setup-settings .seed-field-mapper.imprint-mapper [data-property-name][data-linked] {
+  background-color: var(--rule);
+  box-shadow: -8px 0 0 var(--rule), 8px 0 0 var(--rule);
+}
+.setup-steps [data-step][data-linked] {
+  box-shadow: 0 0 0 1px var(--ink-3);
+  background-color: var(--paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  .setup-post [data-map-field],
+  .setup-settings .seed-field-mapper.imprint-mapper [data-property-name] {
+    transition: none;
+  }
+}

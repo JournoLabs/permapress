@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auto-publish first run</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f1419}a:hover{color:#536471}
+.ap{font-family:'Geist',system-ui,sans-serif;color:#0f1419;background:#fff;min-height:900px;display:flex;flex-direction:row;position:relative}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.grow{flex:1}
+.rail{flex:0 0 56px;border-right:1px solid #dfe5e9;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0;box-sizing:border-box}
+.rl{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#536471;position:relative;text-decoration:none}
+.rl:hover{background:#f7f9f9;color:#0f1419}
+.rl.on{background:#f9e9fb;color:#c026d3}
+.rl.mk{font-weight:800;font-size:16px;color:#0f1419;margin-bottom:10px;letter-spacing:-.02em}
+.top{min-height:58px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 20px;border-bottom:1px solid #dfe5e9;box-sizing:border-box;background:#fff}
+.crumb{font-size:13px;color:#536471;text-decoration:none}
+.crumb:hover{color:#0f1419;text-decoration:underline}
+.ttl{font-weight:700;font-size:15px;margin-left:-10px}
+.ttl.ghost{color:#6a7783;font-weight:600}
+.status{font-size:12.5px;color:#536471}
+.btn{font:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:9px 17px;border:1px solid #c5cdd3;background:#fff;color:#0f1419;cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:#0f1419}
+.btn.ink{background:#0f1419;border-color:#0f1419;color:#fff}
+.btn.ink:disabled{background:#c5cdd3;border-color:#c5cdd3;cursor:not-allowed}
+.btn.press{background:#c026d3;border-color:#c026d3;color:#fff}
+.btn.press:hover{background:#a21caf}
+.tbtn{font:inherit;font-size:12.5px;font-weight:700;background:none;border:0;padding:6px 0;min-height:32px;color:#0f1419;cursor:pointer;text-decoration:underline;text-decoration-color:#7f8d9a;text-underline-offset:3px}
+.tbtn:hover{text-decoration-color:#0f1419}
+.body{flex:1;display:flex;flex-wrap:wrap;min-height:0}
+.nav{flex:0 0 232px;background:#f7f9f9;border-right:1px solid #dfe5e9;padding:20px 12px;box-sizing:border-box}
+.nh{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#536471;font-weight:600;padding:0 10px 10px}
+.st{display:flex;gap:12px;width:100%;text-align:left;font:inherit;background:none;border:0;border-radius:10px;padding:10px;cursor:pointer;color:#0f1419;align-items:flex-start;position:relative}
+.st:hover{background:#eef2f4}
+.st.on{background:#fff;box-shadow:0 0 0 1px #dfe5e9}
+.st.on::before{content:'';position:absolute;left:-12px;top:10px;bottom:10px;width:3px;background:#0f1419;border-radius:0 2px 2px 0}
+.st .c{width:24px;height:24px;border-radius:12px;border:1.5px solid #c5cdd3;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#536471;flex:none;font-family:'Geist Mono',ui-monospace,monospace;background:#fff}
+.st.on .c{border-color:#0f1419;color:#0f1419}
+.st .nm{display:block;font-size:13.5px;font-weight:600;margin-top:2px}
+.st.on .nm{font-weight:700}
+.st .fx{display:block;font-size:12px;color:#536471;margin-top:3px;line-height:1.35}
+.st .need{font-size:11px;font-weight:700;background:#0f1419;color:#fff;border-radius:999px;padding:1px 7px;margin-left:auto;margin-top:3px}
+.later{padding:18px 10px 0;font-size:12px;color:#536471}
+.later b{display:block;font-weight:600;margin-bottom:8px}
+.later ol{margin:0;padding:0 0 0 18px;line-height:1.9}
+.cfg{flex:0 1 392px;min-width:300px;background:#fff;border-right:1px solid #dfe5e9;display:flex;flex-direction:column;box-sizing:border-box;box-shadow:4px 0 12px -6px rgba(15,20,25,.08);position:relative;z-index:1}
+.ch{padding:20px 22px 0}
+.ck{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#536471;font-weight:600}
+.ct{font-size:21px;font-weight:700;letter-spacing:-.015em;margin:5px 0 0}
+.cd{font-size:13px;color:#536471;margin:7px 0 0;line-height:1.5}
+.cb{flex:1;overflow:auto;padding:18px 22px 22px}
+.lab{display:block;font-size:12.5px;font-weight:600;color:#536471;margin:18px 0 8px}
+.lab.first{margin-top:0}
+.field{font:inherit;font-size:13px;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #c5cdd3;padding:9px 0;background:transparent;color:#0f1419;outline:none}
+.field:focus{border-bottom-color:#0f1419}
+.field.big{font-size:17px;font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:12.5px;border:1px solid #c5cdd3;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:#0f1419;min-height:32px}
+.chip.on{border-color:#0f1419;box-shadow:inset 0 0 0 1px #0f1419}
+.fact{font-size:12.5px;color:#536471;line-height:1.5;margin:12px 0 0}
+.box{border:1px solid #eff3f4;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:13px;line-height:1.5}
+.mr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;padding:9px 6px;border-bottom:1px solid #eff3f4;align-items:baseline;font-size:13px}
+.num{width:18px;height:18px;border-radius:9px;background:#eff3f4;color:#536471;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.mr .s{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#536471}
+.who{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eff3f4;font-size:13px}
+.pubopt{display:flex;gap:12px;align-items:center;width:100%;font:inherit;text-align:left;background:none;border:1px solid #eff3f4;border-radius:12px;padding:10px 12px;cursor:pointer;color:#0f1419}
+.pubopt:hover{border-color:#0f1419}
+.mk{width:28px;height:28px;border-radius:7px;color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.mk.ghost{background:#fff;border:1.5px dashed #c5cdd3;color:#7f8d9a;box-sizing:border-box}
+.stp{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #eff3f4;font-size:13px;line-height:1.45}
+.stp b{display:block}
+.stp .n{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#536471;width:18px;flex:none;padding-top:2px}
+.pv{flex:999 1 520px;min-width:0;background:#eef2f4;display:flex;flex-direction:column}
+.pt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:20px 24px 12px;border-bottom:1px solid #dfe5e9;background:#f7f9f9;min-height:44px}
+.ph{flex-basis:100%;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#536471;font-weight:600}
+.arrow{font:inherit;width:34px;height:34px;border-radius:17px;border:1px solid #c5cdd3;background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#0f1419}
+.it{font-size:13px;font-weight:600;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.of{font-size:12px;color:#536471}
+.fate{display:inline-flex;font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 11px;background:#0f1419;color:#fff}
+.stage{flex:1;overflow:auto;padding:40px 32px;background-color:#eef2f4;background-image:linear-gradient(#dde3e7 1px,transparent 1px),linear-gradient(90deg,#dde3e7 1px,transparent 1px),linear-gradient(#e6ebee 1px,transparent 1px),linear-gradient(90deg,#e6ebee 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px}
+.frame{background:#fff;border:1px solid #dfe5e9;border-radius:14px;overflow:hidden;max-width:700px;margin:0 auto;position:relative;box-shadow:0 1px 2px rgba(15,20,25,.05),0 16px 40px -12px rgba(15,20,25,.16)}
+.frame.wire{background:rgba(255,255,255,.55);box-shadow:none;border:1.5px dashed #c5cdd3}
+.bar{display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid #eff3f4}
+.url{font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:#536471;background:#f7f9f9;border-radius:999px;padding:5px 12px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mast{display:flex;align-items:center;gap:10px;padding:14px 44px;border-bottom:1px solid #eff3f4;font-weight:700;font-size:15px}
+.mast.ghost{color:#6a7783;font-weight:600}
+.art{padding:22px 44px 26px}
+.hed{font-family:'Newsreader',Georgia,serif;font-size:33px;line-height:1.1;font-weight:600;letter-spacing:-.01em;margin:0}
+.dek{font-family:'Newsreader',Georgia,serif;font-size:18px;line-height:1.35;color:#536471;margin:8px 0 0}
+.by{font-size:13px;color:#536471;margin-top:10px}
+.img{height:150px;border-radius:12px;background:#eff3f4;display:flex;align-items:flex-end;padding:10px 12px;box-sizing:border-box;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#536471;margin-top:16px}
+.bodytext{font-family:'Newsreader',Georgia,serif;font-size:16px;line-height:1.6;margin:16px 0 0}
+.para{display:block;height:9px;border-radius:5px;background:#eff3f4;margin-top:11px}
+.sk{border:1.5px dashed #c5cdd3;border-radius:8px;color:#7f8d9a;font-size:12px;display:flex;align-items:center;padding:0 12px;box-sizing:border-box}
+.cap{max-width:700px;margin:14px auto 0;font-size:13px;color:#536471;text-align:center;line-height:1.5}
+.veil{position:absolute;inset:0;background:rgba(15,20,25,.32);display:flex;align-items:center;justify-content:center;z-index:20;padding:24px;box-sizing:border-box}
+.dlg{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:24px 26px;box-shadow:0 24px 60px rgba(15,20,25,.25)}
+.dlg h2{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:0}
+.dlg p{font-size:13.5px;color:#536471;line-height:1.5;margin:10px 0 0}
+.dl{margin:16px 0 0;padding:0;list-style:none;border-top:1px solid #eff3f4}
+.dl li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #eff3f4;font-size:13.5px}
+.dl li .k{margin-left:auto;font-size:12px;color:#536471}
+.da{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+</style>
+</helmet>
+<div class="ap">
+  <nav class="rail" aria-label="PermaPress">
+    <a class="rl mk" href="R2Arrive.dc.html" aria-label="PermaPress">P</a>
+    <a class="rl" href="#app" aria-label="Publications" title="Publications"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg></a>
+    <a class="rl" href="#app" aria-label="Portfolios" title="Portfolios"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></a>
+    <a class="rl" href="#app" aria-label="Posts" title="Posts"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"></path></svg></a>
+    <a class="rl" href="#app" aria-label="Identities" title="Identities"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></a>
+    <a class="rl on" href="R2Arrive.dc.html" aria-label="Auto-publish" title="Auto-publish" aria-current="page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a>
+    <span class="grow"></span>
+    <a class="rl" href="#app" aria-label="Files" title="Files"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path></svg></a>
+    <a class="rl" href="#app" aria-label="Runs" title="Runs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg></a>
+    <a class="rl" href="#app" aria-label="Settings" title="Settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></a>
+  </nav>
+  <div class="col">
+    <header class="top">
+      <a class="crumb" href="R2Arrive.dc.html">Auto-publish /</a>
+      <span class="ttl {{ttlCls}}">{{ttl}}</span>
+      <span class="grow"></span>
+      <span class="status">{{statusText}}</span>
+      <sc-if value="{{showSave}}" hint-placeholder-val="{{false}}"><button class="btn" type="button">Save</button></sc-if>
+      <sc-if value="{{showNameHint}}" hint-placeholder-val="{{false}}"><button class="tbtn" type="button" onClick="{{goPub}}">Name a publication to turn this on</button></sc-if>
+      <sc-if value="{{showTurnOn}}" hint-placeholder-val="{{false}}"><button class="btn press" type="button" onClick="{{askTurnOn}}">Turn on</button></sc-if>
+      <sc-if value="{{isOn}}" hint-placeholder-val="{{false}}"><a class="btn" href="R2Activity.dc.html">Open Items</a></sc-if>
+    </header>
+    <div class="body">
+      <nav class="nav" aria-label="Steps">
+        <div class="nh">Steps</div>
+        <sc-if value="{{notLoaded}}" hint-placeholder-val="{{true}}">
+          <button type="button" class="st on" aria-current="step"><span class="c">1</span><span><span class="nm">Feed</span><span class="fx">Paste the feed’s address</span></span></button>
+          <div class="later"><b>After the feed loads</b><ol start="2"><li>Which items</li><li>Shape the post</li><li>Byline</li><li>Publication</li><li>Publish</li></ol></div>
+        </sc-if>
+        <sc-if value="{{loaded}}" hint-placeholder-val="{{false}}">
+          <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+            <button type="button" class="st {{s.cls}}" onClick="{{s.go}}" aria-current="{{s.cur}}">
+              <span class="c">{{s.num}}</span>
+              <span style="min-width:0"><span class="nm">{{s.name}}</span><span class="fx">{{s.fact}}</span></span>
+              <sc-if value="{{s.hasNeed}}" hint-placeholder-val="{{false}}"><span class="need">{{s.need}}</span></sc-if>
+            </button>
+          </sc-for>
+        </sc-if>
+      </nav>
+
+      <section class="cfg" aria-label="Step settings">
+        <div class="ch">
+          <div class="ck">{{stepEyebrow}}</div>
+          <h2 class="ct">{{stepName}}</h2>
+          <p class="cd">{{stepDesc}}</p>
+        </div>
+        <div class="cb">
+          <sc-if value="{{i0}}" hint-placeholder-val="{{true}}">
+            <label class="lab first" for="fr-url">Feed URL</label>
+            <input id="fr-url" class="field mono" type="url" placeholder="https://" value="{{url}}" onChange="{{setUrl}}">
+            <sc-if value="{{notLoaded}}" hint-placeholder-val="{{true}}">
+              <div style="display:flex;gap:14px;align-items:center;margin-top:14px;flex-wrap:wrap">
+                <button type="button" class="btn ink" disabled="{{loadDisabled}}" onClick="{{load}}">{{loadLabel}}</button>
+                <button type="button" class="tbtn" onClick="{{useExample}}">Use an example feed</button>
+              </div>
+              <p class="fact">Blogs, newsletters and podcasts almost always have one. On Substack it’s your address plus <span class="mono">/feed</span>.</p>
+              <p class="fact">Nothing is published while you set this up.</p>
+            </sc-if>
+            <sc-if value="{{loaded}}" hint-placeholder-val="{{false}}">
+              <div class="box">24 items found. The newest is from 22 Oct.</div>
+              <span class="lab">Check for new items</span>
+              <div class="chips"><button type="button" class="chip on">Every 15 min</button><button type="button" class="chip">Hourly</button><button type="button" class="chip">Daily</button></div>
+              <span class="lab">The 24 items already in the feed</span>
+              <div class="chips"><button type="button" class="chip on">Leave them</button><button type="button" class="chip">Publish them too</button></div>
+            </sc-if>
+          </sc-if>
+          <sc-if value="{{i1}}" hint-placeholder-val="{{false}}">
+            <div class="chips"><button type="button" class="chip on">Every item</button><button type="button" class="chip">Only some items</button></div>
+            <p class="fact">All 24 items in the feed would become posts. Choose Only some items to skip sponsored posts, a category, or anything else the feed marks.</p>
+          </sc-if>
+          <sc-if value="{{i2}}" hint-placeholder-val="{{false}}">
+            <div class="box" style="margin-top:0">8 of 9 parts were filled in from the feed. Check them against a few items with the arrows above the page.</div>
+            <div style="margin-top:12px">
+              <sc-for list="{{rows}}" as="r" hint-placeholder-count="9"><div class="mr"><span class="num">{{r.n}}</span><span>{{r.t}}</span><span class="s">{{r.src}}</span></div></sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{i3}}" hint-placeholder-val="{{false}}">
+            <span class="lab first">Names in <span class="mono">dc:creator</span></span>
+            <div class="who"><span class="grow">Dana Ruiz</span><button type="button" class="tbtn">Add as a person</button></div>
+            <div class="who"><span class="grow">J. Okafor</span><button type="button" class="tbtn">Add as a person</button></div>
+            <span class="lab">When a name is new</span>
+            <div class="chips"><button type="button" class="chip on">Hold the post and ask me</button><button type="button" class="chip">Publish without a byline</button></div>
+            <p class="fact">You can do this later. Posts by a name nobody has added wait in Items.</p>
+          </sc-if>
+          <sc-if value="{{i4}}" hint-placeholder-val="{{false}}">
+            <label class="lab first" for="fr-name">Name</label>
+            <input id="fr-name" class="field big" placeholder="Harbor Notes" value="{{name}}" onChange="{{setName}}">
+            <p class="fact">A name is enough. Add a mark and a description whenever you like.</p>
+            <span class="lab">Or use one you have</span>
+            <button type="button" class="pubopt" onClick="{{useQuay}}"><span class="mk" style="background:#3f5414">Q</span><span><b style="display:block;font-size:14px">The Quay Weekly</b><span class="fact" style="margin:2px 0 0;display:block">Published · 12 posts</span></span></button>
+          </sc-if>
+          <sc-if value="{{i5}}" hint-placeholder-val="{{false}}">
+            <div class="stp"><span class="n">01</span><div><b>Text and files go to Arweave</b>Stored by content address. They can’t be changed later.</div></div>
+            <div class="stp"><span class="n">02</span><div><b>A record goes on OP Sepolia</b>One attestation per version, signed by your wallet.</div></div>
+            <div class="stp"><span class="n">03</span><div><b>The page goes live</b>Unpublish takes it off the host. It doesn’t remove the stored bytes.</div></div>
+            <span class="lab">When an item changes in the feed</span>
+            <div class="chips"><button type="button" class="chip on">Publish an update</button><button type="button" class="chip">Leave it</button></div>
+          </sc-if>
+        </div>
+      </section>
+
+      <section class="pv" aria-label="Post preview">
+        <div class="pt">
+          <span class="ph">Preview</span>
+          <sc-if value="{{loaded}}" hint-placeholder-val="{{false}}">
+            <button type="button" class="arrow" aria-label="Previous item" onClick="{{prevSample}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+            <button type="button" class="arrow" aria-label="Next item" onClick="{{nextSample}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+            <span style="min-width:0"><span class="it">{{cur.title}}</span><span class="of">Item {{itemNo}} of 24 in the feed</span></span>
+            <span class="grow"></span>
+            <sc-if value="{{cur.held}}" hint-placeholder-val="{{false}}"><span class="fate">Waits for you: add J. Okafor</span></sc-if>
+          </sc-if>
+          <sc-if value="{{notLoaded}}" hint-placeholder-val="{{true}}"><span class="of">No item yet</span></sc-if>
+        </div>
+        <div class="stage">
+          <sc-if value="{{notLoaded}}" hint-placeholder-val="{{true}}">
+            <div class="frame wire" aria-hidden="true">
+              <div class="bar"><span class="sk" style="height:24px;flex:1;border-radius:999px">your-publication.permapress.xyz/…</span></div>
+              <div class="mast"><span class="sk" style="height:28px;width:180px">Publication</span></div>
+              <div class="art">
+                <div class="sk" style="height:64px">Headline</div>
+                <div class="sk" style="height:26px;width:60%;margin-top:10px">Byline · date</div>
+                <div class="sk" style="height:150px;margin-top:16px">Image</div>
+                <div class="sk" style="height:110px;margin-top:16px">Body</div>
+              </div>
+            </div>
+            <p class="cap">{{emptyCaption}}</p>
+          </sc-if>
+          <sc-if value="{{loaded}}" hint-placeholder-val="{{false}}">
+            <div class="frame">
+              <div class="bar"><span class="url">{{host}}/{{cur.slug}}</span></div>
+              <div class="mast {{mastCls}}"><span class="mk {{markCls}}" style="{{markBg}};width:26px;height:26px;font-size:13px">{{markLetter}}</span>{{mastName}}</div>
+              <div class="art">
+                <h3 class="hed">{{cur.title}}</h3>
+                <p class="dek">{{cur.dek}}</p>
+                <div class="by">{{cur.by}} · {{cur.date}}</div>
+                <div class="img">{{cur.img}} · saved with the post</div>
+                <p class="bodytext">{{cur.body}}</p>
+                <i class="para"></i><i class="para" style="width:94%"></i><i class="para" style="width:60%"></i>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <sc-if value="{{confirming}}" hint-placeholder-val="{{false}}">
+    <div class="veil">
+      <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="fr-dlg">
+        <h2 id="fr-dlg">Turn on Auto-publish?</h2>
+        <p>Your publication is published first, so posts have somewhere to go. This is a public attestation on OP Sepolia.</p>
+        <ul class="dl">
+          <li><span class="mk {{markCls}}" style="{{markBg}}">{{markLetter}}</span><b>{{mastName}}</b><span class="k">Publication</span></li>
+        </ul>
+        <p>Then each new item in <span class="mono">harbornotes.substack.com</span> publishes as it arrives, checked every 15 minutes. The 24 items already in the feed are left alone.</p>
+        <div class="da"><button type="button" class="btn" onClick="{{cancel}}">Cancel</button><button type="button" class="btn press" onClick="{{turnOn}}">Publish {{mastName}} and turn on</button></div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const EXAMPLE = 'https://harbornotes.substack.com/feed';
+const SAMPLES = [
+  { title: 'Council votes to reopen the ferry pier', slug: 'council-votes-to-reopen-the-ferry-pier', dek: 'The pier closed in 2019 after storm damage. Repairs start in spring.', by: 'By Dana Ruiz', date: '22 October 2026', img: 'pier-dawn.jpg', body: 'The harbor council voted 5–2 on Tuesday to fund repairs to the north pier, ending five years of argument about…', held: false },
+  { title: 'Ep. 41: The tide gauge', slug: 'ep-41-the-tide-gauge', dek: 'Why the oldest instrument in town still matters.', by: 'By Dana Ruiz', date: '20 October 2026', img: 'ep41-cover.png', body: 'This week we climb the old harbor tower with the volunteer who has read the gauge every morning since 1994…', held: false },
+  { title: 'What the drought means for the reservoir', slug: 'what-the-drought-means-for-the-reservoir', dek: 'Levels at Fenwick are the lowest since 1977.', by: 'By J. Okafor', date: '17 October 2026', img: 'fenwick.jpg', body: 'Levels at Fenwick reservoir are the lowest since 1977, and the water board meets Thursday to decide whether…', held: true },
+];
+const STEPS = [
+  { name: 'Feed', d: 'Where items come from, and how often PermaPress looks for new ones.' },
+  { name: 'Which items', d: 'Choose which items become posts. The rest are skipped and never published.' },
+  { name: 'Shape the post', d: 'What fills each part of the page. Click any part of the page to change it.' },
+  { name: 'Byline', d: 'Names in the feed become the people who sign each post.' },
+  { name: 'Publication', d: 'The title these posts appear in. Its name and mark head every page.' },
+  { name: 'Publish', d: 'What happens to each post once Auto-publish is on.' },
+];
+const ROWS = [['Headline', 'title'], ['Summary', 'description'], ['Byline', 'dc:creator'], ['Date', 'pubDate'], ['Feature image', 'media:thumbnail'], ['Audio', 'enclosure'], ['Body', 'content:encoded'], ['Original link', 'link'], ['Address', 'title']];
+const slugify = (s) => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { phase: 'empty', url: '', step: 0, sample: 0, name: '', usedQuay: false, confirming: false }; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  load() {
+    if (!this.state.url.trim()) return;
+    this.setState({ phase: 'loading' });
+    clearTimeout(this.t);
+    this.t = setTimeout(() => this.setState({ phase: 'loaded', step: 2 }), 1200);
+  }
+  renderVals() {
+    const { phase, url, step, sample, name, usedQuay, confirming } = this.state;
+    const loaded = phase === 'loaded' || phase === 'on';
+    const pubName = usedQuay ? 'The Quay Weekly' : name.trim();
+    const hasName = Boolean(pubName);
+    const S = SAMPLES[sample];
+    const facts = ['harbornotes.substack.com · 15 min', 'Every item', '8 of 9 parts filled', '2 names to add', hasName ? pubName + (usedQuay ? '' : ' · draft') : 'Needs a name', 'Arweave + OP Sepolia'];
+    const steps = STEPS.map((s, i) => ({ ...s, num: String(i + 1), fact: facts[i], cur: i === step ? 'step' : 'false',
+      cls: i === step ? 'on' : '', hasNeed: i === 4 && !hasName, need: 'Name', go: () => this.setState({ step: i }) }));
+    const curStep = loaded ? step : 0;
+    const out = {
+      notLoaded: !loaded, loaded, isOn: phase === 'on',
+      ttl: hasName ? pubName : 'New feed', ttlCls: hasName ? '' : 'ghost',
+      statusText: phase === 'on' ? 'On · next check in 15 min' : loaded ? 'Draft · nothing published' : 'Draft',
+      showSave: phase === 'loaded', showTurnOn: phase === 'loaded' && hasName, showNameHint: phase === 'loaded' && !hasName,
+      goPub: () => this.setState({ step: 4 }),
+      askTurnOn: () => this.setState({ confirming: true }), cancel: () => this.setState({ confirming: false }),
+      turnOn: () => this.setState({ confirming: false, phase: 'on' }), confirming,
+      steps, stepEyebrow: loaded ? `Step ${curStep + 1} of 6` : 'Step 1', stepName: STEPS[curStep].name,
+      stepDesc: loaded ? STEPS[curStep].d : 'Paste the address of the feed you want to republish. PermaPress reads one item from it so you can see the result before anything is saved.',
+      url, setUrl: (e) => this.setState({ url: e.target.value }), useExample: () => this.setState({ url: EXAMPLE }),
+      load: () => this.load(), loadDisabled: !url.trim() || phase === 'loading', loadLabel: phase === 'loading' ? 'Reading the feed…' : 'Load feed',
+      emptyCaption: phase === 'loading' ? 'Reading the feed…' : 'Each item in your feed becomes a page like this. Load a feed to see one.',
+      rows: ROWS.map((r, i) => ({ n: i + 1, t: r[0], src: i === 5 ? 'enclosure · when present' : r[1] })),
+      name, setName: (e) => this.setState({ name: e.target.value, usedQuay: false }), useQuay: () => this.setState({ usedQuay: true }),
+      cur: { ...S }, itemNo: sample + 1,
+      prevSample: () => this.setState({ sample: (sample + 2) % 3 }), nextSample: () => this.setState({ sample: (sample + 1) % 3 }),
+      host: usedQuay ? 'quayweekly.permapress.xyz' : hasName ? slugify(pubName) + '.permapress.xyz' : 'your-publication.permapress.xyz',
+      mastName: hasName ? pubName : 'Your publication', mastCls: hasName ? '' : 'ghost',
+      markCls: hasName ? '' : 'ghost', markBg: usedQuay ? 'background:#3f5414' : hasName ? 'background:#a8620e' : '',
+      markLetter: hasName ? pubName.charAt(0).toUpperCase() : '?',
+    };
+    for (let i = 0; i < 6; i++) out['i' + i] = curStep === i;
+    return out;
+  }
+}
+</script>
+</body>
+</html>

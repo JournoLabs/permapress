@@ -1,0 +1,25 @@
+#!/bin/sh
+# Block commits that stage link:@seedprotocol in any package.json.
+# One-time: git config core.hooksPath .githooks
+
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+staged=$(git diff --cached --name-only --diff-filter=ACM | grep -E '(^|/)package\.json$' || true)
+if [ -z "$staged" ]; then
+  exit 0
+fi
+
+hits=$(echo "$staged" | while IFS= read -r f; do
+  [ -f "$f" ] || continue
+  if grep -n '"link:@seedprotocol/' "$f" >/dev/null 2>&1; then
+    grep -n '"link:@seedprotocol/' "$f" | sed "s|^|$f:|"
+  fi
+done)
+
+if [ -n "$hits" ]; then
+  echo "Refuse: staged package.json has link:@seedprotocol deps:"
+  echo "$hits"
+  echo "Run: bun run seed-sdk:unlink"
+  exit 1
+fi

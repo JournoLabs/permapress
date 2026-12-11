@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the public identity page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --danger:#B3261E;
+  --pub-1:#0D7E57; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#7A2E8F; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+/* ---------- document chrome (this study, not the product) ---------- */
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:62ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:62ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:52ch;}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.01em;}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:210px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:132px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+.cut{color:#C3372F;font-weight:700;}
+.keep{color:#007A52;font-weight:700;}
+
+.bug{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug:last-child{margin-bottom:0;}
+.bug.hot{border-left-color:var(--danger);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.bug .where{display:block;margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--ink-3);}
+
+.variant{margin-bottom:60px;}
+.variant:last-child{margin-bottom:0;}
+.variant-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+.variant-h h3{font-size:17px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.variant-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.variant > p{max-width:62ch;color:var(--ink-2);font-size:14.5px;line-height:1.6;margin:0 0 22px;}
+
+.demo{border:1px solid var(--rule);background:var(--paper);overflow:hidden;}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;}
+.pp{font-family:var(--font);color:var(--ink);}
+.twoup{display:flex;gap:26px;flex-wrap:wrap;}
+.twoup > div{flex:1;min-width:300px;}
+
+/* =================================================================
+   PRODUCT — public identity page
+   ================================================================= */
+
+.wm{--h:13px;display:inline-block;height:var(--h);width:calc(var(--h)*2468/304);
+  overflow:hidden;line-height:0;}
+.wm.chrome{--h:15px;}
+.wm.footer{--h:13px;}
+.wm img{height:calc(var(--h)*759/304);width:auto;max-width:none;display:block;
+  margin-top:calc(var(--h)*-228/304);margin-left:calc(var(--h)*-266/304);}
+
+.mast{height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--rule);background:var(--paper);}
+.mast-pub{display:flex;align-items:center;gap:10px;min-width:0;
+  font-size:14.5px;font-weight:700;letter-spacing:-0.02em;color:var(--ink);
+  text-decoration:none;}
+.mast-mk{width:24px;height:24px;border-radius:6px;flex:0 0 auto;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px;
+  letter-spacing:-0.03em;overflow:hidden;}
+.mast-right{margin-left:auto;display:flex;align-items:center;gap:14px;flex:0 0 auto;}
+.mast-link{font-size:13px;color:var(--ink-2);text-decoration:none;font-weight:400;
+  border:none;background:none;cursor:pointer;font-family:inherit;padding:0;}
+.mast-link:hover{color:var(--ink);}
+.mast-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;text-decoration:none;}
+.mast-pill:hover{background:var(--wash);}
+.mast-rss{display:flex;align-items:center;color:var(--ink-3);}
+.mast-rss:hover{color:var(--ink);}
+
+/* rejected social chrome */
+.xbar{height:52px;display:flex;align-items:center;gap:16px;padding:0 20px;
+  border-bottom:1px solid var(--rule);font-size:13.5px;font-weight:700;}
+.xbar .r{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.xtabs{display:flex;border-bottom:1px solid var(--rule);padding:0 20px;}
+.xtabs span{padding:14px 16px 12px;font-size:13.5px;font-weight:600;color:var(--ink-3);
+  border-bottom:2px solid transparent;margin-bottom:-1px;}
+.xtabs span.on{color:var(--ink);border-bottom-color:var(--ink);}
+.xstats{display:flex;gap:18px;padding:0 24px 16px;font-size:13.5px;color:var(--ink-3);}
+.xstats b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;}
+.follow-blue{display:inline-flex;padding:7px 18px;border-radius:9999px;background:var(--seal);
+  color:#fff;font-size:13.5px;font-weight:700;border:none;}
+
+.banner{height:160px;position:relative;background:var(--wash);
+  border-bottom:1px solid var(--rule);}
+.banner.photo{border-bottom-color:transparent;}
+.banner.photo.harbour::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+.head{padding:0 24px 22px;position:relative;}
+.head-top{display:flex;align-items:flex-end;gap:16px;height:48px;}
+.avwrap{margin-top:-48px;flex:0 0 auto;margin-left:-4px;}
+.av{width:96px;height:96px;border-radius:50%;overflow:hidden;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:34px;
+  letter-spacing:-0.03em;box-shadow:0 0 0 4px var(--paper);background:var(--wash);}
+.head-act{margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:2px;}
+.pname{display:flex;align-items:center;gap:8px;margin:14px 0 0;
+  font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;}
+.pname .seal{width:24px;height:24px;color:var(--seal);flex:0 0 auto;display:block;}
+.handle{margin:4px 0 0;font-size:14.5px;color:var(--ink-3);font-family:var(--mono);
+  letter-spacing:-0.01em;}
+.pbio{margin:9px 0 0;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch;}
+.facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px;
+  font-size:12.5px;color:var(--ink-3);}
+.facts b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;}
+.facts .pub{font-weight:600;}
+.facts a{color:var(--ink-3);font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;text-decoration:none;border-bottom:1px solid var(--rule);}
+.facts a:hover{color:var(--ink);border-bottom-color:var(--line);}
+.facts .sep{color:var(--rule);}
+
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;border:none;
+  cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn.sm{padding:6px 14px;font-size:12.5px;}
+.btn.quiet{background:var(--paper);color:var(--ink);border:1px solid var(--line);}
+.btn.quiet:hover{background:var(--wash);}
+.btn svg{flex:0 0 auto;}
+
+.archive{padding:8px 24px 0;}
+.slabel{display:flex;align-items:center;gap:10px;
+  font-size:13px;font-weight:700;color:var(--ink);}
+.slabel .ln{flex:1;height:1px;background:var(--rule);}
+.feed{border-top:1px solid var(--rule);margin-top:14px;}
+.pcard{display:block;padding:18px 0;border-bottom:1px solid var(--rule);
+  text-decoration:none;color:inherit;}
+.pcard:hover .pc-t{text-decoration:underline;text-decoration-color:var(--line);
+  text-underline-offset:3px;}
+.pc-k{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-3);margin-bottom:6px;}
+.pc-t{font-size:17px;font-weight:700;letter-spacing:-0.015em;line-height:1.3;margin:0 0 6px;}
+.pc-x{margin:0;color:var(--ink-2);line-height:1.5;font-size:14.5px;}
+.pc-media{display:block;margin-top:12px;border-radius:16px;overflow:hidden;aspect-ratio:16/9;
+  box-shadow:inset 0 0 0 1px rgba(15,20,25,.07);}
+.empty-arch{padding:36px 0 48px;color:var(--ink-2);font-size:14.5px;line-height:1.6;}
+.empty-arch h3{margin:0 0 6px;font-size:15.5px;font-weight:700;letter-spacing:-0.015em;color:var(--ink);}
+.empty-arch p{margin:0;max-width:44ch;}
+
+.pfoot{margin-top:36px;border-top:1px solid var(--rule);}
+.dim{display:flex;margin-top:26px;border-top:1px solid var(--rule);}
+.dim > div{flex:1;padding:14px 18px 0 0;border-right:1px solid var(--rule);margin-right:18px;}
+.dim > div:last-child{border-right:none;padding-right:0;margin-right:0;}
+.dim dt{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-bottom:5px;}
+.dim dd{margin:0;font-size:13px;line-height:1.5;color:var(--ink-2);}
+.dim dd b{color:var(--ink);font-weight:700;}
+.pfoot-in{max-width:680px;margin:0 auto;padding:22px 24px 34px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.pf-l{display:flex;align-items:center;gap:10px;min-width:0;
+  font-size:12.5px;color:var(--ink-3);}
+.pf-r{margin-left:auto;flex:0 0 auto;}
+
+.ph{background:#DDE3E6;position:relative;overflow:hidden;}
+.ph::after{content:'';position:absolute;inset:0;}
+.ph-mara::after{background:linear-gradient(150deg,#C4A99A 0%,#9E8271 48%,#6F5A4C 100%);}
+.ph-rosa::after{background:linear-gradient(160deg,#B0BCC2 0%,#8A9AA3 46%,#5E6E78 100%);}
+.ph-dev{background:hsl(28 62% 40%);}
+.ph-harbour::after{background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+.ph-scan::after{background:linear-gradient(160deg,#E4E0D6 0%,#CFC9BA 55%,#AFA894 100%);}
+.ph-lot::after{background:linear-gradient(155deg,#A8B4BC 0%,#8C9AA4 42%,#6E7B85 100%);}
+
+.pmast{height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--rule);background:var(--paper);}
+.list-page{max-width:680px;margin:0 auto;padding:40px 24px 0;}
+.list-page h1{font-size:27px;font-weight:800;letter-spacing:-0.03em;margin:0 0 8px;
+  line-height:1.15;}
+.list-lede{margin:0 0 28px;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch;}
+.irow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:11px 4px 11px 0;border-bottom:1px solid var(--rule);
+  background:none;border-left:none;border-right:none;border-top:none;
+  font:inherit;color:inherit;cursor:pointer;text-decoration:none;}
+.irow:first-of-type{border-top:1px solid var(--rule);}
+.irow:hover{background:var(--wash);}
+.irow-slot{width:40px;height:40px;border-radius:50%;flex:0 0 auto;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:15px;letter-spacing:-0.03em;}
+.irow-body{min-width:0;flex:1;}
+.irow-title{display:flex;align-items:center;gap:6px;font-weight:700;
+  letter-spacing:-0.012em;font-size:14.5px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.irow-title .seal{width:15px;height:15px;color:var(--seal);flex:0 0 auto;display:block;}
+.irow-meta{display:flex;align-items:center;gap:6px;margin-top:2px;
+  color:var(--ink-3);font-size:12.5px;white-space:nowrap;overflow:hidden;}
+.irow-meta .desc{overflow:hidden;text-overflow:ellipsis;}
+.irow-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto;
+  font-size:12.5px;color:var(--ink-3);white-space:nowrap;}
+.irow-right b{color:var(--ink);font-weight:700;}
+
+.netcard{display:flex;align-items:center;gap:16px;padding:18px 20px;
+  border:1px solid var(--rule);border-radius:16px;margin:0 20px 12px;}
+.netcard .mk{width:64px;height:64px;border-radius:50%;flex:0 0 auto;
+  overflow:hidden;box-shadow:inset 0 0 0 1px rgba(15,20,25,.09);}
+.cardgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 20px 22px;}
+.icard{display:block;text-decoration:none;color:inherit;text-align:center;}
+.icard .av{width:72px;height:72px;margin:0 auto;font-size:26px;}
+.icard h3{margin:10px 0 0;font-size:15.5px;font-weight:700;letter-spacing:-0.015em;}
+.icard p{margin:4px 0 0;font-size:12.5px;color:var(--ink-3);}
+
+.phones{display:flex;gap:28px;flex-wrap:wrap;}
+.phone{width:290px;flex:0 0 auto;border:1px solid var(--rule);height:520px;overflow:hidden;
+  background:var(--paper);}
+.phone .mast,.phone .pmast{height:50px;padding:0 14px;}
+.phone .banner{height:100px;}
+.phone .head{padding:0 16px 18px;}
+.phone .head-top{height:38px;}
+.phone .avwrap{margin-top:-38px;}
+.phone .av{width:76px;height:76px;font-size:27px;box-shadow:0 0 0 3px var(--paper);}
+.phone .pname{font-size:22px;margin-top:12px;}
+.phone .pname .seal{width:20px;height:20px;}
+.phone .pbio{font-size:13.5px;}
+.phone .archive{padding:4px 16px 0;}
+.phone .pc-t{font-size:15.5px;}
+.phone .list-page{padding:22px 16px 0;}
+.phone .list-page h1{font-size:22px;}
+.phone .irow{padding:10px 0;}
+.phone .irow-right{display:none;}
+.phone-cap{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-top:10px;}
+
+.reserved{border:1px dashed var(--line);padding:2px;border-radius:4px;}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.grid3,.verdict{display:block;}
+  .grid2 > div,.grid3 > div,.verdict > div{
+    border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.grid3 > div:last-child,
+  .verdict > div:last-child{border-bottom:none;}
+  .tr{flex-wrap:wrap;gap:8px;}
+  .tr .c1,.tr .c2{width:auto;}
+  .dim{display:block;}
+  .dim > div{border-right:none;padding-right:0;margin-right:0;
+    border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:14px;}
+  .banner{height:120px;}
+  .avwrap{margin-top:-38px;}
+  .av{width:76px;height:76px;font-size:27px;}
+  .head-top{height:38px;}
+  .pname{font-size:22px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 12</div>
+  <h1>The public identity page</h1>
+  <p>Study 09 designed the identity inside the app. Study 10 linked a byline to a page that did not
+  exist. Study 11 linked it again. This is that page — and the directory of every byline a stranger
+  can actually read.</p>
+  <p style="margin-top:14px;font-size:13.5px;color:var(--ink-3)"><b>Harvest note (2026-09-03):</b>
+  identity URL and reads closed in review —
+  <a href="../docs/imprint/decisions/0082-public-reads-via-query.md">0082</a>,
+  <a href="../docs/imprint/decisions/0084-identity-url-slug-trunc.md">0084</a>
+  (supersedes 0065). Portable ENS handle remains open question 13.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>The page the byline already promised</h2></div>
+
+  <p class="sec-lede">A sealed post carries a name. The name is a circle in the byline, a line in the
+  colophon, a card under the last sentence. All three already point at
+  <code>permapress.xyz/identities/…</code>, which no study has designed. Study 09 was explicit about
+  the hole: it drew the page for the person who owns the name and the person browsing the feed, both
+  of them users of the app. A stranger following a byline from outside still has nowhere to land.
+  <em>It's the page the attestation is actually for.</em></p>
+
+  <p class="sec-lede">A post page is a view of one sealed record. A publication page is a live index
+  of sealed records that currently point at a title. This page is the third shape: a live index of
+  sealed records this name has signed. The identity <em>record</em> — display name, bio, portrait,
+  banner — is a sealed seed like any other. The list under it moves every time the name appears on
+  a new post. Caching the URL as if it were a sealed document is how a writer shows last year's
+  bylines for a week.</p>
+
+  <p class="law">The public identity page is a live index of sealed posts this name has signed.
+  It may never be cached as if it were one of them.</p>
+
+  <p class="sec-lede">Two things this page is not. It is not the in-app identity page with the chrome
+  filed off: drafts, version numbers and edit-in-place are author tools, and a stranger has no
+  business with any of them. And it is not a publication page with the mark swapped for a circle:
+  a publication belongs to a title and the title owns the masthead. An identity is a person on the
+  host. Section 04 is that distinction; it is the one this page will get wrong if it is drawn by
+  copying study 11.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>What Twitter, Mastodon and Lens actually do</h2></div>
+
+  <p class="sec-lede">The visual grammar of a person on the internet was settled fifteen years ago
+  and then copied, with increasing fidelity, by every protocol that needed a who. Three products
+  wrote it down most clearly. They agree about the shape of the head. They disagree about what the
+  head is <em>for</em>, and that disagreement is the study.</p>
+
+  <div class="grid3">
+    <div>
+      <h4>Twitter / X</h4>
+      <p>Banner at 3:1, circular avatar overlapping the lower edge, display name, <code>@handle</code>
+      in the mute, bio, then a metadata row (place, site, joined), then two counts that are the
+      point of the page: Following and Followers, both clickable. Follow is a pill at the top-right
+      of the head. Tabs: Posts, Replies, Highlights, Articles, Media. The sticky bar on scroll
+      repeats the name and a post count. Blue used to mean Follow. On X it means the platform.</p>
+    </div>
+    <div>
+      <h4>Mastodon</h4>
+      <p>Same head. The handle is qualified — <code>@user@instance</code> — because a person on
+      Mastodon is a person on a host, not a person in a global namespace. Three equal stats:
+      Following, Followers, Posts. Follow is a pill. Tabs: Posts, Posts and replies, Media. Custom
+      profile fields (key/value) sit under the bio. Joined date. No platform-wide verification mark.
+      The profile can be viewed from any instance, which is the closest existing analogue to a
+      renderer that does not own the record.</p>
+    </div>
+    <div>
+      <h4>Lens</h4>
+      <p>Same head again, because Hey and Orb did not invent a new shape for a who. Handle as
+      <code>lens/name</code>. Stats include Following, Followers, Posts, and sometimes Mirrors and
+      Collects. Follow is an on-chain action — v1 minted a follow NFT; later versions made it a
+      record with an optional follow module, which can be a fee. The paid follow is the one move
+      in this set PermaPress has to refuse by name: a follow that is a gate is a follow that is
+      not a record of attention.</p>
+    </div>
+  </div>
+
+  <div class="sub">What to take, and what all three are selling</div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">move</span><span class="c2">from</span><span class="c3">verdict</span></div>
+    <div class="tr"><span class="c1">banner, overlapping circle, name, bio, facts, list</span><span class="c2">all three</span>
+      <span class="c3"><span class="keep">already taken</span> — study 09 §01–§04. The public page
+      does not get to re-derive the head. The portrait's centre sits on the banner's lower edge;
+      the empty banner is wash; the name is 27/800; the seal is 24px against it.</span></div>
+    <div class="tr"><span class="c1">Follow in the head action slot</span><span class="c2">all three</span>
+      <span class="c3"><span class="keep">take the slot, not the colour</span> — top-right of the
+      head, same place study 09 put Attest. Ink pill, never blue. Section 07. The slot is reserved
+      now so the page does not restyle when Follows ship.</span></div>
+    <div class="tr"><span class="c1">handle under the name</span><span class="c2">all three</span>
+      <span class="c3"><span class="cut">nothing to take</span> — there is no handle. Study 09 §08
+      removed the invented ENS and left the gap. Inventing <code>@mara</code> for texture would be
+      the same error a third time. The uid stays in the fact line, as a link to EAS.</span></div>
+    <div class="tr"><span class="c1">Following / Followers as hero stats</span><span class="c2">all three</span>
+      <span class="c3"><span class="cut">refuse</span> — even once the numbers are observable.
+      A follower count is a score. Section 07 argues this at length, because every one of these
+      products will be cited the day Follows ship as a reason to put the numbers back.</span></div>
+    <div class="tr"><span class="c1">Posts / Replies / Media tabs</span><span class="c2">all three</span>
+      <span class="c3"><span class="cut">refuse</span> — study 09 §06, decision 0038. Replies and
+      Media are not lists this product has. Posts is the page. A tab strip with one real tab in
+      it is a heading with extra clicks.</span></div>
+    <div class="tr"><span class="c1">Join date</span><span class="c2">Twitter, Mastodon</span>
+      <span class="c3"><span class="cut">already refused</span> — study 09 §04.
+      <code>createdAt</code> is when a row appeared on a device, which is not a fact about a
+      person. The date that is a fact is <code>attestationCreatedAt</code>, already in the fact
+      line.</span></div>
+    <div class="tr"><span class="c1">qualified handle as host+person</span><span class="c2">Mastodon</span>
+      <span class="c3"><span class="keep">the idea, not the punctuation</span> — a PermaPress
+      identity is a person on a host, which is why the wordmark owns the masthead. The
+      <code>@user@host</code> string is a handle we do not have.</span></div>
+    <div class="tr"><span class="c1">Follow as an on-chain record</span><span class="c2">Lens</span>
+      <span class="c3"><span class="keep">take</span> — this is already how Follows will work:
+      an EAS attestation, readable the same as every other fact on the page. The record is the
+      product. The NFT-and-fee version of it is not.</span></div>
+    <div class="tr"><span class="c1">paid follow / follow module</span><span class="c2">Lens</span>
+      <span class="c3"><span class="cut">refuse</span> — Follows are not premium, not a gate, and
+      not a charge. A follow you have to buy is a subscription with extra steps, and PermaPress
+      cannot honour a paywall on a public page.</span></div>
+    <div class="tr"><span class="c1">sticky name on scroll</span><span class="c2">Twitter</span>
+      <span class="c3"><span class="cut">refuse</span> — a second bar. Study 06's hairline rule
+      and study 10's masthead both forbid it. The name is already the largest type on the page.</span></div>
+  </div>
+
+  <p class="caption">The useful agreement is the head. The useful disagreement is the job. Twitter,
+  Mastodon and Lens are clients for a graph. Their profile exists to grow the graph. PermaPress is
+  a renderer of records. The profile exists so a stranger can check a name and read what it has
+  signed. Taking their head and refusing their job is the whole of the next four sections.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>Bluesky and njump.me — the two futures</h2></div>
+
+  <p class="sec-lede">Twitter, Mastodon and Lens tell us what a profile looks like in 2026. Two
+  other products tell us what that grammar does when the identifier is a protocol object rather
+  than a username, and when the page is a renderer rather than a client. Both are closer to what
+  PermaPress actually is. Both are worth checking before the decisions above harden.</p>
+
+  <div class="grid2">
+    <div>
+      <h4>Bluesky</h4>
+      <p>The head is Twitter's. The identifier is not. A person on Bluesky has a DID that never
+      changes and a handle that does — <code>@name.bsky.social</code> by default, or a domain they
+      control, proven with a DNS TXT record. Follow is a record in the follower's repo,
+      <code>app.bsky.graph.follow</code>, listing a subject and a time. The profile is a different
+      record. Tabs and follower counts are still the page. The blue Follow pill is still blue.
+      Custom-domain handles are the verification: whoever controls the domain controls the name,
+      with no application and no platform approval. That is the ENS argument study 03 ranked as
+      the cheapest honest solution, shipped.</p>
+    </div>
+    <div>
+      <h4>njump.me</h4>
+      <p>A static HTTP gateway for Nostr. No client JavaScript. Server-rendered, cached, built to
+      be shared <em>outside</em> the protocol — Open Graph previews that work in places that do
+      not speak <code>nostr:</code>. A profile is metadata, outbox relays, and the latest notes.
+      The URL is the npub; a NIP-05 address is a pretty alias for the same page. The chrome says
+      njump; the action is <em>open in your preferred client</em>. It is the closest existing
+      cousin of what study 10 built: an opinionated view of a record the renderer does not own,
+      for a reader who does not have the app.</p>
+    </div>
+  </div>
+
+  <div class="sub">What they confirm, and what they do not get to change</div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">move</span><span class="c2">from</span><span class="c3">verdict</span></div>
+    <div class="tr"><span class="c1">immutable id + optional handle as alias</span><span class="c2">Bluesky, njump</span>
+      <span class="c3"><span class="keep">take</span> — the public route is
+      <code>/identities/{seedUid}</code>. A handle, when one exists, is an alias for that URL,
+      never a replacement of it. Twitter's handle-as-the-only-address is how a renamed account
+      404s every byline that ever pointed at it.</span></div>
+    <div class="tr"><span class="c1">domain handle as the honest identifier</span><span class="c2">Bluesky</span>
+      <span class="c3"><span class="keep">confirms study 09 §10</span> — ENS (or any domain the
+      person controls) is still the one identifier a stranger can carry between products and
+      nobody can counterfeit. It remains a schema change and a resolution dependency. This study
+      does not invent a local <code>@mara</code> to stand in for it.</span></div>
+    <div class="tr"><span class="c1">Follow as a separate record</span><span class="c2">Bluesky</span>
+      <span class="c3"><span class="keep">take</span> — not a flag on the identity, not a row in
+      a PermaPress table. An attestation the follower seals, listing the subject. Readable from
+      EAS the same as every other fact. Matches what the product already is.</span></div>
+    <div class="tr"><span class="c1">the page is a renderer, not a client</span><span class="c2">njump</span>
+      <span class="c3"><span class="keep">already decided</span> — study 10 §01, decision 0049.
+      No SPA. Typeset from the record. Cached. The chrome names the renderer in the footer. The
+      one session-aware action for a signed-in visitor is <em>Open in PermaPress</em>, which is
+      njump's <em>open in your preferred client</em> in our vocabulary.</span></div>
+    <div class="tr"><span class="c1">identifier as the headline</span><span class="c2">njump</span>
+      <span class="c3"><span class="cut">refuse</span> — an npub as the largest type on the page
+      is honest about the protocol and hostile to a stranger. The display name is the headline.
+      The uid is the last thing on the fact line, in mono, linking out.</span></div>
+    <div class="tr"><span class="c1">no Follow on the gateway</span><span class="c2">njump</span>
+      <span class="c3"><span class="keep">for logged-out visitors</span> — a gateway does not
+      pretend you can act. A Follow button that cannot follow is an action the product cannot
+      perform. Logged-out, the slot is empty and Sign in is in the masthead. Logged-in, Follow
+      appears in the slot. Section 07.</span></div>
+    <div class="tr"><span class="c1">follower counts, tabs, blue Follow</span><span class="c2">Bluesky</span>
+      <span class="c3"><span class="cut">refuse, unchanged</span> — Bluesky future-proofs the
+      identifier model. It does not get to put scores, tabs, or seal-blue on a byline. If anything
+      it is the warning: the most protocol-literate client in this set still ships Twitter's job
+      on Twitter's head.</span></div>
+  </div>
+
+  <p class="law" style="margin-top:34px">The head is Twitter's. The job is njump's. The identifier
+  is Bluesky's. Follow, when it exists, is Lens's record without Lens's fee.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>Whose page is this</h2></div>
+
+  <p class="sec-lede">Study 10 gave the masthead to the publication. Study 11 kept it there, and
+  then made one exception: the public list of publications belongs to the host, so the wordmark
+  takes the left-hand side. Decision 0061 called that list <em>the one public page whose left-hand
+  side is the wordmark</em>. That sentence is about to become wrong in a useful way. An identity
+  is not a publication. Putting the person's name in the masthead duplicates the largest type on
+  the page and pretends a byline is a title. Putting a publication mark there pretends the person
+  belongs to one title, which the object model denies — Mara signs in The Ledger and Field Notes
+  and is the author of neither.</p>
+
+  <div class="variant">
+    <div class="variant-h"><h3>Publication masthead</h3><span class="k">A</span>
+      <span class="mono" style="color:#C3372F">considered and cut</span></div>
+    <p>Reuse study 10's bar. Pick a publication this identity writes for and put its mark on the
+    left. The page looks like a section of a title.</p>
+    <div class="demo pp">
+      <div class="mast">
+        <a class="mast-pub" href="#"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</a>
+        <span class="mast-right"><button class="mast-link">Sign in</button></span>
+      </div>
+      <div class="banner" style="height:80px"></div>
+      <div class="head" style="padding-bottom:16px">
+        <div class="head-top" style="height:38px">
+          <span class="avwrap" style="margin-top:-38px"><span class="av ph ph-mara" style="width:76px;height:76px"></span></span>
+        </div>
+        <h1 class="pname" style="font-size:22px">Mara Ellison
+          <svg class="seal" style="width:20px;height:20px" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+        </h1>
+      </div>
+    </div>
+    <div class="verdict">
+      <div class="no"><h4>The person is not a section</h4><p>A byline that writes for two titles
+      cannot have one of them in the chrome without lying about the other. Picking "most posts"
+      is an editorial judgement the renderer does not make. And a reader who arrived from Field
+      Notes would watch the masthead rebuild into a different publication.</p></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="variant-h"><h3>Identity name in the masthead</h3><span class="k">B</span>
+      <span class="mono" style="color:var(--ink-3)">Twitter's sticky bar, always on</span></div>
+    <p>The person owns the chrome. A 24px circle and the display name on the left, Sign in on the
+    right. Social-network default.</p>
+    <div class="demo pp">
+      <div class="mast">
+        <span class="mast-pub"><span class="av ph ph-mara" style="width:24px;height:24px;font-size:9px;box-shadow:none;border-radius:50%"></span>Mara Ellison</span>
+        <span class="mast-right"><button class="mast-link">Sign in</button></span>
+      </div>
+      <div class="banner" style="height:80px"></div>
+      <div class="head" style="padding-bottom:16px">
+        <div class="head-top" style="height:38px">
+          <span class="avwrap" style="margin-top:-38px"><span class="av ph ph-mara" style="width:76px;height:76px"></span></span>
+        </div>
+        <h1 class="pname" style="font-size:22px">Mara Ellison
+          <svg class="seal" style="width:20px;height:20px" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+        </h1>
+      </div>
+    </div>
+    <div class="verdict">
+      <div class="no"><h4>The name is on the page twice before you have scrolled</h4><p>Twitter
+      earns this by replacing the banner as you go. We have no sticky second bar. Without that
+      behaviour the masthead is a smaller copy of the head, and the circle at 24px is a mark
+      scale study 05 never named for chrome.</p></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="variant-h"><h3>Wordmark, one control</h3><span class="k">C</span>
+      <span class="pick">Recommended</span></div>
+    <p>The host owns the chrome. The person owns the head. Same 56px bar as every other public
+    page, same one session-aware control, same hairline. The wordmark at 15px, left. This is
+    njump's split, and it is the split study 11 already made for a directory.</p>
+
+    <div class="demo pp">
+      <div class="mast">
+        <span class="wm chrome">PermaPress</span>
+        <span class="mast-right">
+          <button class="mast-pill">Edit</button>
+        </span>
+      </div>
+      <div class="banner photo harbour"></div>
+      <div class="head">
+        <div class="head-top">
+          <span class="avwrap"><span class="av ph ph-mara"></span></span>
+        </div>
+        <h1 class="pname">Mara Ellison
+          <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Attested on Ethereum"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+        </h1>
+        <p class="pbio">Covers municipal finance in coastal towns. Twelve years on the harbour bond
+          beat, four of them spent on one records request.</p>
+        <div class="facts">
+          <span><b>3</b> posts sealed</span>
+          <span class="sep">·</span>
+          <span><span class="pub" style="color:var(--pub-1)">The Ledger</span>,
+            <span class="pub" style="color:var(--pub-2)">Field Notes</span></span>
+          <span class="sep">·</span>
+          <span>attested 12 Mar 2026</span>
+          <a href="#" title="View attestation on EAS">0x8f42…3a12</a>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Shown here as the owner would see it — Edit in the masthead, empty head
+    slot. For everyone else the masthead reads Sign in and the head slot stays empty until Follows
+    ship.</p>
+
+    <div class="verdict">
+      <div class="yes"><h4>The wordmark now has a rule, not an exception</h4><p>0061's "one public
+      page" clause is superseded. The wordmark owns every public page that is not a publication's.
+      Post pages and publication pages belong to a title. Identity pages, both directories, and
+      marketing belong to the host. Mastodon's qualified handle was pointing at this: a person on
+      a host, with the host named in the chrome and the person named in the head.</p></div>
+      <div class="yes"><h4>No RSS glyph</h4><p>A publication is a feed. An identity is a person
+      who writes in more than one of them. Per-identity RSS does not exist, and a dead control
+      on a byline is worse than a dead control on a title — the reader will think they missed
+      her newsletter. When a byline feed exists it can join this bar. Until then, omit it.</p></div>
+    </div>
+  </div>
+
+  <p class="law">An identity is a person on the host. The wordmark owns the masthead. The person
+  owns the head.</p>
+
+  <div class="sub">The one slot, in its three states — unchanged</div>
+  <div class="tbl">
+    <div class="tr h"><span class="c1">who</span><span class="c2">masthead</span><span class="c3">head action slot</span></div>
+    <div class="tr"><span class="c1">not signed in</span><span class="c2">Sign in</span>
+      <span class="c3">Head slot empty, today and after Follows ship. A Follow that cannot follow
+      is an action the product cannot perform. Sign in is how you become able. Section 07.</span></div>
+    <div class="tr"><span class="c1">signed in, not the owner</span><span class="c2">Open in PermaPress</span>
+      <span class="c3">Empty today. Follow (or Following) once Follows ship. This is njump's
+      <em>open in your client</em> plus the graph action, in two different slots.</span></div>
+    <div class="tr"><span class="c1">the owner of this identity</span><span class="c2">Edit</span>
+      <span class="c3">Also Edit, as a pill in the head — or rather: the masthead Edit is enough,
+      and the head slot stays empty. One Edit, in the chrome, same as a publication page. Do not
+      draw it twice.</span></div>
+  </div>
+  <p class="caption">Correction, because the table above almost put Edit in two places. The
+  masthead slot is the session-aware control from 0041. On your own identity it reads Edit and
+  opens the app. The head action slot is reserved for Follow, which you cannot do to yourself.
+  Two slots, two jobs, never the same label in both.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>The grammar we already have</h2></div>
+
+  <p class="sec-lede">Study 09 already argued the head. Study 11 already argued the archive, as
+  reader cards. This page is those two things under host chrome. Redrawing either of them would
+  be a different identity in public than in the app, and a reader who clicks a byline from a post
+  they just finished would watch the person rebuild. The work here is the payload, not the
+  geometry.</p>
+
+  <div class="demo-lbl">the page, as a stranger sees it today</div>
+  <div class="demo pp">
+    <div class="mast">
+      <span class="wm chrome">PermaPress</span>
+      <span class="mast-right"><button class="mast-link">Sign in</button></span>
+    </div>
+    <div class="banner photo harbour"></div>
+    <div class="head">
+      <div class="head-top">
+        <span class="avwrap"><span class="av ph ph-mara"></span></span>
+      </div>
+      <h1 class="pname">Mara Ellison
+        <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Attested on Ethereum"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+      </h1>
+      <p class="pbio">Covers municipal finance in coastal towns. Twelve years on the harbour bond
+        beat, four of them spent on one records request.</p>
+      <div class="facts">
+        <span><b>3</b> posts sealed</span>
+        <span class="sep">·</span>
+        <span><span class="pub" style="color:var(--pub-1)">The Ledger</span>,
+          <span class="pub" style="color:var(--pub-2)">Field Notes</span></span>
+        <span class="sep">·</span>
+        <span>attested 12 Mar 2026</span>
+        <a href="#" title="View attestation on EAS">0x8f42…3a12</a>
+      </div>
+    </div>
+    <div class="archive">
+      <div class="slabel">Posts sealed<div class="ln"></div><span style="font-weight:400;color:var(--ink-3);font-size:12.5px">newest first</span></div>
+      <div class="feed">
+        <a class="pcard" href="#">
+          <span class="pc-k"><span style="color:var(--pub-1);font-weight:600">The Ledger</span>
+            <span>·</span><span>12 March 2026</span><span>·</span><span>9 min read</span></span>
+          <span class="pc-t" style="display:block">The bond that built nothing</span>
+          <p class="pc-x">The county approved forty-one million dollars in 2019 for a transit
+            center that has produced one retaining wall.</p>
+        </a>
+        <a class="pcard" href="#">
+          <span class="pc-k"><span style="color:var(--pub-2);font-weight:600">Field Notes</span>
+            <span>·</span><span>4 March 2026</span><span>·</span><span>2 min read</span></span>
+          <span class="pc-t" style="display:block">Records request log — Q1</span>
+          <p class="pc-x">Every request filed this quarter, what came back, and how long it took.</p>
+        </a>
+        <a class="pcard" href="#" style="border-bottom:none">
+          <span class="pc-k"><span style="color:var(--pub-1);font-weight:600">The Ledger</span>
+            <span>·</span><span>2 March 2026</span><span>·</span><span>6 min read</span></span>
+          <span class="pc-t" style="display:block">The harbour that moved</span>
+          <p class="pc-x">A shoreline survey, a bond schedule, and a pier that is no longer where
+            the maps say it is.</p>
+          <span class="pc-media ph ph-harbour"></span>
+        </a>
+      </div>
+    </div>
+    <div class="pfoot">
+      <div class="pfoot-in">
+        <div class="pf-l">Typeset by Imprint 1.0</div>
+        <span class="pf-r"><span class="wm footer">PermaPress</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Four regions: masthead, head, archive, footer. No colophon — this page is not
+  a sealed document. No tabs. No Follow. No handle. The head action slot is empty, which is the
+  correct amount of action for a stranger who cannot do anything yet.</p>
+
+  <div class="dim">
+    <div>
+      <dt>banner</dt>
+      <dd><b>160px</b>, wash or photograph. Study 09, unchanged. The public renderer reads the
+        identity head from EAS, so <code>coverImage</code> on the seed can appear here even when
+        the RSS feed does not carry it. Open question 14 was about the feed; this page is not
+        the feed.</dd>
+    </div>
+    <div>
+      <dt>mark</dt>
+      <dd><b>96 / 50%</b> with a 4px paper ring, centred on the banner's edge. Circle, because
+        circles sign. Below 900px: 76 / 120-banner, overlap still half.</dd>
+    </div>
+    <div>
+      <dt>archive</dt>
+      <dd>Study 10's reader cards, newest sealed first. Publication name in the kicker, in that
+        publication's accent — the one place study 05 already permits an accent to colour a name
+        inside another object. Media may change a card's height, never where the title starts.</dd>
+    </div>
+    <div>
+      <dt>footer</dt>
+      <dd>Wordmark at 13px and a line that names the renderer. Same as the publication page. No
+        publication mark — there isn't one. No colophon.</dd>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>The head on a public page</h2></div>
+
+  <p class="sec-lede">Study 09's three facts were posts signed, publications derived from those
+  posts, and the attestation. Two of those change in public, and one stays. Drafts are not a
+  stranger's business, so the count is posts <em>sealed</em>, not posts signed. Publications
+  remain derived — still not <code>Publication.admins</code>, still the titles the sealed posts
+  landed in. The uid remains the one string a stranger can take somewhere else and check.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">field</span><span class="c2">ruling</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">name + 24px seal</span><span class="c2 keep">in</span>
+      <span class="c3">27 / 800 / −.030. Absence of the seal is the state; do not write
+      <em>not attested</em> as a badge. An unattested identity is not on this host as a public
+      page — see §10. If the URL still resolves, the fact line says the consequence in a
+      sentence, the way study 09 did.</span></div>
+    <div class="tr"><span class="c1">bio</span><span class="c2 keep">in</span>
+      <span class="c3">14.5 / 400 / <code>--ink-2</code>, 60ch. Renders nothing when empty. Never
+      "No bio yet."</span></div>
+    <div class="tr"><span class="c1">posts sealed</span><span class="c2 keep">in</span>
+      <span class="c3">Observable: sealed posts currently signed by this identity. Drafts do not
+      appear in the count, the list, or the denominator. Study 09's "posts signed" included
+      drafts because that page was the author's.</span></div>
+    <div class="tr"><span class="c1">publications</span><span class="c2 keep">in</span>
+      <span class="c3">Derived from the sealed posts. Accent on the name, linking to
+      <code>/{publication}</code>. One to three names. A fourth becomes "and N more" rather than
+      a tab.</span></div>
+    <div class="tr"><span class="c1">attested on + uid</span><span class="c2 keep">in</span>
+      <span class="c3">Plain language, then the truncated uid in Plex Mono, linking to EAS. Last
+      on the line. The only link that leaves the host.</span></div>
+    <div class="tr"><span class="c1">@handle under the name</span><span class="c2 cut">out</span>
+      <span class="c3">There is no handle. A truncated uid in that position would be njump's
+      npub-as-headline at 14.5px, which is the same mistake at a smaller size. When a domain
+      handle exists it goes here, under the name, in mono, as Bluesky puts
+      <code>@mara.ellison.eth</code> under Mara Ellison. Not before.</span></div>
+    <div class="tr"><span class="c1">followers / following counts</span><span class="c2 cut">out</span>
+      <span class="c3">Section 07. Observable, once Follows exist, and still a score. The action
+      is Follow. The directories are routes. The profile does not advertise graph size.</span></div>
+    <div class="tr"><span class="c1">joined / member since</span><span class="c2 cut">out</span>
+      <span class="c3">Study 09, unchanged.</span></div>
+    <div class="tr"><span class="c1">location, website, custom fields</span><span class="c2 cut">out</span>
+      <span class="c3">Not on the model. The bio is the sentence. Mastodon's key/value fields are
+      a schema we do not have and will not add so the head can look busier.</span></div>
+    <div class="tr"><span class="c1">Copy link</span><span class="c2 cut">out of the head</span>
+      <span class="c3">The URL is in the address bar. Study 09 already moved "copy" to the
+      overflow, as copy attestation uid. A public page has no overflow menu for a stranger.</span></div>
+  </div>
+
+  <div class="sub">The route, before there is a handle</div>
+  <p class="sec-lede">Bluesky's DID and njump's npub both keep the protocol identifier in the URL
+  and treat the pretty name as an alias. We do the same.
+  <code>permapress.xyz/identities/{seedUid}</code> is the page. When a handle exists,
+  <code>permapress.xyz/@{handle}</code> resolves to it. The uid URL never stops working. A handle
+  change — if handles can change — does not 404 every byline that ever pointed here. That is the
+  whole lesson of Twitter's <code>x.com/name</code>.</p>
+
+  <p class="sec-lede" style="margin-bottom:0">This does not fill open question 13. A 66-character
+  uid in a URL is unreadable aloud and ugly in a paste. It is also the only honest address the
+  object currently has. A local slug invented for the URL would be a second identifier we cannot
+  prove, colliding with the one we can. Wait for the handle.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>Follow, reserved</h2></div>
+
+  <p class="sec-lede">Follows will be their own attestations, read from EAS the same as every other
+  fact on this page. A new Follow can be created from this page if the visitor is logged in. They
+  are not a premium feature. None of that exists yet. The reason to draw it now is that every
+  product in §02 and §03 will be waiting, the day it ships, with an argument for putting a blue
+  pill and two scores in this head — and the page will restyle around them unless the refusals
+  are already on paper.</p>
+
+  <p class="law">Follow is an attestation. It lives in the head action slot, in ink. It is never
+  blue, never a score, and never a privilege.</p>
+
+  <div class="sub">Where it goes, and who can press it</div>
+
+  <p class="sec-lede">Every client in the comparison puts Follow at the top-right of the head.
+  Study 09 already left that slot empty on someone else's identity, for want of anything to do.
+  That is the slot. It does not move into the masthead, because the masthead is chrome and Follow
+  is an action on this person. It does not sit in the fact line, because a fact is not a button.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">logged in · not following · future</p>
+      <div class="demo pp">
+        <div class="head" style="padding-top:18px">
+          <div class="head-top" style="height:auto;align-items:center">
+            <span class="av ph ph-rosa" style="width:40px;height:40px;font-size:0;box-shadow:none;margin:0"></span>
+            <span style="font-weight:700">Rosa Bandini</span>
+            <span class="head-act" style="padding:0">
+              <span class="reserved"><button class="btn sm">Follow</button></span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Ink pill. Not <code>--seal</code>. The reserved outline is this study's,
+      not the product's — it marks a control that does not ship with the page.</p>
+    </div>
+    <div>
+      <p class="demo-lbl">logged in · following · future</p>
+      <div class="demo pp">
+        <div class="head" style="padding-top:18px">
+          <div class="head-top" style="height:auto;align-items:center">
+            <span class="av ph ph-rosa" style="width:40px;height:40px;font-size:0;box-shadow:none;margin:0"></span>
+            <span style="font-weight:700">Rosa Bandini</span>
+            <span class="head-act" style="padding:0">
+              <span class="reserved"><button class="btn sm quiet">Following</button></span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Quiet pill, <code>--line</code> border. Pressing it unfollows. Hover
+      can read Unfollow; the resting label is the state, not the threat.</p>
+    </div>
+  </div>
+
+  <div class="tbl" style="margin-top:28px">
+    <div class="tr h"><span class="c1">visitor</span><span class="c2">head slot</span><span class="c3">why</span></div>
+    <div class="tr"><span class="c1">logged out</span><span class="c2">empty</span>
+      <span class="c3">A Follow that cannot follow is an action the product cannot perform.
+      njump does not pretend. Sign in is already in the masthead; it is how you become able.
+      Do not relabel it <em>Sign in to follow</em> — that turns chrome into a pitch.</span></div>
+    <div class="tr"><span class="c1">logged in, not following</span><span class="c2">Follow</span>
+      <span class="c3">Ink pill. Seals a Follow attestation naming this identity as the subject.
+      The page does not wait on a confirmation dialog — this is reversible.</span></div>
+    <div class="tr"><span class="c1">logged in, following</span><span class="c2">Following</span>
+      <span class="c3">Quiet pill. Unfollow retracts the Follow attestation. The verb is
+      Unfollow, which is honest: unlike "Unpublish", this is a thing the medium can do.
+      Undo beats confirm — a toast, <em>Unfollowed · Rosa Bandini · Undo</em>, which reseals.</span></div>
+    <div class="tr"><span class="c1">the owner</span><span class="c2">empty</span>
+      <span class="c3">You cannot follow yourself. Edit lives in the masthead. Do not put a
+      disabled Follow here as a joke about the graph.</span></div>
+  </div>
+
+  <div class="sub">The score, and why it stays off the profile even when we can count it</div>
+
+  <p class="sec-lede">Once Follows are attestations, follower counts become observable. Rule 14
+  allowed local counts that change what you would do. Twitter, Mastodon, Lens and Bluesky will
+  all say: here is a number you can finally observe, and here is the place every person on the
+  internet expects it. That is the pressure. The answer is still no, and it is worth saying why
+  in a form that survives the feature.</p>
+
+  <div class="variant">
+    <div class="variant-h"><h3>The Twitter head, with numbers we can prove</h3><span class="k">A</span>
+      <span class="mono" style="color:#C3372F">the argument we will hear</span></div>
+    <p>Take study 09's head and add the two counts every profile has. They are real now. They
+    link to directories. Follow is blue, because that is what Follow is.</p>
+    <div class="demo pp">
+      <div class="banner" style="height:100px"></div>
+      <div class="head">
+        <div class="head-top" style="height:38px">
+          <span class="avwrap" style="margin-top:-38px"><span class="av ph ph-mara" style="width:76px;height:76px"></span></span>
+          <span class="head-act"><button class="follow-blue">Follow</button></span>
+        </div>
+        <h1 class="pname" style="font-size:22px">Mara Ellison
+          <svg class="seal" style="width:20px;height:20px" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+        </h1>
+        <p class="handle">@mara.eth</p>
+        <p class="pbio">Covers municipal finance in coastal towns.</p>
+        <div class="xstats" style="padding:12px 0 0">
+          <span><b>48</b> Following</span>
+          <span><b>1,204</b> Followers</span>
+        </div>
+      </div>
+      <div class="xtabs">
+        <span class="on">Posts</span><span>Replies</span><span>Media</span>
+      </div>
+    </div>
+    <div class="verdict">
+      <div class="no"><h4>Four refusals in one head</h4><p>Blue Follow (the seal's colour on a
+      button). An invented handle. Tabs with one real list. And a follower count that does not
+      change whether you would read her, which is the question this page exists to answer. 1,204
+      is a status. Three sealed posts is a body of work. We already have the second.</p></div>
+    </div>
+  </div>
+
+  <p class="sec-lede">A count of people who have sealed a Follow naming Mara is a real number. It
+  is also not a reason to open or close a byline. Recency of work is. The publications she writes
+  in are. The follower number would sit in the fact line competing with both, in the same weight,
+  and it would win — because large numbers in ink at 700 are designed to win. That is why Twitter
+  put them there. Taking the number because it became legal under rule 14, without asking whether
+  it earns its place, is how a journalism product acquires a popularity contest.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">when Follows ship</span><span class="c2">where</span><span class="c3">ruling</span></div>
+    <div class="tr"><span class="c1">Follow / Following pill</span><span class="c2">head action slot</span>
+      <span class="c3"><span class="keep">in</span> — the action this page uniquely offers.</span></div>
+    <div class="tr"><span class="c1">follower count on the profile</span><span class="c2">fact line, stats row, anywhere</span>
+      <span class="c3"><span class="cut">out</span> — a score. Does not change whether you would
+      read her.</span></div>
+    <div class="tr"><span class="c1">following count on the profile</span><span class="c2">fact line</span>
+      <span class="c3"><span class="cut">out of the profile</span> — it is her graph, not her
+      work. Available on the directory, not advertised here.</span></div>
+    <div class="tr"><span class="c1">/identities/{id}/following</span><span class="c2">route</span>
+      <span class="c3"><span class="keep">a directory</span> — identity rows, same geometry as
+      §10. A list of people she has sealed a Follow naming. Not a tab on this page.</span></div>
+    <div class="tr"><span class="c1">/identities/{id}/followers</span><span class="c2">route</span>
+      <span class="c3"><span class="keep">a directory</span> — same rows. Exists so the graph is
+      inspectable, which is the whole claim of a public attestation. Not linked from a number on
+      this page; linked from Following, once you are on that directory, and from nowhere on the
+      profile itself until someone argues a quieter entry.</span></div>
+    <div class="tr"><span class="c1">"Follows you"</span><span class="c2">fact line</span>
+      <span class="c3">A fact about a relationship, observable, not a score. Permitted as four
+      words in <code>--ink-3</code> when it is true, not as a badge. Decide with the feature,
+      not before.</span></div>
+    <div class="tr"><span class="c1">Follow on the post-page author card</span><span class="c2">study 10</span>
+      <span class="c3">Consequence, not this page. Study 10's card already says <em>Follow by
+      RSS</em>. When Follows ship, that card may grow this pill. It is an amendment to 10, not
+      a second Follow on 12.</span></div>
+    <div class="tr"><span class="c1">premium / paid follow</span><span class="c2">anywhere</span>
+      <span class="c3"><span class="cut">out</span> — Follows are not a privilege. Identity pages
+      are never restyled by premium; 0057 remains publication-only. A person's public page
+      staying Imprint is the point.</span></div>
+  </div>
+
+  <div class="sub">Two session-aware slots, one island</div>
+  <p class="sec-lede">Principle 28 said a published page has exactly one session-aware element,
+  because a sealed document must be the same bytes for everybody. This page is not a sealed
+  document. It is a live index, and it already inherits the masthead island from 0041. Follow is
+  a second slot, not a second architecture: both hydrate from the same connected wallet, both
+  are client islands, both are empty in the prerendered HTML. The design rule is simpler than
+  the cache rule — <em>chrome never carries Follow, and the head never carries Sign in</em> —
+  so the two jobs cannot swap clothes.</p>
+
+  <div class="verdict">
+    <div class="yes"><h4>What shipping without Follow buys</h4><p>The page that goes out first is
+    complete. An empty action slot on someone else's identity is a fact, not a missing feature,
+    and study 09 already shipped that emptiness. Follow arrives as a pill in a place that has
+    been waiting for it, without moving the name, the facts, or the archive.</p></div>
+    <div class="no"><h4>What it costs</h4><p>A visitor arriving from Bluesky or Mastodon will look
+    for Follow and not find it. That is a real absence, and it should not be papered over with a
+    disabled control or a "coming soon". The masthead Sign in is the honest path to the app,
+    which is where a graph that does not exist yet also does not exist.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>The body is sealed posts</h2></div>
+
+  <p class="sec-lede">Study 09 used in-app post rows on this surface: publication mark, title,
+  draft tags, version numbers, a right-hand state. That is the correct object for an author
+  scanning their own name. It is the wrong object for a stranger. Decision 0003 already picked
+  the reader card; study 11 already used it as a publication archive. The cards here are the
+  same cards. The kicker is the publication, because on an identity page that is the field you
+  do not already know.</p>
+
+  <p class="law">A tab strip with one real tab in it is a heading with extra clicks. The archive
+  is the page. Following, when it exists, is a different URL.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">rule</span><span class="c2">value</span><span class="c3">why</span></div>
+    <div class="tr"><span class="c1">what is listed</span><span class="c2">sealed posts this identity has signed</span>
+      <span class="c3">Drafts are invisible. Versions are invisible — the card is the head, as
+      on the publication page. A retracted post is the open question study 10 already owns.</span></div>
+    <div class="tr"><span class="c1">order</span><span class="c2">seal date, newest first</span>
+      <span class="c3">The attestation timestamp, not a field the author typed. Same dateline as
+      every other public list.</span></div>
+    <div class="tr"><span class="c1">kicker</span><span class="c2">publication · date · reading time</span>
+      <span class="c3">Publication name in its accent, linking to the title. On a publication
+      archive the kicker does not repeat the title; here it is the one field that changes
+      between cards.</span></div>
+    <div class="tr"><span class="c1">empty</span><span class="c2">No posts sealed yet</span>
+      <span class="c3">The sentence, not a Follow prompt, not a 404. An attested name with no
+      sealed work is a real page and a thin one. It does not appear in the directory; its URL
+      still resolves. Same ruling as 0060, for a person.</span></div>
+    <div class="tr"><span class="c1">pagination</span><span class="c2">Load more</span>
+      <span class="c3">Study 09, study 11. The page is one list.</span></div>
+    <div class="tr"><span class="c1">pin / replies / media tab</span><span class="c2 cut">out</span>
+      <span class="c3">No pin field. No reply model. Media is already in the cards, inset, when
+      a post has it.</span></div>
+  </div>
+
+  <div class="demo-lbl" style="margin-top:34px">empty archive, public</div>
+  <div class="demo pp">
+    <div class="head" style="padding-top:8px;padding-bottom:8px">
+      <h1 class="pname" style="margin-top:0;font-size:22px">Dev Okonkwo
+        <svg class="seal" style="width:20px;height:20px" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+      </h1>
+    </div>
+    <div class="archive">
+      <div class="slabel">Posts sealed<div class="ln"></div></div>
+      <div class="empty-arch">
+        <h3>No posts sealed yet</h3>
+        <p>When this name signs a sealed post, it will collect here.</p>
+      </div>
+    </div>
+  </div>
+  <p class="caption">No dashed empty-state box, no button, no "Follow to see updates". A fact when
+  there is nothing to do. The in-app page may still invite the owner to choose a post; this page
+  may not, because the visitor cannot.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>Compose the cache, don't unify it</h2></div>
+
+  <p class="sec-lede">Same split as the publication page, because it is the same kind of page. The
+  identity record has a head. The list under it moves. Those are two cache entries. Merging them
+  serves stale bylines.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">piece</span><span class="c2">key</span><span class="c3">lifetime</span></div>
+    <div class="tr"><span class="c1">identity head</span><span class="c2">identity attestation uid + theme version</span>
+      <span class="c3">Immutable. Name, bio, portrait, banner. A new attestation of the identity
+      rolls this and nothing else.</span></div>
+    <div class="tr"><span class="c1">archive</span><span class="c2">the current list of sealed posts this uid has signed</span>
+      <span class="c3">Short-lived. Pull-revalidated by probing EAS for new post attestations
+      naming this identity, not by trusting a publish hook. A post sealed by another Seed client
+      still has to appear.</span></div>
+    <div class="tr"><span class="c1">Follow slot</span><span class="c2">client island</span>
+      <span class="c3">Empty in the HTML. Hydrates from the connected wallet. Same island as the
+      masthead session control, two DOM slots. Never a server island — there is no server
+      session.</span></div>
+    <div class="tr"><span class="c1">following / followers directories</span><span class="c2">live indexes of Follow attestations</span>
+      <span class="c3">When they exist. Short-lived. Not folded into this page's render.</span></div>
+  </div>
+
+  <p class="caption">The probe queries EAS only. The identity bytes on Arweave are append-only;
+  a transaction already read is never re-fetched. 0050, applied to a person.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">10</span><h2>The public list</h2></div>
+
+  <p class="sec-lede">The page above is one person. Someone arriving at
+  <code>permapress.xyz</code> looking for a writer still has nowhere to go except the marketing
+  page, or into the app at <code>/network/identities</code>, where the network list is a stack of
+  64px cards with a date and a bio and no work. Study 02 designed the in-app rows (Yours /
+  Following) and then left Discover. Study 09 corrected those rows — removed the invented ENS,
+  moved the seal onto the name, derived the count. This is that list, on the public web, at
+  <code>permapress.xyz/identities</code>.</p>
+
+  <p class="sec-lede">Twitter, Mastodon, Lens and Bluesky do not have this page. They have search,
+  suggested follows, starter packs. njump does not have it either: there is no directory of npubs,
+  because Nostr is not a host. PermaPress is a host. Every identity already shares an origin, the
+  way every publication does. The directory is not optional in the way it is for a protocol
+  gateway. It is the index of the bylines on this host.</p>
+
+  <p class="law">A directory of identities is not an identity. Empty attested names are omitted:
+  a directory of bylines a stranger can read.</p>
+
+  <div class="sub">Three shapes, one of them already wrong in the app</div>
+
+  <div class="variant">
+    <div class="variant-h"><h3>Avatar tiles</h3><span class="k">A</span>
+      <span class="mono" style="color:#C3372F">considered and cut</span></div>
+    <p>A grid of circles. Name underneath. The social-network explore surface, minus the Follow
+    on every tile.</p>
+    <div class="demo pp">
+      <div class="cardgrid">
+        <a class="icard" href="#">
+          <span class="av ph ph-mara"></span>
+          <h3>Mara Ellison</h3>
+          <p>1,204 followers</p>
+        </a>
+        <a class="icard" href="#">
+          <span class="av ph ph-rosa"></span>
+          <h3>Rosa Bandini</h3>
+          <p>880 followers</p>
+        </a>
+      </div>
+    </div>
+    <div class="verdict">
+      <div class="no"><h4>A tile with no work in it is a face</h4><p>The question a stranger
+      arrived to ask is what this name has signed. A grid of portraits answers who looks like a
+      writer. Half of them will be initials on a generated hue, and the follower counts are the
+      score §07 just refused, now used as the only ranking the tile can carry.</p></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="variant-h"><h3>The network card, as shipped</h3><span class="k">B</span>
+      <span class="mono" style="color:var(--ink-3)">NetworkIdentityCard</span></div>
+    <p>A 64px circle in a 16px-radius card, a date, a two-line bio. We already have this. It is
+    what a stranger sees if they open the app.</p>
+    <div class="demo pp" style="padding:18px 0 8px">
+      <div class="netcard">
+        <span class="mk ph ph-mara"></span>
+        <span>
+          <b style="font-size:17px;letter-spacing:-0.015em">Mara Ellison</b>
+          <span style="display:block;margin-top:3px;font-size:13px;color:var(--ink-3)">12 Mar 2026</span>
+          <span style="display:block;margin-top:6px;font-size:14px;color:var(--ink-2);line-height:1.45">Covers municipal finance in coastal towns. Twelve years on the harbour bond beat.</span>
+        </span>
+      </div>
+    </div>
+    <div class="verdict">
+      <div class="no"><h4>Three things it gets wrong</h4><p>The radius is media on a mark that
+      must be a circle at 40px — study 02, decision 0004. The date is the identity seed's
+      <code>pubDate</code>, which is when the name was attested, not when it last signed
+      anything. And there is no work in the row: a bio without a byline is a paragraph, not a
+      reason to open the page.</p></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="variant-h"><h3>Study 09's corrected row, plus recency</h3><span class="k">C</span>
+      <span class="pick">Recommended</span></div>
+    <p>The row geometry is already decided: 40px circle, 62px rhythm, one hairline, fact on the
+    right. Study 09 gave it publications and a derived count, and took the fake handle out. A
+    public row is a stranger's arrival, so the right-hand fact is recency of work — the same
+    choice 0061 made for titles — and the meta line is publications, then one clamped line of
+    bio.</p>
+
+    <div class="demo pp">
+      <div class="pmast">
+        <span class="wm chrome">PermaPress</span>
+        <span class="mast-right">
+          <button class="mast-link">Sign in</button>
+        </span>
+      </div>
+      <div class="list-page">
+        <h1>Identities</h1>
+        <p class="list-lede">Bylines on this host. Each one is a person with a permanent
+          record.</p>
+        <a class="irow" href="#">
+          <span class="irow-slot ph ph-mara"></span>
+          <span class="irow-body">
+            <span class="irow-title">Mara Ellison
+              <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+            </span>
+            <span class="irow-meta"><span>The Ledger, Field Notes</span>
+              <span>·</span><span class="desc">Municipal finance in coastal towns.</span></span>
+          </span>
+          <span class="irow-right">Latest <b>12 Mar</b></span>
+        </a>
+        <a class="irow" href="#">
+          <span class="irow-slot ph ph-rosa"></span>
+          <span class="irow-body">
+            <span class="irow-title">Rosa Bandini
+              <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+            </span>
+            <span class="irow-meta"><span>Salt Line</span>
+              <span>·</span><span class="desc">Sea-level reporting from the Adriatic.</span></span>
+          </span>
+          <span class="irow-right">Latest <b>2 Mar</b></span>
+        </a>
+        <a class="irow" href="#">
+          <span class="irow-slot" style="background:hsl(28 62% 40%)">DO</span>
+          <span class="irow-body">
+            <span class="irow-title">Dev Okonkwo
+              <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+            </span>
+            <span class="irow-meta"><span>Field Notes</span>
+              <span>·</span><span class="desc">Data desk. Mostly spreadsheets, occasionally
+                sentences.</span></span>
+          </span>
+          <span class="irow-right">Latest <b>4 Mar</b></span>
+        </a>
+        <a class="irow" href="#">
+          <span class="irow-slot" style="background:hsl(268 62% 40%)">TL</span>
+          <span class="irow-body">
+            <span class="irow-title">The Ledger Desk
+              <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+            </span>
+            <span class="irow-meta"><span>The Ledger</span>
+              <span>·</span><span class="desc">A shared byline for unsigned desk copy.</span></span>
+          </span>
+          <span class="irow-right">Latest <b>21 Feb</b></span>
+        </a>
+      </div>
+      <div class="pfoot">
+        <div class="pfoot-in">
+          <div class="pf-l">Typeset by Imprint 1.0</div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">The wordmark is in the masthead, so the footer does not repeat it. The
+    seal sits against the name, at 15px. The Ledger Desk is a circle, because the test is
+    whether the thing signs, not whether it has a face. The right-hand column is a date, not a
+    Follow — there is nothing to do here except open the row.</p>
+  </div>
+
+  <div class="sub">What the row can honestly know</div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">field</span><span class="c2">ruling</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">name + 40px circle</span><span class="c2 keep">in</span>
+      <span class="c3">Study 02's slot. Portrait or two initials on
+      <code>hsl(h 62% 40%)</code>, reserved bands skipped.</span></div>
+    <div class="tr"><span class="c1">seal at 15px</span><span class="c2 keep">in</span>
+      <span class="c3">Against the name. A directory of unattested names is a directory of
+      drafts, and drafts are not public.</span></div>
+    <div class="tr"><span class="c1">publications</span><span class="c2 keep">in</span>
+      <span class="c3">First in the meta line, derived from sealed posts. The field that tells
+      a stranger where to read them.</span></div>
+    <div class="tr"><span class="c1">bio, one clamped line</span><span class="c2 keep">in</span>
+      <span class="c3">After the publications. Study 09 held the bio for the page; a stranger
+      scanning a directory needs the sentence more than the uid.</span></div>
+    <div class="tr"><span class="c1">latest sealed date</span><span class="c2 keep">in</span>
+      <span class="c3">The right-hand fact. Recency of work, not the identity seed's attestation
+      date. A name attested a year ago that signed something this morning is not stale.</span></div>
+    <div class="tr"><span class="c1">address / uid</span><span class="c2 cut">out of the row</span>
+      <span class="c3">Until a handle exists, the uid is not a thing a stranger can use in a
+      scan. It lives on the page. 0061 put the address in the publication row because a
+      publication <em>is</em> an address. An identity is a name.</span></div>
+    <div class="tr"><span class="c1">sealed post count</span><span class="c2 cut">out of the row</span>
+      <span class="c3">Observable, and already on the identity page. In a directory it does not
+      change what you'd do — a two-post byline from this morning outranks a forty-post byline
+      from last year, which is why the right-hand column is a date.</span></div>
+    <div class="tr"><span class="c1">followers / Follow button</span><span class="c2 cut">out</span>
+      <span class="c3">The list is for opening a person. Follow lives on their page. A Follow
+      on every row is a growth surface, and 0061 already refused Subscribe on every title for
+      the same reason.</span></div>
+  </div>
+
+  <div class="sub">Who is on it</div>
+
+  <p class="sec-lede">Only identities that are attested <em>and</em> have signed at least one
+  sealed post. An attested name with no work is a real page and a thin one; it does not belong
+  in a directory of bylines a stranger can read. Dev Okonkwo, the day after he attests and
+  before he seals anything, does not appear here. His URL still resolves, with §08's empty
+  archive.</p>
+
+  <p class="sec-lede">Unknown identities — names sealed by a client that is not ours — appear
+  the same as known ones. This list is the network, not our customers. Filtering it to people
+  with PermaPress accounts would make the host look like a rolodex of subscribers, and it would
+  silently omit every byline the renderer is otherwise willing to typeset.</p>
+
+  <div class="sub">Chrome, sort, cache</div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">piece</span><span class="c2">value</span><span class="c3">why</span></div>
+    <div class="tr"><span class="c1">route</span><span class="c2">/identities</span>
+      <span class="c3">Parallel to <code>/publications</code>. Not the marketing homepage. Not
+      mixed into the publication directory — circles and squares do not share a list.</span></div>
+    <div class="tr"><span class="c1">masthead</span><span class="c2">wordmark · Sign in</span>
+      <span class="c3">56px, one hairline. No RSS: there is no identity directory feed, and the
+      global identity RSS is not a thing a stranger arriving here asked for.</span></div>
+    <div class="tr"><span class="c1">title</span><span class="c2">Identities · 27/800</span>
+      <span class="c3">A one-line lede under it, then the rows. No tabs, no search until someone
+      argues for one — same open item as the publication list.</span></div>
+    <div class="tr"><span class="c1">sort</span><span class="c2">latest sealed post they signed</span>
+      <span class="c3">Same question as the publication directory: is there anything new worth
+      reading. Not the alphabet, not follower count, not attestation age.</span></div>
+    <div class="tr"><span class="c1">pagination</span><span class="c2">Load more</span>
+      <span class="c3">The page is one list.</span></div>
+    <div class="tr"><span class="c1">cache</span><span class="c2">short TTL</span>
+      <span class="c3">A live index of live indexes. Today's <code>/identity/rss</code> is the
+      obvious source and the same incomplete convenience index study 11 already refused to treat
+      as a registry.</span></div>
+  </div>
+
+  <div class="sub">Narrow</div>
+
+  <div class="phones">
+    <div>
+      <div class="phone pp">
+        <div class="mast">
+          <span class="wm footer">PermaPress</span>
+          <span class="mast-right"><button class="mast-link">Sign in</button></span>
+        </div>
+        <div class="banner photo harbour"></div>
+        <div class="head">
+          <div class="head-top">
+            <span class="avwrap"><span class="av ph ph-mara"></span></span>
+          </div>
+          <h1 class="pname">Mara Ellison
+            <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          </h1>
+          <p class="pbio">Covers municipal finance in coastal towns.</p>
+        </div>
+      </div>
+      <p class="phone-cap">banner 100 · mark 76 · name 22 · slot empty</p>
+    </div>
+    <div>
+      <div class="phone pp">
+        <div class="pmast">
+          <span class="wm footer">PermaPress</span>
+          <span class="mast-right"><button class="mast-link">Sign in</button></span>
+        </div>
+        <div class="list-page">
+          <h1>Identities</h1>
+          <p class="list-lede">Bylines on this host.</p>
+          <a class="irow" href="#">
+            <span class="irow-slot ph ph-mara"></span>
+            <span class="irow-body">
+              <span class="irow-title">Mara Ellison
+                <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+              </span>
+              <span class="irow-meta"><span>The Ledger, Field Notes</span></span>
+            </span>
+          </a>
+          <a class="irow" href="#">
+            <span class="irow-slot ph ph-rosa"></span>
+            <span class="irow-body">
+              <span class="irow-title">Rosa Bandini
+                <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+              </span>
+              <span class="irow-meta"><span>Salt Line</span></span>
+            </span>
+          </a>
+          <a class="irow" href="#">
+            <span class="irow-slot" style="background:hsl(28 62% 40%)">DO</span>
+            <span class="irow-body">
+              <span class="irow-title">Dev Okonkwo
+                <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+              </span>
+              <span class="irow-meta"><span>Field Notes</span></span>
+            </span>
+          </a>
+        </div>
+      </div>
+      <p class="phone-cap">bio and date drop first · publications stay · mark stays 40</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">11</span><h2>What the model doesn't have</h2></div>
+
+  <p class="sec-lede">The identity record is thinner than the publication was. Five fields, two of
+  them names, no handle, no slug, no accent. The public page can still be drawn, because most of
+  what it displays is derived. The list cannot be complete without a read the renderer does not
+  have.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">field</span><span class="c2">on</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">handle / ENS</span><span class="c2">Identity</span>
+      <span class="c3">Open question 13, unchanged. This study gives the uid URL a pretty alias
+      the day a handle exists. It does not invent one.</span></div>
+    <div class="tr"><span class="c1">list of sealed posts by identity</span><span class="c2">renderer read</span>
+      <span class="c3"><b>New.</b> Given an identity seed uid, the sealed posts currently signed
+      by it, newest first: title, summary, feature image, seal date, reading-time inputs,
+      publication name and accent. Today's identity RSS does not carry the work.</span></div>
+    <div class="tr"><span class="c1">directory of identities</span><span class="c2">renderer read</span>
+      <span class="c3"><b>New, §10.</b> Attested identities with at least one sealed post,
+      newest-post first: display name, avatar, bio, publications, latest seal date. Today's
+      <code>/identity/rss</code> is global, does not promise completeness, and carries the
+      seed's <code>pubDate</code> rather than the latest post's.</span></div>
+    <div class="tr"><span class="c1">identity head from EAS</span><span class="c2">renderer read</span>
+      <span class="c3">Same class of probe as 0049. Needed for banner and bio that RSS may not
+      carry. <code>coverImage</code> is on the model; the feed is what dropped it.</span></div>
+    <div class="tr"><span class="c1">Follow attestation</span><span class="c2">schema, future</span>
+      <span class="c3">A Follow names a subject identity and is sealed by the follower. Revocable.
+      Not on Identity. Not a PermaPress table. Not premium. Do not design the schema in this
+      study; the surface above is the contract the schema has to honour.</span></div>
+    <div class="tr"><span class="c1">per-identity RSS</span><span class="c2">feed service</span>
+      <span class="c3">Not required to ship the page. A byline feed would earn the masthead glyph
+      the publication page already has. Until it exists, omit the glyph.</span></div>
+    <div class="tr"><span class="c1">local slug</span><span class="c2">not needed</span>
+      <span class="c3">A second identifier we cannot prove. The uid is the route. The handle is
+      the alias. Do not add a <code>slug</code> on Identity so the URL can look like a
+      publication's.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">12</span><h2>Open items</h2></div>
+
+  <p class="sec-lede"><b>The handle is still the gap that makes a byline checkable by a stranger
+  without opening EAS.</b> This study chose the uid URL rather than invent a local slug, and that
+  is the right poverty. It is also an ugly URL. Open question 13 is now blocking two public
+  surfaces instead of one.
+  <em>Local slug closed by <a href="../docs/imprint/decisions/0084-identity-url-slug-trunc.md">0084</a>
+  (<code>/identities/{slug}-{trunc}</code>); portable ENS handle remains open question 13.</em></p>
+
+  <p class="sec-lede"><b>The Follow attestation schema is unspecified.</b> Section 07 is a
+  contract: subject, sealer, revocable, readable from EAS, not premium. The fields, the
+  uniqueness rule (one live Follow per sealer/subject pair), and whether unfollow is revoke or a
+  new opposite attestation are product questions for whoever builds it. Unfollow-as-revoke is
+  the default this study assumed, because retraction is already the vocabulary for walking a
+  record back.</p>
+
+  <p class="sec-lede"><b>A quieter entry to the followers directory</b> is left closed on the
+  profile on purpose. The graph is inspectable; the profile does not advertise it. If that
+  becomes too quiet — if writers cannot find who follows them — the place to add a door is the
+  in-app identity page, not this one.</p>
+
+  <p class="sec-lede"><b>Search on the public list</b> is the same open item study 11 left for
+  publications. At a few dozen bylines the scan works. At a few hundred it doesn't. Do not sneak
+  a box in above the rows.</p>
+
+  <p class="sec-lede"><b>The banner crop is decided.</b> Closed in review — 0072, now on a
+  third surface. The source is kept; a focal point is persisted; the author repositions the
+  photograph in the live slot. Centre remains the default.</p>
+
+  <p class="sec-lede"><b>Study 10's author card still carries <code>mara.eth</code> and
+  <em>Follow by RSS</em>.</b> The first is stale as of study 09. The second is the honest
+  subscribe until Follows ship, and may become this study's pill. Neither is amended here.</p>
+
+  <p class="sec-lede" style="margin-bottom:0"><b>The editor is now six studies overdue.</b> Dark
+  mode is still undecided. Publication-page editing tools are still undrawn. This study does not
+  add to that list; it closes the public identity hole those studies kept pointing at.</p>
+</section>
+
+</div>
+</body>
+</html>

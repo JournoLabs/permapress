@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PermaPress — Publish feedback (click-through)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Imprint is specified against paper (principle 51), so this click-through is light only, by choice.
+   Layout: the repo's -app click-throughs. Guide strip, hint bar, then the feed map with the authors lookup. */
+:root{
+  color-scheme:light;
+  --paper:#FFFFFF; --wash:#F7F9F9; --rule:#EFF3F4; --field:#C5CDD3;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783; --line:#7F8D9A;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --danger:#B3261E; --ok:#2E7D32; --fail:#C5221F; --pub-1:#0D7E57;
+  --scrim:rgba(15,20,25,.32);
+  --geist:'Geist','Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --ease:cubic-bezier(.45,0,.55,1);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--geist);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-block:8px;border-bottom:1px solid var(--rule);background:var(--wash);font-size:12.5px;color:var(--ink-2);}
+.guide .lab{font-weight:700;color:var(--ink);margin:0 2px 0 6px;}
+.guide .lab:first-child{margin-left:0;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.guide .sep{width:1px;height:18px;background:var(--field);margin:0 6px;}
+.hintbar{padding-block:10px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--ink-2);display:flex;gap:12px;align-items:baseline;}
+.hintbar .step{font-weight:700;color:var(--ink);white-space:nowrap;}
+.hintbar .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border:1px solid var(--line);border-radius:9999px;margin-right:6px;color:var(--ink);}
+.hintbar b{color:var(--ink);}
+.hintbar code{font-family:var(--mono);font-size:12px;}
+.hintbar p{margin:0;max-width:62rem;}
+
+/* ---- app shell ---- */
+.topbar{display:flex;align-items:center;gap:16px;height:48px;border-bottom:1px solid var(--rule);}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--ink);}
+.crumbs{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.crumbs b{color:var(--ink);}
+.connect{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9999px;border:1px solid var(--line);font-size:12.5px;font-weight:700;white-space:nowrap;}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ok);}
+.shell{display:flex;}
+.side{width:210px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.navitem{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:6px;color:var(--ink-2);}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.main{flex:1;min-width:0;}
+.page{max-width:52rem;padding:32px 40px 160px;}
+.h1{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0 0 6px;text-wrap:balance;}
+.status{margin:0;font-size:13px;color:var(--ink-2);}
+.sec-lab{display:flex;align-items:center;gap:12px;margin:30px 0 12px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:0;}
+.fact b{color:var(--ink);}
+.mono{font-family:var(--mono);font-size:12.5px;}
+.pubname{display:flex;align-items:center;gap:10px;font-weight:700;}
+.sq{width:28px;height:28px;border-radius:7px;background:var(--pub-1);color:#fff;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;}
+.seal{display:inline-flex;width:15px;height:15px;flex:0 0 auto;translate:0 -0.06em;}
+.av{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:9.5px;flex:0 0 auto;}
+
+/* mapper rows, abbreviated */
+.mrow{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 6rem;gap:10px 14px;align-items:end;padding:12px 0;border-bottom:1px solid var(--rule);}
+.mprop{font-size:13.5px;font-weight:700;padding-bottom:6px;}
+.mprop span{display:block;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--ink-3);}
+.selv{border-bottom:1px solid var(--field);padding:2px 0 6px;font-size:12.5px;}
+.prev{font-size:12.5px;color:var(--ink-3);padding-bottom:7px;}
+
+/* the authors lookup */
+.lk{margin-left:calc(7.5rem + 14px);padding:4px 0 16px;border-bottom:1px solid var(--rule);}
+.lk > .fact{margin-bottom:8px;}
+.names{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.names > li{display:grid;grid-template-columns:minmax(8rem,1fr) 1.2rem minmax(14rem,1.4fr);gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule);position:relative;}
+.names .v{font-weight:700;letter-spacing:-0.015em;line-height:1.3;}
+.names .m{font-size:12px;color:var(--ink-3);}
+.names .is{font-size:12.5px;color:var(--ink-3);text-align:center;}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:none;border-bottom:1px solid var(--field);background:none;padding:4px 0 6px;text-align:left;font-size:13.5px;}
+.pick:hover:not(:disabled){border-bottom-color:var(--line);}
+.pick[aria-expanded="true"]{border-bottom-color:var(--ink);}
+.pick:disabled{cursor:default;}
+.pick .who{display:flex;align-items:center;gap:8px;min-width:0;}
+.pick .k{font-size:12px;color:var(--ink-3);font-weight:500;}
+.pick .none{color:var(--ink-3);}
+
+.menu{position:absolute;right:0;top:calc(100% - 4px);width:min(20rem,100%);background:var(--paper);border:1px solid var(--rule);box-shadow:0 8px 24px rgba(15,20,25,.08);z-index:9;padding:4px;}
+.menu .hd{padding:6px 10px 2px;font-size:11.5px;font-weight:700;color:var(--ink-3);}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border:none;background:none;font-size:13.5px;border-radius:4px;}
+.menu button:hover{background:var(--wash);}
+.menu .new{font-weight:700;border-top:1px solid var(--rule);border-radius:0;margin-top:4px;padding-top:10px;}
+.menu .new .sub{font-weight:500;font-size:12px;color:var(--ink-3);margin-left:auto;}
+
+/* run chip (PublishRunChip) */
+.chip{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;border-radius:9999px;border:1px solid var(--line);background:var(--paper);padding:4px 12px;font-size:12.5px;font-weight:600;color:var(--ink);max-width:100%;}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--ink);flex:0 0 auto;animation:pulse 1.6s var(--ease) infinite;}
+.chip .lbl{overflow:hidden;text-overflow:ellipsis;}
+.chip .st{color:var(--ink-3);font-weight:500;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.runcell{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;}
+.inspector{position:absolute;right:0;top:calc(100% + 4px);width:min(18rem,100%);background:var(--paper);border:1px solid var(--rule);box-shadow:0 8px 24px rgba(15,20,25,.08);z-index:9;padding:12px 14px;}
+.inspector h4{margin:0 0 8px;font-size:12.5px;font-weight:700;}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
+.steps li{display:flex;align-items:center;gap:9px;font-size:13px;}
+.steps li.pending{color:var(--ink-3);}
+.steps li.now{font-weight:700;}
+.mark{width:13px;height:13px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;}
+.mark.p{border:1px solid var(--field);border-radius:50%;}
+.spin{width:13px;height:13px;border:2px solid var(--rule);border-top-color:var(--ink);border-radius:50%;animation:spin .9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* a failure on the row that failed: ink sentence, --fail icon (0240) */
+.failcell{display:flex;gap:8px;align-items:flex-start;min-width:0;}
+.failcell .ic{flex:0 0 auto;margin-top:2px;}
+.failcell .t{font-size:13.5px;font-weight:700;line-height:1.35;}
+.failcell .fact{margin-top:2px;}
+.failcell .acts{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap;}
+.linkish{border:none;background:none;padding:0;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;font-size:12.5px;}
+.linkish:hover{text-decoration-color:var(--ink);}
+.quiet{border:none;background:none;padding:0;font-size:12.5px;font-weight:600;color:var(--ink-3);}
+.quiet:hover{color:var(--ink);}
+
+/* commit row */
+.commit{display:flex;gap:8px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--rule);flex-wrap:wrap;}
+.act{display:inline-flex;align-items:center;padding:7px 15px;border-radius:9999px;border:1px solid var(--line);background:var(--paper);font-size:13px;font-weight:700;white-space:nowrap;}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.verb{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.verb:hover:not(:disabled){background:var(--press-2);}
+.verb:disabled{opacity:.45;cursor:not-allowed;}
+.commit-note{margin-top:8px;}
+.page-error{margin-top:14px;font-size:12.5px;color:var(--danger);}
+.commit .failcell{flex-basis:100%;margin-top:6px;}
+
+/* dialog, toast, wallet */
+.scrim{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px;}
+.dialog{background:var(--paper);width:min(28rem,100%);padding:22px 22px 18px;max-height:calc(100vh - 48px);overflow:auto;}
+.dialog h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-0.02em;}
+.dialog ul{margin:12px 0 0;padding:0;list-style:none;}
+.dialog li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--rule);padding:8px 0;font-size:13.5px;}
+.dialog li b{font-weight:600;}
+.dialog li span{font-size:12.5px;color:var(--ink-3);}
+.dialog p{margin:12px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink-3);}
+.dialog .row{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:20px;}
+.dialog h2 .seal{width:17px;height:17px;margin-left:6px;vertical-align:-1px;}
+.dialog li .rs{display:inline-flex;align-items:center;gap:6px;}
+.dialog .runbox{margin-top:14px;padding:12px 14px;background:var(--wash);}
+.dialog .runbox .of{font-size:12px;font-weight:700;color:var(--ink-3);margin:0 0 8px;}
+.dialog .steps li{border:none;padding:0;justify-content:flex-start;font-size:13.5px;}
+.dialog .steps li span.mark{font-size:inherit;}
+.dialog .steps .el{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:400;color:var(--ink-3);}
+.dialog .steps li.failed{font-weight:700;}
+.dialog p.why{color:var(--ink);font-size:13.5px;font-weight:600;}
+.dialog .verb[aria-busy="true"]{opacity:1;background:var(--press);}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);border:1px solid var(--rule);background:var(--paper);font-size:13.5px;z-index:30;width:max-content;max-width:min(38rem,calc(100vw - 32px));box-shadow:0 8px 24px rgba(15,20,25,.06);display:flex;align-items:center;gap:16px;padding:11px 14px;}
+.wallet{position:fixed;right:max(20px,env(safe-area-inset-right,0px));top:120px;width:min(19rem,calc(100vw - 32px));background:var(--paper);border:1px solid var(--field);box-shadow:0 12px 32px rgba(15,20,25,.16);z-index:25;padding:16px;border-radius:14px;}
+.wallet .h{font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.03em;text-transform:uppercase;}
+.wallet .t{font-weight:700;margin:6px 0 4px;}
+.wallet .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;}
+
+/* the rule panel */
+.audit{max-width:52rem;padding:32px 40px 120px;}
+.audit h2{font-size:22px;font-weight:800;letter-spacing:-0.02em;margin:0 0 10px;text-wrap:balance;}
+.rule{border-left:3px solid var(--ink);padding:2px 0 2px 16px;margin:0 0 26px;font-size:15px;line-height:1.55;max-width:44rem;}
+.tablewrap{overflow-x:auto;}
+table{border-collapse:collapse;width:100%;min-width:40rem;font-size:13px;}
+th{text-align:left;font-size:12px;color:var(--ink-3);font-weight:700;padding:8px 10px 8px 0;border-bottom:1px solid var(--ink);}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top;}
+td .mono{font-size:12px;}
+td.brk{font-weight:700;}
+
+@media (max-width:760px){
+  .side{display:none;}
+  .page,.audit{padding:22px 0 140px;}
+  .mrow{grid-template-columns:6rem minmax(0,1fr);} .mrow .prev{display:none;}
+  .lk{margin-left:0;}
+  .names > li{grid-template-columns:1fr;} .names .is{display:none;}
+  .menu,.inspector{left:0;right:auto;width:100%;}
+  .hintbar{flex-direction:column;gap:4px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .chip .dot{animation:none;} .spin{animation:none;border-top-color:var(--ink-3);}
+}
+</style>
+</head>
+<body>
+
+<div class="guide gut" id="guide"></div>
+<div class="hintbar gut"><span class="step" id="hstep"></span><p id="hnote"></p></div>
+<div id="root"></div>
+
+<script>
+const SEAL = `<span class="seal" role="img" aria-label="Has a record"><svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>`
+const CHEV = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A7783" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`
+const FAIL = `<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C5221F" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>`
+const TICK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0F1419" stroke-width="3" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')
+
+/* Name-derived hue that skips the seal band (190–225) and the press band (275–310), principle 09. */
+function hueOf(name){ let h=0; for (const c of name) h=(h*31+c.charCodeAt(0))>>>0; const x=h%290; return x<190?x:x<240?226+(x-190):311+(x-240) }
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()
+const av = name => `<span class="av" style="background:hsl(${hueOf(name)} 42% 38%)" aria-hidden="true">${esc(initials(name))}</span>`
+
+/* ------------------------------------------------------------------ state */
+const BASE_IDS = [
+  {id:'mira', name:'Mira Chen', sealed:true},
+  {id:'jide', name:'Jide Okafor', sealed:true},
+  {id:'staff', name:'Saltline Staff', sealed:true},
+]
+const BASE_NAMES = [
+  {s:'Tomás Reyes', n:5, latest:'27 Oct', ref:null},
+  {s:'Hannah Lowe', n:2, latest:'24 Oct', ref:null},
+  {s:'Mira Chen', n:7, latest:'28 Oct', ref:'mira'},
+  {s:'Jide Okafor', n:3, latest:'22 Oct', ref:'jide'},
+]
+let S, timers = []
+function clearTimers(){ timers.forEach(clearTimeout); timers = [] }
+function later(fn, ms){ timers.push(setTimeout(fn, ms)) }
+function fresh(over={}){
+  return Object.assign({
+    mode:'proposed', phase:'saved', pubSealed:true,
+    ids: BASE_IDS.map(x=>({...x})), names: BASE_NAMES.map(x=>({...x})),
+    picker:null, confirm:null, run:null, inspector:false, wallet:null,
+    toast:null, pageError:null, rowFail:null, commitFail:null,
+    status:'Saved · paused.',
+  }, over)
+}
+const idOf = ref => S.ids.find(x=>x.id===ref)
+const draftId = name => 'd_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')
+let OUTCOME = 'ok', WALLET = false
+
+function firstSave(over={}){
+  const s = fresh(Object.assign({phase:'first', pubSealed:false, status:'Never saved.'}, over))
+  s.ids.push({id:draftId('Tomás Reyes'), name:'Tomás Reyes', sealed:false})
+  s.names[0].ref = draftId('Tomás Reyes')
+  return s
+}
+function identityConfirm(s){
+  s.ids.push({id:draftId('Tomás Reyes'), name:'Tomás Reyes', sealed:false})
+  s.names[0].ref = draftId('Tomás Reyes')
+  s.confirm = {kind:'identity', idx:0}
+  return s
+}
+
+/* ------------------------------------------------------------------ steps */
+const STEPS = [
+  {k:'t1', g:'Today', l:'Create the identity', mode:'today', make:()=>fresh({picker:0}),
+   h:'<b>Tomás Reyes writes for the feed but has no identity yet.</b> The feed is saved, so a new identity has to be published before the pipeline can name it. Pick <b>New identity · Tomás Reyes</b>.'},
+  {k:'t2', g:'Today', l:'The confirm', mode:'today', make:()=>identityConfirm(fresh()),
+   h:'<b>The confirm itself is right (0122, principle 20): an attestation can’t be walked back.</b> The copy is the shipping copy from <code>useFeedAuthors</code>. Press <b>Publish Tomás Reyes</b>.'},
+  {k:'t3', g:'Today', l:'Pressed Publish', mode:'today', make:()=>identityConfirm(fresh()), auto:'publish',
+   h:'<b>This is the bug.</b> The dialog stays open for the whole run and both buttons go grey. The labels don’t change. The run chip <i>does</i> update, in the commit row under the scrim, where you can’t see it. On success the dialog closes and a toast appears. Set <b>Outcome</b> to <b>Fails uploading</b> and run it again to see the failure.'},
+  {k:'t4', g:'Today', l:'It failed', mode:'today', make:()=>fresh({pageError:'Bundler upload failed: 502 Bad Gateway'}),
+   h:'<b>On failure the dialog closes and Tomás Reyes quietly goes back to unassigned.</b> The error is a red paragraph under the Map section (<code>status.error</code>), away from the row you were working on. Red here also breaks 0159: a failed upload isn’t “no copy exists anywhere else”.'},
+
+  {k:'p1', g:'Proposed', l:'Same confirm', mode:'proposed', make:()=>identityConfirm(fresh()),
+   h:'<b>The question doesn’t change.</b> It still holds the decision: one record, what it costs, what happens next. Press <b>Publish Tomás Reyes</b> and watch the dialog itself.'},
+  {k:'p2', g:'Proposed', l:'The dialog shows the run', mode:'proposed', make:()=>identityConfirm(fresh()), auto:'publish',
+   h:'<b>The dialog stays open and becomes the run.</b> The title turns to <i>Publishing Tomás Reyes</i>, the button to <i>Publishing…</i>, and a step list shows 0077’s three steps plus saving the assignment. The step in progress has a spinner and its seconds so far. <b>Cancel</b> goes, because an attestation can’t be stopped halfway; <b>Hide</b> takes its place.'},
+  {k:'p3', g:'Proposed', l:'Wallet asks', mode:'proposed', make:()=>identityConfirm(fresh()), auto:'publish', wallet:true,
+   h:'<b>If a signature is needed, the dialog says so and says where.</b> <i>Waiting for your wallet</i> is a step you take, so it’s named, with a line telling you to approve it. I haven’t confirmed whether this flow asks for a signature. Answer the stand-in wallet; <b>Reject</b> shows the failure.'},
+  {k:'p4', g:'Proposed', l:'Published', mode:'proposed', make:()=>ended('done'),
+   h:'<b>The result lands in the dialog you were watching.</b> Every step is ticked, the title reads <i>Published Tomás Reyes</i> with the seal (there is now a record to check), and the row behind already shows it. <b>Done</b> closes it. No toast is needed while the dialog is open.'},
+  {k:'p5', g:'Proposed', l:'Couldn’t publish', mode:'proposed', make:()=>ended('fail'),
+   h:'<b>Failure is a sentence in the same dialog</b>, at the step that failed, with the <code>--fail</code> icon (0240) and the text in ink. <b>Try again</b> reruns it from that step’s record. <b>Cancel</b> leaves Tomás Reyes unassigned, as cancelling the confirm would have.'},
+  {k:'p6', g:'Proposed', l:'Hide', mode:'proposed', make:()=>identityConfirm(fresh()), auto:'publish', hide:true,
+   h:'<b>Hide is for a run you don’t want to watch.</b> The dialog closes and the run carries on in the row it came from, as a chip naming the step (0077). Click the chip for the steps. The result then arrives as the seal and a toast, or as a sentence on the row with <b>Try again</b>, which reopens the dialog.'},
+  {k:'p7', g:'Proposed', l:'Save and Turn on', mode:'proposed', make:()=>firstSave(),
+   h:'<b>The same dialog for Save.</b> This feed was never saved, and its publication and Tomás Reyes are drafts. Press <b>Save</b>, then <b>Publish and save</b>: the dialog counts through the records (<i>Saltline Weekly · 1 of 2</i>), ticks each one with the seal as it lands, then saves the feed.'},
+  {k:'rule', g:'Proposed', l:'The rule', mode:'proposed', make:()=>fresh(), audit:true,
+   h:'<b>One rule covers every dialog.</b> Of the seven in the app, only the feed map’s publish confirm breaks it, from two places.'},
+]
+let STEP = STEPS[0]
+
+/* ------------------------------------------------------------------ run engine (times compressed) */
+/* Per-record steps are 0077's; the wallet step only when a signature is asked for. */
+function stepsFor(){ return WALLET && STEP.mode==='proposed' ? ['Preparing','Waiting for your wallet','Uploading','Attesting'] : ['Preparing','Uploading','Attesting'] }
+const FINAL = {identity:'Saving the assignment', save:'Saving the feed'}
+const DUR = {'Preparing':1300,'Uploading':2600,'Attesting':2200,'Saving the assignment':900,'Saving the feed':900}
+// Proposed: the dialog shows the run unless the author hid it.
+const watching = () => S.mode==='proposed' && S.confirm && S.confirm.phase==='run' && !S.confirm.hidden
+
+function startRun(kind, records, idx, from=0){
+  S.run = {kind, records, i:from, idx, step:'Preparing', done:[], state:'running', stepAt:Date.now()}
+  if (S.mode==='proposed') S.confirm = {kind, idx, phase:'run', hidden:false}
+  else S.confirm = Object.assign({}, S.confirm, {busy:true})
+  S.rowFail = null; S.commitFail = null; S.pageError = null; S.toast = null
+  render(); advance()
+}
+function advance(){
+  const r = S.run; if (!r) return
+  r.stepAt = Date.now()
+  if (r.step==='Waiting for your wallet'){ S.wallet = {name:r.records[r.i].name}; render(); return }
+  if (OUTCOME==='fail' && r.step==='Uploading'){ later(fail, 2000); return }
+  later(next, DUR[r.step])
+}
+function next(){
+  const r = S.run; if (!r || r.state!=='running') return
+  if (r.step===FINAL[r.kind]){ r.done.push(r.step); finish(); return }
+  const seq = stepsFor(), at = seq.indexOf(r.step)
+  r.done.push(r.step)
+  if (at < seq.length-1){ r.step = seq[at+1]; render(); advance(); return }
+  const rec = r.records[r.i]
+  if (rec.kind==='Publication') S.pubSealed = true
+  else { const id = idOf(rec.ref); if (id) id.sealed = true }
+  if (r.i < r.records.length-1){ r.i++; r.step='Preparing'; r.done=[]; render(); advance(); return }
+  if (S.mode==='today'){ finish(); return }
+  r.step = FINAL[r.kind]; render(); advance()
+}
+function finish(){
+  const r = S.run
+  const names = r.records.map(x=>x.name)
+  if (r.kind==='save'){ S.phase='saved'; S.status = `${names.join(' and ')} published · Saved · paused.` }
+  if (watching()){ r.state = 'done'; r.step = null; render(); return }
+  S.run = null; S.confirm = null; S.inspector = false
+  if (r.kind==='identity'){ S.toast = {text:`Published ${names.join(', ')}.`}; later(()=>{ S.toast=null; render() }, 4000) }
+  render()
+}
+function whyFor(r){
+  const before = r.i>0 ? `${r.records.slice(0,r.i).map(x=>x.name).join(', ')} published. ` : ''
+  const what = r.step==='Waiting for your wallet' ? 'The signature was rejected.' : 'The upload didn’t finish.'
+  return r.kind==='save'
+    ? `${what} ${before || 'Nothing was published, and '}${before ? 'The feed wasn’t saved.' : 'the feed wasn’t saved.'}`
+    : `${what} Nothing was published.`
+}
+function fail(){
+  const r = S.run; if (!r || r.state!=='running') return
+  const rec = r.records[r.i]
+  S.wallet = null
+  if (watching()){ r.state = 'fail'; r.failStep = r.step; r.why = whyFor(r); render(); return }
+  S.run = null; S.confirm = null; S.inspector = false
+  if (S.mode==='today'){
+    if (r.kind==='identity') S.names[r.idx].ref = null
+    S.pageError = 'Bundler upload failed: 502 Bad Gateway'
+  } else if (r.kind==='identity'){
+    S.names[r.idx].ref = null
+    S.rowFail = {idx:r.idx, name:rec.name, why:whyFor(r)}
+  } else {
+    S.commitFail = {name:rec.name, why:whyFor(r)}
+  }
+  render()
+}
+/* The Published and Couldn't publish states, reached without waiting for a run. */
+function ended(state){
+  const s = identityConfirm(fresh()), n = s.names[0]
+  s.confirm.phase = 'run'
+  s.run = {kind:'identity', records:[{name:n.s, kind:'Identity', ref:n.ref}], idx:0, i:0, step:null, done:['Preparing'], state, stepAt:Date.now()}
+  if (state==='done') s.ids.find(x=>x.id===n.ref).sealed = true
+  else { s.run.failStep = s.run.step = 'Uploading'; s.run.why = 'The upload didn’t finish. Nothing was published.' }
+  return s
+}
+// Seconds on the step in progress: observed, unlike a percentage.
+setInterval(()=>{
+  const el = document.getElementById('elapsed'); if (!el || !S.run) return
+  const s = Math.floor((Date.now()-S.run.stepAt)/1000); el.textContent = s>=1 ? `${s} s` : ''
+}, 250)
+
+/* ------------------------------------------------------------------ actions */
+function act(a, el){
+  const d = el.dataset
+  switch(a){
+    case 'step': go(STEPS.find(s=>s.k===d.k)); return
+    case 'outcome': OUTCOME = d.v; renderGuide(); return
+    case 'wallet': WALLET = d.v==='on'; renderGuide(); return
+    case 'picker': S.picker = S.picker===+d.i ? null : +d.i; S.inspector=false; break
+    case 'assign': {
+      const i = +d.i; S.names[i].ref = d.ref; S.picker = null; S.rowFail = null
+      S.toast = {text:`${S.names[i].s} is now ${idOf(d.ref).name}.`, action:'Undo', undo:i}
+      later(()=>{ S.toast=null; render() }, 6000)
+      break
+    }
+    case 'newid': {
+      const i = +d.i, nm = S.names[i].s, id = draftId(nm)
+      if (!idOf(id)) S.ids.push({id, name:nm, sealed:false})
+      S.names[i].ref = id; S.picker = null; S.rowFail = null
+      if (S.phase==='saved') S.confirm = {kind:'identity', idx:i}
+      break
+    }
+    case 'cancel':
+      if (!S.confirm || S.confirm.busy) return
+      if (S.confirm.phase==='run' && S.run?.state!=='fail') return
+      if (S.confirm.kind==='identity') S.names[S.confirm.idx].ref = null
+      S.confirm = null; S.run = null; break
+    case 'hide': S.confirm.hidden = true; break
+    case 'done': S.confirm = null; S.run = null; break
+    case 'retrydlg': { const r = S.run; startRun(r.kind, r.records, r.idx, r.i); return }
+    case 'confirm': {
+      const c = S.confirm; if (!c || c.busy || c.phase==='run') return
+      if (c.kind==='identity'){ const n=S.names[c.idx]; startRun('identity', [{name:n.s, kind:'Identity', ref:n.ref}], c.idx) }
+      else startRun('save', saveRecords(), null)
+      return
+    }
+    case 'save': S.confirm = {kind:'save'}; break
+    case 'retry': {
+      const f = S.rowFail; const id = draftId(f.name)
+      if (!idOf(id)) S.ids.push({id, name:f.name, sealed:false})
+      S.names[f.idx].ref = id
+      startRun('identity', [{name:f.name, kind:'Identity', ref:id}], f.idx); return
+    }
+    case 'choose': S.picker = S.rowFail.idx; S.rowFail = null; break
+    case 'retrysave': S.commitFail = null; startRun('save', saveRecords(), null); return
+    case 'inspector': S.inspector = !S.inspector; S.picker = null; break
+    case 'approve': S.wallet = null; next(); return
+    case 'reject': fail(); return
+    case 'toast':
+      if (S.toast?.undo != null) S.names[S.toast.undo].ref = null
+      S.toast = null; break
+    default: return
+  }
+  render()
+}
+function saveRecords(){
+  const recs = []
+  if (!S.pubSealed) recs.push({name:'Saltline Weekly', kind:'Publication'})
+  for (const n of S.names){ const id = idOf(n.ref); if (id && !id.sealed && !recs.some(r=>r.ref===id.id)) recs.push({name:id.name, kind:'Identity', ref:id.id}) }
+  return recs
+}
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-act]')
+  if (el){ act(el.dataset.act, el); return }
+  if (S.picker!=null && !e.target.closest('.menu')){ S.picker=null; render() }
+  else if (S.inspector && !e.target.closest('.inspector')){ S.inspector=false; render() }
+})
+document.addEventListener('keydown', e=>{
+  if (e.key!=='Escape') return
+  if (S.confirm?.phase==='run' && !S.confirm.hidden){ const st = S.run?.state; act(st==='running'?'hide':st==='done'?'done':'cancel', document.body) }
+  else if (S.confirm && !S.confirm.busy && !S.confirm.hidden) act('cancel', document.body)
+  else if (S.picker!=null || S.inspector){ S.picker=null; S.inspector=false; render() }
+})
+
+/* ------------------------------------------------------------------ render */
+function renderGuide(){
+  let h = '', g = ''
+  for (const s of STEPS){
+    if (s.g!==g){ h += `${g?'<span class="sep"></span>':''}<span class="lab">${s.g}</span>`; g = s.g }
+    h += `<button data-act="step" data-k="${s.k}" class="${s===STEP?'on':''}">${esc(s.l)}</button>`
+  }
+  h += `<span class="sep"></span><span class="lab">Outcome</span>
+    <button data-act="outcome" data-v="ok" class="${OUTCOME==='ok'?'on':''}">Publishes</button>
+    <button data-act="outcome" data-v="fail" class="${OUTCOME==='fail'?'on':''}">Fails uploading</button>
+    <span class="lab">Wallet</span>
+    <button data-act="wallet" data-v="off" class="${!WALLET?'on':''}">No prompt</button>
+    <button data-act="wallet" data-v="on" class="${WALLET?'on':''}">Asks to sign</button>`
+  document.getElementById('guide').innerHTML = h
+  document.getElementById('hstep').innerHTML = `<span class="tag">${STEP.g}</span>${esc(STEP.l)}`
+  document.getElementById('hnote').innerHTML = STEP.h
+}
+
+function pickCell(n, i){
+  const r = S.run
+  // Proposed: the run takes the row it started from.
+  if (r && r.state==='running' && S.mode==='proposed' && r.kind==='identity' && r.idx===i){
+    const seq = stepsFor()
+    return `<div class="runcell">
+      <button class="chip" data-act="inspector" aria-expanded="${S.inspector}" aria-live="polite"><span class="dot" aria-hidden="true"></span><span class="lbl">Publishing · <span class="st">${esc(r.step)}</span></span></button>
+      ${S.inspector ? `<div class="inspector" role="dialog" aria-label="Publish run"><h4>Publishing ${esc(n.s)}</h4><ol class="steps">${seq.map(st=>{
+        const done = r.done.includes(st), now = st===r.step
+        return `<li class="${done?'done':now?'now':'pending'}"><span class="mark ${!done&&!now?'p':''}">${done?TICK:now?'<span class="spin"></span>':''}</span>${esc(st)}</li>`}).join('')}</ol></div>` : ''}
+    </div>`
+  }
+  if (S.rowFail && S.rowFail.idx===i){
+    return `<div class="failcell" role="alert">${FAIL}<div><div class="t">Couldn’t publish ${esc(S.rowFail.name)}.</div>
+      <p class="fact">${esc(S.rowFail.why)} Items by this name keep waiting.</p>
+      <div class="acts"><button class="linkish" data-act="retry">Try again</button><button class="quiet" data-act="choose">Choose someone else</button></div></div></div>`
+  }
+  const id = idOf(n.ref)
+  const who = id
+    ? `<span class="who">${av(id.name)}<span>${esc(id.name)}</span>${id.sealed?SEAL:'<span class="k">Draft</span>'}</span>`
+    : `<span class="who"><span class="none">Choose who this is</span></span>`
+  let menu = ''
+  if (S.picker===i){
+    menu = `<div class="menu" role="menu"><div class="hd">Your identities</div>${
+      S.ids.filter(x=>x.sealed).map(x=>`<button role="menuitem" data-act="assign" data-i="${i}" data-ref="${x.id}">${av(x.name)}${esc(x.name)}${SEAL}</button>`).join('')
+    }<button role="menuitem" class="new" data-act="newid" data-i="${i}">New identity · ${esc(n.s)}<span class="sub">Draft</span></button></div>`
+  }
+  return `<div style="position:relative;min-width:0"><button class="pick" data-act="picker" data-i="${i}" aria-expanded="${S.picker===i}">${who}${CHEV}</button>${menu}</div>`
+}
+
+function commitRow(){
+  const r = S.run?.state==='running' ? S.run : null
+  const saving = r?.kind==='save'
+  const first = S.phase==='first'
+  // Today, the identity run's chip also lands here (recordsRunLabel), under the dialog's scrim.
+  let chip = ''
+  if (r && (saving || S.mode==='today')){
+    chip = `<span class="chip" aria-live="polite"><span class="dot" aria-hidden="true"></span><span class="lbl">${r.i+1} of ${r.records.length} · ${esc(r.records[r.i].name)} · <span class="st">${esc(r.step)}</span></span></span>`
+  }
+  const fail = S.commitFail ? `<div class="failcell" role="alert">${FAIL}<div><div class="t">Couldn’t publish ${esc(S.commitFail.name)}.</div><p class="fact">${esc(S.commitFail.why)}</p><div class="acts"><button class="linkish" data-act="retrysave">Try again</button></div></div></div>` : ''
+  const savingLabel = saving && S.mode==='proposed'
+  return `<div class="commit">
+      <button class="act" data-act="save" ${!first||r?'disabled':''} ${savingLabel?'aria-busy="true"':''}>${savingLabel?'Saving…':'Save'}</button>
+      <button class="act" ${first||r?'disabled':''}>Run test</button>
+      <button class="verb" ${first||r?'disabled':''}>Turn on</button>
+      ${chip}${fail}
+    </div>
+    ${first ? '<p class="fact commit-note">Save first. Run test and Turn on use the saved map.</p>' : ''}
+    <p class="fact commit-note" aria-live="polite">${esc(S.status)}</p>`
+}
+
+function appPage(){
+  const unassigned = S.names.filter(n=>!n.ref).length
+  return `<div class="page">
+    <h1 class="h1">Saltline Weekly</h1>
+    <p class="status">Auto-publish · <span class="mono">saltline.example.com/feed.xml</span></p>
+
+    <div class="sec-lab"><h3>Publication</h3><i></i></div>
+    <div class="pubname"><span class="sq" aria-hidden="true">SW</span>Saltline Weekly ${S.pubSealed?SEAL:'<span class="fact">Draft</span>'}</div>
+
+    <div class="sec-lab"><h3>Map</h3><i></i></div>
+    <div class="mrow"><div class="mprop">Title<span>title</span></div><div class="selv">item › title</div><div class="prev">copy</div></div>
+    <div class="mrow"><div class="mprop">Body<span>html</span></div><div class="selv">item › link</div><div class="prev">extract</div></div>
+    <div class="mrow" style="border-bottom:none;padding-bottom:6px"><div class="mprop">Authors<span>authors</span></div><div class="selv">item › dc:creator</div><div class="prev">lookup</div></div>
+    <div class="lk">
+      <p class="fact">${S.names.length} names in the feed${unassigned?` · <b>${unassigned} unassigned</b>. Their items are held until you choose.`:'.'}</p>
+      <ul class="names">${S.names.map((n,i)=>`<li>
+        <div><div class="v">${esc(n.s)}</div><div class="m">${n.n} items · latest ${n.latest}</div></div>
+        <div class="is" aria-hidden="true">is</div>
+        ${pickCell(n,i)}
+      </li>`).join('')}</ul>
+    </div>
+    ${commitRow()}
+    ${S.pageError ? `<p class="page-error" role="alert">${esc(S.pageError)}</p>` : ''}
+
+    <div class="sec-lab"><h3>Runs</h3><i></i></div>
+    <p class="fact">Paused. Turn on to publish new items from this feed.</p>
+  </div>`
+}
+
+function auditPage(){
+  const rows = [
+    ['Feed map · authors row','<span class="mono">FeedMapPublishConfirm</span> from <span class="mono">useFeedAuthors</span>','Upload, attestation, pipeline write','Stays open for the run; buttons grey, labels unchanged, progress under the scrim','Stays open and shows the steps, then Published or Couldn’t publish with Try again. Hide hands the run to the row.',true],
+    ['Feed map · Save and Turn on','<span class="mono">FeedMapPublishConfirm</span> from <span class="mono">useFeedMapPersist</span>','Upload, attestation, pipeline write','Stays open until the pipeline write returns','The same, counting through the records. Hide hands the run to Save.',true],
+    ['Manage head · new version','<span class="mono">NewVersionConfirmDialog</span>','Upload and attestation','Closes on confirm; run chip takes the Publish slot','No change: the author keeps editing, so 0077’s chip stands',false],
+    ['Trash · remove or delete','<span class="mono">TrashPage</span>','Local, about a second','Stays open; verb reads Removing… / Deleting…','No change',false],
+    ['Start','<span class="mono">StartModal</span>','Local draft','Verb reads Creating…','No change',false],
+    ['Preview and Sample','<span class="mono">PreviewGuest</span>, <span class="mono">SamplePageGuest</span>','Nothing: guests, not confirms','—','Not covered',false],
+    ['Publish history','<span class="mono">PublishHistoryForSeed</span>','Nothing: a list','—','Not covered',false],
+  ]
+  return `<div class="audit">
+    <h2>A confirm the page waits on shows its run</h2>
+    <p class="rule">When the page can’t go on until the act finishes, the dialog stays open after the press. Its verb reads <i>Publishing…</i> and its body becomes 0077’s step list, with seconds on the step in progress. The result lands in the same dialog: the record with its seal and <b>Done</b>, or a sentence saying what failed with <b>Try again</b>. Cancel goes once the run starts, because an attestation can’t be stopped halfway. <b>Hide</b> closes the dialog and the run carries on in the slot of the control that opened it. Where the author keeps working, as with a new version from the editor, 0077’s chip stands. A local act that finishes in about a second keeps its verb in the progressive (<i>Deleting…</i>).</p>
+    <p class="fact" style="max-width:44rem;margin:-10px 0 26px">A step list, not a progress bar: the app can’t observe how far an upload or an attestation has got, so a percentage would be invented (principle 3, 0077). The seconds are observed. This amends 0077’s refusal of a dialog as the run, for confirms the page waits on, and needs its own decision record.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Where</th><th>Component</th><th>Waits on</th><th>Today</th><th>Proposed</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td class="${r[5]?'brk':''}">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <p class="fact" style="margin-top:14px">From reading the components, not from running each one.</p>
+  </div>`
+}
+
+function dialog(){
+  const c = S.confirm; if (!c) return ''
+  let title, recs, body, label
+  if (c.kind==='identity'){
+    const n = S.names[c.idx]
+    title = `Publish ${n.s}…`; recs = [{name:n.s, kind:'Identity'}]
+    body = ['A new identity, public the moment it’s published.','New items by this name will publish under it.']
+    label = `Publish ${n.s}`
+  } else {
+    recs = saveRecords()
+    title = recs.length===1 ? `Publish ${recs[0].name}` : `Publish ${recs.length} records`
+    const ids = recs.filter(r=>r.kind==='Identity')
+    body = [ids.length===1 ? `The feed stays paused. Turn on when you want new items published to Saltline Weekly as ${ids[0].name}.` : 'The feed stays paused.']
+    label = 'Publish and save'
+  }
+  if (c.hidden) return ''
+  if (c.phase==='run') return runDialog()
+  const busy = !!c.busy
+  return `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dt">
+    <h2 id="dt">${esc(title)}</h2>
+    <ul>${recs.map(r=>`<li><b>${esc(r.name)}</b><span>${r.kind}</span></li>`).join('')}</ul>
+    ${body.map(b=>`<p>${esc(b)}</p>`).join('')}
+    <p>About $0.02 to publish ${recs.length===1?'it':'these'}.</p>
+    <div class="row">
+      <button class="act" data-act="cancel" ${busy?'disabled':''}>Cancel</button>
+      <button class="verb" data-act="confirm" ${busy?'disabled':''}>${esc(label)}</button>
+    </div>
+  </div></div>`
+}
+
+/* Proposed: after the press the same dialog shows the run, then its result. */
+function runDialog(){
+  const r = S.run, recs = r.records, many = recs.length>1, cur = recs[r.i]
+  const what = many ? `${recs.length} records` : recs[0].name
+  const title = r.state==='done' ? `Published ${what}${SEAL}` : r.state==='fail' ? `Couldn’t publish ${esc(cur.name)}` : `Publishing ${esc(what)}`
+  const recStatus = (rec, j) => {
+    if (r.state==='done' || j<r.i) return `<span class="rs">${SEAL}Published</span>`
+    if (j>r.i) return 'Waiting'
+    if (r.state==='fail') return 'Not published'
+    return r.step===FINAL[r.kind] ? `<span class="rs">${SEAL}Published</span>` : esc(r.step)
+  }
+  const seq = [...stepsFor(), FINAL[r.kind]]
+  const onFinal = r.step===FINAL[r.kind]
+  const steps = seq.map(st=>{
+    const isFinal = st===FINAL[r.kind]
+    const done = r.state==='done' || (isFinal ? r.done.includes(st) : onFinal || r.done.includes(st))
+    const failed = r.state==='fail' && st===r.failStep
+    const now = r.state==='running' && st===r.step
+    const cls = failed ? 'failed' : done ? 'done' : now ? 'now' : 'pending'
+    const mark = failed ? FAIL : done ? TICK : now ? '<span class="spin"></span>' : ''
+    return `<li class="${cls}"><span class="mark ${cls==='pending'?'p':''}">${mark}</span>${esc(st)}${now?'<span class="el" id="elapsed"></span>':''}</li>`
+  }).join('')
+  let note, buttons
+  if (r.state==='running'){
+    note = r.step==='Waiting for your wallet'
+      ? `<p class="why">Approve the signature in your wallet. Nothing is published until you do.</p>`
+      : `<p>Hide this and publishing carries on. ${r.kind==='identity' ? 'The row' : 'Save'} shows where it is.</p>`
+    buttons = `<button class="act" data-act="hide" data-focus>Hide</button><button class="verb" disabled aria-busy="true">Publishing…</button>`
+  } else if (r.state==='done'){
+    note = `<p>${r.kind==='identity' ? 'New items by this name will publish under it.' : 'Saved · paused. Turn on when you want new items published.'}</p>`
+    buttons = `<button class="act" data-act="done" data-focus style="border-color:var(--ink)">Done</button>`
+  } else {
+    note = `<p class="why" role="alert">${esc(r.why)}</p>${r.kind==='identity' ? `<p>Cancel leaves ${esc(cur.name)} unassigned. Their items keep waiting.</p>` : ''}`
+    buttons = `<button class="act" data-act="cancel">Cancel</button><button class="verb" data-act="retrydlg" data-focus>Try again</button>`
+  }
+  return `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dt" aria-busy="${r.state==='running'}">
+    <h2 id="dt">${title}</h2>
+    <ul>${recs.map((rec,j)=>`<li><b>${esc(rec.name)}</b><span>${recStatus(rec,j)}</span></li>`).join('')}</ul>
+    <div class="runbox">
+      ${many && r.state!=='done' ? `<p class="of">${esc(cur.name)} · ${r.i+1} of ${recs.length}</p>` : ''}
+      <ol class="steps" aria-live="polite">${steps}</ol>
+    </div>
+    ${note}
+    <div class="row">${buttons}</div>
+  </div></div>`
+}
+
+function render(){
+  document.getElementById('root').innerHTML = `
+    <div class="topbar gut"><div class="wordmark"><span class="wm-dot"></span>PermaPress</div>
+      <div class="crumbs">Auto-publish › <b>Saltline Weekly</b></div>
+      <span class="connect"><i></i>0x4b1…9e2</span></div>
+    <div class="shell">
+      <nav class="side" aria-label="Sections"><div class="navitem">Posts</div><div class="navitem">Publications</div><div class="navitem">Identities</div><div class="navitem on">Auto-publish</div></nav>
+      <main class="main gut">${STEP.audit ? auditPage() : appPage()}</main>
+    </div>
+    ${dialog()}
+    ${S.wallet ? `<div class="wallet" role="dialog" aria-label="Wallet"><div class="h">Wallet · stand-in</div><div class="t">Sign to publish ${esc(S.wallet.name)}</div><p class="fact">The run waits here until you answer.</p><div class="row"><button class="act" data-act="reject">Reject</button><button class="act" data-act="approve" style="border-color:var(--ink)">Approve</button></div></div>` : ''}
+    ${S.toast ? `<div class="toast" role="status" aria-live="polite"><span>${esc(S.toast.text)}</span>${S.toast.action?`<button class="linkish" data-act="toast">${S.toast.action}</button>`:''}</div>` : ''}`
+  document.querySelector('.dialog [data-focus]')?.focus({preventScroll:true})
+}
+
+function go(step){
+  clearTimers(); STEP = step
+  if (step.wallet) WALLET = true
+  S = step.make(); S.mode = step.mode
+  renderGuide(); render()
+  if (step.auto==='publish') later(()=>act('confirm', document.body), 450)
+  if (step.hide) later(()=>{ if (S.confirm?.phase==='run') act('hide', document.body) }, 2200)
+  if (S.toast && !S.toast.action) later(()=>{ S.toast=null; render() }, 4000)
+}
+go(STEPS[0])
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "name": "@permapress/desktop",
+  "private": true,
+  "license": "MIT",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:vite": "vite build",
+    "dist": "bun run build && electron-builder",
+    "dist:mac": "bun run build && electron-builder --mac",
+    "dist:win": "bun run build && electron-builder --win",
+    "dist:linux": "bun run build && electron-builder --linux",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@permapress/vite-config": "workspace:*",
+    "@seedprotocol/gateway-hyper": "0.8.4"
+  },
+  "build": {
+    "appId": "xyz.permapress.desktop",
+    "productName": "Permapress",
+    "copyright": "Copyright © 2024-2026 Yachtcopter LLC",
+    "icon": "resources/icon.png",
+    "mac": {
+      "icon": "resources/icon.icns",
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg"
+      ],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "signIgnore": false,
+      "notarize": null
+    },
+    "dmg": {
+      "sign": false
+    },
+    "linux": {
+      "icon": "resources/icon.png",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "maintainer": "PermaPress <support@permapress.xyz>"
+    },
+    "win": {
+      "icon": "resources/icon.ico"
+    },
+    "afterSign": "../../scripts/notarize.js",
+    "publish": null,
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/@seedprotocol/gateway-hyper/**",
+      "**/node_modules/hyperdht/**",
+      "**/node_modules/udx-native/**",
+      "**/node_modules/sodium-native/**"
+    ],
+    "files": [
+      "dist-electron",
+      "dist",
+      "resources"
+    ],
+    "directories": {
+      "buildResources": "resources"
+    }
+  },
+  "devDependencies": {
+    "electron": "^44.9.3"
+  }
+}

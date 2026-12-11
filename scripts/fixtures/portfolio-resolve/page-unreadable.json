@@ -1,0 +1,10 @@
+{
+ "url": "https://www.nytimes.com/",
+ "recordedAt": "2026-10-17",
+ "response": {
+  "kind": "page",
+  "outlet": "nytimes.com",
+  "state": "unreadable"
+ },
+ "media": {}
+}

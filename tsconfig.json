@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "types": ["jsdom", "pluralize", "react", "react-dom"],
+    "paths": {
+      "~/*": ["./packages/app/src/*"],
+      "drizzle-orm": [
+        "./node_modules/@seedprotocol/sdk/node_modules/drizzle-orm",
+        "./node_modules/drizzle-orm"
+      ]
+    }
+  },
+  "include": ["packages/app/src", "apps/desktop/electron"],
+  "exclude": ["packages/app/src/**/*.test.ts"]
+}

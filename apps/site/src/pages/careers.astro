@@ -1,0 +1,29 @@
+---
+export const prerender = true
+
+import PublicLayout from '../layouts/PublicLayout.astro'
+import Masthead from '../components/public/Masthead.astro'
+import { HostFooter } from '@permapress/reader'
+---
+
+<PublicLayout
+  title="Careers · PermaPress"
+  description="No open roles."
+>
+  <Masthead variant="host" wordmarkHref="/" />
+  <main class="mx-auto max-w-[720px] px-5 pb-8 pt-10 sm:px-8">
+    <h1 class="text-[27px] font-extrabold tracking-[-0.03em]">Careers</h1>
+    <p class="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">
+      No open roles. JournoLabs is at
+      <a
+        href="https://journolabs.xyz"
+        rel="noreferrer"
+        target="_blank"
+        class="text-ink underline decoration-[color:var(--line)] underline-offset-2 hover:decoration-ink-2"
+      >
+        journolabs.xyz
+      </a>.
+    </p>
+  </main>
+  <HostFooter />
+</PublicLayout>

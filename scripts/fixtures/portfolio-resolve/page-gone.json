@@ -1,0 +1,10 @@
+{
+ "url": "https://example.com/nope",
+ "recordedAt": "2026-10-17",
+ "response": {
+  "state": "gone",
+  "kind": "page",
+  "outlet": "example.com"
+ },
+ "media": {}
+}

@@ -1,0 +1,388 @@
+/* Host paint for @seedprotocol/react OPFSFilesManager — 0169.
+   The package keeps its stylesheet (layer `seed-opfs-files-manager`) and owns structure; we map its
+   `--seed-*` tokens to Imprint and override what a token can't say. Unlayered, so every rule here
+   beats the package's without extra specificity. theme="light": Imprint ships light (0078). */
+
+.seed-fm.imprint-files {
+  --seed-bg: transparent;
+  --seed-surface: var(--paper);
+  --seed-sunken: var(--wash);
+  --seed-hover: var(--wash);
+  --seed-fg: var(--ink);
+  --seed-fg-muted: var(--ink-2);
+  --seed-fg-faint: var(--ink-3);
+  --seed-border: var(--rule);
+  --seed-border-strong: var(--field);
+  /* Focus, selection line, checkboxes: ink (0100). Selected rows: --press-soft (0088, 0109). */
+  --seed-accent: var(--ink);
+  --seed-accent-fg: var(--paper);
+  --seed-accent-soft: var(--press-soft);
+  --seed-danger: var(--danger);
+  --seed-danger-fg: #ffffff;
+  --seed-danger-soft: var(--danger-soft);
+  --seed-danger-inverse: var(--danger);
+  /* No warning yellow (principle 12). The one default warning, db/seed.db, is a consequence note. */
+  --seed-warn: var(--danger);
+  --seed-warn-soft: var(--danger-soft);
+  /* Type is a word, not a hue (58). The package's text hue sat in the seal band; the rest sat on
+     publication accents. */
+  --seed-kind-image: var(--ink-3);
+  --seed-kind-database: var(--ink-3);
+  --seed-kind-json: var(--ink-3);
+  --seed-kind-html: var(--ink-3);
+  --seed-kind-text: var(--ink-3);
+  --seed-kind-other: var(--ink-3);
+  --seed-checker-a: var(--wash);
+  --seed-checker-b: var(--paper);
+  /* The floating layer (0159). Structure takes no shadow. */
+  --seed-shadow: 0 8px 24px rgb(15 20 25 / 0.06);
+  --seed-backdrop: color-mix(in srgb, var(--ink) 40%, transparent);
+  /* Zero is structure; 16px is media (principle 04). */
+  --seed-radius-sm: 0;
+  --seed-radius-md: 0;
+  --seed-radius-lg: 16px;
+  --seed-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* —— Head: PageHeader's measure, no inset of its own —— */
+
+.seed-fm.imprint-files .seed-fm-header {
+  padding: 0 0 18px;
+}
+
+.seed-fm.imprint-files .seed-fm-title {
+  font-size: var(--text-chrome);
+  font-weight: 700;
+  letter-spacing: -0.008em;
+}
+
+.seed-fm.imprint-files .seed-fm-description {
+  margin-top: 7px;
+  font-size: 14px;
+}
+
+/* The section labels carry the rule; a second one under the toolbar is the hairline that's wrong. */
+.seed-fm.imprint-files .seed-fm-toolbar {
+  padding: 0;
+  border-bottom: none;
+}
+
+.seed-fm.imprint-files .seed-fm-body {
+  padding: 16px 0 24px;
+}
+
+/* Usage: sizes as words. A bar of kind hues is a palette this product doesn't have. */
+.seed-fm.imprint-files .seed-fm-usage {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.seed-fm.imprint-files .seed-fm-usage-row strong {
+  color: var(--ink-2);
+}
+
+.seed-fm.imprint-files .seed-fm-meter {
+  display: none;
+}
+
+.seed-fm.imprint-files .seed-fm-legend {
+  gap: 0 6px;
+  margin-top: 0;
+}
+
+.seed-fm.imprint-files .seed-fm-legend li::before {
+  content: none;
+}
+
+.seed-fm.imprint-files .seed-fm-legend li + li::before {
+  content: '·';
+  width: auto;
+  height: auto;
+  background: none;
+}
+
+/* —— Controls: pills are pressed (principle 04) —— */
+
+.seed-fm.imprint-files .seed-fm-btn {
+  border-color: var(--line);
+  border-radius: 9999px;
+  font-weight: 500;
+}
+
+.seed-fm.imprint-files .seed-fm-btn--ghost {
+  border-color: transparent;
+}
+
+.seed-fm.imprint-files .seed-fm-btn--primary:hover:not(:disabled) {
+  filter: none;
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+
+/* The confirm is ink unless deleteAction marks the set destructive (FilesPage, 0170). */
+.seed-fm.imprint-files .seed-fm-btn--danger:hover:not(:disabled) {
+  filter: none;
+  opacity: 0.9;
+}
+
+.seed-fm.imprint-files .seed-fm-viewtoggle {
+  border-color: var(--line);
+  border-radius: 9999px;
+}
+
+.seed-fm.imprint-files .seed-fm-viewtoggle button {
+  background: var(--paper);
+}
+
+.seed-fm.imprint-files .seed-fm-viewtoggle button[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+.seed-fm.imprint-files .seed-fm-linkbtn {
+  color: var(--ink);
+  text-decoration-color: var(--line);
+}
+
+.seed-fm.imprint-files .seed-fm-linkbtn:hover {
+  text-decoration-color: var(--ink-2);
+}
+
+/* Search and sort are fields: a hairline on --field, focus thickens it to ink (0099, 0100). */
+.seed-fm.imprint-files .seed-fm-search input,
+.seed-fm.imprint-files .seed-fm-select {
+  border: none;
+  border-bottom: 1px solid var(--field);
+  border-radius: 0;
+  background: none;
+}
+
+.seed-fm.imprint-files .seed-fm-search input {
+  padding-left: 22px;
+}
+
+.seed-fm.imprint-files .seed-fm-search svg {
+  left: 0;
+}
+
+.seed-fm.imprint-files .seed-fm-search input::placeholder {
+  color: var(--ink-3);
+}
+
+.seed-fm.imprint-files .seed-fm-search input:hover:not(:focus),
+.seed-fm.imprint-files .seed-fm-select:hover:not(:focus) {
+  border-bottom-color: var(--line);
+}
+
+.seed-fm.imprint-files .seed-fm-search input:focus,
+.seed-fm.imprint-files .seed-fm-select:focus {
+  border-bottom: 2px solid var(--ink);
+  outline: none;
+}
+
+/* —— Sections: a label with a rule through it (principle 07) —— */
+
+.seed-fm.imprint-files .seed-fm-section-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.seed-fm.imprint-files .seed-fm-section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
+}
+
+/* —— Folders are rows, not a row of equal cards (47) —— */
+
+.seed-fm.imprint-files .seed-fm-folders {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-bottom: 24px;
+}
+
+.seed-fm.imprint-files .seed-fm-folder {
+  padding: 10px 0;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+}
+
+.seed-fm.imprint-files .seed-fm-folder:hover {
+  background: var(--wash);
+}
+
+.seed-fm.imprint-files .seed-fm-folder > svg {
+  color: var(--ink-3);
+}
+
+.seed-fm.imprint-files .seed-fm-folder-name,
+.seed-fm.imprint-files .seed-fm-row-name {
+  font-size: var(--text-chrome);
+  font-weight: 500;
+}
+
+/* At 15px the package's 40ch name pushes Modified off a 48rem page. */
+.seed-fm.imprint-files .seed-fm-row-name {
+  max-width: 26ch;
+}
+
+.seed-fm.imprint-files .seed-fm-row-path {
+  max-width: 40ch;
+}
+
+/* `application/octet-stream` alone is 211px. The panel names the full type. */
+.seed-fm.imprint-files .seed-fm-type {
+  display: block;
+  max-width: 17ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seed-fm.imprint-files .seed-fm-folder-meta,
+.seed-fm.imprint-files .seed-fm-tile-sub,
+.seed-fm.imprint-files .seed-fm-type {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* —— Files: type is a mono word, not a swatch —— */
+
+.seed-fm.imprint-files .seed-fm-type::before {
+  content: none;
+}
+
+.seed-fm.imprint-files .seed-fm-ext {
+  padding: 0;
+  background: none;
+  color: var(--ink-3);
+}
+
+.seed-fm.imprint-files .seed-fm-list th {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* Selection is a 2px ink line on the media, and --press-soft under a row (0109). Nothing scales (77). */
+.seed-fm.imprint-files .seed-fm-tile[aria-selected='true'] .seed-fm-thumb img {
+  transform: none;
+  border-radius: 0;
+}
+
+.seed-fm.imprint-files .seed-fm-thumb img {
+  transition: none;
+}
+
+.seed-fm.imprint-files .seed-fm-mini {
+  border-radius: 9px;
+}
+
+.seed-fm.imprint-files .seed-fm-check {
+  border-radius: 4px;
+}
+
+/* Loading holds still: a wash, not a shimmer (77). */
+.seed-fm.imprint-files .seed-fm-skeleton {
+  animation: none;
+  background: var(--wash);
+}
+
+.seed-fm.imprint-files .seed-fm-state-icon {
+  border-radius: 0;
+  background: none;
+  color: var(--ink-3);
+}
+
+.seed-fm.imprint-files .seed-fm-state h3 {
+  font-size: var(--text-chrome);
+}
+
+.seed-fm.imprint-files .seed-fm-state code {
+  background: none;
+  padding: 0;
+}
+
+/* —— Selection bar: paper on the floating layer, not a dark island (0109) —— */
+
+.seed-fm.imprint-files .seed-fm-batch {
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.seed-fm.imprint-files .seed-fm-batch .seed-fm-btn {
+  border-color: transparent;
+  color: var(--ink);
+}
+
+.seed-fm.imprint-files .seed-fm-batch .seed-fm-btn:hover:not(:disabled) {
+  background: var(--wash);
+}
+
+.seed-fm.imprint-files .seed-fm-batch .seed-fm-btn--danger-text {
+  color: var(--danger);
+}
+
+/* —— Details: the record panel's sheet (tokens.css .record-panel) —— */
+
+.seed-fm.imprint-files .seed-fm-panel {
+  width: min(28rem, 100vw);
+  border-left-color: var(--rule);
+  box-shadow: none;
+}
+
+.seed-fm.imprint-files .seed-fm-panel-head {
+  padding: 14px 12px 14px 24px;
+}
+
+.seed-fm.imprint-files .seed-fm-panel-head h3 {
+  font-size: var(--text-chrome);
+  font-weight: 700;
+}
+
+.seed-fm.imprint-files .seed-fm-panel-body {
+  padding: 20px 24px;
+}
+
+.seed-fm.imprint-files .seed-fm-panel-foot {
+  padding: 14px 24px;
+}
+
+.seed-fm.imprint-files .seed-fm-preview {
+  border-radius: 16px;
+}
+
+/* —— Confirm —— */
+
+.seed-fm-dialog.imprint-files-dialog {
+  border-color: var(--rule);
+  border-radius: 0;
+}
+
+.seed-fm-dialog.imprint-files-dialog form {
+  padding: 24px;
+}
+
+.seed-fm-dialog.imprint-files-dialog h3 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.seed-fm-dialog.imprint-files-dialog p {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.seed-fm-dialog.imprint-files-dialog .seed-fm-warning {
+  color: var(--danger);
+}

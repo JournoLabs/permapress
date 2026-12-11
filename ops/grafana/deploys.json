@@ -1,0 +1,813 @@
+{
+  "title": "Deploys",
+  "uid": "journolabs-deploys",
+  "tags": [
+    "deploys",
+    "github",
+    "0190"
+  ],
+  "description": "Deployments, promotions waiting, CI and main-guard issues, read live from GitHub through Infinity (permapress 0190). Source: ops/grafana/deploys.json in JournoLabs/permapress.",
+  "editable": true,
+  "graphTooltip": 0,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5m",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [],
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "infinity",
+        "label": "Infinity data source",
+        "query": "yesoreyeram-infinity-datasource",
+        "current": {},
+        "hide": 0
+      },
+      {
+        "type": "constant",
+        "name": "owner",
+        "query": "JournoLabs",
+        "hide": 2
+      },
+      {
+        "type": "custom",
+        "name": "repo",
+        "label": "Repo",
+        "query": "permapress,permapress-api",
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Promotion",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "stat",
+      "title": "${repo}: commits on staging not yet on main",
+      "description": "Promotions waiting: how far staging is ahead of main. 0 means production runs staging's head.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${infinity}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.github.com/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_content_type": "application/json",
+            "body_graphql_query": "query { repository(owner: \"${owner}\", name: \"${repo}\") { main: ref(qualifiedName: \"refs/heads/main\") { target { oid } compare(headRef: \"refs/heads/staging\") { aheadBy } } } }",
+            "body_graphql_variables": "{}"
+          },
+          "root_selector": "[{\"ahead\": data.repository.main.compare.aheadBy, \"main\": $substring(data.repository.main.target.oid, 0, 7)}]",
+          "columns": [
+            {
+              "selector": "ahead",
+              "text": "Ahead",
+              "type": "number"
+            },
+            {
+              "selector": "main",
+              "text": "main",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "id": 2,
+      "repeat": "repo",
+      "repeatDirection": "h",
+      "maxPerRow": 2,
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "type": "row",
+      "title": "Environments",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      }
+    },
+    {
+      "type": "table",
+      "title": "${repo}: latest deployment per environment",
+      "description": "From GitHub Deployments: scripts/promote and boundary update write production and staging; Vercel writes its own environments.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${infinity}"
+          },
+          "type": "graphql",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.github.com/graphql",
+          "url_options": {
+            "method": "POST",
+            "body_type": "graphql",
+            "body_content_type": "application/json",
+            "body_graphql_query": "query { repository(owner: \"${owner}\", name: \"${repo}\") { deployments(first: 100, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { environment commitOid createdAt latestStatus { state logUrl environmentUrl } } } } }",
+            "body_graphql_variables": "{}"
+          },
+          "root_selector": "(\n  $nodes := data.repository.deployments.nodes;\n  [$distinct($nodes.environment).(\n    $env := $;\n    $latest := $nodes[environment = $env][0];\n    {\n      \"environment\": $env,\n      \"state\": $latest.latestStatus.state,\n      \"commit\": $substring($latest.commitOid, 0, 7),\n      \"deployed\": $latest.createdAt,\n      \"url\": $latest.latestStatus.environmentUrl,\n      \"log\": $latest.latestStatus.logUrl\n    }\n  )]\n)",
+          "columns": [
+            {
+              "selector": "environment",
+              "text": "Environment",
+              "type": "string"
+            },
+            {
+              "selector": "state",
+              "text": "State",
+              "type": "string"
+            },
+            {
+              "selector": "commit",
+              "text": "Commit",
+              "type": "string"
+            },
+            {
+              "selector": "deployed",
+              "text": "Deployed",
+              "type": "timestamp"
+            },
+            {
+              "selector": "url",
+              "text": "url",
+              "type": "string"
+            },
+            {
+              "selector": "log",
+              "text": "log",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "url"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "log"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Commit"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Commit on GitHub",
+                    "url": "https://github.com/${owner}/${repo}/commit/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Environment"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open",
+                    "url": "${__data.fields.url}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Log",
+                    "url": "${__data.fields.log}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Deployed"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              }
+            ]
+          }
+        ]
+      },
+      "id": 4,
+      "repeat": "repo",
+      "repeatDirection": "h",
+      "maxPerRow": 2,
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      }
+    },
+    {
+      "type": "row",
+      "title": "CI",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "${repo}: CI conclusions",
+      "description": "Completed CI runs in the time range, by conclusion.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${infinity}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.github.com/repos/${owner}/${repo}/actions/workflows/ci.yml/runs?per_page=100&created=%3E${__from:date:YYYY-MM-DD}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "[workflow_runs[status = \"completed\"].{\n  \"started\": run_started_at,\n  \"branch\": head_branch,\n  \"commit\": $substring(head_sha, 0, 7),\n  \"conclusion\": conclusion,\n  \"minutes\": $round(($toMillis(updated_at) - $toMillis(run_started_at)) / 60000, 1),\n  \"url\": html_url\n}]",
+          "columns": [
+            {
+              "selector": "started",
+              "text": "Started",
+              "type": "timestamp"
+            },
+            {
+              "selector": "branch",
+              "text": "Branch",
+              "type": "string"
+            },
+            {
+              "selector": "commit",
+              "text": "Commit",
+              "type": "string"
+            },
+            {
+              "selector": "conclusion",
+              "text": "Conclusion",
+              "type": "string"
+            },
+            {
+              "selector": "minutes",
+              "text": "Minutes",
+              "type": "number"
+            },
+            {
+              "selector": "url",
+              "text": "url",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Conclusion": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Minutes": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "count"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Minutes (count)": "Runs"
+            }
+          }
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "id": 6,
+      "repeat": "repo",
+      "repeatDirection": "h",
+      "maxPerRow": 2,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "${repo}: CI duration",
+      "description": "Minutes from start to finish, per completed run.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${infinity}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.github.com/repos/${owner}/${repo}/actions/workflows/ci.yml/runs?per_page=100&created=%3E${__from:date:YYYY-MM-DD}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "[workflow_runs[status = \"completed\"].{\n  \"started\": run_started_at,\n  \"branch\": head_branch,\n  \"commit\": $substring(head_sha, 0, 7),\n  \"conclusion\": conclusion,\n  \"minutes\": $round(($toMillis(updated_at) - $toMillis(run_started_at)) / 60000, 1),\n  \"url\": html_url\n}]",
+          "columns": [
+            {
+              "selector": "started",
+              "text": "Started",
+              "type": "timestamp"
+            },
+            {
+              "selector": "branch",
+              "text": "Branch",
+              "type": "string"
+            },
+            {
+              "selector": "commit",
+              "text": "Commit",
+              "type": "string"
+            },
+            {
+              "selector": "conclusion",
+              "text": "Conclusion",
+              "type": "string"
+            },
+            {
+              "selector": "minutes",
+              "text": "Minutes",
+              "type": "number"
+            },
+            {
+              "selector": "url",
+              "text": "url",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Branch": true,
+              "Commit": true,
+              "Conclusion": true,
+              "url": true
+            }
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 6
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "id": 7,
+      "repeat": "repo",
+      "repeatDirection": "h",
+      "maxPerRow": 2,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 23
+      }
+    },
+    {
+      "type": "table",
+      "title": "${repo}: latest CI runs",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${infinity}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.github.com/repos/${owner}/${repo}/actions/workflows/ci.yml/runs?per_page=100&created=%3E${__from:date:YYYY-MM-DD}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "[workflow_runs[status = \"completed\"].{\n  \"started\": run_started_at,\n  \"branch\": head_branch,\n  \"commit\": $substring(head_sha, 0, 7),\n  \"conclusion\": conclusion,\n  \"minutes\": $round(($toMillis(updated_at) - $toMillis(run_started_at)) / 60000, 1),\n  \"url\": html_url\n}]",
+          "columns": [
+            {
+              "selector": "started",
+              "text": "Started",
+              "type": "timestamp"
+            },
+            {
+              "selector": "branch",
+              "text": "Branch",
+              "type": "string"
+            },
+            {
+              "selector": "commit",
+              "text": "Commit",
+              "type": "string"
+            },
+            {
+              "selector": "conclusion",
+              "text": "Conclusion",
+              "type": "string"
+            },
+            {
+              "selector": "minutes",
+              "text": "Minutes",
+              "type": "number"
+            },
+            {
+              "selector": "url",
+              "text": "url",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "url"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Commit"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Commit on GitHub",
+                    "url": "https://github.com/${owner}/${repo}/commit/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Conclusion"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Run",
+                    "url": "${__data.fields.url}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Started"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              }
+            ]
+          }
+        ]
+      },
+      "id": 8,
+      "repeat": "repo",
+      "repeatDirection": "h",
+      "maxPerRow": 2,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 30
+      }
+    },
+    {
+      "type": "row",
+      "title": "Main guard",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 38
+      }
+    },
+    {
+      "type": "table",
+      "title": "${repo}: main-guard issues",
+      "description": "Pushes to main that broke promote's rules (0190). Empty is checked and fine.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${infinity}"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.github.com/repos/${owner}/${repo}/issues?labels=main-guard&state=all&per_page=20",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "[$.{\"opened\": created_at, \"title\": title, \"state\": state, \"by\": user.login, \"url\": html_url}]",
+          "columns": [
+            {
+              "selector": "opened",
+              "text": "Opened",
+              "type": "timestamp"
+            },
+            {
+              "selector": "title",
+              "text": "Title",
+              "type": "string"
+            },
+            {
+              "selector": "state",
+              "text": "State",
+              "type": "string"
+            },
+            {
+              "selector": "by",
+              "text": "By",
+              "type": "string"
+            },
+            {
+              "selector": "url",
+              "text": "url",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No pushes outside promote"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "url"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Title"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Issue",
+                    "url": "${__data.fields.url}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Opened"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              }
+            ]
+          }
+        ]
+      },
+      "id": 10,
+      "repeat": "repo",
+      "repeatDirection": "h",
+      "maxPerRow": 2,
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 39
+      }
+    }
+  ]
+}

@@ -1,0 +1,999 @@
+<title>Portfolio Work Click-through</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: prototype bar on top, then the authoring app shell (sidebar + 56rem page); the public page renders inside a browser frame. Imprint ships light (principle 51), so this commits to paper. */
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF; --press-soft:#F9E9FB;
+  --pub-1:#0D7E57; --pub-4:#A8620E; --pub-6:#4E4B45;
+  --geist:'Geist',-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --float:0 8px 24px rgb(15 20 25 / .08);
+  --fade:260ms;
+  color-scheme:light;
+}
+@media (prefers-reduced-motion: reduce){ :root{--fade:0ms;} }
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--geist);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,select,textarea{font:inherit;color:inherit;}
+button{cursor:pointer;}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:-0.01em;}
+
+/* ---- prototype chrome (not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide .sep{width:1px;height:16px;background:var(--field);margin:0 8px;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;}
+.hintbar .step{font-weight:700;color:var(--ink);white-space:nowrap;}
+.hintbar span:last-child{max-width:110ch;}
+
+/* ---- app shell ---- */
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;border-bottom:1px solid var(--rule);}
+.wordmark{font-weight:700;letter-spacing:-0.02em;font-size:15px;}
+.crumbs{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.crumbs b{color:var(--ink);}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9999px;border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink-2);background:var(--paper);white-space:nowrap;}
+.connect i{width:6px;height:6px;border-radius:50%;background:var(--pub-1);}
+.shell{display:flex;min-height:calc(100vh - 140px);}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.side .grow{flex:1;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border:none;border-radius:6px;background:none;color:var(--ink-2);text-align:left;font-size:14px;}
+.navitem.on{background:var(--press-soft);color:var(--ink);font-weight:700;}
+.main{flex:1;min-width:0;}
+.page{max-width:56rem;padding:32px 40px 140px;}
+@media (max-width:820px){.side{display:none;}.page{padding:24px 16px 120px;}}
+
+.head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.head .who{display:flex;align-items:center;gap:16px;flex:1 1 300px;min-width:0;}
+.pmark{width:64px;height:64px;flex:none;border-radius:14px;background:var(--pub-4);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;letter-spacing:-0.02em;}
+.head h1{font-size:27px;font-weight:800;letter-spacing:-0.02em;line-height:1.1;margin:0;display:flex;align-items:center;gap:6px;}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:0;}
+.fact b{color:var(--ink-2);font-weight:600;}
+.slot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9999px;background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover{background:var(--press-2);}
+.btn[disabled]{background:var(--field);cursor:default;}
+.btn.ink{background:var(--ink);}
+.btn.sm{padding:6px 13px;font-size:13px;}
+.pill{display:inline-flex;align-items:center;padding:6px 13px;border-radius:9999px;border:1px solid var(--line);background:var(--paper);font-size:13px;font-weight:600;white-space:nowrap;}
+.pill:hover{background:var(--wash);}
+.quiet{display:inline-flex;align-items:center;gap:6px;border:none;background:none;padding:4px 2px;font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap;}
+.quiet:hover{color:var(--ink);}
+.u{border:none;background:none;padding:0;font-size:inherit;font-weight:600;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--field);text-underline-offset:3px;}
+.u:hover{color:var(--ink);text-decoration-color:var(--ink);}
+.cost{border:none;background:none;padding:4px 2px;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:9999px;border:1px solid var(--line);font-size:12.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--rule);border-top-color:var(--ink);border-radius:50%;animation:spin .9s linear infinite;flex:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion: reduce){.spin{animation-duration:3s;}}
+.seal{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--seal);color:#fff;flex:none;}
+.seal svg{width:10px;height:10px;}
+.sealink{color:var(--seal);font-weight:600;border:none;background:none;padding:0;font-size:inherit;display:inline-flex;gap:6px;align-items:center;}
+
+/* ---- sections in manage ---- */
+.sec{margin-top:24px;}
+.sechead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;}
+.sechead h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap;}
+.sechead .rule{flex:1;height:1px;background:var(--rule);min-width:20px;}
+.sechead input{font-size:13px;font-weight:700;border:0;border-bottom:2px solid var(--ink);padding:2px 0;width:16ch;background:transparent;}
+.sechead input:focus{outline:none;}
+.secsub{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px;}
+.seg{display:inline-flex;border:1px solid var(--field);border-radius:9999px;padding:2px;}
+.seg button{border:0;background:transparent;font-size:12.5px;font-weight:600;padding:3px 11px;border-radius:9999px;color:var(--ink-2);}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;}
+.seg button[aria-disabled="true"]{color:var(--field);}
+.more{width:30px;height:30px;border-radius:50%;border:none;background:none;color:var(--ink-3);display:inline-flex;align-items:center;justify-content:center;flex:none;}
+.more:hover,.more[aria-expanded="true"]{background:var(--wash);color:var(--ink);}
+.menu{position:absolute;top:calc(100% + 4px);right:0;z-index:20;min-width:210px;background:var(--paper);border:1px solid var(--rule);box-shadow:var(--float);padding:6px 0;}
+.menu button{display:block;width:100%;text-align:left;border:none;background:none;padding:7px 14px;font-size:13.5px;}
+.menu button:hover{background:var(--wash);}
+.menu button[disabled]{color:var(--ink-3);cursor:default;background:none;}
+.menu hr{border:0;border-top:1px solid var(--rule);margin:6px 0;}
+.notice{font-size:12.5px;color:var(--ink-2);margin:8px 0 0;}
+
+.addbox{margin-top:14px;padding:14px 16px;background:var(--wash);border-radius:6px;border:1px dashed transparent;}
+.addbox.drag{border-color:var(--line);background:var(--rule);}
+.addrow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;}
+.addrow label{flex:1;min-width:220px;}
+.lbl{font-size:12px;font-weight:600;color:var(--ink-2);display:block;margin-bottom:4px;}
+.hair{width:100%;border:0;border-bottom:1px solid var(--field);font-family:var(--mono);font-size:12.5px;padding:6px 0;background:transparent;resize:vertical;line-height:1.6;}
+.hair:focus{outline:none;border-bottom:2px solid var(--ink);padding-bottom:5px;}
+.under{font-size:12.5px;color:var(--ink-3);margin-top:8px;display:flex;gap:6px 14px;flex-wrap:wrap;}
+.lede{font-size:15px;color:var(--ink-2);max-width:56ch;margin:12px 0 0;}
+
+.rows{margin-top:6px;}
+.row{display:grid;grid-template-columns:16px 56px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:start;position:relative;}
+.row.arrive{animation:fadein var(--fade) ease-in;}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.row.over{box-shadow:inset 0 2px 0 var(--ink);}
+.grip{color:var(--field);cursor:grab;padding-top:18px;font-size:12px;line-height:1;user-select:none;}
+.row:hover .grip{color:var(--ink-3);}
+.slot56{width:56px;height:56px;border-radius:12px;position:relative;overflow:hidden;}
+.r-facts{font-size:12.5px;color:var(--ink-3);}
+.r-facts b{color:var(--ink-2);font-weight:600;}
+.r-title{font-weight:700;line-height:1.3;margin-top:2px;letter-spacing:-0.01em;}
+.r-note{font-size:13.5px;color:var(--ink-2);margin-top:2px;}
+.r-url{font-family:var(--mono);font-size:12px;color:var(--ink-2);overflow-wrap:anywhere;}
+.r-steps{font-size:12.5px;color:var(--ink-3);display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+.r-steps .on{color:var(--ink);font-weight:600;}
+.r-steps .done{color:var(--ink-2);}
+.r-right{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-3);white-space:nowrap;position:relative;}
+.r-fix{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:8px;}
+.r-fix input{border:0;border-bottom:1px solid var(--field);padding:4px 0;font-size:13.5px;min-width:200px;flex:1;background:transparent;}
+.r-fix input:focus{outline:none;border-bottom:2px solid var(--ink);}
+.removed{grid-template-columns:1fr auto;font-size:13px;color:var(--ink-3);}
+@media (max-width:560px){.row{grid-template-columns:44px minmax(0,1fr) auto}.grip{display:none}.slot56{width:44px;height:44px}}
+
+.edit{grid-column:2 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding:14px 0 4px;}
+.edit .full{grid-column:1 / -1;}
+.edit input,.edit select{width:100%;border:0;border-bottom:1px solid var(--field);padding:5px 0;font-size:14px;background:transparent;border-radius:0;}
+.edit input:focus,.edit select:focus{outline:none;border-bottom:2px solid var(--ink);}
+.edit .imgline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.edit .end{grid-column:1 / -1;display:flex;justify-content:flex-end;}
+@media (max-width:560px){.edit{grid-column:1 / -1;grid-template-columns:1fr}}
+
+.tabs{display:flex;align-items:flex-end;gap:2px;margin-top:20px;border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{border:0;background:none;padding:10px 12px 9px;font-size:14px;font-weight:600;color:var(--ink-2);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;border-radius:6px 6px 0 0;}
+.tab:hover{color:var(--ink);}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink);}
+.tab .n{color:var(--ink-3);font-weight:600;margin-left:6px;font-variant-numeric:tabular-nums;}
+.tab.untitled .l{color:var(--ink-3);font-style:italic;}
+.tab.newsec{color:var(--ink-3);}
+.tab.over{background:var(--wash);color:var(--ink);}
+.sechead2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;}
+.secname{flex:1;min-width:12ch;font-size:22px;font-weight:800;letter-spacing:-0.02em;border:0;border-bottom:1px solid transparent;background:transparent;padding:2px 0;border-radius:0;}
+.secname:hover{border-bottom-color:var(--field);}
+.secname:focus{outline:none;border-bottom:2px solid var(--ink);padding-bottom:1px;}
+.secname::placeholder{color:var(--ink-3);}
+.sugg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.sugg .pill{padding:3px 11px;font-size:12.5px;}
+.featured{margin-top:28px;}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;}
+.addbox.drop-wide{margin-top:12px;}
+.sec.drag{outline:1px dashed var(--line);outline-offset:8px;border-radius:6px;}
+.row[data-act="select"]{cursor:pointer;}
+.row[data-act="select"]:hover{background:var(--wash);}
+.row.sel{background:var(--wash);box-shadow:inset 2px 0 0 var(--ink);}
+.row .r-need{font-size:13px;color:var(--ink-2);margin-top:2px;}
+/* The item sheet: right-hand paper, one hairline, same motion as Details, Runs and the record panel (0098). One item at a time. */
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--paper);border-left:1px solid var(--rule);box-shadow:var(--float);z-index:30;overflow-y:auto;padding:16px 22px 48px;animation:sheetin var(--fade) ease-out;}
+@keyframes sheetin{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.sh-media{margin-bottom:14px;}
+.sh-media .shm{aspect-ratio:3/2;border-radius:16px;position:relative;overflow:hidden;max-width:100%;}
+.sh-title{font-size:19px;font-weight:800;letter-spacing:-0.02em;line-height:1.25;margin:0 0 4px;text-wrap:balance;}
+.sh-block{border-top:1px solid var(--rule);padding:14px 0;display:grid;gap:12px;}
+.sh-block h3{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);}
+.sh-block label{display:block;}
+.sh-block input,.sh-block select{width:100%;border:0;border-bottom:1px solid var(--field);padding:5px 0;font-size:14px;background:transparent;border-radius:0;}
+.sh-block input:focus,.sh-block select:focus{outline:none;border-bottom:2px solid var(--ink);}
+.sh-two{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;}
+.sh-line{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;}
+.sh-need{background:var(--wash);padding:12px 14px;border-radius:6px;font-size:13.5px;color:var(--ink-2);display:grid;gap:10px;margin-bottom:14px;}
+/* The sheet never covers the head: where there's room the page narrows beside it, so Publish stays in view. */
+@media (min-width:1000px){body.sheet-open .main{padding-right:420px;}}
+@media (min-width:1000px) and (max-width:1439px){body.sheet-open .side{display:none;}}
+.pnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--rule);margin:26px -32px 0;padding:0 32px;}
+.pnav::-webkit-scrollbar{display:none;}
+.pnav button{border:0;background:none;padding:12px 10px 10px;font-size:14px;font-weight:600;color:var(--ink-2);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;}
+.pnav button:hover{color:var(--ink);}
+.pnav button[aria-current="true"]{color:var(--ink);border-bottom-color:var(--ink);}
+.pf-sec{scroll-margin-top:64px;}
+.pf-head .pf-name{text-wrap:balance;}
+/* Preview guest (0179, 0188): full viewport over the whole app, 56px bar, no scrim. The product frames each width in an iframe; this prototype uses container queries for the same effect. */
+.guest{position:fixed;inset:0;z-index:40;background:var(--wash);display:flex;flex-direction:column;}
+.gbar{min-height:56px;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px 14px;padding:6px 16px;padding-top:calc(6px + env(safe-area-inset-top,0px));background:var(--paper);border-bottom:1px solid var(--rule);}
+.gbar .gl{display:flex;align-items:center;gap:12px;min-width:0;}
+.gbar .gname{font-weight:700;white-space:nowrap;}
+.gbar .gfact{font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.gbar .gr{display:flex;justify-content:flex-end;align-items:center;gap:12px;}
+@media (max-width:820px){.gbar{grid-template-columns:1fr auto;}.gbar .gfact{display:none;}.gbar .gc{grid-column:1 / -1;grid-row:2;justify-self:center;}}
+.stage{flex:1;overflow:auto;}
+.stage.framed{padding:24px 16px;}
+.gframe{container-type:inline-size;background:var(--paper);margin:0 auto;width:100%;min-height:100%;}
+.stage.framed .gframe{border:1px solid var(--rule);min-height:auto;}
+.addr{font-family:var(--mono);font-size:12px;color:var(--ink-2);border:0;background:none;padding:0;text-decoration:underline;text-decoration-color:var(--field);text-underline-offset:3px;}
+.addr:hover{color:var(--ink);text-decoration-color:var(--ink);}
+.menu .lab{padding:6px 14px 2px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);}
+.menu .chk{display:flex;justify-content:space-between;gap:12px;}
+.menu .chk[aria-disabled="true"]{color:var(--ink-3);}
+@container (max-width:560px){.pnav{margin:22px -16px 0;padding:0 16px;}}
+.addsec{margin-top:28px;}
+.picker{margin-top:10px;border-top:1px solid var(--rule);}
+.picker button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:none;padding:10px 0;}
+.picker button:hover{background:var(--wash);}
+.picker .t{font-weight:700;}
+
+/* ---- media tones (placeholders) ---- */
+.ph{position:relative;background:var(--wash);overflow:hidden;}
+.t1{background:linear-gradient(160deg,#dfe6e4,#b9c7c2);}
+.t2{background:linear-gradient(160deg,#e9e1d8,#c9b8a4);}
+.t3{background:linear-gradient(160deg,#dde2ea,#aab4c3);}
+.t4{background:linear-gradient(160deg,#e6e3dc,#bdb6a8);}
+.t5{background:linear-gradient(160deg,#e3e8e1,#a9b8a3);}
+.mark{display:grid;place-items:center;font-weight:800;color:#fff;letter-spacing:-0.02em;}
+.ini{display:grid;place-items:center;font-weight:700;color:var(--ink-2);background:var(--wash);border:1px solid var(--rule);}
+.doc{background:var(--wash);display:grid;place-items:center;}
+.doc .pg{width:46%;max-height:86%;aspect-ratio:8.5/11;background:#fff;box-shadow:0 0 0 1px var(--rule);padding:9%;display:grid;gap:4px;align-content:start;}
+.doc .pg i{display:block;height:2px;background:var(--field);}
+.wave{display:flex;align-items:center;gap:2px;height:100%;padding:0 16%;background:var(--wash);}
+.wave i{flex:1;background:var(--ink-3);border-radius:2px;}
+.play{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(15,20,25,.78);display:grid;place-items:center;}
+.play::before{content:"";border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px;}
+.slot56 .play{width:24px;height:24px;margin:-12px 0 0 -12px;}
+.slot56 .play::before{border-left-width:7px;border-top-width:4px;border-bottom-width:4px;margin-left:2px;}
+.badge{position:absolute;right:8px;bottom:8px;background:rgba(15,20,25,.78);color:#fff;font-family:var(--mono);font-size:11px;padding:2px 6px;border-radius:4px;}
+.quote{background:var(--paper);box-shadow:inset 0 0 0 1px var(--rule);padding:16px;font-size:13.5px;line-height:1.45;display:flex;flex-direction:column;justify-content:space-between;gap:8px;}
+.quote .qwho{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink-3);}
+.quote .qav{width:20px;height:20px;border-radius:50%;background:var(--pub-4);}
+
+/* ---- byline & copy screens ---- */
+.back{margin-bottom:18px;}
+.h1b{font-size:27px;font-weight:800;letter-spacing:-0.02em;line-height:1.15;margin:0;}
+.list{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--rule);}
+.list li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 10px;padding:11px 0;border-bottom:1px solid var(--rule);align-items:start;}
+.list input{margin:3px 0 0;accent-color:var(--ink);width:15px;height:15px;}
+.list b{display:block;font-size:14.5px;letter-spacing:-0.01em;}
+.list .s{font-size:12.5px;color:var(--ink-3);}
+.list li.dim b{color:var(--ink-3);}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;}
+.bar select{border:1px solid var(--field);border-radius:9999px;padding:5px 10px;background:var(--paper);font-size:13px;}
+.copyhead{border:1px solid var(--rule);background:var(--wash);padding:12px 16px;font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;align-items:baseline;}
+.article{max-width:38rem;margin-top:28px;}
+.article .kick{font-size:12.5px;color:var(--ink-3);}
+.article h1{font-size:32px;font-weight:800;letter-spacing:-0.025em;line-height:1.15;margin:6px 0 10px;text-wrap:balance;}
+.article p{font-size:17px;line-height:1.65;margin:0 0 16px;}
+.article .art{aspect-ratio:3/2;border-radius:16px;margin:18px 0 20px;max-width:100%;}
+
+/* ---- public page ---- */
+.browser{border:1px solid var(--rule);border-radius:10px;overflow:clip;margin-top:6px;}
+.browser .url{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--rule);background:var(--wash);font-family:var(--mono);font-size:12px;color:var(--ink-2);}
+.browser .url span{background:var(--paper);border:1px solid var(--rule);border-radius:9999px;padding:3px 12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pub{padding:36px 32px 48px;max-width:960px;margin:0 auto;}
+@container (max-width:560px){.pub{padding:24px 16px 36px}}
+.pf-head{display:flex;gap:16px;align-items:center;}
+.pf-head .av{width:64px;height:64px;flex:none;border-radius:50%;background:var(--pub-4);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;}
+.pf-name{font-size:30px;font-weight:800;letter-spacing:-0.025em;line-height:1.1;}
+.pf-sub{color:var(--ink-2);font-size:15px;margin-top:4px;}
+.pf-sec{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:36px 0 14px;}
+.pf-sec::after{content:"";flex:1;border-top:1px solid var(--rule);}
+.feat{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;padding:6px 0 18px;}
+.feat + .feat{border-top:1px solid var(--rule);padding-top:22px;}
+.feat .media{aspect-ratio:3/2;border-radius:16px;max-width:100%;}
+.feat .ttl{font-size:24px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;margin-top:6px;text-wrap:balance;}
+.feat .dk{color:var(--ink-2);margin-top:8px;font-size:15px;}
+@container (max-width:640px){.feat{grid-template-columns:1fr}}
+.pfacts{font-size:12.5px;color:var(--ink-3);margin-top:6px;}
+.pfacts .k{color:var(--ink-2);font-weight:600;}
+.acts{font-size:13px;color:var(--ink-2);margin-top:8px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline;}
+.acts .a{font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--field);text-underline-offset:3px;border:0;background:none;padding:0;font-size:inherit;}
+.v-list .yr{font-size:12.5px;font-weight:600;color:var(--ink-3);margin:18px 0 0;font-variant-numeric:tabular-nums;}
+.v-list .it{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--rule);}
+.v-list .it .media{width:72px;height:72px;border-radius:16px;position:relative;overflow:hidden;}
+.v-list .ttl{font-weight:700;font-size:17px;line-height:1.3;margin-top:3px;text-wrap:balance;}
+.v-list .dk{font-size:14px;color:var(--ink-2);margin-top:3px;}
+.v-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 20px;}
+@container (max-width:760px){.v-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:460px){.v-grid{grid-template-columns:1fr}}
+.v-grid .media{aspect-ratio:3/2;border-radius:16px;position:relative;max-width:100%;}
+.v-grid .ttl{font-weight:700;font-size:15.5px;line-height:1.3;margin-top:10px;text-wrap:balance;}
+.v-gal{display:flex;flex-wrap:wrap;gap:8px;}
+.v-gal figure{margin:0;flex-grow:var(--ar);flex-basis:calc(var(--ar) * 180px);min-width:0;}
+.v-gal .media{aspect-ratio:var(--ar);border-radius:16px;position:relative;max-width:100%;}
+.v-gal figcaption{font-size:12.5px;color:var(--ink-3);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v-gal .gap{flex-grow:99;}
+.pfoot{margin-top:44px;padding-top:14px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-3);display:flex;gap:8px 18px;flex-wrap:wrap;}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:9999px;font-size:13px;font-weight:600;box-shadow:var(--float);z-index:50;max-width:calc(100% - 32px);}
+</style>
+
+<div class="guide" role="toolbar" aria-label="Prototype controls">
+  <b>Flow</b>
+  <button data-jump="empty">Empty</button>
+  <button data-jump="add">Add links</button>
+  <button data-jump="cantread">Can’t read</button>
+  <button data-jump="files">Drop files</button>
+  <button data-jump="edit">Edit</button>
+  <button data-jump="sections">Sections &amp; views</button>
+  <button data-jump="newsec">New section</button>
+  <button data-jump="order">Order</button>
+  <button data-jump="featured">Featured</button>
+  <button data-jump="byline">By byline</button>
+  <button data-jump="post">Your posts</button>
+  <button data-jump="copy">Saved copy</button>
+  <button data-jump="publish">Publish</button>
+  <button data-jump="public">Preview</button>
+  <span class="sep"></span>
+  <b>Saved copy is</b>
+  <button data-vis="author" class="on">Author only (proposed)</button>
+  <button data-vis="public">Public</button>
+</div>
+<div class="hintbar" id="hint"></div>
+
+<header class="topbar">
+  <span class="wordmark">PermaPress</span>
+  <span class="crumbs" id="crumbs"></span>
+  <span class="tb-right"><span class="connect"><i></i>0x4f…a91c</span></span>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Main">
+    <button class="navitem">Publications</button>
+    <button class="navitem on">Portfolios</button>
+    <button class="navitem">Posts</button>
+    <button class="navitem">Identities</button>
+    <span class="grow"></span>
+    <button class="navitem">Files</button>
+    <button class="navitem">Runs</button>
+    <button class="navitem">Trash</button>
+    <button class="navitem">Settings</button>
+  </nav>
+  <main class="main"><div class="page" id="page"></div></main>
+</div>
+<div id="guestRoot"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TODAY='2026-10-13';
+function day(iso){if(!iso)return '';const p=iso.split('-').map(Number);return p[2]?p[2]+' '+MON[p[1]-1]+' '+p[0]:MON[p[1]-1]+' '+p[0];}
+function month(iso){if(!iso)return '';const p=iso.split('-').map(Number);return MON[p[1]-1]+' '+p[0];}
+const SEAL='<span class="seal" aria-label="Published, with a record"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 6.2l2.3 2.3 4.7-4.9"/></svg></span>';
+const DOTS='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+const KINDS=['Article','Photograph','Video','Episode','PDF','Post'];
+const ROLES=['Reporter','Writer','Photographer','Producer','Editor','Host'];
+const PORTFOLIO_URL='permapress.xyz/portfolios/ada-quill-3f9a';
+
+/* ---------- sample data (fictional) ---------- */
+function sampleLinks(){return {
+  a1:{kind:'Article',outlet:'The Harbor Ledger',date:'2025-06-14',role:'Reporter',title:"Tidewater’s pension fund bet on a port that was never built",note:'Eighteen months of records requests. The fund wrote down $41M the week after this ran.',img:'t1',ar:1.5,url:'https://harborledger.example/2025/06/tidewater-pensions',copy:'2025-06-14'},
+  a2:{kind:'Article',outlet:'The Harbor Ledger',date:'2025-08-03',role:'Reporter',title:'The audit the port authority asked for, then buried',note:'Follow-up to the pension investigation.',img:'t4',ar:1.5,url:'https://harborledger.example/2025/08/port-audit',copy:'2025-08-03'},
+  a3:{kind:'Article',outlet:'Field & Fathom',date:'2026-01-20',role:'Writer',title:'Who owns the sea wall?',note:'',mark:'F&F',url:'https://fieldandfathom.example/2026/sea-wall',copy:'2026-01-21'},
+  a4:{kind:'PDF',outlet:'The Coastal Review (print)',date:'2019-09-01',role:'Writer',title:'Salt in the wells',note:'Print only. Scanned from the magazine.',doc:true,pages:4,file:'salt-in-the-wells.pdf',ar:.77},
+  a5:{kind:'Post',outlet:'Bluesky',date:'2026-04-09',role:'',title:'Thread: the tender that never happened',note:'',quote:'The harbour authority just confirmed the dredging contract was never put out to tender. Thread on what that means for the fund ↓',url:'https://bsky.app/profile/adaquill.example/post/3kx9',copy:'2026-04-09'},
+  v1:{kind:'Video',outlet:'YouTube',date:'2026-03-12',role:'Reporter',title:'Inside the dredging contract',note:'A 12-minute walk through the bid documents.',img:'t2',play:true,dur:'12:40',ar:1.78,url:'https://youtube.com/watch?v=example12',linkOnly:true},
+  e1:{kind:'Episode',outlet:'Northline Radio',date:'2026-02-02',role:'Host',title:'The last ferry to Callow Island',note:'What happens to an island when its ferry route is cut.',img:'t5',dur:'38:12',held:true,ar:1,url:'https://northline.example/episodes/the-last-ferry',copy:'2026-02-02'},
+  p1:{kind:'Photograph',outlet:'Own work',date:'2025-11-04',role:'Photographer',title:'Night shift, Pier 9',note:'',img:'t3',ar:.75,w:3024,h:4032,file:'night-shift-pier-9.jpg'},
+  p2:{kind:'Photograph',outlet:'Own work',date:'2025-09-18',role:'Photographer',title:'Dredger at slack water',note:'',img:'t1',ar:1.5,w:6000,h:4000,file:'dredger-slack-water.jpg'},
+  p3:{kind:'Photograph',outlet:'Own work',date:'2025-07-30',role:'Photographer',title:'Callow Island, last crossing',note:'',img:'t2',ar:1.33,w:4032,h:3024,file:'callow-last-crossing.jpg'}
+};}
+const POSTS=[
+  {id:'pp1',title:'What the port authority owes Tidewater',outlet:'The Tidewater Ledger',date:'2026-09-02',v:3,img:'t4'},
+  {id:'pp2',title:'Notes on reading municipal bond filings',outlet:'Ada Quill',date:'2026-08-18',v:1},
+  {id:'pp3',title:'Callow Island, one year on',outlet:'The Tidewater Ledger',date:'2026-07-30',v:2,img:'t5'}
+];
+const KNOWN={
+  'saltwire.example':{kind:'Article',outlet:'Saltwire Weekly',date:'2024-11-18',title:'The ferry subsidy that quietly disappeared',img:'t4',ar:1.5},
+  'northline.example':{kind:'Episode',outlet:'Northline Radio',date:'2025-10-07',title:'Six hours at the harbour hearings',img:'t5',dur:'52:03',held:true,ar:1},
+  'youtube.com':{kind:'Video',outlet:'YouTube',date:'2026-05-02',title:'How a harbour fee is set',img:'t2',play:true,dur:'7:15',linkOnly:true,ar:1.78}
+};
+const PAYWALLED=['ledgerplus.example'], GONE=['coastweekly.example'];
+const BYLINE={
+  variants:[
+    {n:'Ada Quill',c:14,on:true},
+    {n:'A. Quill',c:6,on:true},
+    {n:'Ada Quill and Tom Reyes',c:2,on:true},
+    {n:'Adam Quill',c:31,on:false,s:'Sports desk. Probably someone else.'}
+  ],
+  found:[
+    {have:'a1'},{have:'a2'},
+    {id:'b1',title:'Port board meets behind closed doors, again',date:'2025-03-11',by:'Ada Quill',img:'t3'},
+    {id:'b2',title:'Three bids, one winner: the dredging contract',date:'2025-01-22',by:'A. Quill',img:'t2'},
+    {id:'b3',title:'Harbour fees rise 18% for small boats',date:'2024-10-05',by:'Ada Quill and Tom Reyes',img:'t1'},
+    {id:'b4',title:'Tidewater’s longest-serving harbour master retires',date:'2024-05-14',by:'A. Quill',img:'t5'},
+    {id:'b5',title:'Why the pension board stopped publishing minutes',date:'2024-02-27',by:'Ada Quill'}
+  ]
+};
+
+/* ---------- state ---------- */
+let S, vis='author', timers=[], uid=0;
+function fresh(){return {screen:'manage',links:{},sections:[],featured:[],changes:new Set(),published:false,publishedAt:null,publishing:null,tab:'s1',focusName:null,sel:null,guest:false,gsize:'desktop',edit:null,menu:null,secmenu:null,adding:{},picker:null,galleryWhy:null,renaming:null,addText:{},copyOf:null,copyBack:'manage',by:{step:1,url:'https://harborledger.example/2025/06/tidewater-pensions',pick:{},to:null,count:0}};}
+function full(published){
+  const s=fresh();s.links=sampleLinks();
+  for(const id in s.links){s.links[id].status='ready';}
+  s.sections=[
+    {id:'s1',name:'Reporting',view:'list',order:'date',items:['a1','a2','a3','a4','a5']},
+    {id:'s2',name:'Audio and video',view:'grid',order:'date',items:['v1','e1']},
+    {id:'s3',name:'Photographs',view:'gallery',order:'date',items:['p1','p2','p3']}
+  ];
+  s.featured=['a1'];
+  if(published){s.published=true;s.publishedAt='2026-10-02';}
+  return s;
+}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+function later(fn,ms){timers.push(setTimeout(fn,ms));}
+function dirty(k){S.changes.add(k);}
+function secOf(id){return S.sections.find(s=>s.items.includes(id));}
+/* In manage, work added since the last publish stays at the top of its section, newest add first; it takes its place by date once published. */
+function ordered(sec,pub){
+  const ids=sec.items.filter(id=>S.links[id]);
+  if(sec.order==='manual')return ids;
+  const byDate=(a,b)=>(S.links[b].date||'0000').localeCompare(S.links[a].date||'0000');
+  if(pub)return ids.slice().sort(byDate);
+  const fresh=ids.filter(id=>S.links[id].fresh),rest=ids.filter(id=>!S.links[id].fresh).sort(byDate);
+  return fresh.concat(rest);
+}
+function live(ids){return ids.filter(id=>S.links[id]&&!S.links[id].removed);}
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600);}
+
+/* ---------- hints ---------- */
+const HINTS={
+  empty:['Empty portfolio','An empty section shows the add field; once it has work, the field folds into an Add work button. Paste a link and press Add, drop a file anywhere on the section, or try the two routes under the field.'],
+  add:['Add links','Four lines are pasted. Add work is open, so the field shows. Add is ink because Publish is this screen’s one fuchsia verb. Press Add: the field folds away and rows appear at the top of the section at once and fill in as each page is fetched and copied. They take their place by date when you publish. One link is paywalled and one is already in the portfolio.'],
+  cantread:['When a page can’t be read','Two rows need the author, and the rows only say so. The fix lives in the sheet, which shows one item at a time: give the paywalled one a title or drop a PDF. Then select the other row.'],
+  files:['Drop files','Three files were dropped on the field: a photo, a PDF and an mp3. Files skip fetching because the file is the copy. Real files dragged from your desktop onto the section work too. The PDF asks for what a file can’t tell us.'],
+  edit:['Edit an item','Select any row to open its sheet on the right. Only one item’s controls are ever open. Every fetched field can be changed; Role and Note start empty. Feature, move and remove live here too. Escape or × closes it.'],
+  sections:['Sections and views','Each section is a tab, so you work on one at a time. Click a section’s name to rename it. The view on your public page is set once, from the section’s ⋯ menu; here it’s always rows. Try Gallery on Reporting: it says which items have no image.'],
+  newsec:['New section','A new section opens on its own tab with the name field ready. Type any name, or pick one of the ideas. Tabs only appear once there are two sections or something featured.'],
+  order:['Order','Sections start newest first. Drag a row by its handle, or use Move up and Move down in its sheet. The section then shows Your order, with a way back to By date. Drag a row onto another tab to move it to that section.'],
+  featured:['Featured','Use Feature in an item’s sheet; one is open now. Up to three items lead the public page, shown larger. Featured gets its own tab once something is in it; featuring doesn’t move the item out of its section.'],
+  byline:['Find your work by byline','Give one article of yours, confirm which bylines are you, then choose what to add. Nothing is added until you choose, and nothing goes public until Publish.'],
+  post:['Include one of your posts','Your PermaPress posts join a section by pinning a version, the same way a title includes a post (0134). They need no saved copy because they’re already permanent.'],
+  copy:['Saved copy','What opens from Open saved copy. The bar above switches the open legal question: author only (proposed) or public. Take copy again adds a new dated copy; the old one stays in the record.'],
+  publish:['Publish','Seven changes are waiting on this device. The cost is beside the button. Press Publish. The head then prints the live address, and Preview offers View page ↗.'],
+  public:['Preview','Preview covers the whole app, the same guest as a post’s preview (0179, 0188): Edit on the left, Desktop, Tablet and Phone in the middle (keys 1 2 3), and Publish or View page ↗ on the right. Links are inert. The section links under the name stick as you scroll. Escape goes back.']
+};
+function hint(k){const h=HINTS[k];$('#hint').innerHTML=h?'<span class="step">'+esc(h[0])+'</span><span>'+esc(h[1])+'</span>':'';}
+
+/* ---------- media ---------- */
+function initials(s){return (s||'?').replace(/^www\./,'').split(/[\s.&-]+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');}
+function wave(){return '<div class="wave">'+[30,60,45,80,50,70,35,55,25,65].map(h=>'<i style="height:'+h+'%"></i>').join('')+'</div>';}
+function media(it,cls,small){
+  if(it.doc)return '<div class="'+cls+' doc"><div class="pg"><i></i><i style="width:70%"></i><i></i><i></i><i style="width:55%"></i></div></div>';
+  if(it.quote&&!small)return '<div class="'+cls+' quote"><span>'+esc(it.quote)+'</span><span class="qwho"><span class="qav"></span>@adaquill · Bluesky</span></div>';
+  if(it.audioOnly)return '<div class="'+cls+'" style="position:relative;overflow:hidden">'+wave()+(it.dur&&!small?'<span class="badge">'+it.dur+'</span>':'')+'</div>';
+  if(it.img)return '<div class="'+cls+' ph '+it.img+'">'+(it.play?'<span class="play"></span>':'')+(it.dur&&!small?'<span class="badge">'+it.dur+'</span>':'')+'</div>';
+  if(it.mark)return '<div class="'+cls+' mark" style="background:var(--pub-6);font-size:'+(small?13:18)+'px">'+esc(it.mark)+'</div>';
+  return '<div class="'+cls+' ini" style="font-size:'+(small?14:20)+'px">'+esc(initials(it.outlet||it.host))+'</div>';
+}
+
+/* ---------- manage ---------- */
+function stateText(it){
+  if(it.status==='fetching')return '<span class="spin"></span>'+esc(it.stepLabel);
+  if(it.status==='unreadable')return 'Needs a title or PDF';
+  if(it.status==='gone')return 'Needs a PDF';
+  if(it.pp)return 'Version '+it.v+' pinned';
+  if(it.linkOnly)return 'Link only';
+  if(it.file&&!it.url)return 'File kept';
+  if(it.copy)return 'Copy saved '+day(it.copy);
+  if(it.file)return 'File kept';
+  return '';
+}
+function factsLine(it){
+  const parts=['<b>'+esc(it.kind)+'</b>'];
+  if(it.outlet)parts.push(esc(it.outlet));else if(it.kind==='PDF')parts.push('<i>add the outlet</i>');
+  if(it.date)parts.push(day(it.date));else if(it.file)parts.push('<i>add the date it ran</i>');
+  if(it.dur)parts.push(it.dur);
+  if(it.pages)parts.push(it.pages+' pages');
+  if(it.w)parts.push(it.w+' × '+it.h);
+  if(it.role)parts.push(esc(it.role));
+  return parts.join(' · ');
+}
+function sheetHtml(){
+  const id=S.sel,it=S.links[id];
+  if(!it||it.removed)return '';
+  const sec=secOf(id),f=S.featured.includes(id),full=S.featured.length>=3;
+  const opt=(arr,v)=>arr.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('');
+  let h='<aside class="sheet" role="dialog" aria-label="Item"><div class="sh-head"><span class="fact">'+(sec?'In '+esc(sec.name||'Untitled'):'')+'</span><button class="more" data-act="close-sheet" aria-label="Close" style="font-size:20px">×</button></div>';
+  if(it.status==='fetching')return h+'<p class="fact">'+esc(it.stepLabel)+' You can edit this once it’s added.</p><p class="r-url">'+esc(it.url||it.fileName)+'</p></aside>';
+  h+=((it.img||it.doc||it.quote||it.audioOnly)?'<div class="sh-media">'+media(it,'shm')+'</div>':'')+'<p class="sh-title" id="sh-title">'+esc(it.title)+'</p><p class="fact">'+factsLine(it)+'</p>';
+  if(it.status==='unreadable'||it.status==='gone'){
+    h+='<div class="sh-block"><div class="sh-need">'+(it.status==='gone'?'<span>This page is gone ('+(it.code||404)+'). Drop the PDF or a screenshot of it, and that file becomes the saved copy.</span>':'<span>We couldn’t read this page. It may be behind a paywall. Add the title as it ran, or drop a PDF of it.</span>')+
+      (it.status==='unreadable'?'<label><span class="lbl">Title as it ran</span><input id="fix-'+id+'" style="background:transparent"></label>':'')+
+      '<div class="sh-line">'+(it.status==='unreadable'?'<button class="btn ink sm" data-act="set-title" data-id="'+id+'">Save title</button>':'')+'<button class="pill" data-act="drop-pdf" data-id="'+id+'">Drop a PDF…</button></div></div>'+
+      '<p class="r-url">'+esc(it.url)+'</p></div>';
+  }else{
+    const roleOther=it.role&&!ROLES.includes(it.role);
+    h+='<div class="sh-block"><h3>Details</h3>'+
+      '<label><span class="lbl">Title</span><input id="e-title" data-f="title" value="'+esc(it.title)+'"></label>'+
+      '<div class="sh-two"><label><span class="lbl">Outlet</span><input id="e-outlet" data-f="outlet" value="'+esc(it.outlet)+'"></label>'+
+      '<label><span class="lbl">Date published</span><input id="e-date" type="date" data-f="date" value="'+esc(it.date)+'"></label>'+
+      '<label><span class="lbl">Your role</span><select id="e-role" data-f="role"><option value="">Choose…</option>'+opt(ROLES,it.role)+(roleOther?'<option selected>'+esc(it.role)+'</option>':'')+'<option value="__other">Something else…</option></select></label>'+
+      '<label><span class="lbl">Kind</span><select id="e-kind" data-f="kind">'+opt(KINDS,it.kind)+'</select></label></div>'+
+      '<label><span class="lbl">Note</span><input id="e-note" data-f="note" placeholder="One line in your words" value="'+esc(it.note)+'"></label>'+
+      '<div><span class="lbl">Image</span><div class="sh-line"><button class="u" data-act="img-replace" data-id="'+id+'">Replace</button>'+(it.img?'<button class="u" data-act="img-remove" data-id="'+id+'">Remove</button>':'')+
+        '<span class="fact">'+(it.img?(it.file?'From the file.':'Kept with the copy, so it never loads from '+esc(it.outlet||'the outlet')+'.'):'None. The card shows the outlet’s mark or initials.')+'</span></div></div></div>';
+    h+='<div class="sh-block"><h3>Saved copy</h3><p class="fact">'+(it.pp?'Not needed. This post is already permanent; the section pins version '+it.v+'.':it.linkOnly?'Link only. Videos on YouTube aren’t copied; the card links out.':(it.copy||it.file)?'<b>'+esc(stateText(it))+'</b> · <button class="u" data-act="copy" data-id="'+id+'">Open</button>'+(it.url?' · <button class="u" data-act="retake" data-id="'+id+'">Take again</button>':''):'None yet.')+'</p>'+
+      (it.url?'<p class="r-url">'+esc(it.url)+'</p>':'')+'</div>';
+  }
+  h+='<div class="sh-block"><h3>In this portfolio</h3>'+
+    '<label><span class="lbl">Section</span><select id="sh-sec" data-move="'+id+'">'+S.sections.map(x=>'<option value="'+x.id+'"'+(x===sec?' selected':'')+'>'+esc(x.name||'Untitled')+'</option>').join('')+'</select></label>'+
+    '<div class="sh-line">'+(f?'<button class="pill" data-act="unfeature" data-id="'+id+'">Remove from Featured</button>':'<button class="pill" data-act="feature" data-id="'+id+'"'+(full?' disabled':'')+'>'+(full?'Featured is full (3)':'Feature')+'</button>')+
+      '<button class="u" data-act="up" data-id="'+id+'">Move up</button><button class="u" data-act="down" data-id="'+id+'">Move down</button></div></div>'+
+    '<div class="sh-block"><div class="sh-line"><button class="u" data-act="remove" data-id="'+id+'">Remove from portfolio</button></div></div>';
+  return h+'</aside>';
+}
+function rowHtml(id,arrive){
+  const it=S.links[id];
+  if(it.removed)return '<div class="row removed" data-id="'+id+'"><span>Removed “'+esc(it.title||it.url)+'”. It leaves the public page when you publish.</span><button class="u" data-act="undo" data-id="'+id+'">Undo</button></div>';
+  let body;
+  if(it.status==='fetching'){
+    body='<div class="r-url">'+esc(it.url||it.fileName)+'</div><div class="r-steps">'+it.steps.map((x,j)=>'<span class="'+(j<it.step?'done':j===it.step?'on':'')+'">'+x+'</span>').join('<span>·</span>')+'</div>';
+  }else if(it.status==='unreadable'||it.status==='gone'){
+    body='<div class="r-facts"><b>Page</b> · '+esc(it.outlet)+'</div><div class="r-title">'+esc(it.title)+'</div><div class="r-need">'+(it.status==='gone'?'This page is gone.':'Couldn’t read this page.')+'</div>';
+  }else{
+    body='<div class="r-facts">'+factsLine(it)+'</div><div class="r-title">'+esc(it.title)+'</div>'+(it.note?'<div class="r-note">'+esc(it.note)+'</div>':'');
+  }
+  const slot=it.status==='fetching'?'<div class="slot56 ini" style="font-size:14px">'+esc(initials(it.outlet||it.host))+'</div>':media(it,'slot56',true);
+  return '<div class="row'+(S.sel===id?' sel':'')+(arrive?' arrive':'')+'" draggable="true" data-id="'+id+'" data-act="select" tabindex="0" aria-pressed="'+(S.sel===id)+'"><span class="grip" aria-hidden="true">⋮⋮</span>'+slot+'<div style="min-width:0">'+body+'</div><div class="r-right"><span>'+stateText(it)+'</span></div></div>';
+}
+function addBox(sec,empty){
+  const v=S.addText[sec.id]||'';
+  return '<div class="addbox">'+
+    (empty?'<p class="lede" style="margin:0 0 12px">Add work you’ve published anywhere. Paste links to articles, episodes, videos or posts, or drop photos, PDFs and audio here. Each one keeps a dated copy.</p>':'')+
+    '<div class="addrow"><label for="add-'+sec.id+'"><span class="lbl">Add work</span><textarea class="hair" id="add-'+sec.id+'" rows="'+Math.max(1,Math.min(5,v.split('\n').length))+'" placeholder="Paste links, one per line">'+esc(v)+'</textarea></label>'+
+    '<button class="btn ink" data-act="add" data-sec="'+sec.id+'">Add</button>'+(empty?'':'<button class="quiet" data-act="cancel-add" data-sec="'+sec.id+'">Cancel</button>')+'</div>'+
+    '<div class="under"><span>Drop files anywhere on this section, or add from <button class="u" data-act="byline">your byline</button> or <button class="u" data-act="picker" data-sec="'+sec.id+'">your posts</button>.</span></div>'+
+    (S.picker===sec.id?'<div class="picker">'+POSTS.map(p=>'<button data-act="choose-post" data-post="'+p.id+'" data-sec="'+sec.id+'"><span><span class="t">'+esc(p.title)+'</span><br><span class="fact">'+esc(p.outlet)+' · '+day(p.date)+'</span></span><span class="fact">Version '+p.v+'</span></button>').join('')+'</div>':'')+
+    '</div>';
+}
+const SUGG=['Reporting','Features','Essays','Columns','Photography','Radio','Video','Selected work'];
+function sectionHtml(sec){
+  const i=S.sections.indexOf(sec),ids=ordered(sec),liveIds=live(ids);
+  const noImg=liveIds.filter(id=>!S.links[id].img);
+  const galOk=liveIds.length>0&&noImg.length===0;
+  const empty=liveIds.length===0,open=empty||S.adding[sec.id];
+  let h='<section class="sec" data-sec="'+sec.id+'" data-drop="'+sec.id+'"><div class="sechead2">';
+  h+='<input class="secname" id="name-'+sec.id+'" data-name="'+sec.id+'" value="'+esc(sec.name)+'" placeholder="Name this section" aria-label="Section name" autocomplete="off">';
+  h+='<div class="tools">';
+  if(!open)h+='<button class="pill" data-act="open-add" data-sec="'+sec.id+'">Add work</button>';
+  h+='<button class="more" data-act="secmenu" data-sec="'+sec.id+'" aria-label="More for this section" aria-expanded="'+(S.secmenu===sec.id)+'">'+DOTS+'</button>';
+  if(S.secmenu===sec.id){
+    h+='<div class="menu" role="menu"><div class="lab">Show on your page as</div>'+['list','grid','gallery'].map(v=>{
+        const dis=v==='gallery'&&!galOk;
+        return '<button class="chk" role="menuitemradio" aria-checked="'+(sec.view===v)+'" data-act="view" data-sec="'+sec.id+'" data-v="'+v+'"'+(dis?' aria-disabled="true"':'')+'><span>'+v[0].toUpperCase()+v.slice(1)+'</span><span>'+(sec.view===v?'✓':'')+'</span></button>';
+      }).join('')+'<hr>'+
+      (i>0?'<button data-act="sec-up" data-sec="'+sec.id+'">Move left</button>':'')+
+      (i<S.sections.length-1?'<button data-act="sec-down" data-sec="'+sec.id+'">Move right</button>':'')+
+      (S.sections.length>1&&(i>0||i<S.sections.length-1)?'<hr>':'')+
+      '<button data-act="sec-remove" data-sec="'+sec.id+'"'+(S.sections.length<2?' disabled':'')+'>'+(S.sections.length<2?'A portfolio keeps one section':'Remove section')+'</button></div>';
+  }
+  h+='</div></div>';
+  if(!sec.name)h+='<div class="sugg"><span class="fact">Or pick one:</span>'+SUGG.filter(n=>!S.sections.some(x=>x.name===n)).map(n=>'<button class="pill" data-act="suggest" data-sec="'+sec.id+'" data-name="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>';
+  if(!empty)h+='<div class="secsub"><span class="fact">'+liveIds.length+' item'+(liveIds.length===1?'':'s')+' · '+
+    (sec.order==='date'?'Newest first':'Your order · <button class="u" data-act="bydate" data-sec="'+sec.id+'">Sort by date</button>')+
+    ' · Shown as '+sec.view[0].toUpperCase()+sec.view.slice(1)+' on your page</span></div>';
+  if(S.galleryWhy===sec.id)h+='<p class="notice">Gallery needs an image on every item. '+(noImg.length===1?'One here doesn’t have one':noImg.length+' here don’t have one')+': '+noImg.map(id=>'<i>'+esc(S.links[id].title)+'</i>').join(', ')+'. Add an image to each, or move them to another section.</p>';
+  if(S.addNote&&S.addNote.sec===sec.id)h+='<p class="notice">'+S.addNote.text+'</p>';
+  if(open)h+=addBox(sec,empty&&S.sections.length===1);
+  h+='<div class="rows" data-rows="'+sec.id+'">'+ids.map(id=>rowHtml(id,S.links[id].arrive)).join('')+'</div>';
+  if(empty&&S.sections.length>1)h+='<p class="notice">Or drag items onto this tab from another section.</p>';
+  return h+'</section>';
+}
+function featuredHtml(){
+  const f=live(S.featured);
+  let h='<section class="sec"><div class="sechead2"><span class="secname" style="border:0">Featured</span></div><div class="secsub"><span class="fact">'+f.length+' of 3 · Shown larger at the top of your page. Feature items from their sheet.</span></div>';
+  h+='<div class="rows">'+f.map(id=>{const it=S.links[id];return '<div class="row'+(S.sel===id?' sel':'')+'" data-act="select" data-id="'+id+'" tabindex="0" style="grid-template-columns:56px minmax(0,1fr) auto">'+media(it,'slot56',true)+'<div style="min-width:0"><div class="r-facts">'+factsLine(it)+'</div><div class="r-title">'+esc(it.title)+'</div></div><div class="r-right">In '+esc(secOf(id).name||'Untitled')+'</div></div>';}).join('')+'</div></section>';
+  return h;
+}
+/* Tabs appear once there's more than one thing to switch between. One section and nothing featured shows the section alone. */
+function showTabs(){return S.sections.length>1||live(S.featured).length>0;}
+function tabsHtml(){
+  let h='<nav class="tabs" role="tablist" aria-label="Sections">';
+  if(live(S.featured).length)h+='<button class="tab" role="tab" data-act="tab" data-tab="featured" aria-selected="'+(S.tab==='featured')+'"><span class="l">Featured</span><span class="n">'+live(S.featured).length+'</span></button>';
+  S.sections.forEach(sec=>{
+    h+='<button class="tab'+(sec.name?'':' untitled')+'" role="tab" data-act="tab" data-tab="'+sec.id+'" aria-selected="'+(S.tab===sec.id)+'"><span class="l">'+esc(sec.name||'Untitled')+'</span><span class="n">'+live(sec.items).length+'</span></button>';
+  });
+  return h+'<button class="tab newsec" data-act="add-section">+ New section</button></nav>';
+}
+function costOf(){let c=0;S.changes.forEach(k=>{const it=S.links[k];c+=it&&(it.copy||it.file)&&!it.removed?0.02:0.01;});return c?Math.max(0.01,c+0.01):0;}
+const EYE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+function addrLink(){return '<button class="addr" data-act="noop" data-msg="Opens the live page in a new tab" title="https://'+PORTFOLIO_URL+'">'+PORTFOLIO_URL+' ↗</button>';}
+/* The head fact is 0182's sentences. The address is the last published version's, never unsaved fields. */
+function headFact(){
+  const n=S.changes.size;
+  if(S.publishing)return S.published?'Publishing a new version. Until it finishes, '+addrLink()+' shows the previous one.':'Publishing. The address is set when this finishes.';
+  if(!S.published)return 'Not published. The address is set when you publish.';
+  if(n)return 'Published '+day(S.publishedAt)+'. Edited since; '+addrLink()+' still shows the published version.';
+  return 'Published '+day(S.publishedAt)+' · '+addrLink();
+}
+function publishSlot(){
+  const fetching=Object.values(S.links).filter(l=>l.status==='fetching'&&!l.removed).length;
+  if(S.publishing)return '<span class="chip"><span class="spin"></span>Publishing '+S.publishing.at+' <span style="font-weight:600;color:var(--ink-3)">of '+S.publishing.of+'</span></span>';
+  if(!S.changes.size)return '';
+  return '<button class="cost" title="Arweave storage for new copies plus one attestation per change">$'+costOf().toFixed(2)+'</button><button class="btn" data-act="publish"'+(fetching?' disabled title="Waiting for '+fetching+' link'+(fetching===1?'':'s')+' to finish"':'')+'>Publish</button>';
+}
+function headHtml(){
+  return '<div class="head"><div class="who"><div class="pmark">AQ</div><div style="min-width:0"><h1>Ada Quill'+(S.published?SEAL:'')+'</h1><p class="fact" style="margin-top:6px">'+headFact()+'</p></div></div>'+
+    '<div class="slot"><button class="quiet" data-act="preview" title="Preview (⌘⇧P)">'+EYE+'Preview</button>'+publishSlot()+'</div></div>';
+}
+function renderManage(){
+  if(S.tab!=='featured'&&!S.sections.some(x=>x.id===S.tab))S.tab=S.sections[0].id;
+  if(S.tab==='featured'&&!live(S.featured).length)S.tab=S.sections[0].id;
+  let h=headHtml();
+  if(showTabs())h+=tabsHtml();
+  h+=S.tab==='featured'?featuredHtml():sectionHtml(S.sections.find(x=>x.id===S.tab));
+  if(!showTabs()&&live(S.sections[0].items).length)h+='<div class="addsec"><button class="pill" data-act="add-section">Add a section</button></div>';
+  if(S.sel&&(!S.links[S.sel]||S.links[S.sel].removed))S.sel=null;
+  h+=sheetHtml();
+  $('#page').innerHTML=h;
+  document.body.classList.toggle('sheet-open',!!S.sel);
+  for(const id in S.links)S.links[id].arrive=false;
+  if(S.focusName){const el=$('#name-'+S.focusName);S.focusName=null;if(el){el.focus();const n=el.value.length;el.setSelectionRange(n,n);}}
+}
+
+/* ---------- byline screen ---------- */
+function renderByline(){
+  const b=S.by;let h='<div class="back"><button class="quiet" data-act="back">← Ada Quill</button></div><h1 class="h1b">Find your work by byline</h1>';
+  h+='<p class="lede">We look for pieces with your byline on one site at a time. You confirm which bylines are you, then choose what to add.</p>';
+  h+='<div class="addbox" style="margin-top:22px"><div class="addrow"><label for="by-url"><span class="lbl">One article of yours</span><input class="hair" id="by-url" value="'+esc(b.url)+'"></label>'+(b.step===1?'<button class="btn" data-act="by-look">Look for bylines</button>':'')+'</div></div>';
+  if(b.step===1.5)h+='<p class="fact" style="margin-top:14px;display:flex;gap:8px;align-items:center"><span class="spin"></span>Reading bylines on harborledger.example…</p>';
+  if(b.step>=2){
+    h+='<div class="sec"><div class="sechead"><h2>Which of these are you?</h2><span class="rule"></span></div><ul class="list">'+BYLINE.variants.map((v,i)=>'<li><input type="checkbox" id="bv'+i+'" data-bv="'+i+'"'+(v.on?' checked':'')+(b.step>2?' disabled':'')+'><label for="bv'+i+'"><b>'+esc(v.n)+'</b><span class="s">'+v.c+' pieces on harborledger.example'+(v.s?' · '+esc(v.s):'')+'</span></label><span></span></li>').join('')+'</ul>';
+    if(b.step===2)h+='<div class="bar"><button class="btn" data-act="by-search">Search harborledger.example</button><span class="fact">Pieces under unticked bylines are left out.</span></div>';
+    h+='</div>';
+  }
+  if(b.step===2.5)h+='<p class="fact" style="margin-top:14px;display:flex;gap:8px;align-items:center"><span class="spin"></span>Searching harborledger.example · '+b.count+' found</p>';
+  if(b.step>=3){
+    const opts=S.sections.map(s=>'<option value="'+s.id+'"'+(s.id===b.to?' selected':'')+'>'+esc(s.name)+'</option>').join('');
+    const pickN=BYLINE.found.filter(f=>f.id&&b.pick[f.id]).length;
+    h+='<div class="sec"><div class="sechead"><h2>Found 7 pieces</h2><span class="rule"></span></div><ul class="list">'+BYLINE.found.map(f=>{
+      if(f.have){const it=S.links[f.have];return '<li class="dim"><input type="checkbox" checked disabled><span><b>'+esc(it.title)+'</b><span class="s">'+day(it.date)+' · Already in '+esc((secOf(f.have)||{name:'this portfolio'}).name)+'</span></span><span></span></li>';}
+      return '<li><input type="checkbox" id="bf-'+f.id+'" data-bf="'+f.id+'"'+(b.pick[f.id]?' checked':'')+'><label for="bf-'+f.id+'"><b>'+esc(f.title)+'</b><span class="s">'+day(f.date)+' · '+esc(f.by)+'</span></label><span></span></li>';
+    }).join('')+'</ul><div class="bar"><button class="btn" data-act="by-add"'+(pickN?'':' disabled')+'>Add '+pickN+' to</button><select id="by-to" aria-label="Section">'+opts+'</select><span class="fact">Each one gets a saved copy, the same as a pasted link.</span></div>'+
+      '<p class="fact" style="margin-top:12px">This is a one-time search. Run it again later to pick up new pieces.</p></div>';
+  }
+  $('#page').innerHTML=h;
+}
+
+/* ---------- saved copy screen ---------- */
+function renderCopy(){
+  const it=S.links[S.copyOf];
+  const host=it.url?new URL(it.url).hostname:null;
+  let h='<div class="back"><button class="quiet" data-act="back">← '+(S.copyBack==='public'?'Public page':'Ada Quill')+'</button></div>';
+  h+='<div class="copyhead"><span>'+(it.file&&!it.url?'Uploaded as <span class="mono">'+esc(it.file)+'</span> on '+day(it.copy||'2026-10-02')+'.':'Saved from <b>'+esc(host)+'</b> on '+day(it.copy)+'. The original may have changed since.')+'</span>'+
+    '<span style="display:flex;gap:14px;flex-wrap:wrap">'+(it.url?'<button class="u" data-act="noop" data-msg="Opens '+esc(host)+' in a new tab">Open original ↗</button>':'')+(it.url&&S.copyBack!=='public'?'<button class="u" data-act="retake" data-id="'+S.copyOf+'">Take copy again</button>':'')+'</span></div>';
+  h+='<p class="fact" style="margin-top:10px">'+(vis==='author'?(S.copyBack==='public'?'':'Only you can see this copy. Readers see that a copy exists and when it was saved.'):'Readers can open this copy from the public page.')+'</p>';
+  if(it.doc){
+    h+='<div class="article"><div class="kick">'+esc(it.outlet)+' · '+month(it.date)+' · '+it.pages+' pages</div><h1>'+esc(it.title)+'</h1>'+[1,2].map(()=>'<div class="doc" style="aspect-ratio:8.5/11;max-width:26rem;border:1px solid var(--rule);margin-bottom:16px"><div class="pg" style="width:80%;box-shadow:none"><i></i><i></i><i style="width:70%"></i><i></i><i></i><i style="width:60%"></i><i></i><i></i><i style="width:80%"></i></div></div>').join('')+'</div>';
+  }else{
+    h+='<article class="article"><div class="kick">'+esc(it.outlet)+' · '+day(it.date)+' · By Ada Quill</div><h1>'+esc(it.title)+'</h1>'+(it.img?'<div class="art ph '+it.img+'"></div>':'')+
+      '<p>In the spring of 2021, the Tidewater Municipal Employees’ Retirement Fund committed $41 million to a bond that would pay for a new container terminal on the north shore. Four years later, the site is still a gravel lot.</p>'+
+      '<p>Records obtained by The Harbor Ledger show that the fund’s investment committee approved the purchase after a single meeting, on the strength of a projection that the port authority had already revised downward.</p>'+
+      '<p>“Nobody on the committee had seen the second projection,” said one former trustee, who asked not to be named because the fund is now in litigation.</p>'+
+      '<p class="fact">The full saved text continues. This prototype shows the first paragraphs only.</p></article>';
+  }
+  $('#page').innerHTML=h;
+}
+
+/* ---------- public page ---------- */
+function pubActs(it){
+  const a=[];
+  if(it.pp)a.push('<button class="a" data-act="noop" data-msg="Opens the post on PermaPress">Read</button>');
+  else if(it.kind==='Video')a.push('<button class="a" data-act="noop" data-msg="Opens YouTube in a new tab">Watch on YouTube ↗</button>');
+  else if(it.kind==='Episode'){if(it.held)a.push('<button class="a" data-act="noop" data-msg="Plays here: we hold the file">Play</button>');if(it.url)a.push('<button class="a" data-act="noop" data-msg="Opens the show’s page">Listen on '+esc(it.outlet)+' ↗</button>');}
+  else if(it.kind==='PDF')a.push('<button class="a" data-act="noop" data-msg="Opens our copy of the PDF">Open PDF</button>');
+  else if(it.kind==='Photograph')a.push('<button class="a" data-act="noop" data-msg="Opens the photo full size">Open full size</button>');
+  else if(it.kind==='Post')a.push('<button class="a" data-act="noop" data-msg="Opens the post on '+esc(it.outlet)+'">View on '+esc(it.outlet)+' ↗</button>');
+  else a.push('<button class="a" data-act="noop" data-msg="Opens the original in a new tab">Read ↗</button>');
+  if(it.copy&&it.url&&!it.pp&&!it.linkOnly){
+    a.push(vis==='public'?'<button class="a" data-act="pubcopy" data-id="'+it.id+'">Saved copy</button>':'<span>Copy saved '+day(it.copy)+'</span>');
+  }
+  return '<div class="acts">'+a.join('')+'</div>';
+}
+function pfacts(it){return '<div class="pfacts"><span class="k">'+esc(it.kind)+'</span>'+[it.outlet,month(it.date),it.dur,it.role].filter(Boolean).map(x=>' · '+esc(x)).join('')+'</div>';}
+function renderSection(sec){
+  const ids=live(ordered(sec,true)).filter(id=>S.links[id].status!=='fetching');
+  if(!ids.length)return '';
+  const items=ids.map(id=>Object.assign({id},S.links[id]));
+  let h='<div class="pf-sec" id="pub-'+sec.id+'">'+esc(sec.name)+'</div>';
+  if(sec.view==='list'){
+    h+='<div class="v-list">';let y=null;
+    items.forEach(it=>{const yy=(it.date||'').slice(0,4)||'Undated';if(sec.order==='date'&&yy!==y){y=yy;h+='<div class="yr">'+y+'</div>';}
+      h+='<div class="it">'+media(it,'media',true)+'<div style="min-width:0">'+pfacts(it)+'<div class="ttl">'+esc(it.title)+'</div>'+(it.note?'<div class="dk">'+esc(it.note)+'</div>':'')+pubActs(it)+'</div></div>';});
+    h+='</div>';
+  }else if(sec.view==='grid'){
+    h+='<div class="v-grid">'+items.map(it=>'<div style="min-width:0">'+media(it,'media')+'<div class="ttl">'+esc(it.title)+'</div>'+pfacts(it)+pubActs(it)+'</div>').join('')+'</div>';
+  }else{
+    h+='<div class="v-gal">'+items.map(it=>'<figure style="--ar:'+(it.ar||1.5)+'">'+media(it,'media')+'<figcaption>'+esc(it.title)+'</figcaption></figure>').join('')+'<span class="gap"></span></div>';
+  }
+  return h;
+}
+function publicHtml(){
+  let h='<div class="pub">';
+  h+='<div class="pf-head"><div class="av">AQ</div><div><div class="pf-name">Ada Quill</div><div class="pf-sub">Investigative reporter covering the coast and its infrastructure. Tidewater.</div></div></div>';
+  const f=live(S.featured);
+  const navs=(f.length?[['featured','Featured']]:[]).concat(S.sections.filter(sec=>live(sec.items).some(id=>S.links[id].status!=='fetching')).map(sec=>[sec.id,sec.name||'Untitled']));
+  if(navs.length>1)h+='<nav class="pnav" aria-label="Sections">'+navs.map((n,i)=>'<button data-act="pub-jump" data-to="pub-'+n[0]+'"'+(i===0?' aria-current="true"':'')+'>'+esc(n[1])+'</button>').join('')+'</nav>';
+  if(f.length){h+='<div class="pf-sec" id="pub-featured">Featured</div>'+f.map(id=>{const it=Object.assign({id},S.links[id]);return '<div class="feat">'+media(it,'media')+'<div style="min-width:0">'+pfacts(it)+'<div class="ttl">'+esc(it.title)+'</div>'+(it.note?'<div class="dk">'+esc(it.note)+'</div>':'')+pubActs(it)+'</div></div>';}).join('');}
+  h+=S.sections.map(renderSection).join('');
+  return h+'</div>';
+}
+/* A preview has no seal and no record panel (0179). Its links are inert. */
+function guestHtml(){
+  const n=S.changes.size;
+  const fact=!S.published?'Not published · the address is set when you publish':n?'Your edits, not published · live page is '+PORTFOLIO_URL:'This version is live at '+PORTFOLIO_URL;
+  const right=S.publishing||n?publishSlot():'<button class="quiet" data-act="noop" data-msg="Opens the live page in a new tab">View page ↗</button>';
+  const sizes=[['desktop','Desktop'],['tablet','Tablet'],['phone','Phone']];
+  const w={desktop:'',tablet:'max-width:768px',phone:'max-width:390px'}[S.gsize];
+  return '<div class="guest" role="dialog" aria-label="Preview"><div class="gbar">'+
+    '<div class="gl"><button class="quiet" data-act="guest-close">← Edit</button><span class="gname">Ada Quill</span><span class="gfact">'+esc(fact)+'</span></div>'+
+    '<div class="gc"><div class="seg" role="group" aria-label="Preview width">'+sizes.map((z,i)=>'<button data-act="gsize" data-z="'+z[0]+'" aria-pressed="'+(S.gsize===z[0])+'" title="'+(i+1)+'">'+z[1]+'</button>').join('')+'</div></div>'+
+    '<div class="gr">'+right+'</div></div>'+
+    '<div class="stage'+(S.gsize==='desktop'?'':' framed')+'" id="stage"><div class="gframe" style="'+w+'">'+publicHtml()+'</div></div></div>';
+}
+/* ---------- render ---------- */
+function render(){
+  if(S.screen!=='manage')document.body.classList.remove('sheet-open');
+  const c={manage:'Portfolios / <b>Ada Quill</b>',byline:'Portfolios / Ada Quill / <b>Find your work</b>',copy:'Portfolios / Ada Quill / <b>Saved copy</b>'};
+  $('#crumbs').innerHTML=c[S.screen];
+  ({manage:renderManage,byline:renderByline,copy:renderCopy})[S.screen]();
+  const g=$('#guestRoot'),st=$('#stage'),top=st?st.scrollTop:0;
+  g.innerHTML=S.guest?guestHtml():'';
+  document.body.style.overflow=S.guest?'hidden':'';
+  if(S.guest&&$('#stage'))$('#stage').scrollTop=top;
+}
+
+/* ---------- adding ---------- */
+const STEPS=['Fetching','Reading','Saving a copy'];
+function runFetch(id,meta,i){
+  const it=S.links[id];let s=0;
+  function tick(){
+    if(!S.links[id]||S.links[id]!==it)return;
+    if(meta.status==='unreadable'||meta.status==='gone'){
+      if(s<1){it.step=s;it.stepLabel=STEPS[s]+'…';s++;render();later(tick,700+i*200);return;}
+    }else if(s<STEPS.length){it.step=s;it.stepLabel=STEPS[s]+'…';s++;render();later(tick,650+i*220);return;}
+    Object.assign(it,meta);if(!meta.status)it.status='ready';
+    if(it.status==='ready'&&!it.linkOnly)it.copy=TODAY;
+    render();
+  }
+  tick();
+}
+function slugTitle(u){const seg=u.replace(/[?#].*$/,'').split('/').filter(Boolean).pop()||'';const t=seg.replace(/[-_]+/g,' ').replace(/\.\w+$/,'').trim();return t?t[0].toUpperCase()+t.slice(1):u;}
+function addUrls(secId,text){
+  const sec=S.sections.find(s=>s.id===secId);
+  const lines=text.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  const urls=lines.filter(l=>/^https?:\/\/\S+$/.test(l));
+  const skipped=lines.length-urls.length,dups=[];
+  let n=0;
+  urls.forEach(u=>{
+    const have=Object.keys(S.links).find(k=>S.links[k].url===u&&!S.links[k].removed);
+    if(have){dups.push('<i>'+esc(S.links[have].title)+'</i> is already in '+esc(secOf(have).name));return;}
+    let host='';try{host=new URL(u).hostname.replace(/^www\./,'');}catch(e){host=u;}
+    const id='n'+(++uid);
+    S.links[id]={url:u,host:host,outlet:host,status:'fetching',steps:STEPS,step:0,stepLabel:'Fetching…',title:'',note:'',role:'',arrive:true,fresh:true};
+    sec.items.splice(n,0,id);
+    dirty(id);
+    let meta;
+    if(PAYWALLED.includes(host))meta={status:'unreadable',kind:'Article',outlet:host,title:slugTitle(u)};
+    else if(GONE.includes(host))meta={status:'gone',code:404,kind:'Article',outlet:host,title:slugTitle(u)};
+    else if(KNOWN[host])meta=Object.assign({},KNOWN[host]);
+    else meta={kind:'Article',outlet:host,title:slugTitle(u),date:''};
+    runFetch(id,meta,n++);
+  });
+  const notes=[];
+  if(dups.length)notes.push(dups.join('. ')+'. Not added again.');
+  if(skipped)notes.push('Skipped '+skipped+' line'+(skipped===1?'':'s')+' that isn’t a link.');
+  S.addNote=notes.length?{sec:secId,text:notes.join(' ')}:null;
+  S.addText[secId]='';S.adding[secId]=false;S.picker=null;
+}
+function addFiles(secId,files){
+  const sec=S.sections.find(s=>s.id===secId);
+  files.forEach((f,i)=>{
+    const id='f'+(++uid),type=f.type||'';
+    const base={fileName:f.name,file:f.name,host:'file',outlet:'',status:'fetching',steps:['Reading file','Kept'],step:0,stepLabel:'Reading file…',title:'',note:'',role:'',arrive:true,fresh:true};
+    S.links[id]=base;sec.items.splice(i,0,id);dirty(id);
+    let meta;
+    if(/^image\//.test(type))meta={kind:'Photograph',outlet:'Own work',role:'Photographer',date:'2025-10-02',img:'t3',w:4032,h:3024,ar:1.33,title:slugTitle(f.name)};
+    else if(/pdf/.test(type))meta={kind:'PDF',doc:true,pages:6,ar:.77,date:'',outlet:'',title:slugTitle(f.name)};
+    else if(/^audio\//.test(type))meta={kind:'Episode',audioOnly:true,held:true,dur:'24:51',outlet:'Own work',date:'2025-12-01',ar:1.5,title:slugTitle(f.name)};
+    else meta={kind:'PDF',doc:true,pages:1,ar:.77,title:slugTitle(f.name)};
+    meta.copy=TODAY;meta.status='ready';
+    later(()=>{const it=S.links[id];if(!it)return;it.step=1;it.stepLabel='Kept';render();later(()=>{Object.assign(it,meta);render();},450);},500+i*300);
+  });
+  S.adding[secId]=false;S.addNote=null;
+}
+
+/* ---------- publish ---------- */
+function publish(){
+  const of=S.changes.size;S.publishing={at:1,of:of};S.sel=null;render();
+  function step(){
+    if(S.publishing.at<of){S.publishing.at++;render();later(step,320);return;}
+    S.publishing=null;S.published=true;S.publishedAt=TODAY;S.changes.clear();
+    for(const id in S.links)S.links[id].fresh=false;
+    for(const id in S.links){if(S.links[id].removed){delete S.links[id];S.sections.forEach(s=>s.items=s.items.filter(x=>x!==id));S.featured=S.featured.filter(x=>x!==id);}}
+    render();toast('Published');
+  }
+  later(step,320);
+}
+
+/* ---------- jumps ---------- */
+function jump(k){
+  clearTimers();S=full(true);
+  document.querySelectorAll('[data-jump]').forEach(b=>b.classList.toggle('on',b.dataset.jump===k));
+  hint(k);
+  if(k==='empty'){S=fresh();S.sections=[{id:'s1',name:'Work',view:'list',order:'date',items:[]}];}
+  if(k==='add'){S.adding.s1=true;S.addText.s1='https://saltwire.example/2024/11/ferry-subsidy-cuts\nhttps://northline.example/episodes/harbour-hearings\nhttps://ledgerplus.example/2024/coast-insurers-pull-out\nhttps://harborledger.example/2025/06/tidewater-pensions';}
+  if(k==='cantread'){
+    S.links.u1={url:'https://ledgerplus.example/2024/coast-insurers-pull-out',host:'ledgerplus.example',outlet:'ledgerplus.example',kind:'Article',title:'Coast insurers pull out',status:'unreadable',note:'',role:'',fresh:true};
+    S.links.u2={url:'https://coastweekly.example/2018/dredge-spoil',host:'coastweekly.example',outlet:'coastweekly.example',kind:'Article',title:'Dredge spoil',status:'gone',code:404,note:'',role:'',fresh:true};
+    S.sections[0].items.unshift('u1','u2');dirty('u1');dirty('u2');S.sel='u1';
+  }
+  if(k==='files'){render();addFiles('s1',[{name:'pier-9-dawn.jpg',type:'image/jpeg'},{name:'harbour-hearing-notes.pdf',type:'application/pdf'},{name:'callow-island-raw-tape.mp3',type:'audio/mpeg'}]);}
+  if(k==='edit'){S.sel='a3';}
+  if(k==='sections'){S.tab='s1';}
+  if(k==='order'){S.tab='s1';}
+  if(k==='featured'){S.featured=['a1'];S.tab='s2';S.sel='e1';}
+  if(k==='newsec'){S.sections.push({id:'s9',name:'',view:'list',order:'date',items:[]});S.tab='s9';S.focusName='s9';dirty('sections');}
+  if(k==='byline'){S.screen='byline';S.by.to='s1';}
+  if(k==='post'){S.picker='s1';S.adding.s1=true;}
+  if(k==='copy'){S.screen='copy';S.copyOf='a1';S.copyBack='manage';}
+  if(k==='publish'){
+    S.published=false;S.publishedAt=null;
+    ['a1','a2','a3','a4','a5','v1','e1'].forEach(dirty);
+  }
+  if(k==='public'){S.guest=true;}
+  render();
+  window.scrollTo(0,0);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-jump]');if(g){jump(g.dataset.jump);return;}
+  const vb=e.target.closest('[data-vis]');if(vb){vis=vb.dataset.vis;document.querySelectorAll('[data-vis]').forEach(b=>b.classList.toggle('on',b===vb));render();return;}
+  const b=e.target.closest('[data-act]');
+  if(b&&b.closest('.gframe')&&b.dataset.act!=='pub-jump'){toast('Links do not open from a preview.');return;}
+  if(!b){if(S.secmenu){S.secmenu=null;render();}return;}
+  const a=b.dataset.act,id=b.dataset.id,secId=b.dataset.sec,it=id&&S.links[id],sec=secId&&S.sections.find(s=>s.id===secId);
+  if(a!=='secmenu')S.secmenu=null;
+  switch(a){
+    case 'secmenu':S.secmenu=S.secmenu===secId?null:secId;break;
+    case 'open-add':S.adding[secId]=true;break;
+    case 'add':{const ta=$('#add-'+secId);addUrls(secId,ta?ta.value:'');break;}
+    case 'picker':S.picker=S.picker===secId?null:secId;break;
+    case 'choose-post':{
+      const p=POSTS.find(x=>x.id===b.dataset.post),nid='pp'+(++uid);
+      if(Object.values(S.links).some(l=>l.ppId===p.id&&!l.removed)){S.addNote={sec:secId,text:'<i>'+esc(p.title)+'</i> is already in this portfolio.'};break;}
+      S.links[nid]={ppId:p.id,pp:true,v:p.v,kind:'Post',outlet:p.outlet+' (PermaPress)',date:p.date,title:p.title,note:'',role:'Writer',img:p.img,ar:1.5,status:'ready',arrive:true,fresh:true};
+      sec.items.unshift(nid);dirty(nid);S.picker=null;S.addNote=null;S.adding[secId]=false;break;}
+    case 'byline':S.screen='byline';S.by={step:1,url:S.by.url,pick:{},to:S.sections[0].id,count:0};hint('byline');break;
+    case 'by-look':S.by.step=1.5;render();later(()=>{S.by.step=2;render();},800);return;
+    case 'by-search':{
+      S.by.step=2.5;S.by.count=0;render();
+      const tick=()=>{if(S.by.count<7){S.by.count++;render();later(tick,240);}else{S.by.step=3;BYLINE.found.forEach(f=>{if(f.id)S.by.pick[f.id]=true;});render();}};
+      later(tick,300);return;}
+    case 'by-add':{
+      const to=($('#by-to')||{}).value||S.sections[0].id,tsec=S.sections.find(s=>s.id===to);
+      const pick=BYLINE.found.filter(f=>f.id&&S.by.pick[f.id]);
+      S.screen='manage';hint('byline');
+      pick.forEach((f,i)=>{
+        const nid='by'+(++uid),u='https://harborledger.example/'+f.date.slice(0,4)+'/'+f.id;
+        S.links[nid]={url:u,host:'harborledger.example',outlet:'harborledger.example',status:'fetching',steps:STEPS,step:0,stepLabel:'Fetching…',title:'',note:'',role:'',arrive:true,fresh:true};
+        tsec.items.splice(i,0,nid);dirty(nid);
+        runFetch(nid,{kind:'Article',outlet:'The Harbor Ledger',date:f.date,title:f.title,img:f.img,ar:1.5,role:'Reporter'},i);
+      });
+      S.tab=to;toast('Adding '+pick.length+' to '+(tsec.name||'Untitled'));break;}
+    case 'select':S.sel=S.sel===id?null:id;break;
+    case 'close-sheet':S.sel=null;break;
+    case 'cancel-add':S.adding[secId]=false;S.addText[secId]='';S.picker=null;break;
+    case 'pub-jump':{const el=document.getElementById(b.dataset.to);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.querySelectorAll('.pnav button').forEach(x=>x.setAttribute('aria-current',x===b?'true':'false'));return;}
+    case 'img-replace':{const tones=['t1','t2','t3','t4','t5'];it.img=tones[(tones.indexOf(it.img)+1)%5];it.ar=it.ar||1.5;dirty(id);break;}
+    case 'img-remove':it.img=null;dirty(id);break;
+    case 'feature':if(S.featured.length<3&&!S.featured.includes(id)){S.featured.push(id);dirty('featured');}break;
+    case 'unfeature':S.featured=S.featured.filter(x=>x!==id);dirty('featured');break;
+    case 'up':case 'down':{
+      const s=secOf(id),cur=ordered(s),i=cur.indexOf(id),j=a==='up'?i-1:i+1;
+      if(j<0||j>=cur.length)break;
+      [cur[i],cur[j]]=[cur[j],cur[i]];s.items=cur;s.order='manual';dirty(s.id);break;}
+    case 'move':{const from=secOf(id),to=S.sections.find(s=>s.id===b.dataset.to);from.items=from.items.filter(x=>x!==id);to.items.unshift(id);dirty(id);toast('Moved to '+(to.name||'Untitled'));break;}
+    case 'remove':it.removed=true;S.sel=null;dirty(id);break;
+    case 'undo':it.removed=false;break;
+    case 'copy':S.screen='copy';S.copyOf=id;S.copyBack='manage';hint('copy');break;
+    case 'pubcopy':S.screen='copy';S.copyOf=id;S.copyBack='public';break;
+    case 'retake':it.copy=TODAY;dirty(id);toast('Copy saved again, '+day(TODAY)+'. The earlier copy stays in the record.');break;
+    case 'drop-pdf':it.status='ready';it.file=it.title.toLowerCase().replace(/\s+/g,'-')+'.pdf';it.copy=TODAY;it.doc=true;it.pages=3;it.ar=.77;it.kind='PDF';dirty(id);break;
+    case 'set-title':{const v=($('#fix-'+id)||{}).value;if(v&&v.trim()){it.title=v.trim();it.status='ready';it.kind='Article';dirty(id);}break;}
+    case 'view':{
+      const v=b.dataset.v;
+      if(b.getAttribute('aria-disabled')==='true'){S.galleryWhy=secId;break;}
+      sec.view=v;S.galleryWhy=null;dirty(secId);break;}
+    case 'bydate':sec.order='date';dirty(secId);break;
+    case 'tab':S.tab=b.dataset.tab;S.sel=null;S.galleryWhy=null;S.picker=null;S.addNote=null;break;
+    case 'suggest':sec.name=b.dataset.name;dirty('sections');break;
+    case 'sec-up':case 'sec-down':{const i=S.sections.indexOf(sec),j=a==='sec-up'?i-1:i+1;[S.sections[i],S.sections[j]]=[S.sections[j],S.sections[i]];dirty('sections');break;}
+    case 'sec-remove':{
+      const i=S.sections.indexOf(sec),dest=S.sections[i===0?1:0];
+      dest.items=dest.items.concat(sec.items);S.sections.splice(i,1);S.tab=dest.id;dirty('sections');
+      toast(sec.items.length?'Removed '+(sec.name||'Untitled')+'. Its '+sec.items.length+' items moved to '+(dest.name||'Untitled')+'.':'Removed '+(sec.name||'the section'));break;}
+    case 'add-section':{const nid='s'+(++uid);S.sections.push({id:nid,name:'',view:'list',order:'date',items:[]});S.tab=nid;S.focusName=nid;dirty('sections');hint('newsec');break;}
+    case 'publish':publish();return;
+    case 'preview':S.guest=true;S.sel=null;break;
+    case 'guest-close':S.guest=false;break;
+    case 'gsize':S.gsize=b.dataset.z;break;
+    case 'back':S.screen='manage';break;
+    case 'noop':toast(b.dataset.msg||'');return;
+  }
+  render();
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.f&&S.sel){const it=S.links[S.sel];if(t.dataset.f==='role'&&t.value==='__other'){t.outerHTML='<input id="e-role" data-f="role" placeholder="Your role">';const n=$('#e-role');n&&n.focus();return;}it[t.dataset.f]=t.value;dirty(S.sel);
+    if(t.dataset.f==='title'){const rt=document.querySelector('.row[data-id="'+S.sel+'"] .r-title'),st=$('#sh-title');if(rt)rt.textContent=t.value;if(st)st.textContent=t.value;}}
+  if(t.id&&t.id.startsWith('add-'))S.addText[t.id.slice(4)]=t.value;
+  if(t.dataset.bv!=null)BYLINE.variants[t.dataset.bv].on=t.checked;
+  if(t.dataset.bf){S.by.pick[t.dataset.bf]=t.checked;render();}
+  if(t.id==='by-url')S.by.url=t.value;
+  if(t.dataset.name){
+    const sec=S.sections.find(x=>x.id===t.dataset.name),had=!!sec.name;
+    sec.name=t.value;dirty('sections');
+    const tl=document.querySelector('[data-tab="'+sec.id+'"]');
+    if(tl){tl.querySelector('.l').textContent=t.value||'Untitled';tl.classList.toggle('untitled',!t.value);}
+    if(had!==!!t.value){S.focusName=sec.id;render();}
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.f&&S.sel&&t.dataset.f!=='title'&&t.dataset.f!=='note')render();
+  if(t.dataset.move){const id=t.dataset.move,from=secOf(id),to=S.sections.find(x=>x.id===t.value);if(from&&to&&from!==to){from.items=from.items.filter(x=>x!==id);to.items.unshift(id);dirty(id);S.tab=to.id;toast('Moved to '+(to.name||'Untitled'));render();}}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.dataset&&e.target.dataset.name&&e.key==='Enter'){e.preventDefault();e.target.blur();}
+  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  if((e.metaKey||e.ctrlKey)&&e.shiftKey&&(e.key==='p'||e.key==='P')&&S.screen==='manage'){e.preventDefault();S.guest=true;S.sel=null;render();return;}
+  if(S.guest){
+    if(e.key==='Escape'){S.guest=false;render();return;}
+    if(!typing&&['1','2','3'].includes(e.key)){S.gsize=['desktop','tablet','phone'][+e.key-1];render();return;}
+    return;
+  }
+  if(e.key==='Escape'&&S.secmenu){S.secmenu=null;render();return;}
+  if(e.key==='Escape'&&S.sel){S.sel=null;render();return;}
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('row')&&e.target.dataset.act==='select'){e.preventDefault();e.target.click();}
+});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.name){const sec=S.sections.find(x=>x.id===t.dataset.name);if(sec&&sec.name!==sec.name.trim()){sec.name=sec.name.trim();render();}}});
+
+/* drag to reorder rows, and drop files on the add box */
+let dragId=null;
+document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.row[data-id]');if(r){dragId=r.dataset.id;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId);}catch(_){}}});
+document.addEventListener('dragover',e=>{
+  const r=e.target.closest&&e.target.closest('.row[data-id]'),box=e.target.closest&&e.target.closest('[data-drop]');
+  if(box&&e.dataTransfer&&Array.from(e.dataTransfer.types||[]).includes('Files')&&!dragId){e.preventDefault();box.classList.add('drag');return;}
+  const tb=e.target.closest&&e.target.closest('.tab[data-tab]');
+  if(tb&&dragId&&tb.dataset.tab!=='featured'){e.preventDefault();document.querySelectorAll('.tab.over').forEach(x=>x.classList.remove('over'));tb.classList.add('over');return;}
+  if(r&&dragId){e.preventDefault();document.querySelectorAll('.row.over').forEach(x=>x.classList.remove('over'));r.classList.add('over');}
+});
+document.addEventListener('dragleave',e=>{const box=e.target.closest&&e.target.closest('[data-drop]');if(box&&!box.contains(e.relatedTarget))box.classList.remove('drag');});
+document.addEventListener('drop',e=>{
+  const box=e.target.closest&&e.target.closest('[data-drop]');
+  if(box&&e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length){e.preventDefault();addFiles(box.dataset.drop,Array.from(e.dataTransfer.files));render();return;}
+  const tb=e.target.closest&&e.target.closest('.tab[data-tab]');
+  if(tb&&dragId&&tb.dataset.tab!=='featured'){
+    e.preventDefault();const from=secOf(dragId),to=S.sections.find(x=>x.id===tb.dataset.tab);
+    if(from&&to&&from!==to){from.items=from.items.filter(x=>x!==dragId);to.items.unshift(dragId);dirty(dragId);toast('Moved to '+(to.name||'Untitled'));}
+    dragId=null;render();return;
+  }
+  const r=e.target.closest&&e.target.closest('.row[data-id]');
+  if(!r||!dragId||r.dataset.id===dragId){dragId=null;render();return;}
+  e.preventDefault();
+  const from=secOf(dragId),to=secOf(r.dataset.id);
+  if(!from||!to){dragId=null;render();return;}
+  if(from===to){
+    const cur=ordered(from).filter(x=>x!==dragId);cur.splice(cur.indexOf(r.dataset.id),0,dragId);from.items=cur;from.order='manual';dirty(from.id);
+  }else{
+    from.items=from.items.filter(x=>x!==dragId);const cur=ordered(to);cur.splice(cur.indexOf(r.dataset.id),0,dragId);to.items=cur;to.order='manual';dirty(dragId);toast('Moved to '+to.name);
+  }
+  dragId=null;render();
+});
+document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.row.over,.tab.over,.drag').forEach(x=>x.classList.remove('over','drag'));});
+
+document.addEventListener('scroll',()=>{
+  const nav=document.querySelector('.pnav'),st=$('#stage');if(!nav||!st)return;
+  const t0=st.getBoundingClientRect().top;
+  let cur=null;document.querySelectorAll('.pf-sec[id]').forEach(h=>{if(h.getBoundingClientRect().top-t0<90)cur=h.id;});
+  if(!cur)cur=nav.querySelector('button').dataset.to;
+  nav.querySelectorAll('button').forEach(x=>x.setAttribute('aria-current',x.dataset.to===cur?'true':'false'));
+},{passive:true,capture:true});
+
+jump('add');
+})();
+</script>

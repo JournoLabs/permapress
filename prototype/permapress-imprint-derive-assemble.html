@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: derive and assemble</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --field:#C5CDD3;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --press:#C026D3;
+  --press-2:#A21CAF;
+  --press-soft:#F9E9FB;
+  --danger:#B3261E;
+  --pub-1:#0D7E57;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono',var(--mono);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px 140px;}
+
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:64ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:64ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:56ch;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.01em;}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.grid3 .k{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-bottom:8px;}
+
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:160px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:140px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+
+.bug{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug.hot{border-left-color:var(--danger);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+
+.cand{border:1px solid var(--rule);margin-bottom:22px;}
+.cand:last-child{margin-bottom:0;}
+.cand-h{display:flex;align-items:baseline;gap:12px;padding:16px 20px 0;flex-wrap:wrap;}
+.cand-h h3{font-size:16px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.cand-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.cand > p{margin:8px 20px 16px;font-size:13.5px;line-height:1.6;color:var(--ink-2);max-width:70ch;}
+.cand-stage{border-top:1px solid var(--rule);background:var(--paper);padding:22px 24px;}
+.cand-note{border-top:1px solid var(--rule);margin:0;padding:14px 20px;
+  font-size:13px;line-height:1.6;color:var(--ink-2);}
+.cand-note b{color:var(--ink);}
+.cand.win{border-color:var(--ink);}
+.cand.lose{opacity:.94;}
+
+.twoup{display:flex;gap:26px;flex-wrap:wrap;}
+.twoup > div{flex:1;min-width:280px;}
+.demo{border:1px solid var(--rule);overflow:hidden;background:var(--paper);}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;}
+
+/* product atoms */
+.pp{font-family:var(--geist);color:var(--ink);}
+.pp button,.pp select{font:inherit;color:inherit;}
+.pp button{cursor:pointer;}
+.sec-lab{display:flex;align-items:center;gap:12px;margin:0 0 14px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.5;}
+.fact b{color:var(--ink);font-weight:700;}
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;}
+.act:hover{background:var(--wash);}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;
+  cursor:pointer;font-family:inherit;}
+.btn.quiet{background:var(--paper);color:var(--ink);border:1px solid var(--line);}
+.btn.quiet:hover{background:var(--wash);}
+
+.fld-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:7px;}
+.sel{
+  -webkit-appearance:none;appearance:none;
+  min-width:12rem;max-width:100%;
+  padding:2px 22px 6px 0;border:none;border-radius:0;
+  border-bottom:1px solid var(--field);background-color:transparent;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236a7783' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 0 center;background-size:16px 16px;
+  color:var(--ink);font-family:inherit;font-size:12.5px;line-height:1.5;cursor:pointer;
+}
+.sel.sm{min-width:7.5rem;}
+.sel:hover{border-bottom-color:var(--line);}
+.sel:focus{outline:none;border-bottom-color:var(--ink);border-bottom-width:2px;padding-bottom:5px;}
+.sel.is-empty{color:var(--ink-3);}
+
+.row{padding:12px 0;border-bottom:1px solid var(--rule);}
+.row:last-child{border-bottom:none;}
+.row-main{display:grid;grid-template-columns:minmax(88px,120px) minmax(10rem,1fr) minmax(7rem,10rem) auto;
+  gap:8px 12px;align-items:center;}
+.row-prop{font-size:13.5px;font-weight:700;letter-spacing:-0.015em;line-height:16px;}
+.row-dtype{display:block;font-family:var(--geist-mono);font-size:11px;color:var(--ink-3);
+  font-weight:400;letter-spacing:-0.01em;line-height:16px;margin-top:2px;}
+.row-prev{margin-top:6px;color:var(--ink-3);font-family:var(--geist-mono);font-size:11.5px;
+  letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.row-flag{margin-top:4px;color:var(--ink-3);font-size:12.5px;line-height:1.35;}
+.prev-w{border:none;background:none;padding:0;color:var(--ink-3);font-size:12.5px;
+  font-family:inherit;cursor:pointer;}
+.prev-w:hover{color:var(--ink);}
+
+.stack{margin:10px 0 2px 0;padding:0;}
+.block{display:grid;grid-template-columns:16px 18px 1fr auto auto;gap:10px;align-items:center;
+  padding:9px 0;border-bottom:1px solid var(--rule);background:var(--paper);cursor:grab;}
+.block:last-child{border-bottom:none;}
+.block.is-off{opacity:.45;}
+.block.is-drag{opacity:.4;}
+.grip{width:10px;height:14px;background:
+  radial-gradient(circle,var(--line) 1px,transparent 1.4px) 0 0/5px 5px;
+  opacity:.7;}
+.chk{width:14px;height:14px;border:1px solid var(--line);background:var(--paper);
+  display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;}
+.chk.on::after{content:"";width:8px;height:8px;background:var(--ink);}
+.blk-name{font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.blk-from{font-size:12.5px;color:var(--ink-3);}
+.ord{display:flex;gap:2px;}
+.ord button{border:none;background:none;color:var(--ink-3);width:22px;height:22px;
+  font-size:13px;cursor:pointer;padding:0;}
+.ord button:hover:not(:disabled){color:var(--ink);}
+.ord button:disabled{opacity:.3;cursor:not-allowed;}
+
+.chip{display:inline-flex;align-items:center;padding:1px 8px;margin:0 2px;
+  border:1px solid var(--field);background:var(--wash);font-family:var(--geist-mono);
+  font-size:11.5px;letter-spacing:-0.01em;color:var(--ink);border-radius:0;}
+.tmpl{border-bottom:1px solid var(--field);padding:6px 0 7px;min-height:32px;
+  font-size:13.5px;line-height:1.6;}
+.tmpl:focus{outline:none;border-bottom-color:var(--ink);border-bottom-width:2px;padding-bottom:6px;}
+
+.stage{display:grid;grid-template-columns:1.15fr .85fr;gap:0;border:1px solid var(--rule);}
+.stage-map{padding:22px 24px;border-right:1px solid var(--rule);}
+.stage-prev{padding:0;background:var(--paper);min-height:280px;display:flex;flex-direction:column;}
+.prev-bar{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--rule);}
+.prev-bar button{border:none;background:none;padding:0;font-size:12.5px;color:var(--ink-3);
+  font-family:inherit;cursor:pointer;}
+.prev-bar button.on{color:var(--ink);font-weight:700;}
+.prev-bar .sp{margin-left:auto;font-size:12.5px;color:var(--ink-3);}
+.prev-body{padding:22px 26px 28px;flex:1;}
+.specimen h1{font-family:var(--geist);font-size:26px;font-weight:800;letter-spacing:-0.03em;
+  line-height:1.15;margin:0 0 10px;}
+.specimen .dek{font-size:15.5px;line-height:1.45;color:var(--ink-2);margin:0 0 12px;}
+.specimen .by{font-size:13px;color:var(--ink-2);margin:0 0 18px;}
+.specimen .feat{width:100%;height:120px;background:var(--wash);margin:0 0 18px;
+  display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--ink-3);}
+.specimen p{font-size:14.5px;line-height:1.6;margin:0 0 12px;}
+.specimen p:last-child{margin-bottom:0;}
+.prev-html{font-family:var(--geist-mono);font-size:11.5px;line-height:1.55;color:var(--ink-2);
+  white-space:pre-wrap;margin:0;}
+
+.zap-step{border:1px solid var(--rule);padding:14px 16px;margin:0 0 8px;background:var(--wash);
+  border-radius:8px;font-size:13px;}
+.zap-step .t{font-weight:700;margin:0 0 4px;}
+.zap-step p{margin:0;color:var(--ink-2);font-size:12.5px;}
+.pill{display:inline-flex;align-items:center;padding:1px 8px;border-radius:9999px;
+  background:#E8F0FE;color:#1A73E8;font-size:11.5px;font-weight:600;margin:0 2px;}
+.expr{font-family:var(--geist-mono);font-size:12px;background:#1e1e1e;color:#d4d4d4;
+  padding:12px 14px;border-radius:6px;line-height:1.55;}
+
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap;}
+.toolbar .meta{margin-left:auto;font-size:12.5px;color:var(--ink-3);}
+
+@media (max-width:880px){
+  .stage{grid-template-columns:1fr;}
+  .stage-map{border-right:none;border-bottom:1px solid var(--rule);}
+  .grid3{flex-direction:column;}
+  .grid3 > div{border-right:none;border-bottom:1px solid var(--rule);}
+  .row-main{grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i> Imprint · study 19 · exploration</div>
+  <h1>Derive, and the assembled archive</h1>
+  <p>Two jobs the feed map still cannot do: write a slug when the feed has none, and put a headline, dek, and byline into the HTML that will live alone on Arweave. Neither job is a formula language. This study draws them as transforms on the property rows we already have.</p>
+</header>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§01</span><h2>The job is archival, not typesetting</h2></div>
+  <p class="sec-lede">Required targets today are <code>title</code>, <code>slug</code>, and <code>html</code>. Auto-map fills title and often html. Slug is frequently empty: RSS has a guid or a link, not a permalink. Authors who do have a slug in the feed should keep it. We write one only when they do not.</p>
+  <p class="sec-lede">The second job is why this is not a slug study. The sealed <code>html</code> field is the artifact that has to stand alone (0119). A Ghost or WordPress body often already carries its own head. A typical RSS <code>content:encoded</code> does not. Leaving that fragment intact stores a body without a headline. The public compositor will still draw title, dek, and byline from schema fields (0093) — and will strip leading twins so the host page does not double them. The bytes on Arweave will not.</p>
+  <p class="law">We assemble the stored document. The public page remains a view of the record.</p>
+  <p class="sec-lede" style="margin-top:0">This is not open question 8. That question is a second, fully typeset file — CSS inlined, fonts subset, images already on Arweave — so the colophon can claim a permanent <em>page</em>. Assembly writes fields the author already mapped into the <code>html</code> property. The compositor still owns the host. The colophon still tells the truth (0046).</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§02</span><h2>What Zapier, n8n, and Baserow actually do</h2></div>
+  <p class="sec-lede">These three are the nearest neighbours for “compute a value, allow an overwrite, stitch text together.” They solve a different user. Steal the fallback. Refuse the language.</p>
+
+  <div class="grid3">
+    <div>
+      <span class="k">Zapier</span>
+      <h4>Pills, then a Formatter step</h4>
+      <p>Mapping is insert-data pills inside the destination field. Computation is a <em>previous step</em>: Formatter → Text → Default Value, or an in-line formula such as <code>Utils.default(slug, slugify(title))</code>. HTML templates are a textarea you paste, then drop pills into.</p>
+      <p><b>Steal:</b> named transforms and “if empty, this.” The overwrite story is a default, not a formula the author writes.</p>
+      <p><b>Refuse:</b> a second step beside the map. A journalist mapping a feed is not wiring a Zap. Pills belong later, and only inside the byline block.</p>
+    </div>
+    <div>
+      <span class="k">n8n</span>
+      <h4>Drag creates an expression</h4>
+      <p>Edit Fields lets you drag from INPUT onto a target; the UI writes <code>{{ $json.title }}</code>. An HTML node is a full editor with the same expressions. Fixed | Expressions is a toggle on every value.</p>
+      <p><b>Steal:</b> drag as a way to <em>order named blocks</em>, not to author syntax. The author should never see the expression they just generated.</p>
+      <p><b>Refuse:</b> a programming surface on the feed map. The moment assemble is a textarea, we are competing on composition (0089).</p>
+    </div>
+    <div>
+      <span class="k">Baserow</span>
+      <h4>A formula field you cannot edit</h4>
+      <p>A Formula column is one expression for every row, with autocomplete. Cells are read-only. To keep an exception you convert the field back to text and lose the formula.</p>
+      <p><b>Steal:</b> compute lives <em>on the field</em>, not in a workflow canvas. Slug is still a slug row.</p>
+      <p><b>Refuse:</b> read-only compute. The whole point of a source slug is that it overwrites ours, per item, without converting the field.</p>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="yes">
+      <h4>Keep</h4>
+      <p>Named transforms. Empty-falls-back. Compute on the property. Drag only as order, if we need order at all.</p>
+    </div>
+    <div class="no">
+      <h4>Leave</h4>
+      <p>Formatter steps. <code>{{ $json }}</code>. Formula columns. A general HTML template in v1.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§03</span><h2>They are transforms on a row</h2></div>
+  <p class="sec-lede">Principle 56 says FieldMapper is the machine. Principle 59 already taught extract and file as a per-row transform, not a derived well you click. Derive and assemble are the next two words in that select. They are not a second mapper, a guest, or a route.</p>
+  <p class="law">Derive writes a property from another property. Assemble writes <code>html</code> from the properties already mapped. Both are transforms. Neither is a language.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">Transform</span><span class="c2">On</span><span class="c3">Does</span></div>
+    <div class="tr"><div class="c1">as text / as html</div><div class="c2">any</div><div class="c3">Copy the source. Shipping default.</div></div>
+    <div class="tr"><div class="c1">extract / file</div><div class="c2">url-shaped</div><div class="c3">Resolve, then take the page or the bytes. [0114]</div></div>
+    <div class="tr"><div class="c1">from title</div><div class="c2">slug</div><div class="c3">Slugify the mapped title. The only derive v1 ships.</div></div>
+    <div class="tr"><div class="c1">assemble</div><div class="c2">html</div><div class="c3">Wrap the body source in blocks we typeset. Author picks which, and the order.</div></div>
+    <div class="tr"><div class="c1">lookup</div><div class="c2">authors</div><div class="c3">Already shipped. Not this study.</div></div>
+  </div>
+  <p class="caption">No general <code>derive from…</code> picker in v1. If we need “from summary” later, that is a second named transform, not a formula argument.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§04</span><h2>Slug: source, else from title</h2></div>
+  <p class="sec-lede">Auto-map already pairs a source named slug when one exists. When it does not, the row stays empty and required. The missing move is a default we will actually write, plus an honest overwrite.</p>
+  <p class="law">If a source is mapped and has a value, we store that value. If it is empty, we write the slug of the title. The fact under the row says so.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">No source in the feed</p>
+      <div class="demo pp" style="padding:8px 20px 16px;">
+        <div class="row">
+          <div class="row-main">
+            <div><span class="row-prop">slug</span><span class="row-dtype">String</span></div>
+            <select class="sel is-empty" disabled><option>Choose a source</option></select>
+            <select class="sel sm" disabled><option>from title</option></select>
+          </div>
+          <div class="row-prev">the-case-for-paper</div>
+          <div class="row-flag">From title. The feed has no slug.</div>
+        </div>
+      </div>
+      <p class="caption">Auto-map lands here when nothing slug-shaped exists. Transform is the word <em>from title</em>, not “derive.”</p>
+    </div>
+    <div>
+      <p class="demo-lbl">Source present; ours is the fallback</p>
+      <div class="demo pp" style="padding:8px 20px 16px;">
+        <div class="row">
+          <div class="row-main">
+            <div><span class="row-prop">slug</span><span class="row-dtype">String</span></div>
+            <select class="sel" disabled><option>slug</option></select>
+            <select class="sel sm" disabled><option>as text</option></select>
+          </div>
+          <div class="row-prev">winter-dispatch</div>
+          <div class="row-flag">If empty, from title.</div>
+        </div>
+      </div>
+      <p class="caption">They overwrote us by mapping a source. We do not make them turn a formula off. The fallback stays spoken, not hidden.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Refused slug treatments</h3>
+  <div class="grid2">
+    <div>
+      <h4>A synthetic source named “from title”</h4>
+      <p>Looks tidy in the dropdown and pollutes the inspector. Leftover sources are RSS fields. A computed value is not one. Transform is the right slot — extract already taught that.</p>
+    </div>
+    <div>
+      <h4>Always from title, click to edit</h4>
+      <p>Ghost’s permalink. There is nothing to click on a mapped feed: we never open the post. A source select <em>is</em> the edit.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§05</span><h2>Assemble lives under html</h2></div>
+  <p class="sec-lede">When the transform is assemble, the row grows a stack. The stack is form sentences, not a well and not a guest. Body is the source they already chose. Headline, dek, byline, and feature are the other mapped properties, included or not, in an order they can change. We write the HTML for each block.</p>
+  <p class="law">The author orders blocks. The product writes the tags. Preview is the document we would store.</p>
+
+  <p class="demo-lbl">Live · sample item “The Case for Paper”</p>
+  <div class="stage pp" id="live">
+    <div class="stage-map">
+      <div class="sec-lab"><h3>Map</h3><i></i></div>
+      <p class="fact" style="margin:0 0 12px;">Choose a source for each property. Extract, file, from title, and assemble are transforms on that row.</p>
+
+      <div class="toolbar">
+        <button class="act" type="button" disabled>Auto-map</button>
+        <span class="meta">Required + mapped</span>
+      </div>
+
+      <div class="row">
+        <div class="row-main">
+          <div><span class="row-prop">title</span><span class="row-dtype">Text</span></div>
+          <select class="sel" disabled><option>title</option></select>
+          <select class="sel sm" disabled><option>as text</option></select>
+        </div>
+        <div class="row-prev">The Case for Paper</div>
+      </div>
+
+      <div class="row">
+        <div class="row-main">
+          <div><span class="row-prop">slug</span><span class="row-dtype">String</span></div>
+          <select class="sel" id="slug-src">
+            <option value="">Choose a source</option>
+            <option value="slug">slug</option>
+            <option value="guid">guid</option>
+          </select>
+          <select class="sel sm" id="slug-xf">
+            <option value="from-title">from title</option>
+            <option value="as-text">as text</option>
+          </select>
+        </div>
+        <div class="row-prev" id="slug-prev">the-case-for-paper</div>
+        <div class="row-flag" id="slug-flag">From title. The feed has no slug.</div>
+      </div>
+
+      <div class="row">
+        <div class="row-main">
+          <div><span class="row-prop">summary</span><span class="row-dtype">Text</span></div>
+          <select class="sel" disabled><option>description</option></select>
+          <select class="sel sm" disabled><option>as text</option></select>
+        </div>
+        <div class="row-prev">Why a published page may never tint the reading surface.</div>
+      </div>
+
+      <div class="row">
+        <div class="row-main">
+          <div><span class="row-prop">html</span><span class="row-dtype">Html</span></div>
+          <select class="sel" id="html-src">
+            <option value="content">content:encoded</option>
+            <option value="description">description</option>
+          </select>
+          <select class="sel sm" id="html-xf">
+            <option value="assemble">assemble</option>
+            <option value="as-html">as html</option>
+            <option value="extract">extract</option>
+          </select>
+          <button class="prev-w" type="button" id="open-prev">Preview</button>
+        </div>
+        <div id="assemble-wrap">
+          <div class="stack" id="stack"></div>
+          <div class="row-flag">We write the HTML for each block. Drag to reorder, or use the arrows.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-main">
+          <div><span class="row-prop">authors</span><span class="row-dtype">Relation</span></div>
+          <select class="sel" disabled><option>dc:creator</option></select>
+          <select class="sel sm" disabled><option>lookup</option></select>
+        </div>
+        <div class="row-flag">Maya Chen is the byline for this author string.</div>
+      </div>
+    </div>
+
+    <div class="stage-prev">
+      <div class="prev-bar">
+        <button type="button" class="on" data-view="page">Page</button>
+        <button type="button" data-view="html">HTML</button>
+        <span class="sp">Sample · not sealed</span>
+      </div>
+      <div class="prev-body" id="preview"></div>
+    </div>
+  </div>
+  <p class="caption">Page typesets the <em>assembled</em> fragment — the bytes we would store — in Imprint chrome. That is [0119], not a public compositor head invented at preview time. Headline appears here because the author turned the block on, not because we guessed.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§06</span><h2>Three ways to order the stack</h2></div>
+  <p class="sec-lede">The live mock above is candidate B plus drag, because that is the thing to feel. The shipping v1 can be quieter.</p>
+
+  <article class="cand">
+    <div class="cand-h"><h3>A. We decide the order. They include.</h3><span class="k">toggles only</span></div>
+    <p>Headline, dek, byline, feature, body — always that sequence. Each block is on or off. Body cannot be off. No arrows, no grip.</p>
+    <div class="cand-stage pp">
+      <div class="block"><span></span><button class="chk on" type="button" disabled></button><div><div class="blk-name">Headline</div><div class="blk-from">from title</div></div></div>
+      <div class="block"><span></span><button class="chk on" type="button" disabled></button><div><div class="blk-name">Dek</div><div class="blk-from">from summary</div></div></div>
+      <div class="block"><span></span><button class="chk on" type="button" disabled></button><div><div class="blk-name">Byline</div><div class="blk-from">author · datePublished</div></div></div>
+      <div class="block is-off"><span></span><button class="chk" type="button" disabled></button><div><div class="blk-name">Feature</div><div class="blk-from">from featureImage</div></div></div>
+      <div class="block"><span></span><button class="chk on" type="button" disabled></button><div><div class="blk-name">Body</div><div class="blk-from">from content:encoded</div></div></div>
+    </div>
+    <p class="cand-note"><b>Honest, and maybe enough.</b> Most archives want the head above the body. Reorder is a power the first customers may not spend. The cost of adding arrows later is one control. The cost of shipping drag and then regretting it is a new interaction on a surface that just settled on rows.</p>
+  </article>
+
+  <article class="cand win">
+    <div class="cand-h"><h3>B. Include, and move with words.</h3><span class="k">recommended if order matters</span> <span class="pick">Lean this way</span></div>
+    <p>Same blocks. Up and down are words (or chevrons) on the row. No grip. Matches “rows are form sentences.” Drag can be added as a hidden affordance; it is not the explanation.</p>
+    <div class="cand-note"><b>This is the live mock, minus the grip if we get shy.</b> Four or five blocks do not need a drag tutorial. Journalists already understand a list they can reorder. If A ships first, B is the increment — not a restudy.</p>
+  </article>
+
+  <article class="cand lose">
+    <div class="cand-h"><h3>C. A Mailchimp stack they drag.</h3><span class="k">the ask, as a primary</span></div>
+    <p>Grips, drop gaps, a dashed landing. Familiar from email builders and n8n’s INPUT pane. It also introduces a second interaction language next to hairline selects, on a machine we just restyled away from wires.</p>
+    <div class="cand-note"><b>Legal as sugar on B. Not the explanation of B.</b> If the grip is the only way to discover reorder, we taught the wrong lesson. The live mock keeps the grip so the ask can be felt; the caption still names the arrows.</p>
+  </article>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§07</span><h2>The byline we write, and the one they will write</h2></div>
+  <p class="sec-lede">V1 decides the sentence. Mapped author names, then <code>datePublished</code> when present (0108). We do not put the seal in the stored fragment — the seal is a property of the name on a composed page, and this artifact has to be readable on <code>arweave.net/{tx}</code> without Imprint.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">V1 · we write it</p>
+      <div class="demo pp" style="padding:18px 20px 20px;">
+        <p class="fact" style="margin:0 0 10px;">Byline block · on</p>
+        <p style="margin:0;font-size:14.5px;">Maya Chen · 12 March 2026</p>
+        <p class="fact" style="margin:10px 0 0;">Stored as <code>&lt;p&gt;Maya Chen · 12 March 2026&lt;/p&gt;</code>. No octagon. No “Published.”</p>
+      </div>
+    </div>
+    <div>
+      <p class="demo-lbl">Later · a chip field, one block only</p>
+      <div class="demo pp" style="padding:18px 20px 20px;">
+        <label class="fld-l">Byline template</label>
+        <div class="tmpl" contenteditable="true" spellcheck="false"><span class="chip">{author}</span> · <span class="chip">{datePublished}</span></div>
+        <p class="fact" style="margin:10px 0 0;">Zapier pills, scoped to this block. Ink and hairline, never seal blue. Insert from a list of mapped properties — not a free expression. This is the increment, not the v1.</p>
+      </div>
+    </div>
+  </div>
+  <p class="caption">A general HTML textarea with <code>{title}</code> everywhere is the n8n node. It is how assemble collapses into an editor study. Keep chips inside the byline until a real publisher asks to restyle the headline tag.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§08</span><h2>What this is not</h2></div>
+
+  <div class="bug">
+    <h4>A Formatter step beside the map</h4>
+    <p>Zapier earns a living by making every transform a step you can remap. We already have the row. Adding “1. Formatter · Slugify title → 2. Map” teaches the wrong product.</p>
+  </div>
+  <div class="demo pp" style="padding:16px 18px 8px;margin:0 0 28px;">
+    <div class="zap-step"><div class="t">1 · Formatter by Zapier</div><p>Text → Default Value. Input: <span class="pill">1. Slug</span>. Default: <span class="pill">1. Title</span> (slugify).</p></div>
+    <div class="zap-step"><div class="t">2 · PermaPress · Create Post</div><p>Slug: <span class="pill">2. Output</span>. The map is now a workflow.</p></div>
+  </div>
+
+  <div class="bug hot">
+    <h4>An expression in the html row</h4>
+    <p>n8n’s honesty. The author who can write this does not need us; the author who cannot will paste a broken template and seal it forever.</p>
+  </div>
+  <div class="expr" style="margin:0 0 28px;">{{ $json.title }}
+&lt;p class="dek"&gt;{{ $json.description }}&lt;/p&gt;
+&lt;p class="by"&gt;{{ $json["dc:creator"] }} · {{ $json.pubDate }}&lt;/p&gt;
+{{ $json["content:encoded"] }}</div>
+
+  <div class="bug">
+    <h4>Inventing a head at Preview without assemble</h4>
+    <p>[0119] forbids drawing mapped title / summary / authors into Page when they are not in the fragment. Assemble is the author asking us to put them in the fragment. After that, Preview showing them is a specimen of the map, which is the law.</p>
+  </div>
+  <div class="bug">
+    <h4>A theme editor, or open question 8</h4>
+    <p>Premium’s first surface is still the map ([0089]). Assembly does not choose a typeface, a measure, or a publication accent. It does not emit a second Arweave file. Those remain their own decisions.</p>
+  </div>
+  <div class="bug">
+    <h4>Replacing FieldMapper</h4>
+    <p>A host-built “archive designer” that hides leftover RSS fields repeats the grid we refused in [0121]. The stack is an expansion of one row. The inspector stays.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§09</span><h2>Description is a source. Summary is the dek.</h2></div>
+  <p class="sec-lede">The ask named headline, description, summary, and body as four blocks. On the Post they are three properties: <code>title</code>, <code>summary</code>, <code>html</code>. RSS <code>description</code> is usually the thing they map onto summary, or sometimes onto html when there is no <code>content:encoded</code>. Two dek blocks would mean two summary fields, which the schema does not have.</p>
+  <div class="tbl">
+    <div class="tr h"><span class="c1">Block</span><span class="c2">Reads</span><span class="c3">Default in assemble</span></div>
+    <div class="tr"><div class="c1">Headline</div><div class="c2">title</div><div class="c3">On. We write <code>&lt;h1&gt;</code>.</div></div>
+    <div class="tr"><div class="c1">Dek</div><div class="c2">summary</div><div class="c3">On when summary is mapped. We write a <code>&lt;p&gt;</code>. Off if they never mapped it.</div></div>
+    <div class="tr"><div class="c1">Byline</div><div class="c2">authors + datePublished</div><div class="c3">On when either is mapped. We write one sentence. No seal.</div></div>
+    <div class="tr"><div class="c1">Feature</div><div class="c2">featureImage</div><div class="c3">Off. The photograph often already lives in the body; turning it on is how a feed without a body image still archives one.</div></div>
+    <div class="tr"><div class="c1">Body</div><div class="c2">the html source</div><div class="c3">On, required. The source select on the row <em>is</em> this block.</div></div>
+  </div>
+  <p class="caption">If a feed has both a short description and a longer itunes:summary they want in the archive, that is a schema gap, not a fourth block we invent on this page.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§10</span><h2>Public page, stored bytes</h2></div>
+  <p class="sec-lede">Assemble and [0093] look like they fight. They do not. Assemble writes the archive. The compositor still owns the host head and still drops a leading twin that restates a field the page is drawing. A stranger on permapress.xyz sees title → dek → byline → feature → body, once. A stranger who fetches the transaction sees whatever the author stacked.</p>
+  <div class="grid2">
+    <div>
+      <h4>Stored <code>html</code></h4>
+      <p>The assembled fragment. Self-sufficient enough to read. Redundant with schema fields on purpose. This is the 0119 object.</p>
+    </div>
+    <div>
+      <h4>Host page</h4>
+      <p>Composed from schema. Leading <code>&lt;h1&gt;</code> that matches <code>title</code> is dropped. The byline on the host may wear a seal; the one in the fragment does not.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§11</span><h2>Persist, and what to ask Seed</h2></div>
+  <p class="sec-lede">Edges stay <code>{ sourceId, propertyName, resolve? }</code>. Two optional keys, host-owned until the package grows the words:</p>
+  <div class="expr" style="margin:0 0 18px;">{
+  sourceId: "rss-content-encoded",
+  propertyName: "html",
+  resolve: "assemble",
+  assemble: { blocks: ["headline", "dek", "byline", "body"] }
+}
+
+{ propertyName: "slug", resolve: "derive", derive: { from: "title", fallback: true } }
+{ sourceId: "rss-slug", propertyName: "slug", derive: { from: "title", fallback: true } }</div>
+  <p class="sec-lede" style="margin-bottom:0"><code>from title</code> without a source is a derive-only edge. A source plus <code>fallback: true</code> is the overwrite. Auto-map writes the second when a slug source exists, the first when it does not. This is an optional Seed ask; a host-owned apply step can ship it the way lookup shipped.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§12</span><h2>Still open</h2></div>
+  <div class="bug">
+    <h4>1. Does v1 ship A (include only) or B (include and reorder)?</h4>
+    <p>Recommendation: A if we want this on the current map this month; B if the first publisher we have in mind stacks dek below the byline. Do not lead with C.</p>
+  </div>
+  <div class="bug">
+    <h4>2. Is feature a block, or only a schema field?</h4>
+    <p>Off by default is the honest default. A feed whose body has no photograph and whose enclosure is the hero needs the on-switch or the archive is a wall of type.</p>
+  </div>
+  <div class="bug">
+    <h4>3. Empty mapped fields in a turned-on block</h4>
+    <p>If dek is on and this item has no description, we omit the tag. We do not write an empty <code>&lt;p&gt;</code>. Speak that as a fact on the stack: “Dek omitted on this sample.”</p>
+  </div>
+  <div class="bug">
+    <h4>4. Who slugifies, and which alphabet?</h4>
+    <p>Reuse the host <code>slugify</code> already used for publication addresses. Do not invent a second one. Non-Latin titles are a known limitation of that helper, not a new control.</p>
+  </div>
+  <div class="bug">
+    <h4>5. Assemble as Auto-map default</h4>
+    <p>Tempting for RSS-shaped feeds; wrong for Ghost extracts that already carry a head. Auto-map should assemble when the chosen html source looks like a body fragment, and leave extracts as html. “Looks like” needs a rule before it becomes a default — leading <code>&lt;h1&gt;</code> matching title is a start, not a finish.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="n">§13</span><h2>Laws this study would add</h2></div>
+  <p class="sec-lede">Not harvested. If this argument holds, these become principles and a decision record. Until then they are proposals.</p>
+  <p class="law">Derive writes a property from another property. Assemble writes the stored <code>html</code> from properties already mapped. Both are transforms on a FieldMapper row.</p>
+  <p class="law">A mapped source overwrites a derive. An empty source does not. The row says which.</p>
+  <p class="law">The author includes and orders named blocks. The product writes the tags. A byline template with chips is a later increment of one block, not a general HTML editor.</p>
+  <p class="law">Preview of an assembled row is the document we would store. The public compositor still owns the host head.</p>
+</section>
+
+</div>
+
+<script>
+(function () {
+  const SAMPLE = {
+    title: 'The Case for Paper',
+    slugSource: { slug: 'winter-dispatch', guid: 'urn:uuid:9f3a' },
+    summary: 'Why a published page may never tint the reading surface.',
+    author: 'Maya Chen',
+    date: '12 March 2026',
+    body:
+      '<p>The reading surface is the one surface in a publishing product you may never tint. If a page holds someone’s journalism, it is paper.</p><p>A typical RSS body arrives without the headline that will live next to it on the host. The bytes on Arweave should not depend on that host still existing.</p>',
+    bodyPlain:
+      'The reading surface is the one surface in a publishing product you may never tint. If a page holds someone’s journalism, it is paper.',
+  };
+
+  const DEFAULT_BLOCKS = [
+    { id: 'headline', name: 'Headline', from: 'from title', on: true },
+    { id: 'dek', name: 'Dek', from: 'from summary', on: true },
+    { id: 'byline', name: 'Byline', from: 'author · datePublished', on: true },
+    { id: 'feature', name: 'Feature', from: 'from featureImage', on: false },
+    { id: 'body', name: 'Body', from: 'from content:encoded', on: true, locked: true },
+  ];
+
+  let blocks = DEFAULT_BLOCKS.map((b) => ({ ...b }));
+  let view = 'page';
+  let dragId = null;
+
+  const slugSrc = document.getElementById('slug-src');
+  const slugXf = document.getElementById('slug-xf');
+  const slugPrev = document.getElementById('slug-prev');
+  const slugFlag = document.getElementById('slug-flag');
+  const htmlXf = document.getElementById('html-xf');
+  const htmlSrc = document.getElementById('html-src');
+  const assembleWrap = document.getElementById('assemble-wrap');
+  const stackEl = document.getElementById('stack');
+  const previewEl = document.getElementById('preview');
+
+  function slugify(s) {
+    return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+
+  function syncSlug() {
+    const src = slugSrc.value;
+    if (!src) {
+      slugXf.value = 'from-title';
+      slugXf.disabled = true;
+      slugSrc.classList.add('is-empty');
+      slugPrev.textContent = slugify(SAMPLE.title);
+      slugFlag.textContent = 'From title. The feed has no slug.';
+      return;
+    }
+    slugXf.disabled = false;
+    slugSrc.classList.remove('is-empty');
+    if (slugXf.value === 'from-title') {
+      slugPrev.textContent = slugify(SAMPLE.title);
+      slugFlag.textContent = 'From title. The mapped source is ignored.';
+    } else {
+      slugPrev.textContent = SAMPLE.slugSource[src] || slugify(SAMPLE.title);
+      slugFlag.textContent = 'If empty, from title.';
+    }
+  }
+
+  function renderStack() {
+    const assembling = htmlXf.value === 'assemble';
+    assembleWrap.style.display = assembling ? 'block' : 'none';
+    stackEl.innerHTML = '';
+    if (!assembling) return;
+
+    blocks.forEach((block, index) => {
+      const row = document.createElement('div');
+      row.className = 'block' + (block.on ? '' : ' is-off');
+      row.draggable = true;
+      row.dataset.id = block.id;
+
+      const from = block.id === 'body'
+        ? (htmlSrc.value === 'description' ? 'from description' : 'from content:encoded')
+        : block.from;
+
+      row.innerHTML =
+        '<span class="grip" aria-hidden="true"></span>' +
+        '<button class="chk' + (block.on ? ' on' : '') + '" type="button" aria-pressed="' + block.on + '"' +
+          (block.locked ? ' disabled' : '') + '></button>' +
+        '<div><div class="blk-name">' + block.name + '</div><div class="blk-from">' + from + '</div></div>' +
+        '<div class="ord">' +
+          '<button type="button" data-move="-1" ' + (index === 0 ? 'disabled' : '') + ' aria-label="Move up">↑</button>' +
+          '<button type="button" data-move="1" ' + (index === blocks.length - 1 ? 'disabled' : '') + ' aria-label="Move down">↓</button>' +
+        '</div>';
+
+      row.querySelector('.chk').addEventListener('click', () => {
+        if (block.locked) return;
+        block.on = !block.on;
+        draw();
+      });
+      row.querySelectorAll('[data-move]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const dir = Number(btn.getAttribute('data-move'));
+          const i = blocks.findIndex((b) => b.id === block.id);
+          const j = i + dir;
+          if (j < 0 || j >= blocks.length) return;
+          const copy = blocks.slice();
+          const [item] = copy.splice(i, 1);
+          copy.splice(j, 0, item);
+          blocks = copy;
+          draw();
+        });
+      });
+      row.addEventListener('dragstart', () => { dragId = block.id; row.classList.add('is-drag'); });
+      row.addEventListener('dragend', () => { dragId = null; row.classList.remove('is-drag'); });
+      row.addEventListener('dragover', (e) => e.preventDefault());
+      row.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (!dragId || dragId === block.id) return;
+        const fromI = blocks.findIndex((b) => b.id === dragId);
+        const toI = blocks.findIndex((b) => b.id === block.id);
+        const copy = blocks.slice();
+        const [item] = copy.splice(fromI, 1);
+        copy.splice(toI, 0, item);
+        blocks = copy;
+        draw();
+      });
+      stackEl.appendChild(row);
+    });
+  }
+
+  function assembledHtml() {
+    if (htmlXf.value !== 'assemble') {
+      return SAMPLE.body;
+    }
+    const parts = [];
+    blocks.forEach((block) => {
+      if (!block.on) return;
+      if (block.id === 'headline') parts.push('<h1>' + SAMPLE.title + '</h1>');
+      if (block.id === 'dek') parts.push('<p class="dek">' + SAMPLE.summary + '</p>');
+      if (block.id === 'byline') parts.push('<p class="byline">' + SAMPLE.author + ' · ' + SAMPLE.date + '</p>');
+      if (block.id === 'feature') parts.push('<figure><img alt="Feature"></figure>');
+      if (block.id === 'body') parts.push(SAMPLE.body);
+    });
+    return parts.join('\n');
+  }
+
+  function renderPreview() {
+    if (view === 'html') {
+      previewEl.innerHTML = '<pre class="prev-html"></pre>';
+      previewEl.querySelector('pre').textContent = assembledHtml();
+      return;
+    }
+    const on = (id) => htmlXf.value === 'assemble' && blocks.some((b) => b.id === id && b.on);
+    let html = '<article class="specimen">';
+    if (on('headline')) html += '<h1>' + SAMPLE.title + '</h1>';
+    if (on('dek')) html += '<p class="dek">' + SAMPLE.summary + '</p>';
+    if (on('byline')) html += '<p class="by">' + SAMPLE.author + ' · ' + SAMPLE.date + '</p>';
+    if (on('feature')) html += '<div class="feat">featureImage · enclosure</div>';
+    if (htmlXf.value !== 'assemble' || on('body')) html += SAMPLE.body;
+    html += '</article>';
+    previewEl.innerHTML = html;
+  }
+
+  function draw() {
+    syncSlug();
+    renderStack();
+    renderPreview();
+  }
+
+  slugSrc.addEventListener('change', () => {
+    if (slugSrc.value && slugXf.value === 'from-title') slugXf.value = 'as-text';
+    if (!slugSrc.value) slugXf.value = 'from-title';
+    draw();
+  });
+  slugXf.addEventListener('change', draw);
+  htmlXf.addEventListener('change', draw);
+  htmlSrc.addEventListener('change', draw);
+
+  document.querySelectorAll('.prev-bar [data-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      view = btn.getAttribute('data-view');
+      document.querySelectorAll('.prev-bar [data-view]').forEach((b) => b.classList.toggle('on', b === btn));
+      renderPreview();
+    });
+  });
+  document.getElementById('open-prev').addEventListener('click', () => {
+    document.querySelector('.stage-prev').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  draw();
+})();
+</script>
+</body>
+</html>

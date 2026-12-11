@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auto-publish authors, one at a time</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f1419}a:hover{color:#536471}
+.ap{font-family:'Geist',system-ui,sans-serif;color:#0f1419;background:#fff;min-height:900px;display:flex;flex-direction:row;position:relative}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.grow{flex:1}
+.rail{flex:0 0 56px;border-right:1px solid #dfe5e9;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0;box-sizing:border-box}
+.rl{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#536471;position:relative;text-decoration:none}
+.rl:hover{background:#f7f9f9;color:#0f1419}
+.rl.on{background:#f9e9fb;color:#c026d3}
+.rl.mk{font-weight:800;font-size:16px;color:#0f1419;margin-bottom:10px}
+.rl .badge{position:absolute;top:3px;right:2px;min-width:16px;height:16px;border-radius:8px;background:#0f1419;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box}
+.top{min-height:58px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 20px;border-bottom:1px solid #dfe5e9;box-sizing:border-box;background:#fff}
+.crumb{font-size:13px;color:#536471;text-decoration:none}
+.ttl{font-weight:700;font-size:15px;margin-left:-6px}
+.tabs{display:flex;gap:2px;margin-left:8px}
+.tab{font-size:13.5px;font-weight:600;color:#536471;text-decoration:none;padding:10px 12px}
+.tab.on{color:#0f1419;box-shadow:inset 0 -2px 0 #0f1419}
+.status{font-size:12.5px;color:#536471}
+.btn{font:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:9px 17px;border:1px solid #c5cdd3;background:#fff;color:#0f1419;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#0f1419}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.press{background:#c026d3;border-color:#c026d3;color:#fff}
+.btn.ink{background:#0f1419;border-color:#0f1419;color:#fff}
+.btn.sm{font-size:12.5px;padding:6px 12px;min-height:32px}
+.tbtn{font:inherit;font-size:12.5px;font-weight:700;background:none;border:0;padding:6px 0;min-height:30px;color:#0f1419;cursor:pointer;text-decoration:underline;text-decoration-color:#7f8d9a;text-underline-offset:3px;text-align:left}
+.tbtn:hover{text-decoration-color:#0f1419}
+.back{font:inherit;font-size:12.5px;font-weight:600;color:#536471;background:none;border:0;padding:4px 0;cursor:pointer;display:inline-flex;gap:4px;align-items:center;min-height:30px}
+.back:hover{color:#0f1419}
+.body{flex:1;display:flex;flex-wrap:wrap;min-height:0}
+.nav{flex:0 0 232px;background:#f7f9f9;border-right:1px solid #dfe5e9;padding:20px 12px;box-sizing:border-box}
+.nh{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#536471;font-weight:600;padding:0 10px 10px}
+.st{display:flex;gap:12px;width:100%;text-align:left;font:inherit;background:none;border:0;border-radius:10px;padding:10px;cursor:pointer;color:#0f1419;align-items:flex-start;position:relative}
+.st:hover{background:#eef2f4}
+.st.on{background:#fff;box-shadow:0 0 0 1px #dfe5e9}
+.st.on::before{content:'';position:absolute;left:-12px;top:10px;bottom:10px;width:3px;background:#0f1419;border-radius:0 2px 2px 0}
+.st .c{width:24px;height:24px;border-radius:12px;border:1.5px solid #c5cdd3;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#536471;flex:none;font-family:'Geist Mono',ui-monospace,monospace;background:#fff}
+.st.on .c{border-color:#0f1419;color:#0f1419}
+.st .nm{display:block;font-size:13.5px;font-weight:600;margin-top:2px}
+.st.on .nm{font-weight:700}
+.st .fx{display:block;font-size:12px;color:#536471;margin-top:3px;line-height:1.35}
+.st .edited{display:block;font-size:11.5px;color:#0f1419;font-weight:600;margin-top:3px}
+.st .need{font-size:11px;font-weight:700;background:#0f1419;color:#fff;border-radius:999px;padding:1px 7px;margin-left:auto;margin-top:3px}
+.cfg{flex:0 1 420px;min-width:320px;background:#fff;border-right:1px solid #dfe5e9;display:flex;flex-direction:column;box-sizing:border-box;box-shadow:4px 0 12px -6px rgba(15,20,25,.08);position:relative;z-index:1}
+.ch{padding:20px 22px 0}
+.ck{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#536471;font-weight:600}
+.ct{font-size:21px;font-weight:700;letter-spacing:-.015em;margin:5px 0 0;line-height:1.25}
+.cd{font-size:13px;color:#536471;margin:7px 0 0;line-height:1.5}
+.cb{flex:1;overflow:auto;padding:16px 22px 22px}
+.cf{display:flex;gap:12px;align-items:center;padding:14px 22px;border-top:1px solid #eff3f4;flex-wrap:wrap}
+.lab{display:block;font-size:12.5px;font-weight:600;color:#536471;margin:20px 0 8px}
+.lab.first{margin-top:0}
+.fact{font-size:12.5px;color:#536471;line-height:1.5;margin:10px 0 0}
+.sum{border:1px solid #eff3f4;border-radius:12px;padding:14px;font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.sum b{font-size:14px}
+.gh{display:flex;align-items:baseline;gap:8px;margin:22px 0 4px}
+.gh b{font-size:12.5px;font-weight:700}
+.gh span{font-size:12px;color:#536471}
+.ov{display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:2px 10px;align-items:center;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid #eff3f4;padding:11px 8px;cursor:pointer;color:#0f1419;border-radius:8px;box-sizing:border-box}
+.ov:hover,.ov.hi{background:#f7f9f9}
+.ov .n{font-size:13.5px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov .m{grid-column:1;font-size:12px;color:#6a7783;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov .r{grid-row:1 / span 2;grid-column:2;display:flex;gap:6px;align-items:center;font-size:12.5px;color:#536471;justify-self:end;max-width:170px;min-width:0}
+.ov .r .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0f1419;font-weight:600}
+.ov .chev{grid-row:1 / span 2;grid-column:3;color:#7f8d9a}
+.held{font-size:11px;font-weight:700;background:#0f1419;color:#fff;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.tg{font-size:10.5px;font-weight:600;border-radius:999px;padding:1px 7px;background:#eff3f4;color:#536471;white-space:nowrap}
+.av{width:22px;height:22px;border-radius:11px;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.av.sm{width:18px;height:18px;font-size:8.5px}
+.av.new{background:#fff;border:1.5px dashed #7f8d9a;color:#536471;box-sizing:border-box}
+.setrow{display:grid;grid-template-columns:minmax(0,1fr) 14px;gap:2px 10px;align-items:center;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid #eff3f4;padding:11px 8px;cursor:pointer;color:#0f1419;border-radius:8px;box-sizing:border-box}
+.setrow:hover{background:#f7f9f9}
+.setrow .n{font-size:13px;font-weight:600}
+.setrow .m{font-size:12px;color:#536471}
+.setrow .chev{grid-row:1 / span 2;grid-column:2;color:#7f8d9a}
+.seg{display:inline-flex;border:1px solid #c5cdd3;border-radius:999px;padding:2px}
+.seg button{font:inherit;font-size:12.5px;font-weight:600;border:0;background:none;border-radius:999px;padding:6px 14px;cursor:pointer;color:#536471;min-height:32px}
+.seg button.on{background:#0f1419;color:#fff}
+.person{margin-top:16px}
+.phd{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}
+.phd b{font-size:12.5px}
+.phd .q{font-size:12.5px;color:#536471}
+.card{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid #dfe5e9;border-radius:12px;padding:11px 12px;margin-bottom:7px;cursor:pointer;color:#0f1419;box-sizing:border-box}
+.card:hover{border-color:#7f8d9a}
+.card.on{border-color:#0f1419;box-shadow:inset 0 0 0 1px #0f1419}
+.card .rd{width:16px;height:16px;border-radius:8px;border:2px solid #c5cdd3;box-sizing:border-box;flex:none;margin-top:3px}
+.card.on .rd{border:5px solid #0f1419}
+.card .t{display:block;font-size:13.5px;font-weight:600}
+.card .s{display:block;font-size:12px;color:#536471;margin-top:2px;line-height:1.4}
+.idlist{margin:-2px 0 8px 26px;border-left:1px solid #eff3f4;padding-left:10px}
+.idr{display:flex;gap:8px;align-items:center;width:100%;text-align:left;font:inherit;font-size:13px;background:none;border:0;border-radius:8px;padding:6px 8px;cursor:pointer;color:#0f1419}
+.idr:hover{background:#f7f9f9}
+.idr.on{font-weight:700;background:#f7f9f9}
+.ctl{display:flex;gap:12px;margin-left:auto}
+.ctl .tbtn{padding:0;min-height:0;font-size:12px}
+.prow{position:relative}
+.conj{font-size:12px;color:#536471;margin:12px 0 6px 2px}
+.prow:first-child .conj{margin-top:0}
+.pbtn{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid #c5cdd3;border-radius:12px;padding:10px 12px;cursor:pointer;color:#0f1419;box-sizing:border-box;min-height:52px}
+.pbtn:hover{border-color:#0f1419}
+.pbtn.empty{border-style:dashed}
+.pbtn.empty .t{color:#536471;font-weight:500}
+.pbtn .nm2{flex:1;min-width:0}
+.pbtn .t{display:block;font-size:14px;font-weight:600}
+.pbtn .s{display:block;font-size:12px;color:#536471;margin-top:2px;line-height:1.35}
+.av.empty{background:#fff;border:1.5px dashed #c5cdd3;box-sizing:border-box}
+.pop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:12;background:#fff;border:1px solid #c5cdd3;border-radius:12px;padding:6px;box-shadow:0 16px 36px rgba(15,20,25,.16)}
+.po{display:flex;gap:8px;align-items:center;width:100%;text-align:left;font:inherit;font-size:13px;background:none;border:0;border-radius:8px;padding:7px 8px;cursor:pointer;color:#0f1419;box-sizing:border-box}
+.po:hover{background:#f7f9f9}
+.po.on{font-weight:700;background:#f7f9f9}
+.po .sub{display:block;font-size:11.5px;color:#536471;margin-top:1px;font-weight:400;line-height:1.35}
+.poh{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:#536471;font-weight:600;padding:8px 8px 4px}
+.reads{margin-top:18px;padding:12px 14px;border-radius:12px;background:#f7f9f9;font-size:13px;line-height:1.45}
+.reads b{display:block;font-size:14px;margin-top:2px}
+.pv{flex:999 1 480px;min-width:0;background:#eef2f4;display:flex;flex-direction:column}
+.pt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:20px 24px 12px;border-bottom:1px solid #dfe5e9;background:#f7f9f9}
+.ph{flex-basis:100%;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#536471;font-weight:600}
+.it{font-size:13px;font-weight:600;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.of{font-size:12px;color:#536471}
+.fate{display:inline-flex;font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 11px;background:#0f1419;color:#fff}
+.stage{flex:1;overflow:auto;padding:36px 28px;background-color:#eef2f4;background-image:linear-gradient(#dde3e7 1px,transparent 1px),linear-gradient(90deg,#dde3e7 1px,transparent 1px),linear-gradient(#e6ebee 1px,transparent 1px),linear-gradient(90deg,#e6ebee 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px}
+.frame{background:#fff;border:1px solid #dfe5e9;border-radius:14px;overflow:hidden;max-width:640px;margin:0 auto;box-shadow:0 1px 2px rgba(15,20,25,.05),0 16px 40px -12px rgba(15,20,25,.16)}
+.bar{display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid #eff3f4}
+.url{font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:#536471;background:#f7f9f9;border-radius:999px;padding:5px 12px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mast{display:flex;align-items:center;gap:10px;padding:14px 40px;border-bottom:1px solid #eff3f4;font-weight:700;font-size:15px}
+.mk{width:26px;height:26px;border-radius:7px;color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;background:#a8620e}
+.art{padding:22px 40px 26px}
+.hed{font-family:'Newsreader',Georgia,serif;font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.01em;margin:0}
+.dek{font-family:'Newsreader',Georgia,serif;font-size:17px;line-height:1.35;color:#536471;margin:8px 0 0}
+.by{display:flex;gap:10px;align-items:center;margin-top:12px;padding:6px 8px;margin-left:-8px;border-radius:8px}
+.by.focus{outline:1.5px dashed #0f1419}
+.by .avs{display:flex}
+.by .avs .av{width:28px;height:28px;font-size:11px;border:2px solid #fff;margin-left:-6px}
+.by .avs .av:first-child{margin-left:0}
+.by .bn{font-size:13.5px;font-weight:600;display:block}
+.by .bk{font-size:12px;color:#6a7783;display:block;margin-top:1px}
+.by .bw{font-size:13px;color:#6a7783}
+.img{height:120px;border-radius:12px;background:#eff3f4;margin-top:16px}
+.bodytext{font-family:'Newsreader',Georgia,serif;font-size:16px;line-height:1.6;margin:14px 0 0}
+.para{display:block;height:9px;border-radius:5px;background:#eff3f4;margin-top:11px}
+.hint{max-width:640px;margin:12px auto 0;font-size:12.5px;color:#536471;text-align:center}
+.veil{position:absolute;inset:0;background:rgba(15,20,25,.32);display:flex;align-items:center;justify-content:center;z-index:40;padding:24px;box-sizing:border-box}
+.dlg{background:#fff;border-radius:16px;max-width:480px;width:100%;padding:24px 26px;box-shadow:0 24px 60px rgba(15,20,25,.25)}
+.dlg h2{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:0;display:flex;gap:8px;align-items:center}
+.dlg p{font-size:13.5px;color:#536471;line-height:1.5;margin:10px 0 0}
+.dl{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid #eff3f4}
+.dl li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eff3f4;font-size:13.5px}
+.dl li .k{margin-left:auto;font-size:12px;color:#536471;display:inline-flex;gap:6px;align-items:center}
+.steps{margin:14px 0 0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:center;font-size:13px;padding:6px 0;color:#6a7783}
+.steps li.done{color:#0f1419}
+.steps li.cur{color:#0f1419;font-weight:600}
+.steps .dot{width:16px;height:16px;border-radius:8px;border:1.5px solid #c5cdd3;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.steps li.done .dot{background:#0f1419;border-color:#0f1419}
+.steps li.cur .dot{border-color:#0f1419}
+.steps .s{margin-left:auto;font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:#536471}
+.da{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:#0f1419;color:#fff;border-radius:12px;padding:12px 16px;font-size:13px;display:flex;gap:14px;align-items:center;max-width:600px}
+.toast button{font:inherit;font-size:13px;font-weight:700;color:#fff;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+</style>
+</helmet>
+<div class="ap">
+  <nav class="rail" aria-label="PermaPress">
+    <a class="rl mk" href="R2Arrive.dc.html" aria-label="PermaPress">P</a>
+    <a class="rl" href="#app" aria-label="Publications" title="Publications"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg></a>
+    <a class="rl" href="#app" aria-label="Identities" title="Identities"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></a>
+    <a class="rl on" href="R2Arrive.dc.html" aria-label="Auto-publish" aria-current="page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg><sc-if value="{{hasHeld}}" hint-placeholder-val="{{true}}"><span class="badge">{{heldCount}}</span></sc-if></a>
+  </nav>
+  <div class="col">
+    <header class="top">
+      <a class="crumb" href="R2Arrive.dc.html">Auto-publish /</a>
+      <span class="ttl">Harbor Notes</span>
+      <nav class="tabs" aria-label="Sections"><a class="tab on" href="R4Authors.dc.html" aria-current="page">Setup</a><a class="tab" href="R4Items.dc.html">Items</a></nav>
+      <span class="grow"></span>
+      <span class="status">{{statusText}}</span>
+      <sc-if value="{{dirty}}" hint-placeholder-val="{{false}}"><button type="button" class="tbtn" onClick="{{discard}}">Discard changes</button><button type="button" class="btn">Run test</button><button type="button" class="btn press" onClick="{{update}}">Update</button></sc-if>
+      <sc-if value="{{clean}}" hint-placeholder-val="{{true}}"><button type="button" class="btn">Pause</button></sc-if>
+    </header>
+    <div class="body">
+      <nav class="nav" aria-label="Steps">
+        <div class="nh">Steps</div>
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+          <button type="button" class="st {{s.cls}}" aria-current="{{s.cur}}" onClick="{{s.go}}">
+            <span class="c">{{s.num}}</span>
+            <span style="min-width:0"><span class="nm">{{s.name}}</span><span class="fx">{{s.fact}}</span><sc-if value="{{s.edited}}" hint-placeholder-val="{{false}}"><span class="edited">Edited · not live yet</span></sc-if></span>
+            <sc-if value="{{s.hasNeed}}" hint-placeholder-val="{{false}}"><span class="need">{{s.need}}</span></sc-if>
+          </button>
+        </sc-for>
+      </nav>
+
+      <section class="cfg" aria-label="Authors">
+        <sc-if value="{{vList}}" hint-placeholder-val="{{true}}">
+          <div class="ch">
+            <div class="ck">Step 4 of 6</div>
+            <h2 class="ct">Authors</h2>
+            <p class="cd">Every name this feed prints. Decide who each one is, one at a time.</p>
+          </div>
+          <div class="cb">
+            <div class="sum">
+              <span><b>{{total}} names in this feed</b>{{sumLine}}</span>
+              <sc-if value="{{hasUndecided}}" hint-placeholder-val="{{true}}"><button type="button" class="btn ink sm" onClick="{{decideNext}}">Decide the first one</button></sc-if>
+            </div>
+            <sc-if value="{{hasUndecided}}" hint-placeholder-val="{{true}}">
+              <div class="gh"><b>Needs a decision</b><span>{{undecidedN}}</span></div>
+              <sc-for list="{{undecided}}" as="o" hint-placeholder-count="3">
+                <button type="button" class="ov {{o.cls}}" onClick="{{o.open}}" onMouseEnter="{{o.enter}}" onMouseLeave="{{leave}}">
+                  <span class="n">{{o.s}}</span>
+                  <span class="m">{{o.meta}}</span>
+                  <span class="r"><sc-if value="{{o.isHeld}}" hint-placeholder-val="{{false}}"><span class="held">Holding {{o.holding}}</span></sc-if><sc-if value="{{o.notHeld}}" hint-placeholder-val="{{true}}">{{o.hint}}</sc-if></span>
+                  <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                </button>
+              </sc-for>
+            </sc-if>
+            <div class="gh"><b>Decided</b><span>{{decidedN}}</span></div>
+            <sc-for list="{{decided}}" as="o" hint-placeholder-count="4">
+              <button type="button" class="ov {{o.cls}}" onClick="{{o.open}}" onMouseEnter="{{o.enter}}" onMouseLeave="{{leave}}">
+                <span class="n">{{o.s}}</span>
+                <span class="m">{{o.meta}}</span>
+                <span class="r"><span class="who">{{o.who}}</span><sc-if value="{{o.standin}}" hint-placeholder-val="{{false}}"><span class="tg">Stand-in</span></sc-if><sc-if value="{{o.hasState}}" hint-placeholder-val="{{false}}"><span class="held">{{o.stateText}}</span></sc-if></span>
+                <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+              </button>
+            </sc-for>
+            <div class="gh" style="margin-top:28px"><b>Rules for every name</b></div>
+            <button type="button" class="setrow" onClick="{{openSplit}}"><span class="n">How names are read</span><span class="m">{{splitValue}}</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+            <button type="button" class="setrow" onClick="{{openRule}}"><span class="n">A name nobody has decided</span><span class="m">{{ruleValue}}</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{vAuthor}}" hint-placeholder-val="{{false}}">
+          <div class="ch">
+            <button type="button" class="back" onClick="{{toList}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>All authors</button>
+            <div class="ck" style="margin-top:6px">{{aEyebrow}}</div>
+            <h2 class="ct">“{{aName}}”</h2>
+            <p class="cd">{{aMeta}}<sc-if value="{{stillHeld}}" hint-placeholder-val="{{false}}"> · 1 item still held. <button type="button" class="tbtn" style="padding:0;min-height:0" onClick="{{publishHeld}}">Publish it</button></sc-if></p>
+          </div>
+          <div class="cb">
+            <sc-for list="{{people}}" as="p" hint-placeholder-count="1">
+              <div class="prow">
+                <div class="conj">{{p.lead}}</div>
+                <button type="button" class="pbtn {{p.cls}}" onClick="{{p.toggle}}" aria-expanded="{{p.open}}" aria-haspopup="listbox">
+                  <span class="av {{p.avCls}}" style="{{p.bg}}">{{p.init}}</span>
+                  <span class="nm2"><span class="t">{{p.title}}</span><sc-if value="{{p.hasSub}}" hint-placeholder-val="{{false}}"><span class="s">{{p.sub}}</span></sc-if></span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                </button>
+                <sc-if value="{{p.open}}" hint-placeholder-val="{{false}}">
+                  <div class="pop" role="listbox">
+                    <sc-for list="{{p.opts}}" as="o" hint-placeholder-count="5">
+                      <sc-if value="{{o.isHead}}" hint-placeholder-val="{{false}}"><div class="poh">{{o.label}}</div></sc-if>
+                      <sc-if value="{{o.isOpt}}" hint-placeholder-val="{{true}}"><button type="button" class="po {{o.cls}}" onClick="{{o.pick}}"><span class="av {{o.avCls}}" style="{{o.bg}}">{{o.init}}</span><span style="min-width:0">{{o.label}}<sc-if value="{{o.hasSub}}" hint-placeholder-val="{{false}}"><span class="sub">{{o.sub}}</span></sc-if></span></button></sc-if>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+            <button type="button" class="tbtn" style="margin-top:8px" onClick="{{addPerson}}">Add another person</button>
+            <sc-if value="{{hasStandin}}" hint-placeholder-val="{{false}}">
+              <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px"><button type="button" class="tbtn">Ask {{standinName}} to claim it</button><button type="button" class="tbtn">That’s one of my identities…</button></div>
+            </sc-if>
+          </div>
+          <div class="cf">
+            <button type="button" class="btn ink" disabled="{{cantAssign}}" onClick="{{assign}}">{{assignLabel}}</button>
+            <sc-if value="{{canSkip}}" hint-placeholder-val="{{true}}"><button type="button" class="tbtn" onClick="{{skip}}">Skip for now</button></sc-if>
+            <span class="grow"></span>
+            <span class="of">{{assignNote}}</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{vSplit}}" hint-placeholder-val="{{false}}">
+          <div class="ch">
+            <button type="button" class="back" onClick="{{toList}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>All authors</button>
+            <div class="ck" style="margin-top:6px">Rule for every name</div>
+            <h2 class="ct">How names are read</h2>
+            <p class="cd">Some feeds print several people in one name, like “Mira Chen and Tomás Reyes”.</p>
+          </div>
+          <div class="cb">
+            <button type="button" class="card {{wholeCls}}" onClick="{{splitOff}}"><span class="rd"></span><span><span class="t">Each name as printed</span><span class="s">“Mira Chen and Tomás Reyes” is one name you decide once. A pair the feed hasn’t printed before needs its own decision.</span></span></button>
+            <button type="button" class="card {{splitCls}}" onClick="{{splitOn}}"><span class="rd"></span><span><span class="t">Split on “and” and “&amp;”, then match each person</span><span class="s">Suits a newsroom where people write in many pairings. A name you’ve already decided as a whole is never split.</span></span></button>
+            <p class="fact">Changing this is a change to the map, so it goes live with Update.</p>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{vRule}}" hint-placeholder-val="{{false}}">
+          <div class="ch">
+            <button type="button" class="back" onClick="{{toList}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>All authors</button>
+            <div class="ck" style="margin-top:6px">Rule for every name</div>
+            <h2 class="ct">A name nobody has decided</h2>
+            <p class="cd">What happens to an item when its author isn’t on the list yet.</p>
+          </div>
+          <div class="cb">
+            <button type="button" class="card {{rHold}}" onClick="{{ruleHold}}"><span class="rd"></span><span><span class="t">Hold the item for me</span><span class="s">It waits in Items until you decide. Nothing is published under a name you haven’t chosen.</span></span></button>
+            <button type="button" class="card {{rAs}}" onClick="{{ruleAs}}"><span class="rd"></span><span><span class="t">Publish it as Dana Ruiz</span><span class="s">For good: a published version can’t change. Deciding later changes the next items only.</span></span></button>
+            <button type="button" class="card {{rName}}" onClick="{{ruleName}}"><span class="rd"></span><span><span class="t">Publish it with the name only</span><span class="s">The page prints the feed’s name, and the post names no identity.</span></span></button>
+            <sc-if value="{{standins}}" hint-placeholder-val="{{true}}">
+              <button type="button" class="card {{rStand}}" onClick="{{ruleStand}}"><span class="rd"></span><span><span class="t">Publish it under a new stand-in</span><span class="s">Harbor Notes publishes a public stand-in for each new name, with nobody checking it first, and keeps it until that person claims it. A name that looks like someone already on the list is held instead, and so is a sixth new name in one day.</span></span></button>
+            </sc-if>
+            <p class="fact">Changing this is a change to the map, so it goes live with Update.</p>
+          </div>
+        </sc-if>
+      </section>
+
+      <section class="pv" aria-label="Post preview">
+        <div class="pt">
+          <span class="ph">Preview</span>
+          <span style="min-width:0"><span class="it">{{cur.title}}</span><span class="of">{{curOf}}</span></span>
+          <span class="grow"></span>
+          <sc-if value="{{showFate}}" hint-placeholder-val="{{false}}"><span class="fate">{{fateText}}</span></sc-if>
+        </div>
+        <div class="stage">
+          <div class="frame">
+            <div class="bar"><span class="url">harbornotes.permapress.xyz/{{cur.slug}}</span></div>
+            <div class="mast"><span class="mk">H</span>Harbor Notes</div>
+            <div class="art">
+              <h3 class="hed">{{cur.title}}</h3>
+              <p class="dek">{{cur.dek}}</p>
+              <div class="by focus">
+                <sc-if value="{{byWaiting}}" hint-placeholder-val="{{false}}"><span class="bw">By {{cur.author}} · waiting for you to decide who wrote it</span></sc-if>
+                <sc-if value="{{byIds}}" hint-placeholder-val="{{true}}">
+                  <span class="avs"><sc-for list="{{byAvs}}" as="a" hint-placeholder-count="1"><span class="av {{a.cls}}" style="{{a.bg}}">{{a.init}}</span></sc-for></span>
+                  <span><span class="bn">{{byText}}</span><sc-if value="{{byKept}}" hint-placeholder-val="{{false}}"><span class="bk">byline kept by Harbor Notes</span></sc-if></span>
+                </sc-if>
+                <span class="of">· {{cur.date}}</span>
+              </div>
+              <div class="img"></div>
+              <p class="bodytext">{{cur.body}}</p>
+              <i class="para"></i><i class="para" style="width:94%"></i><i class="para" style="width:58%"></i>
+            </div>
+          </div>
+          <p class="hint">{{hint}}</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <sc-if value="{{toastOn}}" hint-placeholder-val="{{false}}">
+    <div class="toast" role="status"><span>{{toastText}}</span><sc-if value="{{toastUndo}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{undo}}">Undo</button></sc-if></div>
+  </sc-if>
+
+  <sc-if value="{{dlgOpen}}" hint-placeholder-val="{{false}}">
+    <div class="veil">
+      <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="r4-dlg">
+        <h2 id="r4-dlg"><sc-if value="{{dlgDone}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#0f6fde"></circle><path d="M5 8.2l2 2 4-4.2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>{{dlgTitle}}</h2>
+        <ul class="dl"><sc-for list="{{dlgRecs}}" as="d" hint-placeholder-count="1"><li><span class="av new">{{d.init}}</span><b>{{d.name}}</b><span class="tg">Stand-in</span><span class="k">{{d.state}}</span></li></sc-for></ul>
+        <sc-if value="{{dlgAsk}}" hint-placeholder-val="{{true}}">
+          <p>{{dlgWhat}}</p>
+          <p>{{dlgNext}}</p>
+          <p>About $0.01 to publish, paid from your wallet.</p>
+        </sc-if>
+        <sc-if value="{{dlgRun}}" hint-placeholder-val="{{false}}">
+          <ul class="steps"><sc-for list="{{dlgSteps}}" as="x" hint-placeholder-count="4"><li class="{{x.cls}}"><span class="dot"><sc-if value="{{x.done}}" hint-placeholder-val="{{false}}"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg></sc-if></span>{{x.label}}<span class="s">{{x.secs}}</span></li></sc-for></ul>
+        </sc-if>
+        <sc-if value="{{dlgBusy}}" hint-placeholder-val="{{false}}"><p style="font-size:12.5px">You can close this. It carries on, and the sidebar shows where it is. Keep this tab open until it finishes.</p></sc-if>
+        <sc-if value="{{dlgDone}}" hint-placeholder-val="{{false}}"><p>{{dlgDoneNote}}</p></sc-if>
+        <div class="da">
+          <sc-if value="{{dlgAsk}}" hint-placeholder-val="{{true}}"><button type="button" class="btn" onClick="{{dlgCancel}}">Cancel</button><button type="button" class="btn press" onClick="{{dlgGo}}">{{dlgVerb}}</button></sc-if>
+          <sc-if value="{{dlgBusy}}" hint-placeholder-val="{{false}}"><button type="button" class="btn" onClick="{{dlgHide}}">Hide</button><button type="button" class="btn press" disabled="{{true}}" aria-busy="true">Publishing…</button></sc-if>
+          <sc-if value="{{dlgDone}}" hint-placeholder-val="{{false}}"><button type="button" class="btn ink" onClick="{{dlgClose}}">Done</button></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{relOpen}}" hint-placeholder-val="{{false}}">
+    <div class="veil">
+      <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="r4-rel">
+        <h2 id="r4-rel">{{relTitle}}</h2>
+        <p>{{relBody}}</p>
+        <div class="da"><button type="button" class="btn" onClick="{{relNot}}">Not now</button><button type="button" class="btn press" onClick="{{relGo}}">Publish it</button></div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["list","decide"],"default":"list"},"standins":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+const IDS0 = {
+  dana: { name: 'Dana Ruiz', init: 'DR', bg: 'background:#0d7e57', own: true },
+  mira: { name: 'Mira Chen', init: 'MC', bg: 'background:#a8620e', own: true },
+  tomas: { name: 'Tomás Reyes', init: 'TR', bg: 'background:#3f5414', own: true },
+  jide: { name: 'Jide Okafor', init: 'JO', bg: 'background:#4e4b45', own: true },
+  jane: { name: 'Jane Doe', init: 'JD', bg: 'background:#c81e5a', standin: true },
+};
+const NAMES = [
+  { s: 'Hannah Lowe & J. Okafor', n: 1, latest: '27 Oct', holding: 1 },
+  { s: 'Tomás Reyes and Mira Chen', n: 2, latest: '25 Oct' },
+  { s: 'Saltline Investigations', n: 2, latest: '3 Oct' },
+  { s: 'Jane Doe', n: 4, latest: '26 Oct' },
+  { s: 'Mira Chen and Tomás Reyes', n: 6, latest: '20 Oct' },
+  { s: 'Dana Ruiz', n: 11, latest: '22 Oct' },
+  { s: 'D. Ruiz', n: 1, latest: '2 Oct' },
+];
+const ENTRIES0 = { 'Jane Doe': ['jane'], 'Mira Chen and Tomás Reyes': ['mira', 'tomas'], 'Dana Ruiz': ['dana'], 'D. Ruiz': ['dana'] };
+const SAMPLES = {
+  'Hannah Lowe & J. Okafor': { title: 'What the drought means for the reservoir', slug: 'what-the-drought-means-for-the-reservoir', dek: 'Levels at Fenwick are the lowest since 1977.', date: '27 Oct 2026', body: 'Levels at Fenwick reservoir are the lowest since 1977, and the water board meets Thursday to decide whether…' },
+  'Tomás Reyes and Mira Chen': { title: 'The harbor master’s last season', slug: 'the-harbor-masters-last-season', dek: 'Forty-one years, and one more winter.', date: '25 Oct 2026', body: 'He keeps the tide tables on the wall in pencil, because the printed ones are always a little wrong…' },
+  'Saltline Investigations': { title: 'Inside the dredging contract', slug: 'inside-the-dredging-contract', dek: 'Who bid, who won, and what the council wasn’t told.', date: '3 Oct 2026', body: 'The contract ran to 212 pages. Three of them were never shown to the council…' },
+  'Jane Doe': { title: 'Night ferry diary', slug: 'night-ferry-diary', dek: 'Four crossings after midnight, and who takes them.', date: '26 Oct 2026', body: 'The last boat leaves at 12:40. By the time it clears the breakwater, most of the passengers are asleep…' },
+  'Mira Chen and Tomás Reyes': { title: 'Ep. 41: The tide gauge', slug: 'ep-41-the-tide-gauge', dek: 'Why the oldest instrument in town still matters.', date: '20 Oct 2026', body: 'This week we climb the old harbor tower with the volunteer who has read the gauge every morning since 1994…' },
+  'Dana Ruiz': { title: 'Council votes to reopen the ferry pier', slug: 'council-votes-to-reopen-the-ferry-pier', dek: 'The pier closed in 2019 after storm damage.', date: '22 Oct 2026', body: 'The harbor council voted 5–2 on Tuesday to fund repairs to the north pier…' },
+  'D. Ruiz': { title: 'Ferry fares go up in January', slug: 'ferry-fares-go-up-in-january', dek: 'Twenty cents on every crossing.', date: '2 Oct 2026', body: 'The ferry board approved the rise on Monday…' },
+};
+const STEPS = ['Feed', 'Which items', 'Shape the post', 'Authors', 'Publication', 'Publish'];
+const SEP = /\s+and\s+|\s*&\s*/i;
+const splitStr = (s) => s.split(SEP).map((x) => x.trim()).filter(Boolean);
+const joinNames = (a) => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const initials = (n) => n.split(/\s+/).map((w) => w[0]).join('').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { view: 'list', name: null, people: [], listOpen: null, ids: { ...IDS0 }, entries: { ...ENTRIES0 },
+      split: false, rule: 'hold', saved: { split: false, rule: 'hold' }, hov: null, toast: null, dlg: null, hidden: false, rel: null, held: {} };
+    if ((p.start ?? 'list') === 'decide') Object.assign(this.state, { view: 'author', name: NAMES[0].s, people: this.draftFor(NAMES[0].s, ENTRIES0, IDS0) });
+  }
+  componentWillUnmount() { clearInterval(this.run); clearTimeout(this.tt); }
+  owned(p, ids) {
+    const lp = p.toLowerCase();
+    const ex = Object.keys(ids).find((k) => ids[k].own && ids[k].name.toLowerCase() === lp);
+    if (ex) return ex;
+    const m = p.match(/^([A-Z])\.\s*(.+)$/);
+    return m ? Object.keys(ids).find((k) => ids[k].own && ids[k].name.startsWith(m[1]) && ids[k].name.endsWith(' ' + m[2])) : undefined;
+  }
+  draftFor(s, entries, ids) {
+    const e = entries[s];
+    if (e && e.length) return e.map((id) => ({ part: ids[id].name, choice: id, mode: 'other' }));
+    // A suggestion starts selected. Nothing is written until Assign (0249 does the same).
+    return splitStr(s).map((part) => { const o = this.owned(part, ids); return { part, choice: o || null, mode: o ? 'sugg' : null }; });
+  }
+  open(s) { this.setState({ view: 'author', name: s, people: this.draftFor(s, this.state.entries, this.state.ids), listOpen: null }); }
+  items() {
+    const { split, entries } = this.state;
+    const out = [];
+    NAMES.forEach((nm) => {
+      const parts = splitStr(nm.s);
+      if (split && parts.length > 1 && !(entries[nm.s] && entries[nm.s].length)) {
+        parts.forEach((p) => { if (!NAMES.some((x) => x.s === p) && !out.some((x) => x.s === p)) out.push({ s: p, from: nm.s, n: nm.n, latest: nm.latest, holding: nm.holding }); });
+      } else out.push(nm);
+    });
+    return out;
+  }
+  undecidedList() {
+    const { entries } = this.state;
+    const und = this.items().filter((x) => !(entries[x.s] && entries[x.s].length));
+    return [...und.filter((x) => x.holding), ...und.filter((x) => !x.holding)];
+  }
+  toast(text, undo) { clearTimeout(this.tt); this.setState({ toast: { text, undo } }); this.tt = setTimeout(() => this.setState({ toast: null }), 4200); }
+  // 0248: writing an entry releases nothing. If items are held for the name, ask.
+  write(s, list, wasHeld) {
+    const prev = this.state.entries[s];
+    const wasUndecided = this.undecidedList().some((x) => x.s === s);
+    const names = joinNames(list.map((id) => this.state.ids[id].name));
+    this.setState({ entries: { ...this.state.entries, [s]: list }, held: wasHeld ? { ...this.state.held, [s]: 'held' } : this.state.held });
+    this.toast(`“${s}” is ${names}.`, () => this.setState({ entries: { ...this.state.entries, [s]: prev } }));
+    this.after = { s, wasUndecided };
+    if (wasHeld) { this.setState({ rel: { s, names } }); return; }
+    this.moveOn();
+  }
+  moveOn() {
+    const a = this.after || {};
+    const next = this.undecidedList().filter((x) => x.s !== a.s)[0];
+    if (next && a.wasUndecided) this.open(next.s); else this.setState({ view: 'list', name: null });
+  }
+  release(publish) {
+    const { rel } = this.state;
+    if (publish) {
+      this.setState({ rel: null, held: { ...this.state.held, [rel.s]: 'queued' } });
+      this.toast('Queued · 1 of 1 in this feed. It publishes when its turn comes; you can cancel it in Items until then.');
+    } else this.setState({ rel: null });
+    if (this.state.view === 'author' && this.after && this.after.s === rel.s) this.moveOn();
+  }
+  assign() {
+    const { people, name } = this.state;
+    const it = this.items().find((x) => x.s === name);
+    const wasHeld = Boolean(it && it.holding) && this.state.rule === 'hold' && !(this.state.entries[name] && this.state.entries[name].length);
+    const news = people.filter((p) => p.choice === 'new');
+    if (news.length) { this.setState({ dlg: { phase: 'ask', i: 0, t: 0, wasHeld, news: news.map((p) => p.part) }, hidden: false }); return; }
+    this.write(name, people.map((p) => p.choice), wasHeld);
+  }
+  go() {
+    const d = this.state.dlg;
+    this.setState({ dlg: { ...d, phase: 'run', i: 0, t: 0 } });
+    const total = d.news.length * 3 + 1;
+    clearInterval(this.run);
+    this.run = setInterval(() => {
+      const c = this.state.dlg; if (!c) { clearInterval(this.run); return; }
+      if (c.t < 1) { this.setState({ dlg: { ...c, t: c.t + 1 } }); return; }
+      if (c.i + 1 >= total) { clearInterval(this.run); if (this.state.hidden) { this.finishDlg(); return; } this.setState({ dlg: { ...c, phase: 'done', i: total } }); return; }
+      this.setState({ dlg: { ...c, i: c.i + 1, t: 0 } });
+    }, 650);
+  }
+  finishDlg() {
+    const d = this.state.dlg;
+    const ids = { ...this.state.ids };
+    const list = this.state.people.map((p) => {
+      if (p.choice !== 'new') return p.choice;
+      const id = 'sd:' + p.part; ids[id] = { name: p.part, init: initials(p.part), bg: 'background:#5a45d6', standin: true }; return id;
+    });
+    this.setState({ ids, dlg: null, hidden: false }, () => this.write(this.state.name, list, d.wasHeld));
+  }
+  renderVals() {
+    const st = this.state;
+    const { view, name, people, listOpen, ids, entries, split, rule, saved, hov, toast, dlg, hidden, rel, held } = st;
+    const standins = this.props.standins ?? true;
+    const dirty = split !== saved.split || rule !== saved.rule;
+    const items = this.items();
+    const isDecided = (s) => Boolean(entries[s] && entries[s].length);
+    const und = this.undecidedList();
+    const heldItems = und.filter((x) => x.holding && rule === 'hold');
+    const heldCount = new Set(heldItems.map((x) => x.from || x.s)).size + Object.values(held).filter((v) => v === 'held').length;
+    const hintFor = (s) => {
+      const parts = splitStr(s); const got = parts.map((p) => this.owned(p, ids));
+      if (got.every(Boolean)) return parts.length > 1 ? `Looks like ${parts.length} people you own` : 'Looks like someone you own';
+      if (got.some(Boolean)) return 'One you own, one new';
+      return parts.length > 1 ? `${parts.length} people?` : '';
+    };
+    const row = (x) => ({ s: x.s, holding: x.holding, isHeld: Boolean(x.holding) && rule === 'hold', notHeld: !(x.holding && rule === 'hold'),
+      meta: `${x.n} item${x.n === 1 ? '' : 's'} · latest ${x.latest}${x.from ? ' · from “' + x.from + '”' : ''}`,
+      hint: hintFor(x.s), cls: hov === x.s ? 'hi' : '', open: () => this.open(x.s), enter: () => this.setState({ hov: x.s }) });
+    const undecided = und.map(row);
+    const decided = items.filter((x) => isDecided(x.s)).map((x) => ({ ...row(x), who: joinNames(entries[x.s].map((k) => ids[k].name)), standin: entries[x.s].some((k) => ids[k].standin),
+      hasState: Boolean(held[x.s]), stateText: held[x.s] === 'queued' ? 'Queued' : '1 held' }));
+
+    // which item the preview shows
+    const pvName = view === 'author' ? name : (hov || (und[0] ? und[0].s : 'Dana Ruiz'));
+    const pvKey = SAMPLES[pvName] ? pvName : (items.find((x) => x.s === pvName) || {}).from || NAMES.find((n) => splitStr(n.s).includes(pvName))?.s || 'Dana Ruiz';
+    const S = { ...SAMPLES[pvKey], author: pvKey };
+    let list = null;
+    if (view === 'author') {
+      list = people.filter((p) => p.choice).map((p) => p.choice === 'new' ? { name: p.part, init: initials(p.part), bg: '', cls: 'new', standin: true } : { ...ids[p.choice], cls: '' });
+      if (!list.length) list = null;
+    } else if (isDecided(pvKey)) list = entries[pvKey].map((k) => ({ ...ids[k], cls: '' }));
+    else if (split && splitStr(pvKey).length > 1) { const got = splitStr(pvKey).map((p) => entries[p] && entries[p][0]); if (got.every(Boolean)) list = got.map((k) => ({ ...ids[k], cls: '' })); }
+    if (!list && rule === 'as' && view !== 'author') list = [{ ...ids.dana, cls: '' }];
+    const byWaiting = !list;
+
+    // the deciding view
+    let a = {};
+    if (view === 'author') {
+      const it = items.find((x) => x.s === name) || NAMES.find((x) => x.s === name) || { n: 1, latest: '' };
+      const pos = und.findIndex((x) => x.s === name);
+      const several = people.length > 1;
+      const setPeople = (next) => this.setState({ people: next });
+      // One control per person: what it is now, and a list to change it.
+      const peopleV = people.map((p, k) => {
+        const sugg = p.part ? this.owned(p.part, ids) : undefined;
+        const isNewTaken = Object.values(ids).some((v) => v.name === p.part);
+        const upd = (patch) => { setPeople(people.map((q, j) => j === k ? { ...q, ...patch } : q)); this.setState({ listOpen: null }); };
+        const I = p.choice && p.choice !== 'new' ? ids[p.choice] : null;
+        let title = `Who is “${p.part || 'this person'}”?`, sub = '', init = '', bg = '', avCls = 'empty';
+        if (p.choice === 'new') { title = p.part; sub = `New stand-in · Harbor Notes keeps it until ${p.part} claims it`; init = initials(p.part); avCls = 'new'; }
+        else if (I) {
+          title = I.name; init = I.init; bg = I.bg; avCls = '';
+          sub = p.choice === sugg && I.name !== p.part ? `Suggested · looks like “${p.part}”` : I.standin ? 'Stand-in Harbor Notes keeps' : p.choice === sugg ? 'Suggested · your identity' : 'Your identity';
+        }
+        const open = listOpen === k;
+        const opts = [];
+        if (open) {
+          const opt = (x, extra) => ({ isOpt: true, label: ids[x].name, init: ids[x].init, bg: ids[x].bg, avCls: '', cls: p.choice === x ? 'on' : '', pick: () => upd({ choice: x, mode: x === sugg ? 'sugg' : 'other' }), ...extra });
+          if (sugg) { opts.push({ isHead: true, label: 'Suggested' }); opts.push(opt(sugg, { hasSub: ids[sugg].name !== p.part, sub: `Looks like “${p.part}”` })); }
+          const own = Object.keys(ids).filter((x) => ids[x].own && x !== sugg);
+          if (own.length) { opts.push({ isHead: true, label: 'Your identities' }); own.forEach((x) => opts.push(opt(x))); }
+          const sins = Object.keys(ids).filter((x) => ids[x].standin);
+          if (standins && sins.length) { opts.push({ isHead: true, label: 'Stand-ins' }); sins.forEach((x) => opts.push(opt(x))); }
+          if (standins && p.part && !isNewTaken) opts.push({ isOpt: true, label: `New stand-in “${p.part}”`, hasSub: true, sub: 'For someone without an identity yet. Harbor Notes keeps it until they claim it.', init: '+', bg: '', avCls: 'new', cls: p.choice === 'new' ? 'on' : '', pick: () => upd({ choice: 'new', mode: 'new' }) });
+          if (several) opts.push({ isOpt: true, label: 'Remove from this name', init: '–', bg: 'background:#eff3f4;color:#536471', avCls: '', cls: '', pick: () => { setPeople(people.filter((_, j) => j !== k)); this.setState({ listOpen: null }); } });
+        }
+        return { lead: k === 0 ? 'is' : 'and', title, sub, hasSub: Boolean(sub), init, bg, avCls, cls: p.choice ? '' : 'empty',
+          open, opts, toggle: () => this.setState({ listOpen: open ? null : k }) };
+      });
+      const ready = people.length > 0 && people.every((p) => p.choice);
+      const reads = ready ? joinNames(people.map((p) => p.choice === 'new' ? p.part : ids[p.choice].name)) : 'Decide each person to see it';
+      const held = Boolean(it.holding) && rule === 'hold' && !isDecided(name);
+      const news = people.filter((p) => p.choice === 'new').length;
+      a = {
+        aEyebrow: pos >= 0 ? `Name ${pos + 1} of ${und.length} to decide` : 'Decided',
+        aName: name, aMeta: `${it.n} item${it.n === 1 ? '' : 's'} · latest ${it.latest}${held ? ' · holding 1 item' : ''}`,
+        addPerson: () => { setPeople([...people, { part: '', choice: null, mode: null }]); this.setState({ listOpen: people.length }); },
+        people: peopleV, reads,
+        cantAssign: !ready, assign: () => this.assign(),
+        assignLabel: pos >= 0 ? 'Assign' : 'Save this name',
+        assignNote: news ? `${news} new stand-in${news > 1 ? 's' : ''} published first` : held ? 'Then asks about the held item' : 'Doesn’t pause Auto-publish',
+        stillHeld: st.held[name] === 'held', publishHeld: () => { this.after = null; this.setState({ rel: { s: name, names: joinNames((entries[name] || []).map((k) => ids[k].name)) } }); },
+        hasStandin: Boolean(!several && people[0] && people[0].choice && ids[people[0].choice] && ids[people[0].choice].standin && standins),
+        standinName: people[0] && people[0].choice && ids[people[0].choice] ? ids[people[0].choice].name : '',
+        canSkip: pos >= 0, skip: () => { const nx = und[pos + 1]; if (nx) this.open(nx.s); else this.setState({ view: 'list', name: null }); },
+      };
+    }
+
+    // dialog
+    let d = { dlgOpen: false };
+    if (dlg) {
+      const nm = joinNames(dlg.news);
+      const labels = [];
+      dlg.news.forEach((n) => ['Preparing', 'Uploading', 'Attesting'].forEach((l) => labels.push(dlg.news.length > 1 ? `${n} · ${l}` : l)));
+      labels.push('Saving the assignment');
+      const reads = joinNames(people.map((p) => p.choice === 'new' ? p.part : ids[p.choice].name));
+      d = { dlgOpen: !hidden, dlgAsk: dlg.phase === 'ask', dlgRun: dlg.phase !== 'ask', dlgBusy: dlg.phase === 'run', dlgDone: dlg.phase === 'done',
+        dlgTitle: dlg.phase === 'ask' ? `Publish ${nm}…` : dlg.phase === 'run' ? `Publishing ${nm}` : `Published ${nm}`,
+        dlgRecs: dlg.news.map((n) => ({ name: n, init: initials(n), state: dlg.phase === 'done' ? 'Published' : 'Draft' })),
+        dlgWhat: `A stand-in: an identity Harbor Notes keeps for ${nm}. It’s public the moment it’s published, and every page that shows it says Harbor Notes keeps it.`,
+        dlgNext: `Then “${name}” is saved as ${reads}.${dlg.wasHeld ? ' The held item waits until you say to publish it.' : ''}`,
+        dlgVerb: `Publish ${nm}`, dlgDoneNote: dlg.wasHeld ? `Items held for “${name}” wait in Items.` : `“${name}” is ${reads}.`,
+        dlgHide: () => this.setState({ hidden: true }),
+        dlgSteps: labels.map((l, i) => ({ label: l, done: i < dlg.i, cls: i < dlg.i ? 'done' : i === dlg.i ? 'cur' : '', secs: dlg.phase === 'run' && i === dlg.i ? `${dlg.t + 1}s` : '' })),
+        dlgCancel: () => this.setState({ dlg: null }), dlgGo: () => this.go(), dlgClose: () => this.finishDlg() };
+    }
+
+    const steps = STEPS.map((n, i) => ({ name: n, num: String(i + 1), cls: i === 3 ? 'on' : '', cur: i === 3 ? 'step' : 'false',
+      fact: ['harbornotes.substack.com', 'Not Sponsored', '9 parts filled', `${items.length} names · ${und.length} to decide`, 'Harbor Notes', 'Arweave + OP Sepolia'][i],
+      edited: i === 3 && dirty, hasNeed: i === 3 && heldCount > 0, need: String(heldCount), go: () => {} }));
+
+    return {
+      steps, dirty, clean: !dirty, statusText: dirty ? 'On · your edits aren’t live until you update' : 'On · next check in 11 min',
+      discard: () => this.setState({ split: saved.split, rule: saved.rule }),
+      update: () => { this.setState({ saved: { split, rule } }); this.toast('Updated. Auto-publish stayed on.'); },
+      vList: view === 'list', vAuthor: view === 'author', vSplit: view === 'split', vRule: view === 'rule',
+      total: items.length, sumLine: und.length ? ` · ${und.length} need a decision${heldCount ? `, and ${heldCount} of them ${heldCount === 1 ? 'is' : 'are'} holding an item` : ''}.` : ' · every name is decided.',
+      hasUndecided: und.length > 0, decideNext: () => und[0] && this.open(und[0].s),
+      undecided, decided, undecidedN: String(und.length), decidedN: String(decided.length), leave: () => this.setState({ hov: null }),
+      splitValue: split ? 'Split on “and” and “&”, then match each person' : 'Each name as printed', ruleValue: { hold: 'Hold the item for me', as: 'Publish it as Dana Ruiz', name: 'Publish it with the name only', standin: 'Publish it under a new stand-in' }[rule],
+      openSplit: () => this.setState({ view: 'split' }), openRule: () => this.setState({ view: 'rule' }), toList: () => this.setState({ view: 'list', name: null }),
+      wholeCls: split ? '' : 'on', splitCls: split ? 'on' : '', splitOn: () => this.setState({ split: true }), splitOff: () => this.setState({ split: false }),
+      rHold: rule === 'hold' ? 'on' : '', rAs: rule === 'as' ? 'on' : '', rName: rule === 'name' ? 'on' : '',
+      ruleHold: () => this.setState({ rule: 'hold' }), ruleAs: () => this.setState({ rule: 'as' }), ruleName: () => this.setState({ rule: 'name' }),
+      standins, rStand: rule === 'standin' ? 'on' : '', ruleStand: () => this.setState({ rule: 'standin' }),
+      relOpen: Boolean(rel), relTitle: rel ? `Publish the held item by “${rel.s}”?` : '', relBody: rel ? `1 item in Items is held for “${rel.s}”, now ${rel.names}. Items publish one at a time.` : '',
+      relGo: () => this.release(true), relNot: () => this.release(false),
+      ...a,
+      cur: S, curOf: `An item by “${S.author}”`,
+      showFate: byWaiting && rule === 'hold' && view !== 'author', fateText: `Would hold · “${S.author}” isn’t decided`,
+      byWaiting, byIds: !byWaiting, byAvs: (list || []).map((x) => ({ init: x.init, bg: x.bg, cls: x.cls })), byText: 'By ' + joinNames((list || []).map((x) => x.name)),
+      byKept: (list || []).some((x) => x.standin),
+      hint: view === 'author' ? 'The byline updates as you decide.' : 'Hover a name to see one of its items.',
+      hasHeld: heldCount > 0, heldCount: String(heldCount),
+      toastOn: Boolean(toast), toastText: toast ? toast.text : '', toastUndo: Boolean(toast && toast.undo), undo: () => { toast.undo(); this.setState({ toast: null }); },
+      ...d,
+    };
+  }
+}
+</script>
+</body>
+</html>

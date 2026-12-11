@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the public publication page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --danger:#B3261E;
+  --pub-1:#0D7E57; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#7A2E8F; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+/* ---------- document chrome (this study, not the product) ---------- */
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:62ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:62ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:52ch;}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.01em;}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:200px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:128px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+.cut{color:#C3372F;font-weight:700;}
+.keep{color:#007A52;font-weight:700;}
+
+.bug{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug:last-child{margin-bottom:0;}
+.bug.hot{border-left-color:var(--danger);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.bug .where{display:block;margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--ink-3);}
+
+.variant{margin-bottom:60px;}
+.variant:last-child{margin-bottom:0;}
+.variant-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+.variant-h h3{font-size:17px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.variant-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.variant > p{max-width:62ch;color:var(--ink-2);font-size:14.5px;line-height:1.6;margin:0 0 22px;}
+
+pre{margin:0;background:var(--wash);border:1px solid var(--rule);padding:24px 26px;
+  overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--ink);}
+pre .c{color:var(--ink-3);}
+pre .k{color:var(--seal);}
+pre .s{color:#0D7E57;}
+
+.demo{border:1px solid var(--rule);background:var(--paper);overflow:hidden;}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;}
+.pp{font-family:var(--font);color:var(--ink);}
+
+/* =================================================================
+   PRODUCT — the public publication page
+   ================================================================= */
+
+/* wordmark — packages/app/src/assets/img/wordmark.png
+   The file is 3000×759 with the letters in a 2468×304 box (266,228)–(2734,532).
+   Sizes below are of the letterforms, not the canvas. */
+.wm{--h:13px;display:inline-block;height:var(--h);width:calc(var(--h)*2468/304);
+  overflow:hidden;line-height:0;}
+.wm.chrome{--h:15px;}
+.wm.footer{--h:13px;}
+.wm.lg{--h:22px;}
+.wm img{height:calc(var(--h)*759/304);width:auto;max-width:none;display:block;
+  margin-top:calc(var(--h)*-228/304);margin-left:calc(var(--h)*-266/304);}
+
+/* masthead — identical to study 10 */
+.mast{height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--rule);background:var(--paper);}
+.mast-pub{display:flex;align-items:center;gap:10px;min-width:0;
+  font-size:14.5px;font-weight:700;letter-spacing:-0.02em;color:var(--ink);
+  text-decoration:none;}
+.mast-mk{width:24px;height:24px;border-radius:6px;flex:0 0 auto;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px;
+  letter-spacing:-0.03em;overflow:hidden;}
+.mast-right{margin-left:auto;display:flex;align-items:center;gap:14px;flex:0 0 auto;}
+.mast-link{font-size:13px;color:var(--ink-2);text-decoration:none;font-weight:400;
+  border:none;background:none;cursor:pointer;font-family:inherit;padding:0;}
+.mast-link:hover{color:var(--ink);}
+.mast-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;text-decoration:none;}
+.mast-pill:hover{background:var(--wash);}
+.mast-rss{display:flex;align-items:center;color:var(--ink-3);}
+.mast-rss:hover{color:var(--ink);}
+
+/* rejected: platform bar, Substack subscribe hero */
+.plat{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  background:var(--ink);color:#fff;font-size:13.5px;}
+.plat .r{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:12.5px;}
+.plat .sub{padding:5px 14px;border-radius:9999px;background:#fff;color:var(--ink);
+  font-weight:700;font-size:12.5px;}
+.ss-hero{padding:36px 28px 32px;background:var(--wash);border-bottom:1px solid var(--rule);
+  display:flex;align-items:flex-start;gap:28px;}
+.ss-hero .copy{flex:1;min-width:0;}
+.ss-hero h2{margin:0 0 8px;font-size:28px;font-weight:800;letter-spacing:-0.03em;}
+.ss-hero p{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.55;max-width:46ch;}
+.ss-hero .cta{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;align-items:flex-end;}
+.ss-hero .cta .count{font-size:12.5px;color:var(--ink-3);}
+.ss-btn{display:inline-flex;padding:9px 18px;border-radius:9999px;background:#FF6719;
+  color:#fff;font-size:13.5px;font-weight:700;border:none;}
+
+/* banner + head — identity geometry at publication scale */
+.banner{height:160px;position:relative;background:var(--wash);
+  border-bottom:1px solid var(--rule);}
+.banner.photo{border-bottom-color:transparent;}
+.banner.photo.harbour::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+.banner.photo.lot::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(155deg,#A8B4BC 0%,#8C9AA4 42%,#6E7B85 100%);}
+.head{padding:0 24px 26px;position:relative;max-width:680px;margin:0 auto;}
+.head-top{display:flex;align-items:flex-end;gap:16px;height:28px;}
+.mkwrap{margin-top:-28px;flex:0 0 auto;}
+.pmk{width:56px;height:56px;border-radius:14px;overflow:hidden;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:24px;
+  letter-spacing:-0.03em;box-shadow:0 0 0 4px var(--paper);}
+.pname{display:flex;align-items:center;gap:8px;margin:16px 0 0;
+  font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;}
+.pname .seal{width:24px;height:24px;color:var(--seal);flex:0 0 auto;display:block;}
+.pdesc{margin:9px 0 0;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch;}
+.facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px;
+  font-size:12.5px;color:var(--ink-3);}
+.facts b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;}
+.facts a{color:var(--ink-3);text-decoration:none;border-bottom:1px solid var(--rule);}
+.facts a:hover{color:var(--ink);border-bottom-color:var(--line);}
+.facts .addr{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.facts .sep{color:var(--rule);}
+.avstack{display:flex;align-items:center;}
+.avstack .av{width:20px;height:20px;border-radius:50%;overflow:hidden;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;
+  font-size:8px;margin-left:-5px;box-shadow:0 0 0 2px var(--paper);}
+.avstack .av:first-child{margin-left:0;}
+
+/* archive */
+.archive{max-width:680px;margin:0 auto;padding:8px 24px 0;}
+.slabel{display:flex;align-items:center;gap:10px;
+  font-size:13px;font-weight:700;color:var(--ink);}
+.slabel .ln{flex:1;height:1px;background:var(--rule);}
+.feed{border-top:1px solid var(--rule);margin-top:14px;}
+.pcard{display:block;padding:18px 0;border-bottom:1px solid var(--rule);
+  text-decoration:none;color:inherit;}
+.pcard:hover .pc-t{text-decoration:underline;text-decoration-color:var(--line);
+  text-underline-offset:3px;}
+.pc-k{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-3);margin-bottom:6px;}
+.pc-t{font-size:17px;font-weight:700;letter-spacing:-0.015em;line-height:1.3;margin:0 0 6px;}
+.pc-x{margin:0;color:var(--ink-2);line-height:1.5;font-size:14.5px;}
+.pc-media{display:block;margin-top:12px;border-radius:16px;overflow:hidden;aspect-ratio:16/9;
+  box-shadow:inset 0 0 0 1px rgba(15,20,25,.07);}
+.empty-arch{padding:36px 0 48px;color:var(--ink-2);font-size:14.5px;line-height:1.6;}
+.empty-arch h3{margin:0 0 6px;font-size:15.5px;font-weight:700;letter-spacing:-0.015em;color:var(--ink);}
+.empty-arch p{margin:0;max-width:44ch;}
+
+/* footer */
+.pfoot{margin-top:36px;border-top:1px solid var(--rule);}
+.pfoot-in{max-width:680px;margin:0 auto;padding:22px 24px 34px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.pf-l{display:flex;align-items:center;gap:10px;min-width:0;
+  font-size:12.5px;color:var(--ink-3);}
+.pf-l a{color:var(--ink-3);text-decoration:none;}
+.pf-l a:hover{color:var(--ink);}
+.pf-r{margin-left:auto;flex:0 0 auto;}
+
+/* media stand-ins */
+.ph{background:#DDE3E6;position:relative;overflow:hidden;}
+.ph::after{content:'';position:absolute;inset:0;}
+.ph-lot::after{background:linear-gradient(155deg,#A8B4BC 0%,#8C9AA4 42%,#6E7B85 100%);}
+.ph-scan::after{background:linear-gradient(160deg,#E4E0D6 0%,#CFC9BA 55%,#AFA894 100%);}
+.ph-harbour::after{background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+.ph-mara::after{background:linear-gradient(150deg,#C4A99A 0%,#9E8271 48%,#6F5A4C 100%);}
+.ph-dev::after{background:linear-gradient(160deg,#B6A9C4 0%,#8E7FA3 46%,#5F5273 100%);}
+.ph-notes::after{background:linear-gradient(140deg,#C9B8A8 0%,#A89078 50%,#7A6554 100%);}
+
+/* phones */
+.phones{display:flex;gap:28px;flex-wrap:wrap;}
+.phone{width:290px;flex:0 0 auto;border:1px solid var(--rule);height:520px;overflow:hidden;
+  background:var(--paper);}
+.phone .mast{height:50px;padding:0 14px;}
+.phone .banner{height:100px;}
+.phone .head{padding:0 16px 18px;}
+.phone .head-top{height:22px;}
+.phone .mkwrap{margin-top:-22px;}
+.phone .pmk{width:44px;height:44px;border-radius:11px;font-size:19px;box-shadow:0 0 0 3px var(--paper);}
+.phone .pname{font-size:22px;margin-top:12px;}
+.phone .pname .seal{width:20px;height:20px;}
+.phone .pdesc{font-size:13.5px;}
+.phone .archive{padding:4px 16px 0;}
+.phone .pc-t{font-size:15.5px;}
+.phone .pfoot-in{padding:16px;}
+.phone-cap{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-top:10px;}
+
+/* wordmark size row */
+.wmsizes{display:flex;align-items:flex-end;gap:40px;flex-wrap:wrap;
+  border:1px solid var(--rule);padding:28px 32px;background:var(--paper);}
+.wmsizes figure{margin:0;}
+.wmsizes figcaption{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-top:10px;}
+
+/* -- public publication list -- */
+.pmast{height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--rule);background:var(--paper);}
+.pmast-wm{display:flex;align-items:center;}
+.list-page{max-width:680px;margin:0 auto;padding:40px 24px 0;}
+.list-page h1{font-size:27px;font-weight:800;letter-spacing:-0.03em;margin:0 0 8px;
+  line-height:1.15;}
+.list-lede{margin:0 0 28px;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch;}
+.prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:11px 4px 11px 0;border-bottom:1px solid var(--rule);
+  background:none;border-left:none;border-right:none;border-top:none;
+  font:inherit;color:inherit;cursor:pointer;text-decoration:none;}
+.prow:first-of-type{border-top:1px solid var(--rule);}
+.prow:hover{background:var(--wash);}
+.prow-slot{width:40px;height:40px;border-radius:10px;flex:0 0 auto;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:17px;letter-spacing:-0.03em;}
+.prow-body{min-width:0;flex:1;}
+.prow-title{display:flex;align-items:center;gap:6px;font-weight:700;
+  letter-spacing:-0.012em;font-size:14.5px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.prow-title .seal{width:15px;height:15px;color:var(--seal);flex:0 0 auto;display:block;}
+.prow-meta{display:flex;align-items:center;gap:6px;margin-top:2px;
+  color:var(--ink-3);font-size:12.5px;white-space:nowrap;overflow:hidden;}
+.prow-meta .addr{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;
+  overflow:hidden;text-overflow:ellipsis;}
+.prow-meta .desc{overflow:hidden;text-overflow:ellipsis;}
+.prow-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto;
+  font-size:12.5px;color:var(--ink-3);white-space:nowrap;}
+.prow-right b{color:var(--ink);font-weight:700;}
+.ph-salt::after{background:linear-gradient(160deg,#AEBDC4 0%,#7F97A4 46%,#4C6675 100%);}
+.ph-tide::after{background:linear-gradient(145deg,#C8BCD6 0%,#9E8BB4 50%,#6B5586 100%);}
+.cardgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 20px 22px;}
+.pcard-pub{display:block;text-decoration:none;color:inherit;}
+.pcard-pub .cover{display:block;border-radius:16px;overflow:hidden;aspect-ratio:16/9;
+  box-shadow:inset 0 0 0 1px rgba(15,20,25,.07);}
+.pcard-pub h3{margin:10px 0 0;font-size:15.5px;font-weight:700;letter-spacing:-0.015em;}
+.pcard-pub p{margin:4px 0 0;font-size:12.5px;color:var(--ink-3);line-height:1.45;}
+.netcard{display:flex;align-items:center;gap:16px;padding:18px 20px;
+  border:1px solid var(--rule);border-radius:16px;margin:0 20px 12px;}
+.netcard .mk{width:64px;height:64px;border-radius:16px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  font-weight:800;font-size:24px;box-shadow:inset 0 0 0 1px rgba(15,20,25,.09);}
+.phone .list-page{padding:22px 16px 0;}
+.phone .list-page h1{font-size:22px;}
+.phone .prow{padding:10px 0;}
+.phone .prow-right{display:none;}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.grid3,.verdict{display:block;}
+  .grid2 > div,.grid3 > div,.verdict > div{
+    border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.grid3 > div:last-child,
+  .verdict > div:last-child{border-bottom:none;}
+  .tr{flex-wrap:wrap;gap:8px;}
+  .tr .c1,.tr .c2{width:auto;}
+  .ss-hero{flex-direction:column;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 11</div>
+  <h1>The public publication page</h1>
+  <p>Study 10 designed the document and linked here twice. This is the archive, the about page and
+  the subscribe surface — and the first page whose layout PermaPress may not own. Section 13 is
+  the directory that lists every title a stranger can actually read.</p>
+  <p style="margin-top:14px;font-size:13.5px;color:var(--ink-3)"><b>Harvest note (2026-09-03):</b>
+  read path and slug routing closed in review —
+  <a href="../docs/imprint/decisions/0082-public-reads-via-query.md">0082</a>,
+  <a href="../docs/imprint/decisions/0083-slug-and-uid-trunc.md">0083</a>.
+  Listing filters on top of <code>queryBySchema</code> remain a schema gap.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>The page the post page already promised</h2></div>
+
+  <p class="sec-lede">Every published post already points here. The masthead mark and the footer both
+  go to <code>permapress.xyz/{publication}</code>, which no study has designed. Study 10 left it as
+  an open item and described it as three surfaces at once: the archive, the about page and the
+  subscribe surface. That description is still right, and it is also the trap — because two of those
+  three words mean something on Substack and Ghost that this product cannot do.</p>
+
+  <p class="sec-lede">A post page is a view of one sealed record. This page is not. The publication
+  <em>record</em> — name, description, logo, cover — is a sealed seed like any other, but the list
+  under it is a live index of every sealed post that currently points here. A new post appearing,
+  an old one being superseded, a cover being replaced: all of those change this URL's contents
+  without changing any individual record. That is the whole of what
+  <a href="../docs/imprint/decisions/0049-pull-revalidation.md">0049</a> called the pointer layer,
+  made into a page.</p>
+
+  <p class="law">The publication page is a live index of sealed records. It may never be cached as
+  if it were one of them.</p>
+
+  <p class="sec-lede">One more thing the post page does not have to decide, and this one does.
+  PermaPress will own the layout and chrome of this page for any publication that does not belong
+  to a premium subscriber. Premium subscribers get editing tools that alter the layout and provide
+  custom styling. So before a single pixel is drawn, the renderer has to know whether PermaPress
+  <em>knows this publication as a subscriber's</em> — a question the chain cannot answer, because
+  billing is Stripe, keyed by wallet, and lives entirely off-chain.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>What Substack and Ghost actually do</h2></div>
+
+  <p class="sec-lede">Study 10 already used both as chrome references and rejected both answers.
+  This page is where their homepages become the comparison, and the comparison is more useful than
+  it first looks, because they disagree about the one thing this study has to decide: who owns the
+  layout.</p>
+
+  <div class="grid2">
+    <div>
+      <h4>Substack</h4>
+      <p>The publication homepage is a product surface the writer rents. Intro (hero) plus Body
+      (archive). Header styles — stacked, wide, inline, hamburger — and body layouts — list, grid,
+      newspaper, magazine — are chosen from a menu. The mandatory action is Subscribe, meaning
+      email. Subscriber counts sit next to it. About is a separate route. Advanced layouts add
+      subscribe blocks, contributor modules, recommendations of other publications. Brand colour
+      paints the button. The platform's name is in the chrome. The writer does not own the HTML.</p>
+    </div>
+    <div>
+      <h4>Ghost</h4>
+      <p>The publication homepage <em>is</em> the publication. Default Casper is a reverse-
+      chronological list under a title and a description; everything else is a theme. Custom
+      homepages are a <code>home.hbs</code> and a line in <code>routes.yaml</code>. Premium themes
+      ship magazine rows, featured packages, sidebars. There is no platform chrome — a Ghost site
+      does not tell you it is a Ghost site. Email subscribe and member gating are still first-class,
+      because Ghost is a membership product that happens to publish.</p>
+    </div>
+  </div>
+
+  <div class="sub">What to take, and what both of them are selling</div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">move</span><span class="c2">from</span><span class="c3">verdict</span></div>
+    <div class="tr"><span class="c1">archive as the page</span><span class="c2">Ghost</span>
+      <span class="c3"><span class="keep">take</span> — the default homepage is a reverse-chronological
+      list of posts under the publication's name. One page, no tabs, no About route.</span></div>
+    <div class="tr"><span class="c1">intro, then body</span><span class="c2">Substack</span>
+      <span class="c3"><span class="keep">take the split, not the intro</span> — a head that states
+      who this is, then the archive. The head is not a hero, a featured post, or a capture form.</span></div>
+    <div class="tr"><span class="c1">layout as a privilege</span><span class="c2">both</span>
+      <span class="c3"><span class="keep">take</span> — Substack sells homepage layouts; Ghost sells
+      themes. Customising this page is the thing a premium subscriber is buying. The default has to
+      be good enough that most publications never leave it.</span></div>
+    <div class="tr"><span class="c1">no platform bar</span><span class="c2">Ghost</span>
+      <span class="c3"><span class="keep">already decided</span> — study 10 §02, decision
+      <a href="../docs/imprint/decisions/README.md">0041</a>. The masthead is the publication's.
+      PermaPress appears once, in the footer, as the wordmark.</span></div>
+    <div class="tr"><span class="c1">Subscribe, meaning email</span><span class="c2">both</span>
+      <span class="c3"><span class="cut">refuse</span> — study 10 §08. PermaPress cannot send email.
+      A form that collects an address nothing will ever mail is the violation the post page already
+      named.</span></div>
+    <div class="tr"><span class="c1">subscriber / view counts</span><span class="c2">Substack</span>
+      <span class="c3"><span class="cut">refuse</span> — rule 14. There is no number. Substack's
+      homepage is built around the one metric this product is forbidden to invent.</span></div>
+    <div class="tr"><span class="c1">paywall / members</span><span class="c2">both</span>
+      <span class="c3"><span class="cut">refuse</span> — the bytes are public. A gate the colophon
+      defeats is a lie.</span></div>
+    <div class="tr"><span class="c1">recommendations</span><span class="c2">Substack</span>
+      <span class="c3"><span class="cut">refuse</span> — recommending across publications implies
+      editorial judgement PermaPress doesn't make. Same ruling as the post page.</span></div>
+    <div class="tr"><span class="c1">Home / About / Archive tabs</span><span class="c2">both</span>
+      <span class="c3"><span class="cut">refuse</span> — study 09 §06, decision 0038. About is the
+      description, already in the head. Archive is the page. A tab strip with one real tab in it is
+      a heading with extra clicks.</span></div>
+  </div>
+
+  <p class="caption">The useful disagreement is ownership. Substack owns every homepage and lets
+  the writer pick from a menu. Ghost hands the writer the HTML. PermaPress does the first for
+  everyone and the second for a subscriber it can name — which is only possible if it can tell
+  those two publications apart.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>Whose page is this</h2></div>
+
+  <p class="sec-lede">The masthead is the masthead from study 10. Same 56px bar, same publication
+  mark at 24px, same one session-aware control, same RSS glyph. On a post that mark is a link here.
+  On this page it is not a link — you are already here — and nothing else about the bar changes.
+  That is deliberate: a reader stepping from a post to its publication should not feel the chrome
+  rebuild around them.</p>
+
+  <div class="demo pp">
+    <div class="mast">
+      <span class="mast-pub"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</span>
+      <span class="mast-right">
+        <a class="mast-rss" href="#" aria-label="RSS"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg></a>
+        <button class="mast-link">Sign in</button>
+      </span>
+    </div>
+    <div style="padding:22px 20px 26px;max-width:680px">
+      <p style="margin:0;font-size:13.5px;color:var(--ink-3)">The page begins. The bar is already decided.</p>
+    </div>
+  </div>
+  <p class="caption">The three states of the right-hand slot are unchanged: <b>Sign in</b> /
+  <b>Open in PermaPress</b> / <b>Edit</b>. Edit, on this page, is the way an author reaches the
+  publication in the app — and, if they are premium, the editing tools in section 09. It is still
+  the only element that varies between readers.</p>
+
+  <p class="sec-lede" style="margin-top:34px">PermaPress appears once, in the footer, as the
+  wordmark. Study 10 asked for this and then noted that the mark had never been drawn. It has been
+  drawn; section 12 specifies it. The footer of a publication page does not repeat the publication
+  mark — that is already the largest thing on the page — and it does not carry a colophon, because
+  this page is not a sealed document. It names the renderer and nothing else.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>Known, unknown, premium</h2></div>
+
+  <p class="sec-lede">A publication exists as an EAS attestation and a set of Arweave bytes whether
+  or not anyone at PermaPress has ever heard of it. The network is open: a Seed client that is not
+  ours can seal a publication against the same schema, and the renderer is supposed to typeset it.
+  Billing is a Stripe subscription on a wallet, held in
+  <code>apps/billing-api</code>, read today by <code>usePremiumEntitlement</code> as
+  <code>active</code> or <code>trialing</code>. Those are two different systems, and the page has
+  to look up the second without ever depending on it for the first.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">state</span><span class="c2">how we know</span><span class="c3">what the reader gets</span></div>
+    <div class="tr"><span class="c1">unknown</span><span class="c2">no account row</span>
+      <span class="c3">The publication is on the network. PermaPress has no wallet mapped to its
+      seed uid. <b>Default Imprint.</b> No editing tools exist for it, because there is nobody to
+      give them to.</span></div>
+    <div class="tr"><span class="c1">known, not premium</span><span class="c2">wallet, status none</span>
+      <span class="c3">Someone publishes this through the app and has a billing session. They can
+      edit the <em>record</em> — name, description, logo, cover — in the app. They cannot edit the
+      <em>layout</em>. <b>Default Imprint.</b></span></div>
+    <div class="tr"><span class="c1">known, premium</span><span class="c2">active / trialing</span>
+      <span class="c3">The same, plus a theme overlay: layout and custom styling, stored by
+      PermaPress, applied only on this page. Post pages stay Imprint. Section 09.</span></div>
+  </div>
+
+  <p class="caption">Unknown and not-premium are indistinguishable to a reader, on purpose. The
+  default is not a punishment and it is not a watermark. It is the page. Premium is the only state
+  that is allowed to look different, and even then only within the contract in section 09.</p>
+
+  <div class="sub">The lookup</div>
+
+  <p class="sec-lede">The renderer already has the publication's seed uid from the same EAS probe
+  that resolves the slug. The new question is: <em>does PermaPress have an account that claims this
+  uid, and is that account premium?</em> That is a read against our own store — publication seed
+  uid to wallet to Stripe status — and it is not available today.
+  <code>fetchBillingStatus</code> returns a wallet's subscription. It does not know about
+  publications at all.</p>
+
+<pre><span class="c">// the probe, after resolveHead(publication)</span>
+<span class="k">const</span> claim = <span class="k">await</span> lookupPublicationClaim(publication.uid)
+<span class="c">// { known: false } | { known: true, premium: false } | { known: true, premium: true, theme }</span>
+
+<span class="k">if</span> (!claim?.premium) <span class="k">return</span> renderDefault(publication)
+<span class="k">return</span> renderWithTheme(publication, claim.theme)</pre>
+
+  <p class="law">Detection fails open to the default. A page that cannot be typeset because the
+  billing service is down has forgotten what it is.</p>
+
+  <p class="sec-lede">If the lookup times out, errors, or returns nothing, the page is Imprint.
+  Custom chrome is a privilege we apply when we are sure, not a dependency we stall on. The record
+  is on the chain either way; the bytes do not care whether we invoiced anyone. This is also how
+  the page keeps working if PermaPress is gone — the default layout is the one that can be
+  reconstructed from EAS and Arweave alone. A premium theme that lived only in our database dies
+  with us, which is honest: typesetting is not in the record
+  (<a href="../docs/imprint/decisions/0046-typesetting-not-in-the-record.md">0046</a>).</p>
+
+  <div class="verdict">
+    <div class="yes"><h4>Why the claim is off-chain</h4><p>Putting "this wallet pays us" in the
+    attestation would make a commercial relationship part of a permanent record, and it would make
+    a lapsed subscription a new version of the publication. Billing is allowed to be temporary.
+    The record is not.</p></div>
+    <div class="no"><h4>What this is not</h4><p>It is not a gate. An unknown publication is not a
+    404, not a "claim this publication" interstitial, and not a lesser page. The detection decides
+    <em>which typesetting</em>, never <em>whether to typeset</em>.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>The default layout</h2></div>
+
+  <p class="sec-lede">Four regions, in this order, and nothing else. The masthead and the footer
+  are the chrome from study 10. The two regions between them are this study.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">region</span><span class="c2">source</span><span class="c3">what it is</span></div>
+    <div class="tr"><span class="c1">masthead</span><span class="c2">study 10 §02</span>
+      <span class="c3">56px, publication mark + name, RSS, one control. The name is not a link.</span></div>
+    <div class="tr"><span class="c1">header</span><span class="c2">this study §06</span>
+      <span class="c3">Cover or wash, 56px square mark overlapping the edge, name, description,
+      facts. The about page, in the head.</span></div>
+    <div class="tr"><span class="c1">archive</span><span class="c2">study 01 / 10</span>
+      <span class="c3">A label with a rule through it, then reader cards, newest sealed first.
+      The subscribe surface is the RSS glyph already in the masthead.</span></div>
+    <div class="tr"><span class="c1">footer</span><span class="c2">study 10 §02, §12</span>
+      <span class="c3">The wordmark, and a line that names the renderer. No colophon — this is not
+      a sealed document.</span></div>
+  </div>
+
+  <div class="sub">The specimen</div>
+
+  <div class="demo pp">
+    <div class="mast">
+      <span class="mast-pub"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</span>
+      <span class="mast-right">
+        <a class="mast-rss" href="#" aria-label="RSS"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg></a>
+        <button class="mast-link">Sign in</button>
+      </span>
+    </div>
+    <div class="banner photo harbour"></div>
+    <div class="head">
+      <div class="head-top">
+        <span class="mkwrap"><span class="pmk" style="background:var(--pub-1)">L</span></span>
+      </div>
+      <h1 class="pname">The Ledger
+        <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Sealed"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+      </h1>
+      <p class="pdesc">Municipal finance in coastal towns. Bonds, assessments, and the projects
+        that remain on the register after the money has moved.</p>
+      <div class="facts">
+        <span class="addr">permapress.xyz/the-ledger</span>
+        <span class="sep">·</span>
+        <span><b>12</b> posts</span>
+        <span class="sep">·</span>
+        <span class="avstack">
+          <span class="av ph ph-mara" title="Mara Ellison"></span>
+          <span class="av ph ph-dev" title="Dev Okonkwo"></span>
+        </span>
+        <span>Mara Ellison, Dev Okonkwo</span>
+      </div>
+    </div>
+    <div class="archive">
+      <div class="slabel">Posts<div class="ln"></div></div>
+      <div class="feed">
+        <a class="pcard" href="#">
+          <div class="pc-k"><span>Sealed 14 March 2026</span><span>·</span><span>6 min read</span></div>
+          <h2 class="pc-t">The bond that built nothing</h2>
+          <p class="pc-x">The county approved forty-one million dollars in 2019 for a transit
+            center that has produced one retaining wall and a fenced lot.</p>
+          <span class="pc-media ph ph-lot"></span>
+        </a>
+        <a class="pcard" href="#">
+          <div class="pc-k"><span>Sealed 2 March 2026</span><span>·</span><span>4 min read</span></div>
+          <h2 class="pc-t">What the assessor knew</h2>
+          <p class="pc-x">The register is a single spreadsheet, published as a PDF, and it is the
+            only document in which the project's spending and its status appear side by side.</p>
+        </a>
+        <a class="pcard" href="#">
+          <div class="pc-k"><span>Sealed 27 February 2026</span><span>·</span><span>9 min read</span></div>
+          <h2 class="pc-t">Twelve years of the harbour request</h2>
+          <p class="pc-x">Every winter the town measures the distance from the church steps to the
+            waterline. In 1994 it was ninety-one metres.</p>
+          <span class="pc-media ph ph-scan"></span>
+        </a>
+      </div>
+    </div>
+    <div class="pfoot">
+      <div class="pfoot-in">
+        <div class="pf-l">Typeset by Imprint 1.0</div>
+        <div class="pf-r">
+          <span class="wm footer">PermaPress</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">The brightest object above the archive is the publication's accent mark, at
+  56px. The only blue on the page is the seal against the name. The only subscribe control is the
+  RSS glyph in the masthead. The wordmark in the footer is 13px tall, ink on paper, and it is the
+  platform's whole appearance.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>The header</h2></div>
+
+  <p class="sec-lede">Study 04 held two fields for this page and nowhere else:
+  <code>description</code> ("not in your own rows — you wrote it") and <code>coverImage</code>
+  ("publication page header only"). Study 09 designed the geometry a public profile uses when it
+  has a banner: the mark's centre sits on the banner's lower edge, and the empty banner is
+  <code>--wash</code> plus a hairline, never a generated field. A publication is a <em>what</em>
+  rather than a <em>who</em>, so the mark is a square at 56px — the size study 04 already named
+  "page head" — and the overlap is half of that, 28px. Same rule as
+  <a href="../docs/imprint/decisions/README.md">0037</a>, one number.</p>
+
+  <div class="variant">
+    <div class="variant-h"><h3>Substack intro: featured post and a Subscribe</h3><span class="k">A</span>
+      <span class="mono" style="color:#C3372F">considered and cut</span></div>
+    <p>The intro is a hero. A featured or pinned post sits beside a description, and the action is
+    a coloured Subscribe. This is what a stranger arriving at a Substack publication is asked to
+    do before they have read anything.</p>
+
+    <div class="demo pp">
+      <div class="mast">
+        <span class="mast-pub"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</span>
+        <span class="mast-right"><button class="ss-btn" style="padding:5px 14px;font-size:12.5px">Subscribe</button></span>
+      </div>
+      <div class="ss-hero">
+        <div class="copy">
+          <h2>The bond that built nothing</h2>
+          <p>The county approved forty-one million dollars in 2019 for a transit center that has
+            produced one retaining wall.</p>
+        </div>
+        <div class="cta">
+          <button class="ss-btn">Subscribe</button>
+          <span class="count">1,204 subscribers</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="no"><h4>Three refusals in 160px</h4><p>A coloured button (there is no publish
+      orange either), a subscriber count we cannot observe, and an email form we cannot honour.
+      It also makes the page begin on a post, so an image post and a text-only publication are
+      different pages before the archive starts — which is study 01's law, inverted.</p></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="variant-h"><h3>Ghost Casper: title, description, grid</h3><span class="k">B</span></div>
+    <p>No banner. The publication name at display size, a sentence of description, then posts in a
+    two-column grid. Honest, and closer. The grid is the problem.</p>
+
+    <div class="verdict">
+      <div class="yes"><h4>The instinct is right</h4><p>Name, then what this is, then the work.
+      No capture, no featured package, no second route called About.</p></div>
+      <div class="no"><h4>The grid, and the missing cover</h4><p>A two-column grid makes a post
+      with a photograph and a post without into different-shaped objects, and it spends the
+      measure that study 10 set at 680px. <code>coverImage</code> exists on the model and study 04
+      reserved it for this page; a layout that cannot show it is wasting a field we already
+      have.</p></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="variant-h"><h3>Identity geometry, at publication scale</h3><span class="k">C</span>
+      <span class="pick">Recommended</span></div>
+    <p>The banner from study 09, the mark from study 04, the description study 04 was saving.
+    When there is a photograph the banner is the photograph. When there isn't, it is wash. The
+    mark overlaps either one by the same 28px, so a publication with a cover and one without are
+    the same page until 160px down — then they differ by exactly one true thing.</p>
+
+    <div class="demo-lbl" style="margin-top:22px">with a cover</div>
+    <div class="demo pp" style="margin-bottom:22px">
+      <div class="banner photo harbour"></div>
+      <div class="head">
+        <div class="head-top">
+          <span class="mkwrap"><span class="pmk" style="background:var(--pub-1)">L</span></span>
+        </div>
+        <h1 class="pname">The Ledger
+          <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+        </h1>
+        <p class="pdesc">Municipal finance in coastal towns. Bonds, assessments, and the projects
+          that remain on the register after the money has moved.</p>
+        <div class="facts">
+          <span class="addr">permapress.xyz/the-ledger</span>
+          <span class="sep">·</span>
+          <span><b>12</b> posts</span>
+          <span class="sep">·</span>
+          <span>Mara Ellison, Dev Okonkwo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-lbl">no cover — wash, not a generated field, not the accent</div>
+    <div class="demo pp">
+      <div class="banner"></div>
+      <div class="head">
+        <div class="head-top">
+          <span class="mkwrap"><span class="pmk" style="background:var(--pub-3)">S</span></span>
+        </div>
+        <h1 class="pname">Salt Line
+          <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+        </h1>
+        <p class="pdesc">Coastal reporting from the Adriatic — water, money, and the towns caught
+          between them.</p>
+        <div class="facts">
+          <span class="addr">permapress.xyz/salt-line</span>
+          <span class="sep">·</span>
+          <span><b>14</b> posts</span>
+          <span class="sep">·</span>
+          <span>Rosa Bandini</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="yes"><h4>Why not flood the banner with the accent</h4><p>Study 04 confined the
+      accent to the mark, and to the publication's name when it appears inside another object's
+      row. A 160 × 1000 wash of <code>--pub-1</code> would be the largest thing on the page and
+      the only thing that isn't paper. It would also spend the accent so hard that the 56px mark
+      sitting on it disappears.</p></div>
+      <div class="yes"><h4>Why the mark overlaps</h4><p>Without the overlap the mark is just a logo
+      in a header, and a cover with no mark on it is a magazine cover the publication forgot to
+      sign. The 4px paper ring is the same ring study 09 put on the portrait, and it is what keeps
+      a photograph from eating a letterform.</p></div>
+    </div>
+  </div>
+
+  <div class="sub">What the head can honestly know</div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">field</span><span class="c2">from</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">name</span><span class="c2">Publication</span>
+      <span class="c3">27 / 800 / −.030. The identity-page title size, not the 40px document
+      headline — this is a masthead, not an article.</span></div>
+    <div class="tr"><span class="c1">seal at 24px</span><span class="c2">attestation</span>
+      <span class="c3">Against the name, if the publication seed is sealed. Same placement as the
+      identity. Absent if it isn't — the absence is the state.</span></div>
+    <div class="tr"><span class="c1">description</span><span class="c2">Publication</span>
+      <span class="c3">14.5 / 400 / <code>--ink-2</code>, 60ch. Renders nothing when empty. Never
+      "No description yet."</span></div>
+    <div class="tr"><span class="c1">logo or letter</span><span class="c2">Publication.logo</span>
+      <span class="c3">56 × 56, radius 14. Artwork at <code>object-fit:cover</code>, or the first
+      letter of the name on the accent, leading articles stripped. Study 04.</span></div>
+    <div class="tr"><span class="c1">cover, or wash</span><span class="c2">coverImage</span>
+      <span class="c3">160px, 3:1. Photograph or <code>--wash</code>. Never generated, never the
+      accent, never a pattern from the seed uid.</span></div>
+    <div class="tr"><span class="c1">address</span><span class="c2">slug</span>
+      <span class="c3">Plex Mono 11.5 in the fact line. The field the publication row exists to
+      report, now on the page the address resolves to.</span></div>
+    <div class="tr"><span class="c1">sealed post count</span><span class="c2">derived</span>
+      <span class="c3">Observable: a count of sealed posts currently pointing at this publication.
+      Legal under rule 14. Drafts are invisible to a reader and do not appear, even as a
+      denominator.</span></div>
+    <div class="tr"><span class="c1">admins / staff</span><span class="c2">Identity[]</span>
+      <span class="c3">Circles at 20px, then names. The field study 04 held for this page. Links
+      to the public identity page, which still hasn't been drawn.</span></div>
+    <div class="tr"><span class="c1">readers / subscribers</span><span class="c2 cut">out</span>
+      <span class="c3">Study 04 already cut these from the row. They do not come back here just
+      because the page is public.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>The archive</h2></div>
+
+  <p class="sec-lede">This is not the publication list from study 04. Those rows are 62px scan
+  targets for an author answering "is this live, and is it current?" This is a stranger's archive.
+  Decision <a href="../docs/imprint/decisions/README.md">0003</a> already picked the object: a
+  reader-facing list uses stacked inset media, because a reader row is a card and not a scan
+  target. Study 10 drew those cards as "more from this publication." They are the same cards
+  here, and they are the page rather than a coda on someone else's.</p>
+
+  <p class="law">A tab strip with one real tab in it is a heading with extra clicks. The archive
+  is the page. It gets a label with a rule through it, and the whole width.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">rule</span><span class="c2">value</span><span class="c3">why</span></div>
+    <div class="tr"><span class="c1">order</span><span class="c2">seal date, newest first</span>
+      <span class="c3">The attestation timestamp, not a field the author typed. Same dateline as
+      the post page. A pin or featured slot is a field we do not have and will not invent for the
+      default.</span></div>
+    <div class="tr"><span class="c1">card</span><span class="c2">study 10 "more from"</span>
+      <span class="c3">Sealed date · reading time, then title at 17/700, then summary at 14.5 /
+      <code>--ink-2</code>, then the feature image if there is one, inset, 16:9, radius 16.</span></div>
+    <div class="tr"><span class="c1">media</span><span class="c2">may change height</span>
+      <span class="c3">Study 01 / 0043. An image post and a text-only post start their titles in
+      the same place. The photograph comes after the summary, never beside it, never as a tile
+      in a grid.</span></div>
+    <div class="tr"><span class="c1">drafts</span><span class="c2 cut">absent</span>
+      <span class="c3">A reader cannot see them and must not be told they exist. The count in the
+      head is sealed posts only.</span></div>
+    <div class="tr"><span class="c1">pagination</span><span class="c2">Load more</span>
+      <span class="c3">Same as the identity page. The page is one list. It never grows a second
+      route called Archive, and it never grows a page number.</span></div>
+  </div>
+
+  <div class="sub">Sealed, and empty</div>
+
+  <p class="sec-lede">Study 04's law was that a publication can have a permanent record on the
+  network and still be a blank page to everyone who visits it. This is that page. It is not a
+  404 — the publication seed resolved — and it is not a prompt to subscribe. The head is true.
+  The archive says so.</p>
+
+  <div class="demo pp">
+    <div class="mast">
+      <span class="mast-pub"><span class="mast-mk" style="background:var(--pub-5)">T</span>Tidewater Review</span>
+      <span class="mast-right">
+        <a class="mast-rss" href="#" aria-label="RSS"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg></a>
+        <button class="mast-link">Sign in</button>
+      </span>
+    </div>
+    <div class="banner"></div>
+    <div class="head">
+      <div class="head-top">
+        <span class="mkwrap"><span class="pmk" style="background:var(--pub-5)">T</span></span>
+      </div>
+      <h1 class="pname">Tidewater Review
+        <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+      </h1>
+      <div class="facts">
+        <span class="addr">permapress.xyz/tidewater-review</span>
+        <span class="sep">·</span>
+        <span><b>0</b> posts</span>
+      </div>
+    </div>
+    <div class="archive">
+      <div class="slabel">Posts<div class="ln"></div></div>
+      <div class="empty-arch">
+        <h3>No posts sealed yet</h3>
+        <p>This publication has a permanent record. Nothing has been sealed to it.</p>
+      </div>
+    </div>
+  </div>
+  <p class="caption">The sentence names both facts: the publication exists, and it is empty.
+  "Check back soon" and "Subscribe to be notified" are the two things this empty state is not
+  allowed to say — one invents a future, the other offers an action we cannot perform.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>What the page refuses</h2></div>
+
+  <p class="sec-lede">Every refusal in study 10 §08 is inherited, whether or not this page is
+  tempted to revisit them. The ones that will be revisited — because this is the "subscribe
+  surface" — are listed again, with the reason they still fail.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">convention</span><span class="c2">ruling</span><span class="c3">why, here</span></div>
+    <div class="tr"><span class="c1">email capture / Subscribe</span><span class="c2 cut">out</span>
+      <span class="c3">Still cannot send email. The word Subscribe, on a publication homepage, means
+      email to every reader who has used the category. Do not put it on a control that opens an
+      RSS URL.</span></div>
+    <div class="tr"><span class="c1">RSS</span><span class="c2 keep">in</span>
+      <span class="c3">The honest subscribe. Masthead glyph only. Not duplicated as a pill in the
+      head — two subscribe controls is how a page starts asking.</span></div>
+    <div class="tr"><span class="c1">subscriber / view counts</span><span class="c2 cut">out</span>
+      <span class="c3">Study 04 cut them from the row. A public page is not a reason to bring
+      them back.</span></div>
+    <div class="tr"><span class="c1">sealed post count</span><span class="c2 keep">in</span>
+      <span class="c3">Observable. It changes what you'd do: a twelve-post archive and an empty
+      one are different pages.</span></div>
+    <div class="tr"><span class="c1">About as a route</span><span class="c2 cut">out</span>
+      <span class="c3">The description is in the head. A second URL whose content is a paragraph
+      the reader has just finished is study 09's About tab, promoted to a router entry.</span></div>
+    <div class="tr"><span class="c1">Home / Archive / About tabs</span><span class="c2 cut">out</span>
+      <span class="c3">Decision 0038. This page <em>is</em> Home and Archive.</span></div>
+    <div class="tr"><span class="c1">featured / pinned post</span><span class="c2 cut">out of default</span>
+      <span class="c3">No field. Inventing a pin so the default can look like Substack's magazine
+      layout is how a typesetting decision becomes a schema change. Premium may earn this, as a
+      field, later. The default sorts by seal date.</span></div>
+    <div class="tr"><span class="c1">paywall, claps, comments, share buttons, related, cookies</span>
+      <span class="c2 cut">out</span>
+      <span class="c3">Study 10 §08, unchanged. A publication homepage does not get a friendlier
+      ruling because it is trying to grow.</span></div>
+    <div class="tr"><span class="c1">Open in PermaPress</span><span class="c2 keep">in</span>
+      <span class="c3">The masthead slot, same three states as the post page.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>Premium: the contract, not the tools</h2></div>
+
+  <p class="sec-lede">This study does not design the editor. It designs the boundary the editor
+  will be held to, because without a boundary the first custom homepage will ship a Subscribe
+  form and a view count and we will have to argue this document again from inside a live page.</p>
+
+  <p class="law">Premium may restyle this page. It may not restyle the record, and it may not
+  add an action the product cannot perform.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">may</span><span class="c2"></span><span class="c3">constraint</span></div>
+    <div class="tr"><span class="c1">archive layout</span><span class="c2 keep">yes</span>
+      <span class="c3">List (the default) or a tighter stack of the same cards. A grid is allowed
+      only if an image post and a text-only post still start their titles in the same place —
+      media may change a row's height, never where the text starts.</span></div>
+    <div class="tr"><span class="c1">header treatment</span><span class="c2 keep">yes</span>
+      <span class="c3">Banner height, description placement, mark size between 40 and 96. The mark
+      remains a square. The empty banner remains wash or a photograph — never generated, never a
+      hue in 190–225.</span></div>
+    <div class="tr"><span class="c1">custom CSS</span><span class="c2 keep">yes</span>
+      <span class="c3">Ink, paper, wash, and any accent outside the reserved band. Type, if the
+      file is self-hosted on Arweave or in our store — a premium page may not fetch a typeface
+      from a CDN any more than a default one may
+      (<a href="../docs/imprint/decisions/0029-geist-over-inter.md">0029</a>).</span></div>
+    <div class="tr"><span class="c1">logo, cover, name, description</span><span class="c2 keep">already</span>
+      <span class="c3">These are the record. Every publisher can edit them in the app, premium or
+      not. Premium does not unlock fields. It unlocks typesetting.</span></div>
+    <div class="tr"><span class="c1">the post page</span><span class="c2 cut">no</span>
+      <span class="c3">Study 10 is the document. A custom publication homepage that restyles the
+      article it links to is two themes, and the colophon would then have to name both. Out of
+      scope until someone writes the argument.</span></div>
+    <div class="tr"><span class="c1">email, counts, paywalls, claps, comments, share, related</span>
+      <span class="c2 cut">no</span>
+      <span class="c3">The refusal list is not a default. It is a rule. A theme overlay that
+      reintroduces any of them is not an Imprint page and is not served.</span></div>
+    <div class="tr"><span class="c1">the seal, and hues 190–225</span><span class="c2 cut">no</span>
+      <span class="c3">Custom brand colour is the escape hatch study 04 already offered — with the
+      band skipped. The seal stays <code>--seal</code>, never below 15px, never recoloured to
+      match the theme.</span></div>
+    <div class="tr"><span class="c1">the wordmark, and the renderer line</span><span class="c2 cut">no</span>
+      <span class="c3">The footer still names who typeset the page. Ghost lets a theme remove the
+      platform entirely. We don't, because the typesetting is ours even when the layout isn't, and
+      <a href="../docs/imprint/decisions/0046-typesetting-not-in-the-record.md">0046</a> requires
+      that to be said.</span></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px">The theme itself is stored by PermaPress — CSS,
+  layout choice, uploaded type — keyed by publication seed uid, applied only when the claim in
+  section 04 says premium. It is not written to Arweave with the publication record. That is the
+  same honesty as the colophon: the words are permanent, this setting of the homepage isn't, and
+  a lapsed subscription returns the page to Imprint without sealing a new version.</p>
+
+  <div class="verdict">
+    <div class="yes"><h4>What this buys the default</h4><p>The default does not have to be a
+    lowest-common-denominator waiting room. It is the page most publications will keep, and it
+    is the page every unknown publication gets. Designing it as a real homepage, rather than as
+    the thing you upgrade out of, is the whole reason this study is a study and not a settings
+    panel.</p></div>
+    <div class="no"><h4>What this does not buy</h4><p>The editing tools. Those are a surface, they
+  need their own study, and they are another claim on the editor-shaped hole studies 07 through
+  10 already opened. This section is the brief that study will be written against.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">10</span><h2>Narrow</h2></div>
+
+  <p class="sec-lede">Most arrivals are a phone, from a post's masthead, once. Three things scale
+  and the overlap rule holds.</p>
+
+  <div class="phones">
+    <div>
+      <div class="phone pp">
+        <div class="mast">
+          <span class="mast-pub"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</span>
+          <span class="mast-right"><button class="mast-link">Sign in</button></span>
+        </div>
+        <div class="banner photo harbour"></div>
+        <div class="head">
+          <div class="head-top">
+            <span class="mkwrap"><span class="pmk" style="background:var(--pub-1)">L</span></span>
+          </div>
+          <h1 class="pname">The Ledger
+            <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          </h1>
+          <p class="pdesc">Municipal finance in coastal towns.</p>
+          <div class="facts">
+            <span class="addr">permapress.xyz/the-ledger</span>
+            <span class="sep">·</span>
+            <span><b>12</b> posts</span>
+          </div>
+        </div>
+        <div class="archive">
+          <div class="slabel">Posts<div class="ln"></div></div>
+          <div class="feed">
+            <a class="pcard" href="#">
+              <div class="pc-k"><span>Sealed 14 Mar 2026</span></div>
+              <h2 class="pc-t">The bond that built nothing</h2>
+              <p class="pc-x">The county approved forty-one million dollars in 2019.</p>
+            </a>
+          </div>
+        </div>
+      </div>
+      <p class="phone-cap">banner 100 · mark 44 · name 22 · overlap is still half</p>
+    </div>
+
+    <div>
+      <div class="phone pp">
+        <div class="mast">
+          <span class="mast-pub"><span class="mast-mk" style="background:var(--pub-5)">T</span>Tidewater Review</span>
+          <span class="mast-right"><button class="mast-link">Sign in</button></span>
+        </div>
+        <div class="banner"></div>
+        <div class="head">
+          <div class="head-top">
+            <span class="mkwrap"><span class="pmk" style="background:var(--pub-5)">T</span></span>
+          </div>
+          <h1 class="pname">Tidewater Review
+            <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          </h1>
+          <div class="facts">
+            <span class="addr">permapress.xyz/tidewater-review</span>
+            <span class="sep">·</span>
+            <span><b>0</b> posts</span>
+          </div>
+        </div>
+        <div class="archive">
+          <div class="slabel">Posts<div class="ln"></div></div>
+          <div class="empty-arch">
+            <h3>No posts sealed yet</h3>
+            <p>This publication has a permanent record. Nothing has been sealed to it.</p>
+          </div>
+        </div>
+      </div>
+      <p class="phone-cap">empty archive · wash banner · the head is still the page</p>
+    </div>
+  </div>
+
+  <div class="verdict" style="margin-top:26px">
+    <div class="yes"><h4>Type steps, overlap doesn't</h4><p>Banner 160→100, mark 56→44, name 27→22,
+    description 14.5→13.5. The overlap remains half the mark. The address stays in mono and never
+    wraps into a second fact line before the count does.</p></div>
+    <div class="no"><h4>What comes off first</h4><p>Author names drop before the count does. Circles
+    stay if there's room; the string of names is the first thing a 290px row cannot hold.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">11</span><h2>How this page is served</h2></div>
+
+  <p class="sec-lede">Study 10 §11 and
+  <a href="../docs/imprint/decisions/0049-pull-revalidation.md">0049</a> designed the cache for a
+  sealed post: an immutable render keyed by <code>hash(theme version + attestation uid)</code>, and
+  a pointer that is the only thing ever revalidated. This page cannot use that key. It has two
+  inputs that move independently — the publication record's head, and the list of post heads
+  currently pointing at it — plus a third that is not on the chain at all.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">input</span><span class="c2">changes when</span><span class="c3">cache</span></div>
+    <div class="tr"><span class="c1">publication head</span><span class="c2">name, cover, logo…</span>
+      <span class="c3">Same as a post. Keyed by the publication's head uid. Immutable once
+      rendered.</span></div>
+    <div class="tr"><span class="c1">the post list</span><span class="c2">a post is sealed or superseded</span>
+      <span class="c3"><b>The pointer layer, as a page.</b> Short TTL. Revalidated by the same EAS
+      pull that catches a new post version — plus a listing query this renderer does not have
+      yet.</span></div>
+    <div class="tr"><span class="c1">the claim</span><span class="c2">subscribe / lapse / theme edit</span>
+      <span class="c3">Off-chain. Theme version already belongs in the render key (0049). A lapsed
+      subscription rolls the page back to default by changing that version, not by sealing
+      anything.</span></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px">The honest implementation is composition, not one
+  artifact: render the header from the publication head (immutable), render the archive from the
+  current list (short-lived), and choose the theme from the claim (fail-open). Stitching those
+  into one HTML file is a server concern. Caching them as if they were one sealed document is how
+  a publication shows last month's posts for a week.</p>
+
+<pre><span class="c">// src/pages/[publication]/index.astro</span>
+<span class="k">export const</span> prerender = <span class="k">false</span>
+
+<span class="k">const</span> pub = <span class="k">await</span> resolvePublication(Astro.params.publication)
+<span class="k">if</span> (!pub) <span class="k">return new</span> Response(<span class="k">null</span>, { status: <span class="s">404</span> })
+
+<span class="k">const</span> claim = <span class="k">await</span> lookupPublicationClaim(pub.uid)  <span class="c">// fail-open</span>
+<span class="k">const</span> posts = <span class="k">await</span> listSealedPosts(pub.uid)         <span class="c">// the missing read</span>
+<span class="k">const</span> theme = claim?.premium ? claim.theme : <span class="s">'imprint-default'</span></pre>
+
+  <p class="caption">The listing query is a new gap. Today's feeds are network-wide. A publication
+  page that has to filter a global RSS file to find its own posts is doing the client's work on
+  the server, and it will miss anything the feed has not ingested. Same class of problem as the
+  head-version probe — a read the renderer needs that no read path provides.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">12</span><h2>The wordmark</h2></div>
+
+  <p class="sec-lede">Five studies asked for this and then drew a 9px square next to the word set
+  in Inter. The mark exists. It is a drawn logotype, ink on a transparent ground, at
+  <code>packages/app/src/assets/img/wordmark.png</code> — 3000 × 759, the word
+  <b>PermaPress</b> in a geometric sans, PascalCase, no icon, no octagon. The canvas is padded:
+  the letters sit in a 2468 × 304 box. The sizes below are of the letterforms, not the file.</p>
+
+  <p class="law">The wordmark is type. The seal is a fact. They are not the same mark and they
+  do not share a drawing.</p>
+
+  <p class="sec-lede">Study 03 suggested the wordmark might borrow the octagon. That suggestion
+  is declined, and it is worth saying why rather than just using the file. The seal means
+  <em>there is a record of this and you can check it yourself</em>. Putting it on the platform's
+  name would attest PermaPress, which is the one entity on the page that is not making a claim
+  about the record. The wordmark is how the renderer signs its typesetting. The seal is how a
+  writer signs their work. Collapsing them is the check-mark mistake in a different direction.</p>
+
+  <div class="wmsizes">
+    <figure>
+      <span class="wm chrome">PermaPress</span>
+      <figcaption>15px · app chrome</figcaption>
+    </figure>
+    <figure>
+      <span class="wm footer">PermaPress</span>
+      <figcaption>13px · published footer</figcaption>
+    </figure>
+    <figure>
+      <span class="wm lg">PermaPress</span>
+      <figcaption>22px · marketing, not this page</figcaption>
+    </figure>
+  </div>
+  <p class="caption">Always ink on paper. Never recoloured to the seal, never to a publication
+  accent, never used as a button. Invert when dark mode is decided — and not before, because the
+  contrast audit behind every other value is still against white only.</p>
+
+  <div class="tbl" style="margin-top:26px">
+    <div class="tr h"><span class="c1">surface</span><span class="c2">height</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">app top bar / sidebar</span><span class="c2">15px</span>
+      <span class="c3">Replaces the 9px square and the Inter word in study 06's mocks. Sits in
+      the wordmark slot; the hairline rules do not change.</span></div>
+    <div class="tr"><span class="c1">published footer</span><span class="c2">13px</span>
+      <span class="c3">Study 10 asked for 12.5px in ink on paper. 13px is the nearest whole
+      pixel that keeps the stroke from collapsing. This is the size on every public post and
+      every public publication.</span></div>
+    <div class="tr"><span class="c1">marketing</span><span class="c2">larger</span>
+      <span class="c3"><code>apps/site</code>'s marketing page may use it at display size. That
+      is a different surface and a different study.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">13</span><h2>The public list</h2></div>
+
+  <p class="sec-lede">The page above is one publication. Someone arriving at
+  <code>permapress.xyz</code> looking for journalism still has nowhere to go except the marketing
+  page, or into the app at <code>/network/publications</code>, where the network list is a stack
+  of 64px cards with a date and a description and no address. Study 04 already named that list
+  <b>Discover</b> and then left it. This is that list, on the public web, at
+  <code>permapress.xyz/publications</code>.</p>
+
+  <p class="sec-lede">It is not the publication page with the name filed off. The publication
+  page belongs to a title. This page belongs to PermaPress — it is a directory of other people's
+  work — and that is the one public surface where the wordmark earns the left-hand side of the
+  masthead.</p>
+
+  <p class="law">A directory of publications is not a publication. This is the one public page
+  whose left-hand side is the wordmark.</p>
+
+  <div class="sub">What Substack and Ghost do with a list of titles</div>
+
+  <div class="grid2">
+    <div>
+      <h4>Substack Discover</h4>
+      <p>A marketplace. Categories, featured packages, subscriber counts on every card, and a
+      Subscribe on every card. The list exists to convert. The ranking is editorial, or
+      engagement-shaped, which in this system we can observe neither of.</p>
+    </div>
+    <div>
+      <h4>Ghost</h4>
+      <p>There isn't one. Each site is its own origin. A Ghost publication does not appear in a
+      Ghost directory because Ghost is not a network. PermaPress is: every title on this product
+      already shares <code>permapress.xyz/{slug}</code>. The directory is not optional in the
+      way it is for Ghost. It is the index of the host.</p>
+    </div>
+  </div>
+
+  <p class="caption" style="margin-bottom:34px">So the comparison that matters is not Ghost. It
+  is study 04's own rows, and the network cards the app ships today.</p>
+
+  <div class="variant">
+    <div class="variant-h"><h3>Cover tiles</h3><span class="k">A</span>
+      <span class="mono" style="color:#C3372F">considered and cut</span></div>
+    <p>Treat the directory as a magazine stand. Each publication is a 16:9 cover with a name
+    underneath, two to a row. Substack Discover, minus the counts.</p>
+
+    <div class="demo pp">
+      <div class="cardgrid">
+        <a class="pcard-pub" href="#">
+          <span class="cover ph ph-harbour"></span>
+          <h3>The Ledger</h3>
+          <p>12 posts</p>
+        </a>
+        <a class="pcard-pub" href="#">
+          <span class="cover ph ph-salt"></span>
+          <h3>Salt Line</h3>
+          <p>14 posts</p>
+        </a>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="no"><h4>The cover is the wrong crop, again</h4><p>Study 04 already retired
+      <code>coverImage</code> from the 40px slot because a 16:9 photograph becomes unreadable
+      texture in a square. Blown up to a tile it becomes the largest thing on the page, and half
+      the publications don't have one — so the directory is a checkerboard of photographs and
+      empty frames. Media may not decide which titles look real.</p></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="variant-h"><h3>The network card, as shipped</h3><span class="k">B</span>
+      <span class="mono" style="color:var(--ink-3)">NetworkPublicationsPage</span></div>
+    <p>A 64px mark in a 16px-radius tile, a date, a two-line description, a ring, a card. We
+    already have this. It is what a stranger sees if they open the app.</p>
+
+    <div class="demo pp" style="padding:18px 0 8px">
+      <div class="netcard">
+        <span class="mk" style="background:var(--pub-1)">L</span>
+        <span>
+          <b style="font-size:17px;letter-spacing:-0.015em">The Ledger</b>
+          <span style="display:block;margin-top:3px;font-size:13px;color:var(--ink-3)">14 Mar 2026</span>
+          <span style="display:block;margin-top:6px;font-size:14px;color:var(--ink-2);line-height:1.45">Municipal finance in coastal towns.</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="no"><h4>Three things it gets wrong</h4><p>The radius is media
+      (<code>--r-media</code> is 16px) on a mark that study 04 set at 1:4 of 40px, so 10px. The
+      date is the publication seed's <code>pubDate</code>, which is when the title was attested,
+      not when anything was last sealed to it — a year-old publication with a post from this
+      morning reads as stale. And there is no address, which is the field a stranger's arrival
+      is for.</p></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="variant-h"><h3>Study 04's Following row, plus the address</h3><span class="k">C</span>
+      <span class="pick">Recommended</span></div>
+    <p>The row geometry is already decided: 40px slot, 62px rhythm, one hairline, fact on the
+    right. Study 04 gave Following a description and a recency, and Yours an address and a
+    count. A public row is a stranger's arrival, so it needs both payloads — what this is, and
+    where it lives — and the count only if it changes what you'd do.</p>
+
+    <div class="demo pp">
+      <div class="pmast">
+        <span class="pmast-wm">
+          <span class="wm chrome">PermaPress</span>
+        </span>
+        <span class="mast-right">
+          <a class="mast-rss" href="#" aria-label="RSS"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg></a>
+          <button class="mast-link">Sign in</button>
+        </span>
+      </div>
+      <div class="list-page">
+        <h1>Publications</h1>
+        <p class="list-lede">Titles on this host. Each one is a page with a permanent
+          record.</p>
+        <a class="prow" href="#">
+          <span class="prow-slot" style="background:var(--pub-1)">L</span>
+          <span class="prow-body">
+            <span class="prow-title">The Ledger
+              <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+            </span>
+            <span class="prow-meta"><span class="addr">permapress.xyz/the-ledger</span>
+              <span>·</span><span class="desc">Municipal finance in coastal towns.</span></span>
+          </span>
+          <span class="prow-right">Latest <b>14 Mar</b></span>
+        </a>
+        <a class="prow" href="#">
+          <span class="prow-slot ph ph-notes"></span>
+          <span class="prow-body">
+            <span class="prow-title">Field Notes
+              <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+            </span>
+            <span class="prow-meta"><span class="addr">permapress.xyz/field-notes</span>
+              <span>·</span><span class="desc">Dispatches from the records desk.</span></span>
+          </span>
+          <span class="prow-right">Latest <b>2 Mar</b></span>
+        </a>
+        <a class="prow" href="#">
+          <span class="prow-slot" style="background:var(--pub-3)">S</span>
+          <span class="prow-body">
+            <span class="prow-title">Salt Line
+              <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+            </span>
+            <span class="prow-meta"><span class="addr">permapress.xyz/salt-line</span>
+              <span>·</span><span class="desc">Coastal reporting from the Adriatic.</span></span>
+          </span>
+          <span class="prow-right">Latest <b>2 Mar</b></span>
+        </a>
+        <a class="prow" href="#">
+          <span class="prow-slot ph ph-tide"></span>
+          <span class="prow-body">
+            <span class="prow-title">The Vacancy Desk
+              <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+            </span>
+            <span class="prow-meta"><span class="addr">permapress.xyz/the-vacancy-desk</span>
+              <span>·</span><span class="desc">Empty buildings, and the paperwork that keeps them
+                that way.</span></span>
+          </span>
+          <span class="prow-right">Latest <b>18 Jan</b></span>
+        </a>
+      </div>
+      <div class="pfoot">
+        <div class="pfoot-in">
+          <div class="pf-l">Typeset by Imprint 1.0</div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">The wordmark is in the masthead, so the footer does not repeat it. The
+    seal sits against the name, at 15px, because attestation is a property of the name. The
+    right-hand column is a date, not a badge and not a button — there is nothing to do here
+    except open the row.</p>
+  </div>
+
+  <div class="sub">What the row can honestly know, on a public list</div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">field</span><span class="c2">ruling</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">name + 40px mark</span><span class="c2 keep">in</span>
+      <span class="c3">Study 04's slot. Logo or the first letter on the accent. Leading articles
+      stripped.</span></div>
+    <div class="tr"><span class="c1">seal at 15px</span><span class="c2 keep">in</span>
+      <span class="c3">Against the name, if the publication seed is sealed. A directory of
+      unsealed titles is a directory of drafts, and drafts are not public.</span></div>
+    <div class="tr"><span class="c1">address</span><span class="c2 keep">in</span>
+      <span class="c3">Plex Mono, first in the meta line. This is the field the row exists to
+      report. Study 04 held it for Yours; a stranger needs it more, not less.</span></div>
+    <div class="tr"><span class="c1">description</span><span class="c2 keep">in</span>
+      <span class="c3">One clamped line, after the address. Study 04 held it for Following —
+      "the only field here you didn't write." Every row on this page is Following.</span></div>
+    <div class="tr"><span class="c1">latest sealed date</span><span class="c2 keep">in</span>
+      <span class="c3">The right-hand fact. Recency is what decides whether a directory is
+      worth scanning. The publication seed's own attestation date is the wrong date.</span></div>
+    <div class="tr"><span class="c1">sealed post count</span><span class="c2 cut">out of the row</span>
+      <span class="c3">Observable, and already on the publication page. In a directory it does
+      not change what you'd do — a two-post title from this morning outranks a forty-post title
+      from last year, which is why the right-hand column is a date. Put the count on the page
+      you land on.</span></div>
+    <div class="tr"><span class="c1">coverImage</span><span class="c2 cut">out</span>
+      <span class="c3">Publication page header only. Study 04, unchanged.</span></div>
+    <div class="tr"><span class="c1">readers / subscribers / featured</span><span class="c2 cut">out</span>
+      <span class="c3">Unobservable, or editorial. A featured slot on this page is PermaPress
+      picking winners, which is the judgement study 10 refused for related posts.</span></div>
+    <div class="tr"><span class="c1">premium badge</span><span class="c2 cut">out</span>
+      <span class="c3">The claim in §04 decides typesetting on <em>their</em> page. It does not
+      leak into the directory. Unknown and premium sit in the same list, in the same row.</span></div>
+  </div>
+
+  <div class="sub">Who is on it</div>
+
+  <p class="sec-lede">Only publications that are sealed <em>and</em> have at least one sealed
+  post. Study 04's law still holds — a publication can have a permanent record and still be a
+  blank page — and that gap is visible on <em>their</em> page, as §07's empty archive. A
+  directory of blank pages is not a question a stranger arrived to ask. Tidewater Review, with
+  zero posts, does not appear here. Its URL still resolves.</p>
+
+  <p class="sec-lede">Unknown publications — titles sealed by a client that is not ours — appear
+  the same as known ones. This list is the network, not our customers. Filtering it to
+  subscribers would make the host look like a storefront, and it would silently omit every
+  title the renderer is otherwise willing to typeset.</p>
+
+  <p class="law">The public list is a directory of pages a stranger can read. An empty sealed
+  publication is not one of them.</p>
+
+  <div class="sub">Chrome, sort, cache</div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">piece</span><span class="c2">value</span><span class="c3">why</span></div>
+    <div class="tr"><span class="c1">route</span><span class="c2">/publications</span>
+      <span class="c3">Not the marketing homepage, and not <code>/</code>. Marketing stays
+      marketing. This is the public web tier's index of titles.</span></div>
+    <div class="tr"><span class="c1">masthead</span><span class="c2">wordmark · RSS · Sign in</span>
+      <span class="c3">56px, one hairline. The wordmark at 15px, left. RSS is the global
+      publication feed, which already exists. The session slot is the same three states; Edit
+      does not apply, because there is no publication to edit.</span></div>
+    <div class="tr"><span class="c1">title</span><span class="c2">Publications · 27/800</span>
+      <span class="c3">The identity-page title size, not the 40px document headline. A one-line
+      lede under it, then the rows. No tabs, no search until someone argues for one.</span></div>
+    <div class="tr"><span class="c1">sort</span><span class="c2">latest sealed post</span>
+      <span class="c3">Same as study 04's Following. The order answers "is there anything new
+      worth reading," not the alphabet's question and not ours.</span></div>
+    <div class="tr"><span class="c1">pagination</span><span class="c2">Load more</span>
+      <span class="c3">Same as the identity page and the publication archive. The page is one
+      list.</span></div>
+    <div class="tr"><span class="c1">cache</span><span class="c2">short TTL</span>
+      <span class="c3">A live index of live indexes. Not keyed by a single attestation uid.
+      Today's <code>/publication/rss</code> is the obvious source and the same incomplete
+      convenience index §11 already refused to treat as a registry.</span></div>
+  </div>
+
+  <div class="sub">Narrow</div>
+
+  <div class="phones">
+    <div>
+      <div class="phone pp">
+        <div class="pmast">
+          <span class="wm footer">PermaPress</span>
+          <span class="mast-right"><button class="mast-link">Sign in</button></span>
+        </div>
+        <div class="list-page">
+          <h1>Publications</h1>
+          <p class="list-lede">Titles on this host.</p>
+          <a class="prow" href="#">
+            <span class="prow-slot" style="background:var(--pub-1)">L</span>
+            <span class="prow-body">
+              <span class="prow-title">The Ledger
+                <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+              </span>
+              <span class="prow-meta"><span class="addr">permapress.xyz/the-ledger</span></span>
+            </span>
+          </a>
+          <a class="prow" href="#">
+            <span class="prow-slot" style="background:var(--pub-3)">S</span>
+            <span class="prow-body">
+              <span class="prow-title">Salt Line
+                <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+              </span>
+              <span class="prow-meta"><span class="addr">permapress.xyz/salt-line</span></span>
+            </span>
+          </a>
+          <a class="prow" href="#">
+            <span class="prow-slot ph ph-notes"></span>
+            <span class="prow-body">
+              <span class="prow-title">Field Notes
+                <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+              </span>
+              <span class="prow-meta"><span class="addr">permapress.xyz/field-notes</span></span>
+            </span>
+          </a>
+        </div>
+      </div>
+      <p class="phone-cap">description and date drop first · address stays · mark stays 40</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">14</span><h2>What the model doesn't have</h2></div>
+
+  <p class="sec-lede">The publication record is in better shape than the post was. Name,
+  description, logo, cover, admins and staff all exist on the model. The gaps are the address,
+  the listing, and the claim.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">field</span><span class="c2">on</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">slug</span><span class="c2">Publication</span>
+      <span class="c3">Already the blocker in study 10. This page <em>is</em> the address. Same
+      field, same urgency.</span></div>
+    <div class="tr"><span class="c1">accent</span><span class="c2">Publication</span>
+      <span class="c3">Already listed. The 56px mark and the 24px masthead mark both read it.</span></div>
+    <div class="tr"><span class="c1">per-publication RSS</span><span class="c2">feed service</span>
+      <span class="c3">Already listed. The masthead glyph is a dead control until this exists.</span></div>
+    <div class="tr"><span class="c1">list of sealed posts</span><span class="c2">renderer read</span>
+      <span class="c3"><b>New.</b> A server-callable query: given a publication seed uid, the
+      sealed posts currently pointing at it, newest first, with title, summary, feature image,
+      seal date and reading-time inputs. Today's feeds are global.</span></div>
+    <div class="tr"><span class="c1">publication → account claim</span><span class="c2">billing</span>
+      <span class="c3"><b>New.</b> Seed uid to wallet to Stripe status, plus an optional theme
+      id. <code>fetchBillingStatus</code> does not know about publications. Without this row,
+      section 04 is a diagram.</span></div>
+    <div class="tr"><span class="c1">theme overlay</span><span class="c2">PermaPress store</span>
+      <span class="c3"><b>New, premium only.</b> CSS, layout choice, uploaded type, keyed by
+      publication uid. Not on the seed. Not on Arweave. Dies with a lapsed subscription, by
+      design.</span></div>
+    <div class="tr"><span class="c1">pin / featured</span><span class="c2">not needed</span>
+      <span class="c3">The default sorts by seal date. Do not add a field so the default can
+      imitate a Substack intro. The public list refuses featured for the same reason.</span></div>
+    <div class="tr"><span class="c1">directory listing</span><span class="c2">renderer read</span>
+      <span class="c3"><b>New, §13.</b> Sealed publications with at least one sealed post,
+      newest-post first: name, slug, logo, description, accent, latest seal date. Today's
+      <code>/publication/rss</code> is global and does not promise completeness, and it carries
+      the seed's <code>pubDate</code> rather than the latest post's.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">15</span><h2>Open items</h2></div>
+
+  <p class="sec-lede"><b>The editing tools are unspecified.</b> Section 09 is a contract, not a
+  surface. The tools that alter layout and provide custom styling are the next study this page
+  creates, and they are a sixth claim on the editor-shaped hole that studies 07 through 10
+  already opened. They should be designed against the table in §09, not against Ghost's theme
+  editor or Substack's homepage menu.</p>
+
+  <p class="sec-lede"><b>There is still no public page for an identity.</b> The fact line links
+  to it. Study 09 asked for it. A stranger following a byline from this header has nowhere to
+  land.</p>
+
+  <p class="sec-lede"><b>Whether a premium theme may ever restyle a post page</b> is left closed
+  on purpose. The default answer is no. Reopening it is a study of its own, because it collides
+  with the colophon, the reading scale, and the one-session-aware-element rule.</p>
+
+  <p class="sec-lede"><b>The banner crop is decided.</b> Closed in review — 0072. The source is
+  kept; a focal point is persisted; the author repositions the photograph in the live slot.
+  Centre remains the default. This page is the second surface that crop will serve, not
+  embarrass.</p>
+
+  <p class="sec-lede"><b>Search on the public list</b> is not designed. At a few dozen titles the
+  scan works. At a few hundred it doesn't. Adding a field that filters the directory is a
+  product decision, not a layout one, and it should not be snuck in as a box above the rows.</p>
+
+  <p class="sec-lede" style="margin-bottom:0"><b>Dark mode is still undecided</b>, and this page
+  will be asked for it as often as the post page. The wordmark will need an inverted drawing
+  the day that ships. Not a new mark — the same letters, ink flipped to paper.</p>
+</section>
+
+</div>
+</body>
+</html>

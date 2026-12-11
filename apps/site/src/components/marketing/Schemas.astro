@@ -1,0 +1,68 @@
+---
+import { EXAMPLE } from '../../lib/marketing/examples'
+---
+
+<section class="section" id="schemas">
+  <div class="wrap">
+    <div class="record-grid">
+      <div>
+        <h2>Storage is one thing. Discovery is another.</h2>
+        <p class="intro">
+          Writing bytes to storage that outlives a company is close to a solved problem. Several
+          products do it, like Arweave and IPFS. PermaPress is concerned with the other half of the
+          equation: how to find that content again.
+        </p>
+        <p class="body">
+          Because the concept and ability is so new, few users or products have had to grapple with
+          the finding of old content that was created by a tool that no longer exists. Most tools
+          invent their own structure, schema, or format. The file survives but the metadata and
+          viewing instructions lived in that company's codebase. Open the file with anything but
+          their reader and you get an undifferentiated block of text with no byline, no date, and no
+          history. Technically permanent, practically illegible.
+        </p>
+        <p class="body">
+          PermaPress writes against universal schemas and Seed Protocol's semantic design: shared,
+          public definitions that any client can resolve. <strong
+            >The meaning travels with the bytes.</strong
+          > It creates an archive rather than a backup you can't find or open.
+        </p>
+      </div>
+      <div class="apparatus">
+        <dl>
+          <dt>Schema registry</dt>
+          <dd><a class="mono" href="https://seedprotocol.io">seedprotocol.io</a></dd>
+          <dt>Built on</dt>
+          <dd>Ethereum Attestation Service</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="schemas">
+      <div class="schema">
+        <h3>The same post, stored against a private schema</h3>
+        <pre>{`{
+  "d": "<p>The county approved forty-…",
+  "m": "eyJ0IjoiVGhlIGJvbmQ...",
+  "v": 4
+}`}</pre>
+        <p class="cap">
+          Permanent, and <em>opaque</em>. The metadata blob is only meaningful to the application
+          that wrote it.
+        </p>
+      </div>
+      <div class="schema good">
+        <h3>The same post, stored against a shared schema</h3>
+        <pre>{`Post {
+  title:       "${EXAMPLE.title}"
+  author:      Identity(kaxline)
+  datePublished: ${EXAMPLE.publishedIso}
+  supersedes:  Post(v3)
+}`}</pre>
+        <p class="cap">
+          Permanent, and <em>resolvable</em>. Another client can list your work, credit you, and
+          order your revisions.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

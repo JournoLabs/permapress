@@ -1,0 +1,26 @@
+---
+// Astro renders this for any 404 whose body is empty — router misses and the record misses in
+// [pub], posts, identities and portfolios alike. Revoked seeds land here too (0081), so the copy
+// is a host response: it never claims the record is gone from the network.
+export const prerender = true
+
+import PublicLayout from '../layouts/PublicLayout.astro'
+import Masthead from '../components/public/Masthead.astro'
+import { HostFooter } from '@permapress/reader'
+import { NETWORK_PATH } from '../lib/reserved'
+---
+
+<PublicLayout title="Not found · PermaPress">
+  <Masthead variant="host" wordmarkHref="/" />
+  <main class="mx-auto max-w-[720px] px-5 pb-8 pt-10 sm:px-8">
+    <h1 class="text-[27px] font-extrabold tracking-[-0.03em]">Not found</h1>
+    <p class="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">
+      This host has no page at this address. It may be mistyped, or its author may have
+      unpublished it here.
+    </p>
+    <p class="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">
+      <a href={NETWORK_PATH} class="underline underline-offset-4">Browse the network</a>
+    </p>
+  </main>
+  <HostFooter />
+</PublicLayout>

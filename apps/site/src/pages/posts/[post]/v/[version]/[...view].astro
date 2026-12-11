@@ -1,0 +1,37 @@
+---
+export const prerender = false
+
+import PublicLayout from '../../../../../layouts/PublicLayout.astro'
+import Masthead from '../../../../../components/public/Masthead.astro'
+import PostVersionBody from '../../../../../components/public/PostVersionBody.astro'
+import { postAuthors, resolveHostPost } from '../../../../../lib/resolve'
+import { readPostHistory, readPostVersion } from '../../../../../lib/postHistory'
+import { earlierVersionsShown, postPath } from '@permapress/imprint'
+import { socialMetaForPost } from '../../../../../lib/socialMeta'
+import { negativeCacheHeaders, postPageCacheHeaders } from '../../../../../lib/cacheHeaders'
+
+const { post: postSeg, version, view: rest } = Astro.params
+const notFound = () => new Response(null, { status: 404, headers: negativeCacheHeaders() })
+if (!postSeg || !version || (rest && rest !== 'changes')) return notFound()
+
+const postResolved = await resolveHostPost(postSeg)
+if (postResolved.status === 'not_found') return notFound()
+if (postResolved.status === 'redirect') {
+  return Astro.redirect(`${postResolved.location}/v/${version}${rest ? `/${rest}` : ''}`, 301)
+}
+
+const post = postResolved.seed
+if (!earlierVersionsShown(post.data)) return notFound()
+const history = await readPostHistory(post)
+const view = await readPostVersion(post, history, version, rest === 'changes')
+if (!view) return notFound()
+
+const authors = await postAuthors(post)
+const path = postPath(post)
+Astro.response.headers.set('Cache-Control', postPageCacheHeaders()['Cache-Control'])
+---
+
+<PublicLayout {...socialMetaForPost(post, null)} canonicalPath={path}>
+  <Masthead variant="host" />
+  <PostVersionBody post={post} authors={authors} history={history} path={path} view={view} />
+</PublicLayout>

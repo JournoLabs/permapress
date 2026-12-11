@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auto-publish, starting from the page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f1419}a:hover{color:#536471}
+.ap{font-family:'Geist',system-ui,sans-serif;color:#0f1419;background:#fff;min-height:900px;display:flex;flex-direction:column}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.top{min-height:60px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:10px 24px;border-bottom:1px solid #eff3f4;box-sizing:border-box}
+.crumb{font-size:13px;color:#536471}
+.ttl{font-weight:700;font-size:15px}
+.grow{flex:1}
+.btn{font:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:9px 17px;border:1px solid #c5cdd3;background:#fff;color:#0f1419;cursor:pointer;min-height:40px}
+.btn:hover{border-color:#0f1419}
+.btn.press{background:#c026d3;border-color:#c026d3;color:#fff}
+.btn.sm{font-size:12.5px;padding:6px 12px;min-height:32px}
+.strip{position:relative;padding:14px 24px;border-bottom:1px solid #eff3f4}
+.lane{position:relative;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.lw{position:absolute;left:10px;right:10px;top:50%;height:2px;background:#eff3f4}
+.lw i{position:absolute;top:-2px;width:6px;height:6px;border-radius:3px;background:#7f8d9a;animation:run 7s linear infinite}
+.lw i:nth-child(2){animation-delay:-2.3s}.lw i:nth-child(3){animation-delay:-4.6s}
+@keyframes run{0%{left:0;opacity:0;background:#7f8d9a}8%{opacity:1}80%{background:#7f8d9a}88%{background:#0f6fde}96%{opacity:1}100%{left:100%;opacity:0;background:#0f6fde}}
+.sc{position:relative;font:inherit;font-size:12.5px;font-weight:600;border:1px solid #c5cdd3;background:#fff;border-radius:999px;padding:7px 13px;cursor:pointer;color:#0f1419;display:inline-flex;gap:7px;align-items:center;min-height:34px}
+.sc .f{font-weight:400;color:#536471}
+.sc.on{background:#0f1419;border-color:#0f1419;color:#fff}
+.sc.on .f{color:#c5cdd3}
+.pop{position:absolute;left:24px;top:62px;z-index:10;width:440px;max-width:calc(100% - 48px);background:#fff;border:1px solid #c5cdd3;border-radius:14px;padding:18px 20px;box-shadow:0 18px 40px rgba(15,20,25,.14);animation:rise .3s ease-out}
+.grid{flex:1;display:flex;flex-wrap:wrap;min-height:0}
+.feed{flex:1 1 280px;max-width:330px;border-right:1px solid #eff3f4;padding:20px 18px 20px 24px;box-sizing:border-box}
+.h{font-size:12px;font-weight:600;color:#536471;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.tile{position:relative;display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid #eff3f4;border-radius:12px;padding:9px 12px;margin-bottom:7px;cursor:default;color:#0f1419;box-sizing:border-box;transition:border-color .2s,background .2s}
+.tile .k{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#536471;display:flex;gap:6px;align-items:center}
+.tile .v{display:block;font-size:12.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:18px}
+.tile.unused{opacity:.55}
+.tile.hi{border-color:#0f1419;background:#f7f9f9}
+.tile .stream{position:absolute;right:-19px;top:50%;width:18px;height:2px;display:none}
+.tile.hi .stream{display:block}
+.stream i{position:absolute;top:-2px;width:6px;height:6px;border-radius:3px;background:#0f1419;animation:sx .9s linear infinite}
+@keyframes sx{from{left:0;opacity:1}to{left:16px;opacity:0}}
+.pins{margin-left:auto;display:flex;gap:3px}
+.pin{min-width:16px;height:16px;border-radius:8px;background:#0f1419;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box;font-family:'Geist',system-ui,sans-serif}
+.view{flex:999 1 520px;min-width:0;background:#f7f9f9;padding:20px 28px 16px;box-sizing:border-box;display:flex;flex-direction:column}
+.frame{background:#fff;border:1px solid #eff3f4;border-radius:14px;overflow:hidden;max-width:720px;width:100%;margin:0 auto;position:relative}
+.bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #eff3f4;background:#fff}
+.url{flex:1;min-width:0;font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:#536471;background:#f7f9f9;border-radius:999px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rg{position:relative;display:block;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-radius:8px;padding:6px 8px;margin:0 -8px;box-sizing:content-box;cursor:pointer;outline:1px dashed transparent;transition:outline-color .2s,background .2s}
+.rg:hover,.rg.hi{outline-color:#7f8d9a;background:#f7f9f9}
+.rg.sel{outline:2px solid #0f1419;background:#f7f9f9}
+.rg .pin{position:absolute;left:-26px;top:8px;opacity:0;transition:opacity .2s}
+.rg:hover .pin,.rg.hi .pin,.rg.sel .pin{opacity:1}
+.rg.ghost{color:#6a7783;outline:1px dashed #c5cdd3}
+.url.rg{margin:0;padding:5px 12px;border-radius:999px;background:#f7f9f9;width:auto;box-sizing:border-box}
+.mast{display:flex;align-items:center;gap:10px;padding:14px 40px;border-bottom:1px solid #eff3f4;font-weight:700;font-size:15px}
+.mark{width:26px;height:26px;border-radius:6px;background:#a8620e;color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.art{padding:22px 40px 26px}
+.hed{font-family:'Newsreader',Georgia,serif;font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.01em;display:block}
+.dek{font-family:'Newsreader',Georgia,serif;font-size:18px;line-height:1.35;color:#536471;display:block}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.meta .rg{width:auto;font-size:13px;color:#536471;margin:0;padding:4px 8px}
+.img{height:150px;border-radius:12px;background:#eff3f4;display:flex;align-items:flex-end;padding:10px 12px;box-sizing:border-box;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:#536471}
+.aud{display:flex;align-items:center;gap:12px;border:1px solid #eff3f4;border-radius:999px;padding:8px 14px 8px 8px;font-size:12.5px}
+.play{width:30px;height:30px;border-radius:15px;background:#0f1419;display:inline-flex;align-items:center;justify-content:center}
+.wave{flex:1;height:2px;background:#c5cdd3}
+.bodytext{font-family:'Newsreader',Georgia,serif;font-size:16px;line-height:1.6;display:block}
+.para{display:block;height:9px;border-radius:5px;background:#eff3f4;margin-top:11px}
+.src{font-size:12.5px;color:#536471}
+.ka .rg{animation:flyA .5s cubic-bezier(.65,0,.35,1) both}
+.kb .rg{animation:flyB .5s cubic-bezier(.65,0,.35,1) both}
+@keyframes flyA{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes flyB{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.s2{animation-delay:50ms!important}.s3{animation-delay:100ms!important}.s4{animation-delay:150ms!important}.s5{animation-delay:200ms!important}.s6{animation-delay:250ms!important}.s7{animation-delay:300ms!important}.s8{animation-delay:350ms!important}
+.veil{position:absolute;inset:0;background:rgba(255,255,255,.82);display:flex;align-items:center;justify-content:center;z-index:4;animation:rise .3s ease-out}
+.veil .box{background:#fff;border:1px solid #c5cdd3;border-radius:14px;padding:20px 22px;max-width:360px;font-size:13.5px;line-height:1.5}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.flip{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.arrow{font:inherit;width:40px;height:40px;border-radius:20px;border:1px solid #c5cdd3;background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#0f1419}
+.arrow:hover{border-color:#0f1419}
+.ft{font-size:13px;min-width:0;max-width:420px;text-align:center}
+.ft b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft span{font-size:12px;color:#536471}
+.edit{flex:1 1 300px;max-width:360px;border-left:1px solid #eff3f4;padding:20px 22px;box-sizing:border-box}
+.et{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:0}
+.ed{font-size:13px;color:#536471;margin:6px 0 16px;line-height:1.45}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid #eff3f4;padding:9px 2px;cursor:pointer;color:#0f1419}
+.opt .r{width:16px;height:16px;border-radius:8px;border:2px solid #c5cdd3;box-sizing:border-box;flex:none;margin-top:1px}
+.opt.on .r{border:5px solid #0f1419}
+.opt .k{font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;display:block}
+.opt .v{font-size:12px;color:#536471;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px}
+.lab{display:block;font-size:12.5px;font-weight:600;color:#536471;margin:18px 0 8px}
+.chip{font:inherit;font-size:12.5px;border:1px solid #c5cdd3;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:#0f1419;min-height:32px}
+.chip.on{border-color:#0f1419;box-shadow:inset 0 0 0 1px #0f1419}
+.todo{list-style:none;margin:0;padding:0}
+.todo li{padding:9px 0;border-bottom:1px solid #eff3f4;font-size:13px;display:flex;gap:8px;align-items:center}
+.sent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px}
+.pick{font:inherit;font-size:13px;border:0;border-bottom:1px solid #c5cdd3;background:transparent;padding:5px 2px;cursor:pointer;color:#0f1419}
+</style>
+</helmet>
+<div class="ap">
+  <header class="top">
+    <span class="crumb">Auto-publish /</span>
+    <span class="ttl">Harbor Notes</span>
+    <span class="grow"></span>
+    <button class="btn" type="button">Save</button>
+    <button class="btn press" type="button">Turn on</button>
+  </header>
+  <div class="strip">
+    <div class="lane">
+      <i class="lw"><i></i><i></i><i></i></i>
+      <sc-for list="{{chain}}" as="c" hint-placeholder-count="6">
+        <button type="button" class="sc {{c.cls}}" onClick="{{c.go}}">{{c.name}}<span class="f">{{c.fact}}</span></button>
+      </sc-for>
+    </div>
+    <sc-if value="{{popOpen}}" hint-placeholder-val="{{false}}">
+      <div class="pop" role="dialog" aria-label="{{popTitle}}">
+        <div style="display:flex;align-items:center;gap:10px"><b style="font-size:15px">{{popTitle}}</b><span class="grow"></span><button type="button" class="btn sm" onClick="{{closePop}}">Done</button></div>
+        <div style="margin-top:12px;font-size:13px;line-height:1.5">
+          <sc-if value="{{p0}}" hint-placeholder-val="{{false}}"><span class="lab" style="margin-top:0">Feed URL</span><div class="mono" style="border-bottom:1px solid #c5cdd3;padding:8px 0">https://harbornotes.substack.com/feed</div><p style="color:#536471">Checked every 15 minutes. 24 items now.</p></sc-if>
+          <sc-if value="{{p1}}" hint-placeholder-val="{{false}}"><div class="sent">Publish only when <button type="button" class="pick mono">category</button><button type="button" class="pick">is not</button><button type="button" class="pick">Sponsored</button></div><p style="color:#536471">2 of 24 items would be skipped.</p></sc-if>
+          <sc-if value="{{p3}}" hint-placeholder-val="{{false}}"><ul class="todo"><li><span class="grow">Dana Ruiz</span>Dana Ruiz</li><li><span class="grow">J. Okafor</span><button type="button" class="btn sm">Choose a person</button></li></ul><p style="color:#536471">New names hold their post until you choose.</p></sc-if>
+          <sc-if value="{{p4}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:10px;align-items:center;font-weight:700"><span class="mark">H</span>Harbor Notes</div><p style="color:#536471">Draft. Published with the first post, after one confirm.</p></sc-if>
+          <sc-if value="{{p5}}" hint-placeholder-val="{{false}}"><p style="margin:0">Text and files go to Arweave. A record of each version goes on OP Sepolia. When an item changes, publish an update.</p></sc-if>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+  <div class="grid">
+    <aside class="feed" aria-label="Feed item fields">
+      <p class="h">From the feed item</p>
+      <sc-for list="{{tiles}}" as="t" hint-placeholder-count="10">
+        <div class="tile {{t.cls}}" onMouseEnter="{{t.enter}}" onMouseLeave="{{leave}}">
+          <span class="k">{{t.key}}<span class="pins"><sc-for list="{{t.pins}}" as="pn"><span class="pin">{{pn}}</span></sc-for></span></span>
+          <span class="v">{{t.val}}</span>
+          <span class="stream"><i></i></span>
+        </div>
+      </sc-for>
+    </aside>
+    <main class="view">
+      <div class="frame">
+        <div class="bar"><span class="mono" style="font-size:11px;color:#536471">harbornotes.permapress.xyz/</span><button type="button" class="url rg {{r.slug.cls}}" onClick="{{r.slug.pick}}" onMouseEnter="{{r.slug.enter}}" onMouseLeave="{{leave}}">{{r.slug.val}}</button></div>
+        <div class="mast"><span class="mark">H</span>Harbor Notes</div>
+        <div class="art {{flyCls}}">
+          <button type="button" class="rg s1 {{r.headline.cls}}" onClick="{{r.headline.pick}}" onMouseEnter="{{r.headline.enter}}" onMouseLeave="{{leave}}"><span class="pin">1</span><span class="hed">{{r.headline.val}}</span></button>
+          <button type="button" class="rg s2 {{r.dek.cls}}" style="margin-top:6px" onClick="{{r.dek.pick}}" onMouseEnter="{{r.dek.enter}}" onMouseLeave="{{leave}}"><span class="pin">2</span><span class="dek">{{r.dek.val}}</span></button>
+          <div class="meta">
+            <button type="button" class="rg s3 {{r.byline.cls}}" onClick="{{r.byline.pick}}" onMouseEnter="{{r.byline.enter}}" onMouseLeave="{{leave}}">{{r.byline.val}}</button>
+            <button type="button" class="rg s3 {{r.date.cls}}" onClick="{{r.date.pick}}" onMouseEnter="{{r.date.enter}}" onMouseLeave="{{leave}}">{{r.date.val}}</button>
+          </div>
+          <button type="button" class="rg s4 {{r.image.cls}}" style="margin-top:12px" onClick="{{r.image.pick}}" onMouseEnter="{{r.image.enter}}" onMouseLeave="{{leave}}"><span class="pin">5</span><span class="img">{{r.image.val}}</span></button>
+          <button type="button" class="rg s5 {{r.audio.cls}}" style="margin-top:10px" onClick="{{r.audio.pick}}" onMouseEnter="{{r.audio.enter}}" onMouseLeave="{{leave}}"><span class="pin">6</span><span class="aud"><span class="play"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="#fff"></path></svg></span><span class="wave"></span><span>{{r.audio.val}}</span></span></button>
+          <button type="button" class="rg s6 {{r.body.cls}}" style="margin-top:12px" onClick="{{r.body.pick}}" onMouseEnter="{{r.body.enter}}" onMouseLeave="{{leave}}"><span class="pin">7</span><span class="bodytext">{{r.body.val}}</span><i class="para"></i><i class="para" style="width:94%"></i><i class="para" style="width:97%"></i><i class="para" style="width:55%"></i></button>
+          <button type="button" class="rg s7 {{r.source.cls}}" style="margin-top:14px" onClick="{{r.source.pick}}" onMouseEnter="{{r.source.enter}}" onMouseLeave="{{leave}}"><span class="pin">8</span><span class="src">First published at {{r.source.val}}</span></button>
+        </div>
+        <sc-if value="{{veil}}" hint-placeholder-val="{{false}}">
+          <div class="veil"><div class="box"><b>This item wouldn’t publish.</b><br>Its category is {{cur.category}}, and Only some items skips Sponsored.<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" onClick="{{openFilter}}">Change the rule</button><button type="button" class="btn sm" onClick="{{nextSample}}">Next item</button></div></div></div>
+        </sc-if>
+      </div>
+      <div class="flip">
+        <button type="button" class="arrow" aria-label="Previous item" onClick="{{prevSample}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+        <div class="ft"><b>{{cur.title}}</b><span>Item {{itemNo}} of 24 · {{fateText}}</span></div>
+        <button type="button" class="arrow" aria-label="Next item" onClick="{{nextSample}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      </div>
+    </main>
+    <aside class="edit" aria-label="Where this part comes from">
+      <sc-if value="{{hasSel}}" hint-placeholder-val="{{false}}">
+        <p class="h">{{selLabel}}</p>
+        <h2 class="et">{{selTitle}}</h2>
+        <p class="ed">{{selDesc}}</p>
+        <span class="lab" style="margin-top:0">Comes from</span>
+        <sc-for list="{{opts}}" as="o" hint-placeholder-count="6">
+          <button type="button" class="opt {{o.cls}}" onClick="{{o.pick}}"><span class="r"></span><span style="min-width:0"><span class="k">{{o.key}}</span><span class="v">{{o.val}}</span></span></button>
+        </sc-for>
+        <span class="lab">Then</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{hows}}" as="h"><button type="button" class="chip {{h.cls}}">{{h.label}}</button></sc-for></div>
+      </sc-if>
+      <sc-if value="{{noSel}}" hint-placeholder-val="{{true}}">
+        <p class="h">Shape the post</p>
+        <h2 class="et">Click any part of the page</h2>
+        <p class="ed">to choose which part of the feed item fills it. The page shows this item’s real values. Flip through items to check the shape holds.</p>
+        <span class="lab">Filled in</span>
+        <ul class="todo">
+          <li>8 of 9 parts of the post</li>
+          <li>2 files saved to Arweave: image, audio</li>
+          <li>Publication name and mark come from Harbor Notes</li>
+        </ul>
+      </sc-if>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const SAMPLES = [
+  { fate: 'published', category: 'Civic', v: { title: 'Council votes to reopen the ferry pier', link: 'harbornotes.substack.com/p/ferry-pier', 'dc:creator': 'Dana Ruiz', category: 'Civic', pubDate: 'Wed, 22 Oct 2026 07:30 GMT', description: 'The pier closed in 2019 after storm damage. Repairs start in spring.', 'content:encoded': 'The harbor council voted 5–2 on Tuesday to fund repairs to the north pier, ending five years of argument about…', 'media:thumbnail': 'pier-dawn.jpg', enclosure: '', guid: 'ferry-pier-2026' }, date: '22 October 2026' },
+  { fate: 'published', category: 'Podcast', v: { title: 'Ep. 41: The tide gauge', link: 'harbornotes.substack.com/p/ep-41', 'dc:creator': 'Dana Ruiz', category: 'Podcast', pubDate: 'Mon, 20 Oct 2026 18:00 GMT', description: 'Why the oldest instrument in town still matters.', 'content:encoded': 'This week we climb the old harbor tower with the volunteer who has read the gauge every morning since 1994…', 'media:thumbnail': 'ep41-cover.png', enclosure: 'ep41.mp3 · 38 min', guid: 'ep-41' }, date: '20 October 2026' },
+  { fate: 'skipped', category: 'Sponsored', v: { title: 'Sponsored: Spring sale at Marlow’s', link: 'harbornotes.substack.com/p/marlows', 'dc:creator': 'Marlow’s', category: 'Sponsored', pubDate: 'Sun, 19 Oct 2026 09:00 GMT', description: 'Twenty percent off all chandlery.', 'content:encoded': 'Twenty percent off all chandlery this weekend only, and free splicing on any…', 'media:thumbnail': 'marlows.jpg', enclosure: '', guid: 'marlows-sale' }, date: '19 October 2026' },
+  { fate: 'held', category: 'Environment', v: { title: 'What the drought means for the reservoir', link: 'harbornotes.substack.com/p/drought', 'dc:creator': 'J. Okafor', category: 'Environment', pubDate: 'Fri, 17 Oct 2026 06:00 GMT', description: 'Levels at Fenwick are the lowest since 1977.', 'content:encoded': 'Levels at Fenwick reservoir are the lowest since 1977, and the water board meets Thursday to decide whether…', 'media:thumbnail': 'fenwick.jpg', enclosure: '', guid: 'drought-fenwick' }, date: '17 October 2026' },
+];
+const KEYS = ['title', 'description', 'dc:creator', 'pubDate', 'media:thumbnail', 'enclosure', 'content:encoded', 'link', 'category', 'guid'];
+const REGIONS = [
+  { id: 'headline', n: 1, t: 'Headline', d: 'Required. The largest line on the page.', hows: ['as is'] },
+  { id: 'dek', n: 2, t: 'Summary', d: 'Shown under the headline and in link previews.', hows: ['as is', 'first sentence'] },
+  { id: 'byline', n: 3, t: 'Byline', d: 'Names must be people before they can sign a post.', hows: ['match a person'] },
+  { id: 'date', n: 4, t: 'Date', d: 'When the item says it was published.', hows: ['read a date'] },
+  { id: 'image', n: 5, t: 'Feature image', d: 'The file is saved to Arweave with the post.', hows: ['save the file', 'link only'] },
+  { id: 'audio', n: 6, t: 'Audio', d: 'The file is saved to Arweave with the post.', hows: ['save the file', 'link only'] },
+  { id: 'body', n: 7, t: 'Body', d: 'Required. The article itself.', hows: ['clean HTML', 'fetch the full page'] },
+  { id: 'source', n: 8, t: 'Original link', d: 'Credits where the post first appeared.', hows: ['as is'] },
+  { id: 'slug', n: 9, t: 'Address', d: 'Required. The end of the page’s URL.', hows: ['make a slug'] },
+];
+const DEFAULT = { headline: 'title', dek: 'description', byline: 'dc:creator', date: 'pubDate', image: 'media:thumbnail', audio: 'enclosure', body: 'content:encoded', source: 'link', slug: 'title' };
+const slugify = (s) => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const CHAIN = [
+  { name: 'Feed', fact: 'Substack' }, { name: 'Only some', fact: 'not Sponsored' }, { name: 'Shape', fact: '8 of 9' },
+  { name: 'Byline', fact: '1 new name' }, { name: 'Into', fact: 'Harbor Notes' }, { name: 'Publish', fact: 'Arweave + EAS' },
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sample: 0, sel: null, hov: null, map: { ...DEFAULT }, pop: null, fly: 0 }; }
+  setSample(i) { this.setState({ sample: (i + 4) % 4, fly: this.state.fly + 1 }); }
+  renderVals() {
+    const { sample, sel, hov, map, pop, fly } = this.state;
+    const S = SAMPLES[sample];
+    const valOf = (k) => S.v[k] || '';
+    const render = (id) => {
+      const raw = valOf(map[id]);
+      if (id === 'slug') return slugify(raw) || '…';
+      if (id === 'byline') return S.fate === 'held' && map[id] === 'dc:creator' ? 'By J. Okafor — who is this?' : (raw ? 'By ' + raw : 'No byline');
+      if (id === 'date') return map[id] === 'pubDate' ? S.date : (raw || 'No date');
+      if (id === 'audio') return raw || 'No audio in this item';
+      if (id === 'image') return raw ? raw + ' · saved to Arweave' : 'No image';
+      return raw || 'Empty for this item';
+    };
+    const r = {};
+    REGIONS.forEach((g) => {
+      const raw = valOf(map[g.id]);
+      const ghost = !raw || (g.id === 'byline' && S.fate === 'held');
+      r[g.id] = { val: render(g.id),
+        cls: [sel === g.id ? 'sel' : '', hov && map[g.id] === hov ? 'hi' : '', ghost ? 'ghost' : ''].join(' '),
+        pick: () => this.setState({ sel: this.state.sel === g.id ? null : g.id, pop: null }),
+        enter: () => this.setState({ hov: map[g.id] }) };
+    });
+    const tiles = KEYS.map((k) => {
+      const pins = REGIONS.filter((g) => map[g.id] === k).map((g) => String(g.n));
+      const selKey = sel ? map[sel] : null;
+      return { key: k, val: valOf(k) || '—', pins,
+        cls: [pins.length ? '' : 'unused', hov === k || selKey === k ? 'hi' : ''].join(' '),
+        enter: () => this.setState({ hov: k }) };
+    });
+    const G = REGIONS.find((g) => g.id === sel);
+    const opts = KEYS.map((k) => ({ key: k, val: valOf(k) || 'empty in this item', cls: G && map[G.id] === k ? 'on' : '',
+      pick: () => this.setState({ map: { ...this.state.map, [G.id]: k }, fly: this.state.fly + 1 }) }));
+    const out = {
+      r, tiles, cur: S, itemNo: sample + 1,
+      fateText: S.fate === 'published' ? 'would publish' : S.fate === 'skipped' ? 'skipped by Only some items' : 'waits for a byline',
+      flyCls: fly % 2 ? 'kb' : 'ka',
+      leave: () => this.setState({ hov: null }),
+      prevSample: () => this.setSample(sample - 1), nextSample: () => this.setSample(sample + 1),
+      veil: S.fate === 'skipped', openFilter: () => this.setState({ pop: 1 }),
+      hasSel: Boolean(G), noSel: !G,
+      selLabel: G ? 'Part ' + G.n + ' of 9' : '', selTitle: G ? G.t : '', selDesc: G ? G.d : '',
+      opts: G ? opts : [], hows: G ? G.hows.map((h, i) => ({ label: h, cls: i === 0 ? 'on' : '' })) : [],
+      chain: CHAIN.map((c, i) => ({ ...c, cls: (i === 2 && pop === null) || pop === i ? 'on' : '',
+        go: () => this.setState({ pop: i === 2 || this.state.pop === i ? null : i }) })),
+      popOpen: pop !== null, popTitle: pop !== null ? CHAIN[pop].name : '', closePop: () => this.setState({ pop: null }),
+    };
+    [0, 1, 3, 4, 5].forEach((i) => { out['p' + i] = pop === i; });
+    return out;
+  }
+}
+</script>
+</body>
+</html>

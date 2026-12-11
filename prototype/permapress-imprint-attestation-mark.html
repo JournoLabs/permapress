@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the attestation mark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --rule:#EFF3F4; --rule-2:#F7F9F9; --hover:#F7F9F9; --chrome-2:#EFF3F4;
+  --seal:#0F6FDE; --line:#7F8D9A;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+.doc-head{padding:88px 0 0;max-width:660px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:62ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:60ch;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 36px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:52ch;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+
+/* ---------- survey ---------- */
+.survey{border:1px solid var(--rule);}
+.srow{display:flex;align-items:flex-start;gap:20px;padding:18px 24px;
+  border-bottom:1px solid var(--rule);}
+.srow:last-child{border-bottom:none;}
+.srow .mk{width:74px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  padding-top:2px;}
+.srow .who{width:120px;flex:0 0 auto;font-weight:700;font-size:13.5px;}
+.srow .claim{flex:1;font-size:13.5px;color:var(--ink-2);line-height:1.55;}
+.srow .claim b{color:var(--ink);font-weight:600;}
+
+/* ---------- candidates ---------- */
+.cands{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid var(--rule);}
+.cand{padding:28px 30px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+.cand:nth-child(2n){border-right:none;}
+.cand:nth-child(n+3){border-bottom:none;}
+.cand-h{display:flex;align-items:baseline;gap:11px;margin-bottom:4px;}
+.cand-h h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-0.02em;}
+.cand-h .k{font-family:var(--mono);font-size:11px;color:var(--ink-3);}
+.cand > p{margin:0 0 20px;font-size:13.5px;line-height:1.6;color:var(--ink-2);max-width:44ch;}
+.cand-stage{display:flex;align-items:flex-end;gap:22px;padding:22px 0;
+  border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2);margin-bottom:16px;}
+.cand-stage figure{margin:0;text-align:center;}
+.cand-stage figcaption{font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-top:9px;}
+.cand-note{font-size:12.5px;line-height:1.55;color:var(--ink-2);margin:0;}
+.cand-note b{font-weight:700;color:var(--ink);}
+
+.namebit{display:flex;align-items:center;gap:5px;font-weight:700;
+  font-size:14.5px;letter-spacing:-0.012em;}
+.namebit .mono{color:var(--ink-3);font-weight:400;margin-left:3px;}
+
+/* ---------- size test ---------- */
+.sizes{border:1px solid var(--rule);padding:26px 30px;}
+.sizes-row{display:flex;align-items:flex-end;gap:34px;padding-bottom:22px;
+  border-bottom:1px solid var(--rule-2);margin-bottom:22px;}
+.sizes-row figure{margin:0;text-align:center;}
+.sizes-row figcaption{font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-top:8px;}
+
+/* ---------- rows in context ---------- */
+.rows{border-top:1px solid var(--rule);max-width:640px;}
+.irow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:11px 12px 11px 20px;border-bottom:1px solid var(--rule);
+  background:none;border-left:none;border-right:none;border-top:none;
+  font:inherit;color:inherit;cursor:pointer;}
+.irow:hover{background:var(--hover);}
+.irow-slot{width:40px;height:40px;border-radius:50%;flex:0 0 auto;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  font-weight:800;font-size:15px;letter-spacing:-0.03em;position:relative;}
+.irow-body{min-width:0;flex:1;}
+.irow-name{display:flex;align-items:center;gap:5px;font-weight:700;
+  letter-spacing:-0.012em;font-size:14.5px;}
+.irow-meta{display:flex;align-items:center;gap:6px;margin-top:2px;
+  color:var(--ink-3);font-size:12.5px;}
+.irow-right{margin-left:auto;flex:0 0 auto;font-size:12.5px;color:var(--ink-3);}
+.irow-right b{color:var(--ink);font-weight:700;}
+.attest{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;
+  font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;}
+.ph{background:#DDE3E6;position:relative;overflow:hidden;}
+.ph::after{content:'';position:absolute;inset:0;}
+.ph-mara::after{background:linear-gradient(150deg,#C4A99A 0%,#9E8271 48%,#6F5A4C 100%);}
+.ph-rosa::after{background:linear-gradient(160deg,#B0BCC2 0%,#8A9AA3 46%,#5E6E78 100%);}
+
+.verdict{display:flex;margin-top:22px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+@media (max-width:820px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .cands{grid-template-columns:1fr;}
+  .cand{border-right:none;border-bottom:1px solid var(--rule);}
+  .cand:last-child{border-bottom:none;}
+  .verdict{display:block;}
+  .verdict > div{border-right:none;border-bottom:1px solid var(--rule);}
+  .verdict > div:last-child{border-bottom:none;}
+  .srow{flex-wrap:wrap;gap:12px;}
+  .srow .who{width:auto;}
+  .sizes-row{flex-wrap:wrap;gap:22px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 03</div>
+  <h1>The attestation mark</h1>
+  <p>Every check mark in this category means "someone vouched for this person." PermaPress can't make
+  that claim — nobody vouches. Which is a reason to stop drawing a check.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>What the mark means elsewhere</h2></div>
+  <p class="sec-lede">The shape space is more crowded than it looks. The scalloped circle you'd be
+  borrowing from X is also in use on Bluesky, where it means something else entirely.</p>
+
+  <div class="survey">
+    <div class="srow">
+      <span class="mk">
+        <svg width="26" height="26" viewBox="0 0 22 22" fill="#1D9BF0"><path d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.816.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816zM9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z"/></svg>
+      </span>
+      <span class="who">X</span>
+      <span class="claim">Scalloped circle, white check. Means <b>a paying subscriber, or an account
+      the platform chose</b>. The scallop is the distinguishing feature and it isn't yours to take.</span>
+    </div>
+    <div class="srow">
+      <span class="mk">
+        <svg width="26" height="26" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9.6" fill="#1D9BF0"/><path d="M6.6 11.2l3 3 5.8-6.2" stroke="#fff" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="who">Bluesky / Meta</span>
+      <span class="claim">Plain blue circle, white check. On Bluesky this means <b>verified by the
+      platform or a trusted organisation</b> — and Bluesky reserves the <b>scalloped</b> version for the
+      verifiers themselves. Both variants are taken.</span>
+    </div>
+    <div class="srow">
+      <span class="mk">
+        <svg width="26" height="26" viewBox="0 0 22 22"><path d="M4.5 11.4l4 4 9-9.4" stroke="#3A8C4E" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="who">Mastodon</span>
+      <span class="claim">Bare green check, and crucially <b>attached to a link rather than to a
+      person</b>. Mastodon's own documentation says blue ticks aren't possible without a central
+      authority, so it verifies a thing it can actually prove: that two pages point at each other.</span>
+    </div>
+    <div class="srow">
+      <span class="mk"><span class="mono" style="font-size:13px;color:var(--ink-2)">mara.eth</span></span>
+      <span class="who">Domain handles</span>
+      <span class="claim">No mark at all. The identifier <b>is</b> the proof. Cheapest possible
+      solution and the only one nobody can counterfeit — but invisible to anyone who doesn't already
+      know how it works.</span>
+    </div>
+  </div>
+
+  <p class="caption">Ordered by how much authority the mark implies, most to least. PermaPress belongs
+  at the bottom of this list and is currently drawing the top of it.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>The claim you're actually making</h2></div>
+
+  <p class="law">A check means approved. An attestation isn't an approval — it's a record, and the
+  whole point is that you don't have to trust anyone about it.</p>
+
+  <p class="sec-lede">Nobody at PermaPress reviewed Mara Ellison. There is no moderation team, no
+  trusted verifier, no subscription. There is a signed attestation on Ethereum, and a reader can check
+  it against a byline themselves. That's a weaker claim than X's in one sense and a much stronger one
+  in another, and a borrowed check mark communicates neither — it just tells a journalist arriving
+  from Substack that PermaPress has a gatekeeper. Which is precisely the thing your positioning says
+  it doesn't.</p>
+
+  <p class="sec-lede">So the mark should come from the vocabulary of <b>records</b>, not endorsement:
+  seals, stamps, impressions, postmarks. That family is unclaimed in this category, it's native to
+  publishing rather than to social media, and it already matches the word you use on posts — sealed.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>Four candidates</h2></div>
+  <p class="sec-lede">All drawn to sit at 15px beside a 14.5px name, which is the constraint that kills
+  most ideas. Anything with more than one interior detail turns to mush at that size.</p>
+
+  <div class="cands">
+
+    <!-- A -->
+    <div class="cand">
+      <div class="cand-h"><h3>Seal</h3><span class="k">A</span>
+        <span class="pick">Recommended</span></div>
+      <p>An octagon with a single recessed dot — a signet impression reduced to its silhouette. Reads
+      as a stamp, not an approval.</p>
+      <div class="cand-stage">
+        <figure>
+          <span class="namebit">Mara Ellison
+            <svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          </span>
+          <figcaption>15px in situ</figcaption>
+        </figure>
+        <figure>
+          <svg width="44" height="44" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          <figcaption>44px</figcaption>
+        </figure>
+        <figure>
+          <svg width="44" height="44" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM6.6 8.4h8.8v1.9H6.6zM6.6 11.8h5.6v1.9H6.6z"/></svg>
+          <figcaption>alt interior</figcaption>
+        </figure>
+      </div>
+      <p class="cand-note"><b>Why it holds up.</b> The octagon silhouette is distinguishable from a
+      circle even at 12px, so it never gets mistaken for a Bluesky check at a glance. Nobody in
+      publishing or social uses it. The alternate interior — two uneven bars, a document — is more
+      literal and slightly more legible; the dot is calmer and ages better.</p>
+    </div>
+
+    <!-- B -->
+    <div class="cand">
+      <div class="cand-h"><h3>Signet</h3><span class="k">B</span></div>
+      <p>A filled circle with a keyhole knocked out of it. Keeps the circular silhouette the eye
+      expects in this position but replaces the endorsement glyph with a key.</p>
+      <div class="cand-stage">
+        <figure>
+          <span class="namebit">Mara Ellison
+            <svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd"><circle cx="11" cy="11" r="9.6"/><path d="M11 5.6a2.9 2.9 0 0 0-1.4 5.44l-.9 4.36h4.6l-.9-4.36A2.9 2.9 0 0 0 11 5.6Z" fill="#fff"/></svg>
+          </span>
+          <figcaption>15px in situ</figcaption>
+        </figure>
+        <figure>
+          <svg width="44" height="44" viewBox="0 0 22 22" fill="#0F6FDE"><circle cx="11" cy="11" r="9.6"/><path d="M11 5.6a2.9 2.9 0 0 0-1.4 5.44l-.9 4.36h4.6l-.9-4.36A2.9 2.9 0 0 0 11 5.6Z" fill="#fff"/></svg>
+          <figcaption>44px</figcaption>
+        </figure>
+      </div>
+      <p class="cand-note"><b>The risk.</b> At 15px the keyhole is roughly 6px of negative space and
+      starts reading as a generic blob. It also invites the wrong mental model — a key implies
+      something is locked or private, when an attestation is entirely public.</p>
+    </div>
+
+    <!-- C -->
+    <div class="cand">
+      <div class="cand-h"><h3>Postmark</h3><span class="k">C</span></div>
+      <p>A ring with a break in it and a solid core — a cancellation stamp. The most explicitly
+      journalistic of the four.</p>
+      <div class="cand-stage">
+        <figure>
+          <span class="namebit">Mara Ellison
+            <svg width="15" height="15" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8.4" fill="none" stroke="#0F6FDE" stroke-width="2.3" stroke-dasharray="36 8" stroke-linecap="round"/><circle cx="11" cy="11" r="3.4" fill="#0F6FDE"/></svg>
+          </span>
+          <figcaption>15px in situ</figcaption>
+        </figure>
+        <figure>
+          <svg width="44" height="44" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8.4" fill="none" stroke="#0F6FDE" stroke-width="2.3" stroke-dasharray="36 8" stroke-linecap="round"/><circle cx="11" cy="11" r="3.4" fill="#0F6FDE"/></svg>
+          <figcaption>44px</figcaption>
+        </figure>
+      </div>
+      <p class="cand-note"><b>The risk.</b> Lovely at 44px, unreliable at 15. The ring gap is
+      sub-pixel on a 1x display and the whole thing collapses toward a record button or a radio input.
+      Worth keeping for the identity page header, where it can be drawn at 24px.</p>
+    </div>
+
+    <!-- D -->
+    <div class="cand">
+      <div class="cand-h"><h3>No mark</h3><span class="k">D</span></div>
+      <p>Drop the badge. The handle carries attestation on its own — mono and inked when attested,
+      grey when not, with the hash on hover.</p>
+      <div class="cand-stage">
+        <figure style="text-align:left">
+          <span class="namebit">Mara Ellison
+            <span class="mono" style="color:var(--ink);font-weight:500">mara.eth</span></span>
+          <span class="namebit" style="margin-top:10px">Dev Okonkwo
+            <span class="mono" style="color:var(--ink-3)">devo.eth</span></span>
+          <figcaption style="text-align:left">attested / not, at 1x</figcaption>
+        </figure>
+      </div>
+      <p class="cand-note"><b>Why it's tempting.</b> Zero pixels, zero borrowed meaning, and it's what
+      domain-handle systems do. <b>Why it loses.</b> Your target user is arriving from Substack and has
+      spent fifteen years learning that a small mark beside a name means something. Asking them to read
+      a font weight instead is a real cost for no real gain.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>The seal at working sizes</h2></div>
+  <p class="sec-lede">Three places it appears: the identities list at 15px, the profile header at
+  24px, and the article byline at 14px. It has to survive the smallest of those without hinting.</p>
+
+  <div class="sizes">
+    <div class="sizes-row">
+      <figure><svg width="12" height="12" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg><figcaption>12</figcaption></figure>
+      <figure><svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg><figcaption>15</figcaption></figure>
+      <figure><svg width="20" height="20" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg><figcaption>20</figcaption></figure>
+      <figure><svg width="24" height="24" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg><figcaption>24</figcaption></figure>
+      <figure><svg width="34" height="34" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg><figcaption>34</figcaption></figure>
+    </div>
+
+    <div class="rows" style="border-top:none">
+      <button class="irow">
+        <span class="irow-slot ph ph-mara"></span>
+        <span class="irow-body">
+          <span class="irow-name">Mara Ellison
+            <svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd" aria-label="Attested on Ethereum"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          </span>
+          <span class="irow-meta"><span class="mono">mara.eth</span><span>·</span><span>The Ledger</span></span>
+        </span>
+        <span class="irow-right"><b>3</b> posts signed</span>
+      </button>
+      <button class="irow">
+        <span class="irow-slot" style="background:hsl(28 62% 46%)">DO</span>
+        <span class="irow-body">
+          <span class="irow-name">Dev Okonkwo</span>
+          <span class="irow-meta"><span class="mono">devo.eth</span><span>·</span><span>The Ledger, Field Notes</span></span>
+        </span>
+        <span class="irow-right"><span class="attest">Attest</span></span>
+      </button>
+      <button class="irow" style="border-bottom:none">
+        <span class="irow-slot ph ph-rosa"></span>
+        <span class="irow-body">
+          <span class="irow-name">Rosa Bandini
+            <svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          </span>
+          <span class="irow-meta"><span class="mono">rbandini.eth</span><span>·</span><span>Salt Line</span></span>
+        </span>
+        <span class="irow-right"><b>5,318</b> followers</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="yes"><h4>What it buys you</h4><p>One shape and one word — sealed — covering posts and
+    identities alike. A reader learns the mark once. And when a journalist asks what it means, the
+    honest answer is "there's a record you can check," which is a better sentence than "we approved
+    her."</p></div>
+    <div class="no"><h4>What to watch</h4><p>An octagon at 12px on a low-DPI screen loses its facets
+    and rounds toward a circle. Set 15px as the floor and never draw it smaller. The alternate
+    two-bar interior is the fallback if the dot tests as too anonymous.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>On the colour</h2></div>
+  <p class="sec-lede">Changing the shape does most of the work, and having the blue mean exactly one
+  thing everywhere is worth more than distance from Bluesky. So the argument here was to keep
+  <span class="mono">#1D9BF0</span> and let the octagon carry the difference.</p>
+
+  <p class="sec-lede"><b>Amended in study 04.</b> The value moved to
+  <span class="mono">#0F6FDE</span> — same hue family, more ink in it — and the reason is legibility
+  rather than positioning. X's blue measures <b>2.9:1</b> against white, which fails AA at every size
+  this mark is drawn at, so the one element carrying the product's core claim was also the hardest
+  thing in the row to see. The new value measures <b>4.8:1</b>. The 15px floor set above still
+  holds.</p>
+
+  <p class="sec-lede" style="margin-bottom:0">Ink-black remains the escape hatch if the mark ever
+  needs to read as unmistakably not-a-verification-badge. The seal shape survives a shift toward
+  <span class="mono">#0F1419</span> far better than a check would — but it would cost the system its
+  one-colour-one-meaning rule, since blue is what tells a reader that a thing is checkable. Not worth
+  spending yet.</p>
+</section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the public post page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --danger:#B3261E;
+  --pub-1:#0F8A5F; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#7A2E8F; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+/* ---------- document chrome (this study, not the product) ---------- */
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:62ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:62ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:52ch;}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.01em;}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:200px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:128px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+.cut{color:#C3372F;font-weight:700;}
+.keep{color:#007A52;font-weight:700;}
+
+.anat{border:1px solid var(--rule);padding:0;background:var(--wash);}
+.anat-pad{padding:34px 30px 30px;}
+.dim{display:flex;border-top:1px solid var(--rule);}
+.dim > div{flex:1;padding:14px 18px 0 0;border-right:1px solid var(--rule);margin-right:18px;}
+.dim > div:last-child{border-right:none;padding-right:0;margin-right:0;}
+.dim dt{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-bottom:5px;}
+.dim dd{margin:0;font-size:13px;line-height:1.5;color:var(--ink-2);}
+.dim dd b{color:var(--ink);font-weight:700;}
+
+.bug{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug:last-child{margin-bottom:0;}
+.bug.hot{border-left-color:var(--danger);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.bug .where{display:block;margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--ink-3);}
+
+.variant{margin-bottom:60px;}
+.variant:last-child{margin-bottom:0;}
+.variant-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+.variant-h h3{font-size:17px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.variant-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.variant > p{max-width:62ch;color:var(--ink-2);font-size:14.5px;line-height:1.6;margin:0 0 22px;}
+
+.spec{border:1px solid var(--rule);}
+.sp{display:flex;align-items:baseline;gap:20px;padding:16px 24px;
+  border-bottom:1px solid var(--rule);}
+.sp:last-child{border-bottom:none;}
+.sp .samp{flex:1;min-width:0;}
+.sp .tk{width:150px;flex:0 0 auto;font-family:var(--mono);font-size:11px;color:var(--ink-3);line-height:1.5;}
+.sp .use{width:196px;flex:0 0 auto;font-size:12.5px;color:var(--ink-2);line-height:1.5;}
+
+pre{margin:0;background:var(--wash);border:1px solid var(--rule);padding:24px 26px;
+  overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--ink);}
+pre .c{color:var(--ink-3);}
+pre .k{color:var(--seal);}
+pre .s{color:#0F8A5F;}
+
+/* =================================================================
+   PRODUCT — the public post page
+   ================================================================= */
+.demo{border:1px solid var(--rule);background:var(--paper);overflow:hidden;}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;}
+.pp{font-family:var(--font);color:var(--ink);}
+
+/* -- the masthead -- */
+.mast{height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--rule);background:var(--paper);}
+.mast-pub{display:flex;align-items:center;gap:10px;min-width:0;
+  font-size:14.5px;font-weight:700;letter-spacing:-0.02em;color:var(--ink);
+  text-decoration:none;}
+.mast-mk{width:24px;height:24px;border-radius:6px;flex:0 0 auto;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px;
+  letter-spacing:-0.03em;overflow:hidden;}
+.mast-right{margin-left:auto;display:flex;align-items:center;gap:14px;flex:0 0 auto;}
+.mast-link{font-size:13px;color:var(--ink-2);text-decoration:none;font-weight:400;
+  border:none;background:none;cursor:pointer;font-family:inherit;padding:0;}
+.mast-link:hover{color:var(--ink);}
+.mast-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;text-decoration:none;}
+.mast-pill:hover{background:var(--wash);}
+.mast-rss{display:flex;align-items:center;color:var(--ink-3);}
+.mast-rss:hover{color:var(--ink);}
+/* rejected variant: the platform bar */
+.plat{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  background:var(--ink);color:#fff;font-size:13.5px;}
+.plat .wm{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-0.025em;}
+.plat .wm i{width:9px;height:9px;border-radius:2px;background:#fff;display:block;}
+.plat .r{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:12.5px;}
+.plat .sub{padding:5px 14px;border-radius:9999px;background:#fff;color:var(--ink);
+  font-weight:700;font-size:12.5px;}
+/* cut variant: the provenance strip */
+.provstrip{display:flex;align-items:center;gap:9px;padding:9px 20px;background:var(--wash);
+  border-bottom:1px solid var(--rule);color:var(--ink-2);font-size:12.5px;}
+.provstrip svg{flex:0 0 auto;color:var(--seal);}
+
+/* -- the document -- */
+.doc{max-width:680px;margin:0 auto;padding:56px 20px 0;}
+.doc.tight{padding-top:40px;}
+.title{font-size:40px;font-weight:800;letter-spacing:-0.035em;line-height:1.12;margin:0;}
+.deck{font-size:21px;font-weight:400;line-height:1.5;color:var(--ink-2);margin:18px 0 0;}
+.byline{display:flex;align-items:center;gap:12px;margin:28px 0 0;
+  padding:0 0 26px;border-bottom:1px solid var(--rule);}
+.avstack{display:flex;flex:0 0 auto;}
+.avstack .av{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;
+  font-size:15px;letter-spacing:-0.03em;margin-left:-8px;box-shadow:0 0 0 2px var(--paper);}
+.avstack .av:first-child{margin-left:0;}
+.by-t{min-width:0;}
+.by-names{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  font-size:14.5px;font-weight:700;letter-spacing:-0.012em;}
+.by-names .seal{width:15px;height:15px;color:var(--seal);flex:0 0 auto;display:block;}
+.by-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  margin-top:3px;font-size:12.5px;color:var(--ink-3);}
+.by-seal{display:inline-flex;align-items:center;gap:5px;color:var(--ink-3);
+  text-decoration:none;border-bottom:1px solid var(--rule);}
+.by-seal svg{width:15px;height:15px;color:var(--seal);display:block;}
+.by-seal:hover{color:var(--ink);border-bottom-color:var(--line);}
+
+figure.lede{margin:32px 0 0;}
+figure.lede .im{display:block;border-radius:16px;overflow:hidden;aspect-ratio:16/9;
+  box-shadow:inset 0 0 0 1px rgba(15,20,25,.07);}
+figcaption{font-size:12.5px;line-height:1.55;color:var(--ink-3);margin:10px 0 0;}
+
+/* -- prose -- */
+.body{font-size:19px;line-height:1.68;color:var(--ink);margin:36px 0 0;}
+.body > *:first-child{margin-top:0;}
+.body p{margin:0 0 26px;}
+.body h2{font-size:25px;font-weight:700;letter-spacing:-0.02em;line-height:1.25;
+  margin:48px 0 14px;}
+.body h3{font-size:19px;font-weight:700;letter-spacing:-0.012em;margin:36px 0 10px;}
+.body a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);
+  text-decoration-thickness:1px;text-underline-offset:3px;}
+.body a:hover{text-decoration-color:var(--ink);}
+.body strong{font-weight:700;}
+.body ul,.body ol{margin:0 0 26px;padding-left:26px;}
+.body li{margin:0 0 10px;}
+.body li::marker{color:var(--ink-3);}
+.body blockquote{margin:32px 0;padding:0 0 0 22px;border-left:3px solid var(--rule);
+  font-size:21px;font-weight:700;letter-spacing:-0.015em;line-height:1.45;color:var(--ink);}
+.body blockquote p{margin:0;font-size:inherit;}
+.body blockquote cite{display:block;margin-top:12px;font-size:12.5px;font-weight:400;
+  font-style:normal;color:var(--ink-3);letter-spacing:0;}
+.body hr{border:none;border-top:1px solid var(--rule);margin:44px 0;}
+.body figure{margin:32px 0;}
+.body figure .im{display:block;border-radius:16px;overflow:hidden;aspect-ratio:16/9;
+  box-shadow:inset 0 0 0 1px rgba(15,20,25,.07);}
+.body pre.cb{background:var(--wash);border:1px solid var(--rule);padding:18px 20px;
+  font-size:13px;line-height:1.65;margin:0 0 26px;}
+.body code{background:var(--wash);padding:2px 5px;font-size:0.82em;}
+.body pre.cb code{background:none;padding:0;font-size:13px;}
+
+/* -- the colophon -- */
+.colo{margin-top:56px;background:var(--wash);border-top:1px solid var(--ink);}
+.colo-in{max-width:680px;margin:0 auto;padding:26px 20px 30px;}
+.colo-h{display:flex;align-items:center;gap:10px;}
+.colo-h svg{width:20px;height:20px;color:var(--seal);flex:0 0 auto;display:block;}
+.colo-h h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-0.02em;}
+.colo-lede{margin:10px 0 0;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:56ch;}
+.colo-t{margin:22px 0 0;border-top:1px solid var(--rule);}
+.colo-t > div{display:flex;align-items:baseline;gap:16px;padding:10px 0;
+  border-bottom:1px solid var(--rule);}
+.colo-t dt{width:110px;flex:0 0 auto;font-size:12.5px;color:var(--ink-3);}
+.colo-t dd{margin:0;flex:1;min-width:0;font-size:13px;color:var(--ink);}
+.colo-t dd a{color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;border-bottom:1px solid var(--line);}
+.colo-t dd a:hover{border-bottom-color:var(--ink);}
+.colo-t dd .on{color:var(--ink-3);font-size:12.5px;}
+.colo-v{margin-top:22px;}
+.colo-v .vh{font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+.colo-v a{display:flex;align-items:baseline;gap:14px;padding:7px 0;
+  border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink-2);font-size:12.5px;}
+.colo-v a:first-of-type{border-top:1px solid var(--rule);}
+.colo-v a:hover{color:var(--ink);}
+.colo-v a .v{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);width:26px;flex:0 0 auto;}
+.colo-v a .d{flex:1;}
+.colo-v a .tx{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.colo-f{margin:20px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-3);}
+.colo-f a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);
+  text-underline-offset:3px;}
+
+/* -- author card -- */
+.authorcard{max-width:680px;margin:0 auto;padding:34px 20px 0;display:flex;gap:16px;
+  align-items:flex-start;}
+.authorcard .av{width:56px;height:56px;border-radius:50%;overflow:hidden;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:21px;}
+.authorcard .b{min-width:0;flex:1;}
+.authorcard .nm{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700;
+  letter-spacing:-0.015em;}
+.authorcard .nm svg{width:15px;height:15px;color:var(--seal);flex:0 0 auto;display:block;}
+.authorcard .bi{margin:6px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink-2);}
+.authorcard .fx{margin:10px 0 0;font-size:12.5px;color:var(--ink-3);}
+.authorcard .fx b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;}
+.authorcard .act{margin-left:auto;flex:0 0 auto;}
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;text-decoration:none;}
+.act:hover{background:var(--wash);}
+
+/* -- more from this publication (study 01 variant D) -- */
+.more{max-width:680px;margin:0 auto;padding:40px 20px 0;}
+.more-h{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--ink);}
+.more-h .ln{flex:1;height:1px;background:var(--rule);}
+.feed{border-top:1px solid var(--rule);margin-top:14px;}
+.pcard{display:block;padding:16px 0;border-bottom:1px solid var(--rule);
+  text-decoration:none;color:inherit;}
+.pcard:hover .pc-t{text-decoration:underline;text-decoration-color:var(--line);
+  text-underline-offset:3px;}
+.pc-k{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-3);margin-bottom:6px;}
+.pc-t{font-size:17px;font-weight:700;letter-spacing:-0.015em;line-height:1.3;margin:0 0 6px;}
+.pc-x{margin:0;color:var(--ink-2);line-height:1.5;font-size:14.5px;}
+.pc-media{display:block;margin-top:12px;border-radius:16px;overflow:hidden;aspect-ratio:16/9;
+  box-shadow:inset 0 0 0 1px rgba(15,20,25,.07);}
+
+/* -- footer -- */
+.pfoot{margin-top:48px;border-top:1px solid var(--rule);}
+.pfoot-in{max-width:680px;margin:0 auto;padding:22px 20px 34px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.pf-l{display:flex;align-items:center;gap:10px;min-width:0;}
+.pf-l .nm{font-size:13px;font-weight:700;letter-spacing:-0.015em;}
+.pf-l .ad{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);letter-spacing:-0.01em;}
+.pf-r{margin-left:auto;display:flex;align-items:center;gap:14px;flex:0 0 auto;
+  font-size:12.5px;color:var(--ink-3);}
+.pf-r a{color:var(--ink-3);text-decoration:none;display:inline-flex;align-items:center;gap:7px;}
+.pf-r a:hover{color:var(--ink);}
+.pf-wm{display:inline-flex;align-items:center;gap:7px;font-weight:700;
+  letter-spacing:-0.02em;color:var(--ink);font-size:12.5px;}
+.pf-wm i{width:8px;height:8px;border-radius:2px;background:var(--ink);display:block;flex:0 0 auto;}
+
+/* -- media stand-ins -- */
+.ph{background:#DDE3E6;position:relative;overflow:hidden;}
+.ph::after{content:'';position:absolute;inset:0;}
+.ph-lot::after{background:linear-gradient(155deg,#A8B4BC 0%,#8C9AA4 42%,#6E7B85 100%);}
+.ph-scan::after{background:linear-gradient(160deg,#E4E0D6 0%,#CFC9BA 55%,#AFA894 100%);}
+.ph-harbour::after{background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+.ph-mara::after{background:linear-gradient(150deg,#C4A99A 0%,#9E8271 48%,#6F5A4C 100%);}
+.ph-dev::after{background:linear-gradient(160deg,#B6A9C4 0%,#8E7FA3 46%,#5F5273 100%);}
+
+/* -- scaled-down page previews -- */
+.mini{border:1px solid var(--rule);height:520px;overflow:hidden;position:relative;
+  background:var(--paper);}
+.mini .zoom{transform:scale(.62);transform-origin:0 0;width:161.3%;}
+.mini.short{height:300px;}
+
+/* -- phones -- */
+.phones{display:flex;gap:28px;flex-wrap:wrap;}
+.phone{width:290px;flex:0 0 auto;border:1px solid var(--rule);height:470px;overflow:hidden;
+  background:var(--paper);}
+.phone .mast{height:50px;padding:0 14px;}
+.phone .doc{max-width:none;padding:24px 16px 0;}
+.phone .title{font-size:29px;letter-spacing:-0.03em;line-height:1.15;}
+.phone .deck{font-size:17px;margin-top:12px;}
+.phone .byline{margin-top:20px;padding-bottom:18px;gap:10px;}
+.phone .avstack .av{width:34px;height:34px;font-size:13px;}
+.phone .body{font-size:17px;line-height:1.65;margin-top:24px;}
+.phone .body p{margin-bottom:20px;}
+.phone .colo-in{padding:20px 16px 24px;}
+.phone .colo-t dt{width:auto;}
+.phone .colo-t > div{flex-direction:column;gap:2px;align-items:flex-start;}
+.phone-cap{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-top:10px;}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.grid3,.verdict,.dim{display:block;}
+  .grid2 > div,.grid3 > div,.verdict > div{
+    border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.grid3 > div:last-child,
+  .verdict > div:last-child{border-bottom:none;}
+  .dim > div{border-right:none;padding-right:0;margin-right:0;
+    border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:14px;}
+  .tr{flex-wrap:wrap;gap:8px;}
+  .tr .c1,.tr .c2{width:auto;}
+  .sp{flex-wrap:wrap;gap:10px;}
+  .sp .tk,.sp .use{width:auto;}
+  .anat-pad{padding:18px 12px;}
+  .title{font-size:29px;letter-spacing:-0.03em;}
+  .deck{font-size:17px;}
+  .body{font-size:17px;}
+  .body h2{font-size:21px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 10</div>
+  <h1>The public post page</h1>
+  <p>Nine studies designed the machine. This is the thing the machine makes — the only PermaPress
+  screen most people will ever see, and the only one that currently doesn't exist.</p>
+  <p style="margin-top:14px;font-size:13.5px;color:var(--ink-3)"><b>Harvest note (2026-09-03):</b>
+  serving and revocation closed in review —
+  <a href="../docs/imprint/decisions/0081-revoked-is-host-404.md">0081</a>,
+  <a href="../docs/imprint/decisions/0082-public-reads-via-query.md">0082</a>,
+  <a href="../docs/imprint/decisions/0083-slug-and-uid-trunc.md">0083</a>.
+  This study remains the argument; those records are the law.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>There is no published page</h2></div>
+
+  <p class="sec-lede">Worth establishing before designing one, because the gap is larger than "we
+  haven't themed it yet." When a post is published, what reaches Arweave is the TipTap
+  <code>html</code> property — a fragment, tagged <code>text/html</code>, with no
+  <code>&lt;head&gt;</code>, no stylesheet, no title element and no byline. The only place that
+  fragment becomes a readable page is inside the React app, at
+  <code>app.permapress.xyz/network/posts/0x…</code>, where it's fetched from RSS, sanitised in the
+  browser and rendered into a <code>.prose</code> container.</p>
+
+  <div class="bug hot">
+    <h4>The public URL for a piece of journalism is a 66-character hex string inside a SPA</h4>
+    <p>Post detail paths are built from the seed UID — <code>networkPostDetailPath()</code> returns
+    <code>/network/posts/{postSeedUid}</code>. Neither <code>Post</code> nor <code>Publication</code>
+    has a <code>slug</code> in <code>seedSchema.json</code>, so there is nothing else to build a URL
+    from. That address can't be read aloud, can't be recognised in a search result, and tells a reader
+    nothing about who published it.
+    <span class="where">helpers/networkRoutes.ts · seedSchema.json</span></p>
+  </div>
+
+  <div class="bug hot">
+    <h4>Reading one paragraph currently costs the whole application</h4>
+    <p>A stranger following a link downloads React, React Router, TanStack Query, TipTap, DOMPurify,
+    thirdweb and a SQLite WASM build before the first word appears — then the app fetches the global
+    RSS feed, finds their post in it, and fetches the body from a gateway. There is no
+    <code>&lt;title&gt;</code>, no Open Graph image, no canonical URL and nothing in the initial HTML
+    for a crawler to index. A product selling permanence is invisible to the two systems that decide
+    whether writing survives: search and sharing.
+    <span class="where">apps/web/vercel.json rewrites everything to /index.html</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>The sanitiser runs on the reader's machine</h4>
+    <p><code>SeedHtml</code> passes published HTML through DOMPurify at render time in every visitor's
+    browser. That's the correct behaviour for an app rendering untrusted network content, and the wrong
+    place to do it for a document that has one fixed set of bytes: it should be sanitised once, when the
+    page is built, and never again.
+    <span class="where">pages/NetworkPostPage.tsx — FeedEncodedBody</span></p>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px">One premise governs everything below, and it's worth
+  stating before the first pixel is drawn. This page is not a document the product stores. It is an
+  <b>opinionated view of three things the product does not own</b>: a blob of HTML on Arweave, a set of
+  images beside it, and an attestation on Ethereum. PermaPress holds none of them and can alter none of
+  them. Every decision in this study is a decision about how to typeset somebody else's evidence.</p>
+
+  <p class="law">The record is what the app produces — a signed attestation and a blob of
+  content-addressed bytes. The page is a view of that record: the only view most people will ever see,
+  and the one that has to keep working when the app is closed, the SPA is rewritten and the company is
+  gone.</p>
+
+  <p class="sec-lede">So this study designs a document, not a screen — and section 11 covers how that
+  document gets produced, because it is the one section where the delivery mechanism reaches back and
+  changes the design. Everything else here is drawn from the tokens in study 05 and the rules in study
+  05 §09. Two of those rules do real work on this page and one of them has to be extended.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>Whose page is this</h2></div>
+
+  <p class="sec-lede">Every decision in the chrome follows from one question, and the two obvious
+  answers are both taken. Substack puts its own name above the writer's; Ghost puts nothing of itself on
+  the page at all. The difference isn't branding, it's what the platform claims to be — and PermaPress's
+  claim is unusual enough that neither answer fits.</p>
+
+  <!-- A -->
+  <div class="variant">
+    <div class="variant-h"><h3>The platform bar</h3><span class="k">A</span>
+      <span class="mono" style="color:var(--ink-3)">Substack, Medium</span></div>
+    <p>PermaPress owns the top of the page. The publication becomes a section of a larger site, and the
+    bar carries the platform's growth surface: subscribe, sign in, discover more.</p>
+
+    <div class="demo pp">
+      <div class="plat">
+        <span class="wm"><i></i>PermaPress</span>
+        <span class="r"><span>Discover</span><span class="sub">Subscribe</span></span>
+      </div>
+      <div class="mast" style="border-bottom:1px solid var(--rule)">
+        <span class="mast-pub"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</span>
+      </div>
+      <div class="doc tight" style="padding-bottom:34px">
+        <h1 class="title" style="font-size:29px">The bond that built nothing</h1>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="no"><h4>Doesn't work</h4><p>The loudest object on a page containing someone's
+      investigation is the name of the tool they used to write it. It also reverses the pitch: the
+      product's argument is that the writer owns the record, and the first 52px of every record say
+      otherwise.</p></div>
+      <div class="no"><h4>And it breaks rule 06</h4><p>A solid ink bar makes the chrome the
+      highest-contrast region on the page — the exact finding study 06 spent a section on for the app
+      sidebar. The publication mark, which is the only element carrying ownership, drops two ranks.</p></div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="variant">
+    <div class="variant-h"><h3>Publication only</h3><span class="k">B</span>
+      <span class="mono" style="color:var(--ink-3)">Ghost</span></div>
+    <p>No platform presence anywhere. The publication's masthead, and nothing else. A Ghost site does
+    not tell you it is a Ghost site.</p>
+
+    <div class="demo pp">
+      <div class="mast">
+        <span class="mast-pub"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</span>
+      </div>
+      <div class="doc tight" style="padding-bottom:34px">
+        <h1 class="title" style="font-size:29px">The bond that built nothing</h1>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="yes"><h4>Nearly right</h4><p>Correct instinct, and it's the one this study starts
+      from: the page belongs to the publication and the platform is plumbing.</p></div>
+      <div class="no"><h4>Two things it can't do</h4><p>The author has no way back into the app from
+      their own published page, which is the single most likely navigation on the whole page. And it
+      leaves the seal unexplained — a reader who wonders what the blue octagon means has nowhere to go,
+      because there's no context establishing that this page is a record rather than a post.</p></div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="variant">
+    <div class="variant-h"><h3>Masthead, one control</h3><span class="k">C</span>
+      <span class="pick">Recommended</span></div>
+    <p>One 56px bar — the same height as the app's top bar, so the masthead rule is the rule from study
+    06 §03. The publication owns the left. The right holds exactly one control, whose label depends on
+    who's looking. PermaPress appears once on the page, in the footer, beside the seal.</p>
+
+    <div class="demo pp">
+      <div class="mast">
+        <a class="mast-pub" href="#"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</a>
+        <span class="mast-right">
+          <a class="mast-rss" href="#" aria-label="RSS"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg></a>
+          <button class="mast-link">Sign in</button>
+        </span>
+      </div>
+      <div class="doc tight" style="padding-bottom:34px">
+        <h1 class="title" style="font-size:29px">The bond that built nothing</h1>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="yes"><h4>Works</h4><p>The brightest thing above the headline is the publication's
+      accent mark, at 24px — which is the whole argument of study 04 applied to a page a stranger
+      arrives on. One hairline, no shadow, no second bar.</p></div>
+      <div class="yes"><h4>And the control has a real job</h4><p>Three states, one slot, one position.
+      For the author it's the way home; for a signed-in reader it's the way to save a copy; for everyone
+      else it's the only sentence the platform gets to say.</p></div>
+    </div>
+
+    <div class="sub">The one slot, in its three states</div>
+    <div class="tbl">
+      <div class="tr h"><span class="c1">who</span><span class="c2">label</span><span class="c3">why that and not more</span></div>
+      <div class="tr"><span class="c1">not signed in</span><span class="c2">Sign in</span>
+        <span class="c3">A quiet text link in <code>--ink-2</code>, not a pill. A pill is a thing you are
+        being asked to press, and nobody arriving to read an investigation is being asked to do
+        anything.</span></div>
+      <div class="tr"><span class="c1">signed in, not an author</span><span class="c2">Open in PermaPress</span>
+        <span class="c3">Still a text link. Leads to <code>/network/posts/…</code> in the app, where the
+        one thing this page can't offer — save a copy — lives.</span></div>
+      <div class="tr"><span class="c1">an author of this post</span><span class="c2">Edit</span>
+        <span class="c3">The only state that earns a pill with a <code>--line</code> border, because it
+        is the only state where the control is the reason the person is here.</span></div>
+    </div>
+    <p class="caption">The slot is right-aligned and only the label changes, so no state shifts the
+    masthead's layout. Section 11 explains why this is the <em>only</em> element on the page that varies
+    between readers, and why that turns out to be free.</p>
+  </div>
+
+  <!-- D -->
+  <div class="variant">
+    <div class="variant-h"><h3>Masthead plus provenance strip</h3><span class="k">D</span>
+      <span class="mono" style="color:#C3372F">Considered and cut</span></div>
+    <p>Reuse the network strip from study 06 §06 to state, once, at the top, what kind of page this is.
+    It's the cheapest possible way to teach an arriving stranger what the seal means.</p>
+
+    <div class="demo pp">
+      <div class="mast">
+        <a class="mast-pub" href="#"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</a>
+        <span class="mast-right"><button class="mast-link">Sign in</button></span>
+      </div>
+      <div class="provstrip">
+        <svg width="14" height="14" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+        <span>Sealed 14 March 2026. This version is permanent and signed — you can check it yourself.</span>
+      </div>
+      <div class="doc tight" style="padding-bottom:34px">
+        <h1 class="title" style="font-size:29px">The bond that built nothing</h1>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="no"><h4>Why it's cut</h4><p>Study 06's law for the strip is that it states a fact
+      <em>right before you look for the action</em> — it earns its place because it appears at the moment
+      you reach for an edit button that isn't there. Nobody arriving at an article is reaching for
+      anything. Here the strip is the platform clearing its throat above someone's lede.</p></div>
+      <div class="yes"><h4>Where the fact goes instead</h4><p>Into the colophon in section 07, with the
+      seal in the byline as its only forward reference. The fact is worth stating; it is not worth
+      stating before the headline.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>The reading scale</h2></div>
+
+  <p class="sec-lede">Study 05's type scale runs from 27px down to 11.5px and was designed for rows: the
+  largest thing in it is a page title above a list. A document needs sizes above and below that range,
+  and this is the one place the theme legitimately grows rather than being reinterpreted. It grows by
+  <b>three sizes and nothing else</b> — no new colours, weights, radii or families.</p>
+
+  <p class="law">In the app, body copy describes something else on the screen, so it's
+  <code>--ink-2</code>. In a document the body copy <em>is</em> the thing on the screen. It's ink.</p>
+
+  <div class="spec">
+    <div class="sp">
+      <span class="samp" style="font-size:40px;font-weight:800;letter-spacing:-0.035em;line-height:1.12">The bond that built nothing</span>
+      <span class="tk" style="color:var(--seal)">40 / 800 / −.035<br>new</span>
+      <span class="use">Headline. 29px below 700px. The only type on the page above 25px.</span>
+    </div>
+    <div class="sp">
+      <span class="samp" style="font-size:21px;font-weight:400;line-height:1.5;color:var(--ink-2)">The county approved forty-one million dollars for a transit center that has produced one retaining wall.</span>
+      <span class="tk">21 / 400 / 0</span>
+      <span class="use">Deck. Exists in the scale as the section heading size; here at 400 in
+      <code>--ink-2</code>. Maps to the <code>summary</code> property.</span>
+    </div>
+    <div class="sp">
+      <span class="samp" style="font-size:25px;font-weight:700;letter-spacing:-0.02em;line-height:1.25">What the assessor knew</span>
+      <span class="tk" style="color:var(--seal)">25 / 700 / −.020<br>new</span>
+      <span class="use">Article H2. 21px would sit too close to a 19px body to read as a level.</span>
+    </div>
+    <div class="sp">
+      <span class="samp" style="font-size:19px;line-height:1.68">Every winter the town measures the distance from the church steps to the waterline. In 1994 it was ninety-one metres.</span>
+      <span class="tk" style="color:var(--seal)">19 / 400 / 0 / 1.68<br>new</span>
+      <span class="use">Body, in <code>--ink</code>. Roughly 72 characters at the 680px measure.</span>
+    </div>
+    <div class="sp">
+      <span class="samp" style="font-size:19px;font-weight:700;letter-spacing:-0.012em">Findings</span>
+      <span class="tk">19 / 700 / −.012</span>
+      <span class="use">Article H3. Body size; the weight is the level. A fourth heading step would
+      need a fifth size and there isn't one.</span>
+    </div>
+    <div class="sp">
+      <span class="samp" style="font-size:14.5px;font-weight:700;letter-spacing:-0.012em">Mara Ellison, Dev Okonkwo</span>
+      <span class="tk">14.5 / 700 / −.012</span>
+      <span class="use">Byline names. The row-title value, unchanged — a byline is a row.</span>
+    </div>
+    <div class="sp">
+      <span class="samp" style="font-size:12.5px;color:var(--ink-3)">Sealed 14 March 2026 · 6 min read</span>
+      <span class="tk">12.5 / 400 / 0</span>
+      <span class="use">Dateline, captions, colophon labels. <b>Not</b> resized for the wider measure —
+      12.5 is 12.5.</span>
+    </div>
+    <div class="sp">
+      <span class="samp mono" style="font-size:11.5px">0x8f42…3a12 · gp3Xk…7Qd2</span>
+      <span class="tk">Plex Mono 11.5 / 400</span>
+      <span class="use">Hashes and transaction ids in the colophon. Nowhere else on the page.</span>
+    </div>
+  </div>
+
+  <div class="grid3" style="margin-top:22px">
+    <div>
+      <h4>Measure: 680px</h4>
+      <p>Not a token — a page-level constant, because it's the one number that only exists on a reading
+      surface. It gives ~72 characters at 19px, which is the top of the comfortable range; the app's
+      62ch limit is for descriptions, not for two thousand words.</p>
+    </div>
+    <div>
+      <h4>Why 1.68 and not 1.5</h4>
+      <p>Body leading in the app is 1.5 because rows are two lines long. At 72 characters the return
+      sweep is roughly twice as far and 1.5 causes doubling. This is a consequence of the measure, not
+      a new preference.</p>
+    </div>
+    <div>
+      <h4>What didn't change</h4>
+      <p>No new weights — 800/700/400 and the 600 already spent on publication names. No new radii: 16px
+      media, 9999px pills, 0 for structure. No new colour. The scale is the only extension.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>The document</h2></div>
+
+  <p class="sec-lede">The whole page, at the recommended chrome and the scale above, with a feature
+  image and two authors. Everything below this is an argument about one part of it.</p>
+
+  <div class="demo pp">
+    <div class="mast">
+      <a class="mast-pub" href="#"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</a>
+      <span class="mast-right">
+        <a class="mast-rss" href="#" aria-label="RSS feed"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg></a>
+        <button class="mast-link">Sign in</button>
+      </span>
+    </div>
+
+    <div class="doc">
+      <h1 class="title">The bond that built nothing</h1>
+      <p class="deck">The county approved forty-one million dollars in 2019 for a transit center that
+      has, as of this month, produced one retaining wall and a fenced lot.</p>
+
+      <div class="byline">
+        <span class="avstack">
+          <span class="av ph ph-mara"></span>
+          <span class="av ph ph-dev"></span>
+        </span>
+        <span class="by-t">
+          <span class="by-names">Mara Ellison
+            <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" role="img" aria-label="Attested on Ethereum"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+            <span style="font-weight:400;color:var(--ink-3)">and</span> Dev Okonkwo
+          </span>
+          <span class="by-meta">
+            <a class="by-seal" href="#colophon"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Sealed 14 March 2026</a>
+            <span>·</span><span>6 min read</span>
+          </span>
+        </span>
+      </div>
+
+      <figure class="lede">
+        <span class="im ph ph-lot"></span>
+        <figcaption>The site on Kessler Avenue in February. The retaining wall is visible at the
+        rear of the lot. <span style="color:var(--ink-2)">Mara Ellison</span></figcaption>
+      </figure>
+
+      <div class="body">
+        <p>Every winter the county publishes a capital projects register, and every winter since 2020
+        the Kessler Avenue transit center has appeared in it with the same three words in the status
+        column: <strong>in development</strong>. The bond that funds it closed in October 2019. The
+        money has been drawn down in full.</p>
+
+        <p>What exists on the site is a retaining wall, a graded surface, and a chain-link fence with a
+        printed notice zip-tied to it. The notice is dated 2021 and gives a completion date of
+        <a href="#">the third quarter of 2023</a>.</p>
+
+        <h2>What the register says</h2>
+
+        <p>The register is a single spreadsheet, published as a PDF, and it is the only document in
+        which the project's spending and its status appear side by side. Between the 2021 and 2024
+        editions the line item's description changed four times while its budget did not change at
+        all.</p>
+
+        <blockquote>
+          <p>We don't characterise a project as delayed until there is a revised schedule to compare
+          it against.</p>
+          <cite>Deputy director of capital planning, in a recorded interview, 6 February</cite>
+        </blockquote>
+
+        <p>Three separate requests for the revised schedule produced three different answers about
+        whether one exists. The full correspondence is published as a companion post.</p>
+
+        <h3>What we asked for</h3>
+
+        <ul>
+          <li>All draw-down authorisations against the 2019 bond, 2019 to present.</li>
+          <li>Any revised construction schedule prepared after March 2021.</li>
+          <li>Minutes of the capital planning committee for the four meetings at which the project
+          appears on the agenda.</li>
+        </ul>
+
+        <figure>
+          <span class="im ph ph-scan"></span>
+          <figcaption>The 2024 register, page 11. The Kessler line item is the fourth row.</figcaption>
+        </figure>
+
+        <p>The committee's minutes are kept as scans and are not indexed, so the four meetings had to be
+        found by reading eleven months of agendas. The relevant discussion, when it appears, runs to two
+        sentences.</p>
+
+        <hr>
+
+        <p>This post will be updated as the remaining requests are answered. Earlier versions remain
+        readable, and every change is listed at the foot of the page.</p>
+      </div>
+    </div>
+
+    <!-- the colophon -->
+    <section class="colo" id="colophon">
+      <div class="colo-in">
+        <div class="colo-h">
+          <svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          <h2>The record</h2>
+        </div>
+        <p class="colo-lede">Every version of this post is stored on Arweave and signed on Ethereum.
+        Nothing here can be changed quietly, including by us.</p>
+
+        <dl class="colo-t">
+          <div><dt>Sealed</dt><dd>14 March 2026 at 09:12 UTC <span class="on">— this is the date on the
+            byline</span></dd></div>
+          <div><dt>Attestation</dt><dd><a href="#">0x8f42…3a12</a> <span class="on">on Base</span></dd></div>
+          <div><dt>Content</dt><dd><a href="#">gp3Xk…7Qd2</a> <span class="on">on Arweave</span></dd></div>
+          <div><dt>Signed by</dt><dd><a href="#">mara.eth</a></dd></div>
+        </dl>
+
+        <div class="colo-v">
+          <div class="vh">Earlier versions</div>
+          <a href="#"><span class="v">v2</span><span class="d">2 March 2026</span><span class="tx">hR9c…4Lm8</span></a>
+          <a href="#"><span class="v">v1</span><span class="d">27 February 2026</span><span class="tx">bK1w…9Tz0</span></a>
+        </div>
+
+        <p class="colo-f">Typeset by Imprint 1.0 from the record above. The words are permanent; this
+        setting of them isn't. <a href="#">The record itself</a> will still resolve if permapress.xyz
+        doesn't.</p>
+      </div>
+    </section>
+
+    <!-- author -->
+    <div class="authorcard">
+      <span class="av ph ph-mara"></span>
+      <span class="b">
+        <span class="nm">Mara Ellison
+          <svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" role="img" aria-label="Attested"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+        </span>
+        <p class="bi">Covers county government and public money in the Kessler valley. Previously at
+        the Tidewater Review.</p>
+        <p class="fx"><b>12</b> posts on The Ledger · <span class="mono">mara.eth</span></p>
+      </span>
+      <span class="act-wrap act"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg>Follow by RSS</span>
+    </div>
+
+    <!-- more -->
+    <div class="more">
+      <div class="more-h">More from The Ledger<span class="ln"></span></div>
+      <div class="feed">
+        <a class="pcard" href="#">
+          <span class="pc-k"><span style="color:var(--pub-1);font-weight:600">The Ledger</span>
+            <span>·</span><span>21 February 2026</span><span>·</span><span>4 min read</span></span>
+          <span class="pc-t" style="display:block">What the assessor knew</span>
+          <p class="pc-x">Internal valuations circulated eight months before the sale closed, and they
+          were not close to the number that ended up on the deed.</p>
+        </a>
+        <a class="pcard" href="#">
+          <span class="pc-k"><span style="color:var(--pub-1);font-weight:600">The Ledger</span>
+            <span>·</span><span>4 February 2026</span><span>·</span><span>2 min read</span></span>
+          <span class="pc-t" style="display:block">Records request log — Q1</span>
+          <p class="pc-x">Every request filed this quarter, what came back, and how long it took.</p>
+        </a>
+        <a class="pcard" href="#" style="border-bottom:none">
+          <span class="pc-k"><span style="color:var(--pub-1);font-weight:600">The Ledger</span>
+            <span>·</span><span>19 January 2026</span><span>·</span><span>7 min read</span></span>
+          <span class="pc-t" style="display:block">Notes from the vacancy hearing</span>
+          <p class="pc-x">Four hours of testimony about eleven buildings, and one number that nobody in
+          the room could source.</p>
+          <span class="pc-media ph ph-harbour"></span>
+        </a>
+      </div>
+    </div>
+
+    <footer class="pfoot">
+      <div class="pfoot-in">
+        <span class="pf-l">
+          <span class="mast-mk" style="background:var(--pub-1)">L</span>
+          <span class="nm">The Ledger</span>
+          <span class="ad">permapress.xyz/the-ledger</span>
+        </span>
+        <span class="pf-r">
+          <a href="#">RSS</a>
+          <a href="#"><span class="pf-wm"><i></i>PermaPress</span></a>
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <p class="caption">Five regions, in the order a reader meets them: masthead, document, record,
+  author, more. The only tinted surface on the page is the colophon, and section 07 argues that's the
+  one place tint is correct.</p>
+
+  <div class="anat" style="margin-top:40px">
+    <div class="dim" style="border-top:none;padding:24px 26px 24px">
+      <div><dt>measure</dt><dd><b>680px</b>, centred, 20px gutters. Every region shares it — including
+        the colophon's contents and the footer's — so one left edge runs the height of the page.</dd></div>
+      <div><dt>masthead</dt><dd><b>56px</b>, one 1px <code>--rule</code> below it, mark at
+        <b>24/6</b>. No shadow, no sticky behaviour, no second bar.</dd></div>
+      <div><dt>byline</dt><dd>40px circles, <b>−8px</b> overlap, 2px paper ring. Closed by a
+        <code>--rule</code> hairline at 26px, which is the only divider above the body.</dd></div>
+      <div><dt>rhythm</dt><dd>Paragraph 26px. H2 <b>48 above / 14 below</b>. Figure 32px.
+        <code>&lt;hr&gt;</code> 44px. Nothing on this page is separated by less than 26px.</dd></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>Title first</h2></div>
+
+  <p class="sec-lede">The default in this category is a full-bleed image above the headline, and it's
+  the wrong default for PermaPress for the same reason study 01 rejected generated fills: half the
+  content doesn't have a picture and never will.</p>
+
+  <div class="variant">
+    <div class="variant-h"><h3>Image above the title</h3><span class="k">A</span>
+      <span class="mono" style="color:var(--ink-3)">the category default</span></div>
+    <p>Full-bleed or measure-width feature image, then the headline. The most magazine-like opening and
+    the strongest share preview.</p>
+
+    <div class="mini short">
+      <div class="zoom pp">
+        <div class="mast">
+          <a class="mast-pub" href="#"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</a>
+          <span class="mast-right"><button class="mast-link">Sign in</button></span>
+        </div>
+        <div style="height:230px" class="ph ph-lot"></div>
+        <div class="doc" style="padding-top:30px">
+          <h1 class="title">The bond that built nothing</h1>
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="no"><h4>Doesn't work here</h4><p>On a phone the headline lands below the fold, so the
+      page opens as a photograph of a fenced lot rather than as a sentence about forty-one million
+      dollars. And a records-request log opens with nothing at all, which means the product has two
+      completely different first impressions depending on whether an editor found an image.</p></div>
+      <div class="no"><h4>It also inverts the evidence</h4><p>These photographs are frequently scans,
+      screenshots and site pictures — they're evidence in support of a claim. Putting them before the
+      claim makes them decoration.</p></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="variant-h"><h3>Title, deck, byline, image</h3><span class="k">B</span>
+      <span class="pick">Recommended</span></div>
+    <p>The feature image sits below the byline hairline, inset to the measure at the 16px media radius,
+    with its caption. The page's opening shape is identical whether or not an image exists.</p>
+
+    <div class="mini short">
+      <div class="zoom pp">
+        <div class="mast">
+          <a class="mast-pub" href="#"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</a>
+          <span class="mast-right"><button class="mast-link">Sign in</button></span>
+        </div>
+        <div class="doc">
+          <h1 class="title">The bond that built nothing</h1>
+          <p class="deck">The county approved forty-one million dollars in 2019 for a transit center
+          that has produced one retaining wall and a fenced lot.</p>
+          <div class="byline">
+            <span class="avstack"><span class="av ph ph-mara"></span></span>
+            <span class="by-t">
+              <span class="by-names">Mara Ellison</span>
+              <span class="by-meta"><span>Sealed 14 March 2026</span><span>·</span><span>6 min read</span></span>
+            </span>
+          </div>
+          <figure class="lede"><span class="im ph ph-lot"></span></figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="yes"><h4>Works</h4><p>This is study 01's law applied to a document: <em>media may
+      change a page's height, it may never change where the text starts.</em> An image post and a
+      text-only post are the same page until 400px down.</p></div>
+      <div class="yes"><h4>And the caption gets its place</h4><p>A full-bleed image has nowhere to put a
+      credit except on top of the picture. Inset at the measure, the caption is a normal 12.5px line in
+      <code>--ink-3</code> with the credit in <code>--ink-2</code> — which matters when the credit is
+      the reporter and the picture is the evidence.</p></div>
+    </div>
+
+    <p class="caption">The share preview still gets the image: <code>og:image</code> is a
+    <code>&lt;head&gt;</code> concern and has nothing to do with where the image sits on the page. That's
+    the whole of what variant A was buying.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>Prose, and the one thing Imprint has to invent</h2></div>
+
+  <p class="sec-lede">The editor produces a fixed set of elements — TipTap's starter kit plus link,
+  image, highlight, task list and horizontal rule — and every one of them needs a decision, because
+  today they inherit Tailwind Typography's defaults, which are a different theme with different opinions
+  about all of them. Nine of the ten follow from tokens already decided. The tenth is a genuine
+  conflict.</p>
+
+  <p class="law">Blue means one thing: there is a record and you can check it. Nothing else is blue —
+  <em>including a link in the middle of a paragraph</em>.</p>
+
+  <p class="sec-lede">That rule has been free in the app, where links are rows and buttons and
+  breadcrumbs, all of which are distinguishable by position. In running prose it costs something real
+  for the first time: a link has to be findable mid-sentence without colour.</p>
+
+  <div class="grid2">
+    <div>
+      <h4>Ink, underlined <span class="mono" style="font-weight:400;color:var(--seal)">recommended</span></h4>
+      <p style="font-size:19px;line-height:1.68;color:var(--ink);margin:0 0 14px">The notice is dated
+      2021 and gives a completion date of <a href="#" style="color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1px;text-underline-offset:3px">the third quarter of 2023</a>.</p>
+      <p>Ink text, 1px <code>--line</code> underline at 3px offset, thickening to ink on hover. Uses the
+      control-boundary token for exactly what it was audited for — a non-text mark at 3.4:1 — and it's
+      the oldest convention on the web, so it needs no learning.</p>
+    </div>
+    <div>
+      <h4>Ink-2, no underline</h4>
+      <p style="font-size:19px;line-height:1.68;color:var(--ink);margin:0 0 14px">The notice is dated
+      2021 and gives a completion date of <a href="#" style="color:var(--ink-2);text-decoration:none">the
+      third quarter of 2023</a>.</p>
+      <p>Rejected. It's a 6.1:1 grey against an 18.8:1 black, which reads as <em>de-emphasis</em> rather
+      than as a link — so the one word in the paragraph that leads to the source document looks like the
+      least important thing in it. Contrast alone can't carry link affordance.</p>
+    </div>
+  </div>
+
+  <div class="sub">The rest of the decisions</div>
+  <div class="tbl">
+    <div class="tr h"><span class="c1">element</span><span class="c2">value</span><span class="c3">reasoning</span></div>
+    <div class="tr"><span class="c1">h2 / h3</span><span class="c2">25/700 · 19/700</span>
+      <span class="c3">48px above, 14px below. The asymmetry is what makes a heading belong to what
+      follows it rather than floating between two blocks.</span></div>
+    <div class="tr"><span class="c1">blockquote</span><span class="c2">21/700 · 3px --rule</span>
+      <span class="c3">A hairline left border and ink at 21/700 — the deck size, one weight up.
+      <span class="cut">Not <code>--seal</code></span>, even though these studies use a blue rule for
+      their own laws: on a published page blue is the record, and a pull quote is not a record.</span></div>
+    <div class="tr"><span class="c1">cite in a quote</span><span class="c2">12.5/400 --ink-3</span>
+      <span class="c3">The attribution line, unitalicised. Imprint has no italic in the scale and this
+      is not the place to add one.</span></div>
+    <div class="tr"><span class="c1">ul / ol</span><span class="c2">26px indent</span>
+      <span class="c3">Markers in <code>--ink-3</code> via <code>::marker</code>, items 10px apart.
+      Indent is less than the body's 26px paragraph rhythm so a list reads as part of its
+      paragraph.</span></div>
+    <div class="tr"><span class="c1">inline code</span><span class="c2">--wash, 0.82em</span>
+      <span class="c3">Plex Mono on the wash ground, no border, no radius. Relative size because it sits
+      inside 19px text and must not change the line height.</span></div>
+    <div class="tr"><span class="c1">code block</span><span class="c2">13px, 1px --rule</span>
+      <span class="c3">The inset-panel treatment from study 05 — wash ground, hairline border, zero
+      radius. Structure, not media.</span></div>
+    <div class="tr"><span class="c1">figure</span><span class="c2">16px radius</span>
+      <span class="c3">Inset to the measure, never full-bleed. <code>--r-media</code> is the media token
+      and an article image is media.</span></div>
+    <div class="tr"><span class="c1">hr</span><span class="c2">1px --rule, 44px</span>
+      <span class="c3">The same hairline as every other divider in the product. A writer's section break
+      is not a different kind of line.</span></div>
+    <div class="tr"><span class="c1">highlight</span><span class="c2">--seal-soft</span>
+      <span class="c3">The one legitimate second use of a seal token, because it's a ground rather than
+      a mark and nothing else in the palette is a highlighter. Audit before shipping.</span></div>
+    <div class="tr"><span class="c1">task list</span><span class="c2" style="color:#C3372F">strip</span>
+      <span class="c3">Checkboxes are an authoring affordance. On a published page they're an
+      interactive control that does nothing, which is worse than a bullet.</span></div>
+  </div>
+
+  <div class="sub">The specimen</div>
+  <div class="demo pp" style="padding:0">
+    <div class="doc" style="padding-top:34px;padding-bottom:34px">
+      <div class="body">
+        <h2>What the register says</h2>
+        <p>The register is a single spreadsheet, published as a PDF, and it is the only document in which
+        the project's spending and its <a href="#">status</a> appear side by side. The field is called
+        <code>capital_status</code> and it is free text.</p>
+        <blockquote>
+          <p>We don't characterise a project as delayed until there is a revised schedule to compare it
+          against.</p>
+          <cite>Deputy director of capital planning, 6 February</cite>
+        </blockquote>
+        <h3>What we asked for</h3>
+        <ul>
+          <li>All draw-down authorisations against the 2019 bond.</li>
+          <li>Any revised construction schedule prepared after March 2021.</li>
+        </ul>
+        <pre class="cb"><code>curl -s "$REGISTER_URL" | pdftotext - - | grep -i kessler</code></pre>
+        <hr>
+        <p>This post will be updated as the remaining requests are answered.</p>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Every element the editor can produce, at the recommended values, at the real
+  measure. Nothing here is blue.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>The colophon</h2></div>
+
+  <p class="sec-lede">This is the section that makes the page a PermaPress page rather than a
+  well-set Ghost page, and it's the reason the theme is called Imprint. A colophon is the block at the
+  back of a printed book recording who set it, who printed it, when and where — the publishing trade's
+  own answer to the question this product exists to answer. PermaPress can fill one in with facts that
+  are cryptographically true, which no other publishing platform can do.</p>
+
+  <p class="law">The dateline is not a field an author typed. It's the attestation timestamp — the one
+  date on the page that nobody, including us, can edit.</p>
+
+  <p class="sec-lede">That single sentence is worth more than any badge, and it's why the byline reads
+  <b>Sealed 14 March 2026</b> rather than <em>Published</em>. A reader who doesn't care reads it as a
+  date. A reader who does gets a link, and the link goes here.</p>
+
+  <div class="sub">Where the record goes</div>
+  <div class="tbl">
+    <div class="tr h"><span class="c1">placement</span><span class="c2">verdict</span><span class="c3">why</span></div>
+    <div class="tr"><span class="c1">badge beside the headline</span><span class="c2 cut">no</span>
+      <span class="c3">Puts a claim about the page above the content of the page, and reads as a trust
+      seal from a certificate vendor — the exact association study 03 spent a document escaping.</span></div>
+    <div class="tr"><span class="c1">hanging margin note</span><span class="c2 cut">no</span>
+      <span class="c3">Beautiful at 1280px, absent on a phone, and it would be the only element on the
+      page outside the measure. A fact that disappears at narrow widths isn't a record.</span></div>
+    <div class="tr"><span class="c1">sticky footer strip</span><span class="c2 cut">no</span>
+      <span class="c3">Permanently occupies reading space to state something relevant once. Also the
+      only sticky element in a theme that has none.</span></div>
+    <div class="tr"><span class="c1">seal in the byline → block at the foot</span><span class="c2 keep">yes</span>
+      <span class="c3">One 15px glyph as a forward reference, and the full record where a colophon
+      belongs — after the last sentence, before the recommendations.</span></div>
+  </div>
+
+  <div class="sub">Contents: only facts the product can observe</div>
+  <p class="sec-lede">Rule 09 is the hardest constraint on this page and the colophon is where it pays
+  off, because every line in it is a value the product holds rather than a metric it estimates.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">line</span><span class="c2">source</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">Sealed — date and time</span><span class="c2">attestation</span>
+      <span class="c3">The EAS attestation's creation time. Explicitly labelled as the byline date, so a
+      reader can see the two are the same fact.</span></div>
+    <div class="tr"><span class="c1">Attestation — uid, chain</span><span class="c2">EAS</span>
+      <span class="c3">Links to the EAS explorer. Chain named in <code>--ink-3</code> because
+      <em>which</em> chain is context, not the identifier.</span></div>
+    <div class="tr"><span class="c1">Content — tx id</span><span class="c2">Arweave</span>
+      <span class="c3">The <code>storageTransactionId</code> of the <code>html</code> property. Links to
+      the gateway's raw bytes — not to a rendered view, because the point is the bytes.</span></div>
+    <div class="tr"><span class="c1">Signed by — handle</span><span class="c2">Identity</span>
+      <span class="c3">The publishing wallet's ENS handle, in mono. Links to the identity page. This is
+      the line that connects a byline to a key.</span></div>
+    <div class="tr"><span class="c1">Earlier versions</span><span class="c2">seed versions</span>
+      <span class="c3">Every prior version, with its own date and tx. <b>The most valuable eight lines
+      on the page</b> — on every other platform an edit is silent, and here it can't be. Each row links
+      to that version <em>rendered</em>, at <code>/{pub}/{post}/v/{uid}</code>, not to a block explorer:
+      section 11's cache key makes those pages free.</span></div>
+    <div class="tr"><span class="c1">the imprint line</span><span class="c2">renderer</span>
+      <span class="c3">Which theme set this page, and a sentence pointing at the record. See
+      below — it's the line that keeps the colophon honest.</span></div>
+  </div>
+
+  <div class="verdict" style="margin-top:26px">
+    <div class="yes"><h4>Why it's tinted, and why that's allowed</h4><p>Study 06's law is that the
+    reading surface may never be tinted. The colophon isn't the reading surface — it begins after the
+    last sentence, and the <code>--wash</code> ground plus a 1px <code>--ink</code> top rule is what
+    marks the boundary between the document and the machinery underneath it. It's the only tint on the
+    page and it earns its keep by ending something.</p></div>
+    <div class="no"><h4>What to watch</h4><p>Four labelled rows of hex strings is one design decision
+    away from looking like a blockchain explorer, which is the aesthetic this entire theme was built to
+    avoid. It stays a colophon only if the prose sentence leads and the hashes stay at 11.5px in
+    <code>--ink-3</code>. If it ever grows a fifth row, cut one.</p></div>
+  </div>
+
+  <div class="sub">The typesetting is not part of the record</div>
+
+  <p class="sec-lede">An earlier draft of the closing line read <em>"this page is a copy, served for
+  speed — the permanent one is on Arweave."</em> That sentence is false, and the falsehood is
+  instructive. What's on Arweave is an unstyled HTML fragment. There is no permanent <em>page</em> there
+  unless one is deliberately put there, and if the renderer stays server-side and proprietary — which
+  section 11 concludes it should — then the theme never reaches the permaweb at all.</p>
+
+  <p class="law">The words are permanent. This setting of them isn't. A colophon that implies otherwise
+  is the one lie a colophon may never tell.</p>
+
+  <p class="sec-lede">So the line names the renderer, the way a colophon in a printed book names the
+  compositor: <b>Typeset by Imprint 1.0 from the record above.</b> That is a more defensible position
+  than it first looks, and it's how a newspaper archive already works — the reporting survives, the
+  layout is of its period. It also has a consequence the page should be honest about: two readers opening
+  the same sealed post a year apart may legitimately see different typography, because the record didn't
+  change but the renderer did. Naming the version is what makes that difference legible instead of
+  suspicious.</p>
+
+  <p class="sec-lede" style="margin-bottom:0">The alternative remains open and is not exclusive: upload
+  a self-contained rendered page beside the content, per section 11, at which point the older sentence
+  becomes true and can come back. Until that exists, the colophon may not claim it.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>What the page refuses</h2></div>
+
+  <p class="sec-lede">Most of the design work on a public post page in 2026 is deciding what not to put
+  on it, because the category's conventions are almost entirely growth mechanics. Rule 09 disposes of
+  half the list on its own; the other half fails a rule this study has to add.</p>
+
+  <p class="law">Never offer an action the product cannot perform. A control that can't work is worse
+  than an absent one, because the reader blames the writer.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">convention</span><span class="c2">ruling</span><span class="c3">why</span></div>
+    <div class="tr"><span class="c1">view / read counts</span><span class="c2 cut">out</span>
+      <span class="c3">Rule 09. The page sets no cookies and runs no analytics — see section 11 — so
+      there is no number to display and no honest way to get one.</span></div>
+    <div class="tr"><span class="c1">claps, likes, hearts</span><span class="c2 cut">out</span>
+      <span class="c3">No such record exists on either chain. An affection counter on a records-request
+      log is also a category error.</span></div>
+    <div class="tr"><span class="c1">email capture</span><span class="c2 cut">out</span>
+      <span class="c3">PermaPress cannot send email. The billing service handles author subscriptions,
+      not reader lists. A form that collects an address nothing will ever mail is the clearest possible
+      violation of the law above.</span></div>
+    <div class="tr"><span class="c1">paywall / member gate</span><span class="c2 cut">out</span>
+      <span class="c3">The content is public bytes on a public gateway by construction, and the
+      colophon links to them. A gate the page's own footer defeats is a lie, and this is the one
+      structural difference from Ghost worth stating plainly.</span></div>
+    <div class="tr"><span class="c1">comments</span><span class="c2 cut">out</span>
+      <span class="c3">There is no comment store, and adding one means answering the permanence
+      question a second time for content the publication didn't write.</span></div>
+    <div class="tr"><span class="c1">share buttons</span><span class="c2 cut">out</span>
+      <span class="c3">Three third-party scripts to replace one URL. The address bar already
+      works; <code>og:</code> tags do the rest.</span></div>
+    <div class="tr"><span class="c1">cross-network "related"</span><span class="c2 cut">out</span>
+      <span class="c3">Recommending across publications implies editorial judgement PermaPress doesn't
+      make. <b>More from this publication</b> only, and it's a fact rather than a recommendation.</span></div>
+    <div class="tr"><span class="c1">cookie banner</span><span class="c2 cut">out</span>
+      <span class="c3">Not a refusal so much as a consequence: the page sets no cookies, so it needs no
+      banner. Worth stating because it's the most visible thing this architecture buys a reader.</span></div>
+    <div class="tr"><span class="c1">RSS, per publication</span><span class="c2 keep">in</span>
+      <span class="c3">The honest subscribe. It's a real feed the product already generates, it needs
+      no account, and it survives the platform. Masthead glyph, footer link, author-card pill.</span></div>
+    <div class="tr"><span class="c1">Open in PermaPress</span><span class="c2 keep">in</span>
+      <span class="c3">The one thing the app can do that this page can't: save your own copy of
+      someone else's post. It belongs in the masthead's single control, not in a banner.</span></div>
+  </div>
+
+  <p class="caption">Nothing in the "out" column is a hard technical constraint except the paywall.
+  They're all consequences of two rules, which is the point — the rules were written to make this list
+  short and they did.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>Narrow</h2></div>
+
+  <p class="sec-lede">Most readers will meet this page on a phone, from a link, once. Three things
+  change and nothing reflows.</p>
+
+  <div class="phones">
+    <div>
+      <div class="phone pp">
+        <div class="mast">
+          <a class="mast-pub" href="#"><span class="mast-mk" style="background:var(--pub-1)">L</span>The Ledger</a>
+          <span class="mast-right"><button class="mast-link">Sign in</button></span>
+        </div>
+        <div class="doc">
+          <h1 class="title">The bond that built nothing</h1>
+          <p class="deck">The county approved forty-one million dollars in 2019 for a transit center
+          that has produced one retaining wall.</p>
+          <div class="byline">
+            <span class="avstack">
+              <span class="av ph ph-mara"></span>
+              <span class="av ph ph-dev"></span>
+            </span>
+            <span class="by-t">
+              <span class="by-names">Mara Ellison
+                <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+              </span>
+              <span class="by-meta"><a class="by-seal" href="#"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Sealed 14 Mar 2026</a></span>
+            </span>
+          </div>
+          <figure class="lede" style="margin-top:22px"><span class="im ph ph-lot"></span></figure>
+          <div class="body">
+            <p>Every winter the county publishes a capital projects register, and every winter since
+            2020 the Kessler Avenue transit center has appeared in it with the same three words.</p>
+          </div>
+        </div>
+      </div>
+      <p class="phone-cap">headline 29px · body 17px · byline names wrap, avatars don't</p>
+    </div>
+
+    <div>
+      <div class="phone pp">
+        <div class="colo" style="margin-top:0;border-top:none">
+          <div class="colo-in">
+            <div class="colo-h">
+              <svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+              <h2>The record</h2>
+            </div>
+            <p class="colo-lede" style="font-size:13.5px">Every version of this post is stored on
+            Arweave and signed on Ethereum. Nothing here can be changed quietly.</p>
+            <dl class="colo-t">
+              <div><dt>Sealed</dt><dd>14 March 2026 at 09:12 UTC</dd></div>
+              <div><dt>Attestation</dt><dd><a href="#">0x8f42…3a12</a> <span class="on">on Base</span></dd></div>
+              <div><dt>Content</dt><dd><a href="#">gp3Xk…7Qd2</a> <span class="on">on Arweave</span></dd></div>
+              <div><dt>Signed by</dt><dd><a href="#">mara.eth</a></dd></div>
+            </dl>
+            <div class="colo-v">
+              <div class="vh">Earlier versions</div>
+              <a href="#"><span class="v">v2</span><span class="d">2 Mar 2026</span><span class="tx">hR9c…4Lm8</span></a>
+              <a href="#"><span class="v">v1</span><span class="d">27 Feb 2026</span><span class="tx">bK1w…9Tz0</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="phone-cap">colophon · labels stack above values, hashes never truncate further</p>
+    </div>
+  </div>
+
+  <div class="verdict" style="margin-top:26px">
+    <div><h4>Type steps, layout doesn't</h4><p>Headline 40→29, deck 21→17, body 19→17, H2 25→21.
+    Everything else keeps its value: the byline is still 40px circles, the caption is still 12.5px, the
+    media radius is still 16px. Two breakpoints in total.</p></div>
+    <div><h4>The colophon is the only thing that reflows</h4><p>Its rows become label-above-value
+    instead of side-by-side, because a truncated hash is a useless hash. The abbreviation stays at
+    <code>0x8f42…3a12</code> at every width — the middle is what's elided, never the ends.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">10</span><h2>The typeface is a permanence problem</h2></div>
+
+  <p class="sec-lede">Study 07 §05 already decided this for the app — adopt self-hosted Geist, drop the
+  Google Fonts link — and it's the published page that turns the argument from a preference into a
+  requirement.</p>
+
+  <p class="law">A permanent record may not depend on a file it doesn't own. If the page is on Arweave,
+  the typeface has to be too.</p>
+
+  <p class="sec-lede">A page whose stylesheet fetches Inter from <code>fonts.googleapis.com</code> is a
+  permanent record with an impermanent dependency, and the font is the first thing that breaks — not in
+  a hundred years, but the first time a reader opens it behind a firewall that blocks Google. The
+  permanent copy has to carry its own type: one variable woff2, subset to Latin, in the same bundle as
+  the HTML, with a system stack behind it so the page degrades to something readable rather than to
+  Times at the wrong metrics. <code>@fontsource-variable/geist</code> is already a dependency, so the
+  file to bundle is already in the tree.</p>
+
+  <p class="sec-lede" style="margin-bottom:0">The nine studies before this one, including this one, still
+  load Inter from a CDN — they're internal documents and it doesn't matter. It matters here, and it's the
+  first place the decision has a consequence rather than a rationale.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">11</span><h2>How this page gets served</h2></div>
+
+  <p class="sec-lede">The design above assumes something the current architecture doesn't provide: that
+  the page arrives as HTML. Getting there is genuinely easier here than for any product PermaPress gets
+  compared to, for one reason — the content underneath is immutable and content-addressed. That reason is
+  also the easiest thing in this study to overstate, and an earlier draft of this section overstated
+  it.</p>
+
+  <div class="sub">What Ghost actually does, and why</div>
+  <p class="sec-lede">Ghost is a Node monolith. The admin is an Ember SPA talking to an Admin API; the
+  public site is rendered <em>server-side on every request</em> by Ghost's own Handlebars theme engine,
+  reading from MySQL, with cache headers and a CDN in front of it. It renders per request because its
+  content genuinely can change per request: posts are mutable rows, and members, tiers and paywalled
+  segments mean the same URL legitimately returns different HTML to different people. Saving a post
+  purges the relevant cache keys. Ghost also ships a headless mode — frontend disabled, Content API
+  consumed by Astro or Next — which is the shape most people mean when they ask this question.</p>
+
+  <p class="sec-lede">The tempting conclusion is that PermaPress needs none of that, because a sealed
+  version can never change. Half true — and the wrong half to build on.</p>
+
+  <p class="law">A sealed version can't change. The URL pointing at it can. Those are two different
+  caching problems, and conflating them is how you serve a stale record for a month.</p>
+
+  <p class="sec-lede">A post has a permanent identity, its root attestation uid, and a moving head. A new
+  version can be sealed, an attestation can be revoked, a publication can be renamed. So
+  <code>permapress.xyz/the-ledger/the-bond-that-built-nothing</code> is a <b>mutable pointer at immutable
+  content</b> — the same shape as a Docker tag over a digest, or a git branch over a commit — and it
+  wants the same treatment those get.</p>
+
+  <div class="grid3">
+    <div>
+      <h4>Ghost</h4>
+      <p>Mutable rows in MySQL. SSR per request, CDN in front, cache purged on save. Must be dynamic
+      because members and paywalls are server concerns.</p>
+    </div>
+    <div>
+      <h4>Substack</h4>
+      <p>Server-rendered application, no themes, no self-hosting. The page is a product surface the
+      writer rents.</p>
+    </div>
+    <div>
+      <h4>PermaPress</h4>
+      <p>Immutable versions behind a mutable name. No reader accounts, no gating, and — because identity
+      is a connected wallet — <b>no server session at all</b>. The server renders and caches; it never
+      decides anything about the reader.</p>
+    </div>
+  </div>
+
+  <div class="sub">Why the renderer must pull, and may not rely on being pushed</div>
+
+  <p class="sec-lede">The obvious invalidation is a hook: <code>usePublishHandler</code> succeeds, pings
+  a revalidation endpoint, the cached page drops. That's Ghost's purge-on-save and it's worth having. It
+  cannot be what the cache's correctness rests on, because the network is open — a new version can be
+  sealed from the desktop build, from another Seed client, or straight against the schema by anyone
+  holding it. None of those fire your hook.</p>
+
+  <p class="law">Push invalidation is a latency optimisation. Pull revalidation is the correctness
+  guarantee. A renderer for an open network needs both and may only trust the second.</p>
+
+  <p class="sec-lede">The same fact rules out enumerating pages at build time, for a reason stronger than
+  volume: <b>there is no authoritative list of posts to enumerate.</b> The RSS feeds are a convenience
+  index maintained by a service, not a registry. A <code>getStaticPaths()</code> pass over a feed builds
+  whatever that feed happened to contain at build time and silently omits everything else — including
+  every post published in the following five minutes.</p>
+
+  <div class="sub">Two caches, one of which never expires</div>
+
+  <p class="sec-lede">Because the content is addressed by its hash, the expensive artifact — a rendered
+  page — can be keyed by what produced it rather than by the URL that asked for it. Splitting the cache
+  along that line removes almost all of the difficulty.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">layer</span><span class="c2">key</span><span class="c3">lifetime and note</span></div>
+    <div class="tr"><span class="c1">the pointer</span><span class="c2">{pub}/{post}</span>
+      <span class="c3"><b>Seconds.</b> Resolves a slug pair to the current version's attestation uid.
+      Tiny, cheap to recompute, and the only thing in the system that is ever revalidated.</span></div>
+    <div class="tr"><span class="c1">the render</span><span class="c2">hash(theme + uid)</span>
+      <span class="c3"><b>Immutable.</b> One sealed version, typeset. <code>Cache-Control: public,
+      max-age=31536000, immutable</code>. Never revalidated, because nothing about its inputs is capable
+      of changing.</span></div>
+    <div class="tr"><span class="c1">the bytes</span><span class="c2">arweave tx id</span>
+      <span class="c3"><b>Immutable.</b> Body HTML and images, fetched once. Arweave is append-only: a
+      transaction you have already read cannot later differ. Never re-fetch and never re-probe.</span></div>
+    <div class="tr"><span class="c1">the negative</span><span class="c2">{pub}/{post} → 404</span>
+      <span class="c3"><b>Minutes.</b> An unknown slug must not reach EAS and a gateway on every request.
+      Without this row, making the renderer expensive costs an attacker a <code>for</code> loop.</span></div>
+  </div>
+
+  <p class="caption">The theme version belongs in the render key. Without it, shipping a CSS change
+  leaves every cached page stale while no content has changed, and the only remedy is a global purge.
+  With it, a theme deploy rolls the cache by itself — and version permalinks
+  (<code>/{pub}/{post}/v/{uid}</code>) become free, because a pinned uid is already the key.</p>
+
+  <div class="sub">The probe is one query, and it isn't against Arweave</div>
+
+  <p class="sec-lede">Revalidating on <em>every</em> request is the right instinct on the wrong budget: a
+  widely shared post would fire thousands of concurrent lookups at the chain. Four corrections make it
+  cost almost nothing.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">correction</span><span class="c3">why</span></div>
+    <div class="tr"><span class="c1">probe EAS only</span>
+      <span class="c3">Arweave is append-only and content-addressed, so nothing there can change under
+      you. Only EAS mutates. The whole question is <em>what is the head version of this seed, and has it
+      been revoked</em> — one query returning a uid and a timestamp.</span></div>
+    <div class="tr"><span class="c1">compare, don't rebuild</span>
+      <span class="c3">If the head uid matches the uid already in the render key, stop. No gateway fetch,
+      no sanitise, no re-render. The expensive path runs only when the answer actually
+      changed.</span></div>
+    <div class="tr"><span class="c1">one probe per window</span>
+      <span class="c3">Serve from cache; probe only when the entry is older than <em>n</em> seconds. This
+      is <code>stale-while-revalidate</code> per RFC 5861, and it's exactly what Vercel's
+      <code>isr.expiration</code> implements.</span></div>
+    <div class="tr"><span class="c1">single-flight</span>
+      <span class="c3">A lock, so concurrent misses collapse into one probe and one render. Without it,
+      the first time a post is shared widely the renderer stampedes itself.</span></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px">Revocation then falls out for free, and it is the clearest
+  argument for pull over push: a withdrawn attestation is caught by the same query that catches a new
+  version, whereas a revocation performed from another client would never have fired a publish hook at
+  all. Study 08 designed deletion inside the app; this is how the public page learns about it.</p>
+
+  <div class="sub">The consequence, which is a design rule</div>
+  <p class="sec-lede">PermaPress has no session cookie. Being "signed in" means a wallet is connected in
+  the browser, held in local storage by thirdweb — a server literally cannot know it. So the
+  session-aware control in section 02 <em>can't</em> be server-rendered, and doesn't need to be: it's a
+  few hundred bytes of client work in a page that is otherwise identical for every reader.</p>
+
+  <p class="law">A published page has exactly one session-aware element. Everything else is the same
+  bytes for everybody, which is what makes it cacheable forever.</p>
+
+  <div class="sub">The shape in Astro</div>
+  <p class="sec-lede"><code>apps/site</code> is already an Astro 5 project at
+  <code>output: 'static'</code> with Tailwind 4, currently serving one marketing page. It becomes the
+  public web tier — a renderer and a cache in front of Arweave and EAS, and nothing more than
+  that.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">piece</span><span class="c2">mechanism</span><span class="c3">what it does</span></div>
+    <div class="tr"><span class="c1">the routes</span><span class="c2">[publication]/[post]</span>
+      <span class="c3">Real addresses: <code>permapress.xyz/the-ledger/the-bond-that-built-nothing</code>,
+      plus <code>/v/[uid]</code> under it for a pinned version. Both are the same template; the second
+      just skips the pointer lookup. Needs <code>slug</code> on two models — see section 12.</span></div>
+    <div class="tr"><span class="c1">the resolver</span><span class="c2">EAS read</span>
+      <span class="c3">Slug pair to head attestation uid, plus a revocation flag. This is the probe, and
+      it is <b>not</b> available from RSS today — section 12. It's the one piece of net-new read path the
+      whole architecture rests on.</span></div>
+    <div class="tr"><span class="c1">the render</span><span class="c2">prerender = false + ISR</span>
+      <span class="c3"><code>@astrojs/vercel</code> with <code>isr.expiration</code> as the revalidation
+      window and a bypass token for the publish hook's fast path. Renders on first request, then serves
+      from cache exactly like a static file.</span></div>
+    <div class="tr"><span class="c1">the bytes</span><span class="c2">copy-on-first-render</span>
+      <span class="c3">Body HTML sanitised once, server-side; images copied into our own object store
+      keyed by tx id. <code>astro:assets</code> then optimises from <em>there</em>, not from the gateway,
+      so page latency stops depending on gateway health.</span></div>
+  </div>
+
+  <p class="caption">The last row is not a micro-optimisation. <code>arweaveGatewayStatus.ts</code>,
+  <code>arweaveFetch.ts</code> and a Hyper fallback all exist in this repo because gateway reliability is
+  a known, current problem. Pointing a reader's <code>&lt;img&gt;</code> at
+  <code>/raw/{txId}</code> makes every article's rendering a live bet on that.</p>
+
+<pre style="margin-top:22px"><span class="c">// apps/site/astro.config.mjs</span>
+<span class="k">import</span> vercel <span class="k">from</span> <span class="s">'@astrojs/vercel'</span>
+
+<span class="k">export default</span> defineConfig({
+  site: <span class="s">'https://permapress.xyz'</span>,
+  adapter: vercel({
+    <span class="c">/* expiration is the revalidation WINDOW, not the content's lifetime.
+       bypassToken lets the publish hook jump the queue.
+       exclude the island endpoint or it 404s — known Astro/Vercel gotcha */</span>
+    isr: { expiration: 60,
+           bypassToken: process.env.ISR_BYPASS_TOKEN,
+           exclude: [<span class="s">'/_server-islands/[name]'</span>] },
+  }),
+  <span class="c">/* our store, keyed by tx id — never the gateway directly */</span>
+  image: { remotePatterns: [{ protocol: <span class="s">'https'</span>, hostname: <span class="s">'media.permapress.xyz'</span> }] },
+})
+
+<span class="c">// src/pages/[publication]/[post].astro</span>
+<span class="k">export const</span> prerender = <span class="k">false</span>
+
+<span class="k">const</span> { publication, post } = Astro.params
+<span class="k">const</span> head = <span class="k">await</span> resolveHead(publication, post)   <span class="c">// one EAS query, single-flighted</span>
+<span class="k">if</span> (!head) <span class="k">return new</span> Response(<span class="k">null</span>, { status: <span class="s">404</span> })  <span class="c">// negative-cached</span>
+
+<span class="c">// a pure function of (theme version, head.uid) — safe to keep forever</span>
+<span class="k">const</span> doc = <span class="k">await</span> renderSealedVersion(head.uid)</pre>
+
+  <p class="caption">Server islands are the usual answer for a personalised fragment on a cached page,
+  and they're deliberately <em>not</em> used here: an island renders on the server, and the server cannot
+  see a wallet. The masthead control is a client island — or twenty lines of inline script — and the
+  page needs no server for it.</p>
+
+  <div class="sub">The part that's still worth building</div>
+  <p class="sec-lede">Everything above makes the page fast and leaves the theme entirely inside our
+  infrastructure, which is the honest position section 07 now takes. The optional extra is a second
+  output from the same templates: one self-contained HTML file, CSS inlined, font subset embedded, images
+  pointing at their own transactions, uploaded beside the content and resolvable at
+  <code>arweave.net/{txId}</code> — or under an <b>ArNS</b> name, which is the native answer to the
+  addressing problem and goes unmentioned in section 12's list for no good reason.</p>
+
+  <p class="sec-lede">That's the analogue of a Ghost theme, and it's the only thing that would let the
+  colophon claim a permanent <em>page</em> rather than a permanent record. It is a real feature with a
+  real cost and it should be decided on its own merits, not assumed — which is what the earlier draft of
+  this section did.</p>
+
+  <div class="verdict">
+    <div class="yes"><h4>What the move buys immediately</h4><p>A real <code>&lt;title&gt;</code> and
+    <code>og:image</code> per post. Indexable HTML. <code>NewsArticle</code> JSON-LD with the attestation
+    as its identifier. Sitemap and per-publication RSS. Roughly 14kB of HTML instead of a multi-megabyte
+    application, and zero client JavaScript on a page whose job is text.</p></div>
+    <div class="no"><h4>What it costs</h4><p>Slugs on two models and a collision rule. A head-resolution
+    read path that doesn't exist yet. A server-side sanitiser and image rewriter — the same logic as
+    <code>SeedHtml</code> and <code>feedMediaRef</code>, moved. An object store for copied media. A
+    single-flight lock. And a third deployment target to keep in step with the app's routes.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">12</span><h2>What the model doesn't have</h2></div>
+
+  <p class="sec-lede">Six fields this page renders that <code>seedSchema.json</code> can't currently
+  supply. Listed because the design is finished and the schema is what's blocking it.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">field</span><span class="c2">on</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">slug</span><span class="c2">Post, Publication</span>
+      <span class="c3"><b>The blocker.</b> Neither model has one, so there is no addressable URL to
+      generate. Derive from the title, store on first publish, never change it — a sealed post's address
+      is part of its record.</span></div>
+    <div class="tr"><span class="c1">accent</span><span class="c2">Publication</span>
+      <span class="c3">The masthead mark, the footer mark and the publication name in every card read
+      it. Author-chosen from the six, locked once assigned, hue band 190–225 refused.</span></div>
+    <div class="tr"><span class="c1">per-publication RSS</span><span class="c2">feed service</span>
+      <span class="c3">The feeds are global — <code>/post/rss</code>, <code>/publication/rss</code>. The
+      masthead glyph and the author-card pill both need a publication-scoped feed.</span></div>
+    <div class="tr"><span class="c1">head version + revoked</span><span class="c2">EAS</span>
+      <span class="c3"><b>The second blocker, and the one section 11 rests on.</b> The feed gives
+      <code>postSeedUid</code> — which <em>is</em> the root attestation uid, per
+      <code>easAttestationUrl.ts</code> — plus <code>pubDate</code> and <code>contentHtml</code>. It does
+      not give the head version's uid or a revocation flag. <code>attestationCreatedAt</code> and
+      <code>versionsCount</code> exist in <code>types/permapress.d.ts</code> but arrive from the SDK's
+      local <code>getItemsData</code> path, which a renderer can't call. The probe needs EAS GraphQL
+      directly or a server-callable SDK read.</span></div>
+    <div class="tr"><span class="c1">version list</span><span class="c2">Post</span>
+      <span class="c3">Prior versions with dates and tx ids. Same gap as above, one level deeper: the
+      SDK holds versions, the feed carries none of them, and the colophon's best section plus every
+      <code>/v/{uid}</code> permalink depends on reading them.</span></div>
+    <div class="tr"><span class="c1">image credit</span><span class="c2">image property</span>
+      <span class="c3">A caption and a credit are two fields, and section 05's argument for an inset
+      figure is partly that there's somewhere to put the second one.</span></div>
+    <div class="tr"><span class="c1">profile / bio</span><span class="c2">Identity</span>
+      <span class="c3">Exists as <code>profile</code>, and the identity RSS feed carries it — so the
+      author card works today. Noted because it's the one thing on this list that isn't
+      missing.</span></div>
+  </div>
+
+  <p class="caption">Reading time is deliberately absent from this list: it's computed from the body,
+  which makes it observable, which makes it legal under rule 09.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">13</span><h2>Open items</h2></div>
+
+  <p class="sec-lede"><b>The wordmark is drawn.</b> Resolved in study 11 §12 —
+  <code>packages/app/src/assets/img/wordmark.png</code>, 13px in this footer, type only. The octagon
+  was not borrowed. The 9px square in the footer mock above is stale as a specimen.</p>
+
+  <p class="sec-lede"><b>The publication page is specified.</b> Study 11. The masthead mark and the
+  footer both point at <code>permapress.xyz/{publication}</code>, which is now a live index of sealed
+  records, defaulted to Imprint, with premium detection that fails open.</p>
+
+  <p class="sec-lede"><b>A sealed post can be superseded but not unpublished.</b> Study 08 worked out
+  deletion inside the app, and section 11 now explains how the public page <em>learns</em> about a
+  revocation — the probe that finds a new version finds a withdrawal by the same query. What it doesn't
+  settle is what the page should then show. The bytes remain on Arweave and remain resolvable, so a 404
+  is a claim the network disproves; the honest page is probably the last sealed version with a line in
+  the colophon saying it was withdrawn and when. That's an editorial decision and it should not be made
+  by whatever the router does when a lookup returns nothing.
+  <em>Closed in review — <a href="../docs/imprint/decisions/0081-revoked-is-host-404.md">0081</a>
+  chose host 404 for Phase 1; this paragraph is the argument that lost.</em></p>
+
+  <p class="sec-lede"><b>Nothing here is dark-mode ready, and this page will be asked for it first.</b>
+  A reader's phone in the evening is the single most likely place a <code>prefers-color-scheme</code>
+  request comes from. Study 05 §10 deferred it, study 07 §08 called it half-built; on a static page with
+  no session, honouring the media query is cheap — and the contrast audit behind every value on this
+  page is against <code>#FFFFFF</code> only.</p>
+
+  <p class="sec-lede" style="margin-bottom:0"><b>The editor still hasn't been drawn.</b> Ten studies,
+  and the surface where a writer spends the entire day is the one none of them has touched. This study
+  at least constrains it: the elements decided in section 06 are exactly the elements the editor is
+  allowed to produce, and anything it can make that isn't in that table has no published
+  appearance.</p>
+</section>
+
+</div>
+</body>
+</html>

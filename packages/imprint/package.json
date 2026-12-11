@@ -1,0 +1,26 @@
+{
+  "name": "@permapress/imprint",
+  "private": true,
+  "license": "MIT",
+  "version": "0.0.1",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./styles/tokens.css",
+    "./theme.css": "./styles/theme.css"
+  },
+  "imports": {
+    "#sanitize": {
+      "browser": "./src/sanitize.browser.ts",
+      "default": "./src/sanitize.server.ts"
+    }
+  },
+  "dependencies": {
+    "dompurify": "^3.4.17",
+    "parse5": "8.0.1",
+    "sanitize-html": "^2.18.1"
+  },
+  "devDependencies": {
+    "@types/sanitize-html": "^2.16.2"
+  }
+}

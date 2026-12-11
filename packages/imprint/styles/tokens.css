@@ -1,0 +1,630 @@
+/* Imprint reading tokens — shared by apps/site and packages/app.
+   Hosts keep their own @theme / Tailwind wiring and font-face rules. */
+:root {
+  --text-chrome: 15px;
+  --paper: #ffffff;
+  --wash: #f7f9f9;
+  --rule: #eff3f4;
+  --field: #c5cdd3;
+  --ink: #0f1419;
+  --ink-2: #536471;
+  --ink-3: #6a7783;
+  --line: #7f8d9a;
+  --seal: #0f6fde;
+  --seal-soft: #e9f1fd;
+  --press: #c026d3;
+  --press-2: #a21caf;
+  --press-soft: #f9e9fb;
+  --danger: #b3261e;
+  --danger-soft: #fbedeb;
+  /* Status only: a working or finished state, and a failed or unreachable one (0240). */
+  --ok: #2e7d32;
+  --fail: #c5221f;
+  --pub-1: #0d7e57;
+  --pub-2: #c81e5a;
+  --pub-3: #5a45d6;
+  --pub-4: #a8620e;
+  --pub-5: #3f5414;
+  --pub-6: #4e4b45;
+}
+
+/* Geist's em-box hangs below the caps. Glyphs that sit against a name
+   (principle 16) ride cap-height, not the em-box centre. `em` is the
+   parent type size. Colour lives here — never any colour but --seal
+   (principle 17). Do not rely on a Tailwind arbitrary for this. */
+.imprint-seal,
+.imprint-on-name {
+  translate: 0 -0.12em;
+}
+
+.imprint-seal {
+  color: var(--seal);
+}
+
+.imprint-prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 2px;
+}
+
+.imprint-prose a:hover {
+  text-decoration-color: var(--ink-2);
+}
+
+.imprint-prose p {
+  margin: 0 0 1.15em;
+  font-size: 19px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.imprint-prose h2 {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 1.6em 0 0.5em;
+}
+
+.imprint-prose h3 {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 1.4em 0 0.4em;
+}
+
+.imprint-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+/* The rest of the body, from the post-page study (S10 §03). Shared by the
+   public page and the editor (0180): one setting of the words, not two. */
+.imprint-prose ul,
+.imprint-prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 26px;
+  font-size: 19px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.imprint-prose ul {
+  list-style: disc;
+}
+
+.imprint-prose ol {
+  list-style: decimal;
+}
+
+.imprint-prose li {
+  margin: 0 0 10px;
+}
+
+.imprint-prose li::marker {
+  color: var(--ink-3);
+}
+
+.imprint-prose li > p {
+  margin: 0;
+}
+
+.imprint-prose blockquote {
+  margin: 32px 0;
+  padding: 0 0 0 22px;
+  border-left: 3px solid var(--rule);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.imprint-prose blockquote p {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.imprint-prose blockquote cite {
+  display: block;
+  margin-top: 12px;
+  font-size: 12.5px;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+/* A highlight is a grey band under the lower part of the line, not a hue (0181).
+   No yellow (principle 12); the words stay ink. */
+.imprint-prose mark {
+  color: inherit;
+  background: linear-gradient(transparent 55%, var(--field) 55%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.imprint-prose hr {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 44px 0;
+}
+
+.imprint-prose code {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 0.82em;
+  background: var(--wash);
+  padding: 2px 5px;
+}
+
+.imprint-prose pre {
+  margin: 0 0 1.15em;
+  padding: 18px 20px;
+  border: 1px solid var(--rule);
+  background: var(--wash);
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.imprint-prose pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.imprint-prose figure {
+  margin: 32px 0;
+}
+
+.imprint-prose figcaption {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+/* Archival head (0154). The sample guest marks the leading blocks of a stored
+   fragment; these set them as PostArticle sets the composed head — same sizes,
+   same steps. Typesetting only: the bytes carry no class. No seal, no colour. */
+.imprint-prose [data-imprint-head] {
+  margin: 0;
+  color: var(--ink);
+}
+
+.imprint-prose [data-imprint-head='headline'] {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.imprint-prose [data-imprint-head='dek'] {
+  margin-top: 18px;
+  font-size: 19px;
+  line-height: 1.625;
+  color: var(--ink-2);
+}
+
+.imprint-prose [data-imprint-head='byline'] {
+  margin-top: 16px;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+}
+
+.imprint-prose [data-imprint-head='feature'] {
+  margin-top: 32px;
+}
+
+.imprint-prose [data-imprint-head='feature'] img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+.imprint-prose [data-imprint-head]:first-child {
+  margin-top: 0;
+}
+
+.imprint-prose [data-imprint-head] + :not([data-imprint-head]) {
+  margin-top: 36px;
+}
+
+/* Company legal pages — About-weight type, not journalism 19px. */
+.legal-prose {
+  max-width: 52ch;
+}
+
+.legal-prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 2px;
+}
+
+.legal-prose a:hover {
+  text-decoration-color: var(--ink-2);
+}
+
+.legal-prose p {
+  margin: 0 0 1.15em;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.legal-prose h2 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 1.75em 0 0.5em;
+}
+
+.legal-prose ul,
+.legal-prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.2em;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.legal-prose li + li {
+  margin-top: 0.35em;
+}
+
+.legal-prose li::marker {
+  color: var(--ink-3);
+}
+
+.legal-prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Record panel — host + SPA reader (0096 motion) */
+.record-panel {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(28rem, 100vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 1.75rem 1.5rem;
+  overflow: auto;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: none;
+  transform: translateX(100%);
+  transition:
+    transform 500ms ease-in-out,
+    overlay 500ms ease-in-out allow-discrete,
+    display 500ms ease-in-out allow-discrete;
+}
+
+@media (min-width: 640px) {
+  .record-panel {
+    transition-duration: 700ms;
+  }
+}
+
+.record-panel:popover-open {
+  display: block;
+  transform: translateX(0);
+}
+
+@starting-style {
+  .record-panel:popover-open {
+    transform: translateX(100%);
+  }
+}
+
+.record-panel::backdrop {
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+  opacity: 0;
+  transition:
+    opacity 500ms ease-in-out,
+    overlay 500ms ease-in-out allow-discrete,
+    display 500ms ease-in-out allow-discrete;
+}
+
+@media (min-width: 640px) {
+  .record-panel::backdrop {
+    transition-duration: 700ms;
+  }
+}
+
+.record-panel:popover-open::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .record-panel:popover-open::backdrop {
+    opacity: 0;
+  }
+}
+
+/* The record's rows (0252). The line is the timeline; a filled node is the current Publish. */
+.record-proof {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.625rem;
+  padding: 0.3125rem 0;
+  align-items: baseline;
+}
+
+.record-section {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 1.625rem 0 0.75rem;
+}
+
+.record-section::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.record-timeline {
+  position: relative;
+}
+
+.record-timeline::before {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 4px;
+  width: 1px;
+  background: var(--field);
+}
+
+.record-row {
+  position: relative;
+  padding: 0 0 1.125rem 1.375rem;
+}
+
+.record-row::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 0;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.record-row-current::before {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.record-row summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A diff is ink (0254): no red, no green, no tint. The sign and the mark both carry the change. */
+.imprint-diff-row {
+  display: grid;
+  grid-template-columns: 1.375rem minmax(0, 1fr);
+  gap: 0.375rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.imprint-diff-sign {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.imprint-diff-row[data-kind='add'] .imprint-diff-sign {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.imprint-diff-label {
+  display: block;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.imprint-diff-row ins {
+  background: var(--field);
+  box-shadow: 0 2px 0 var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.imprint-diff-row del {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.imprint-diff-fold {
+  padding: 0.5rem 0 0.5rem 1.75rem;
+  border-top: 1px solid var(--rule);
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.imprint-diff-fold summary {
+  cursor: pointer;
+}
+
+.imprint-diff-fold p {
+  margin: 0.625rem 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+/* Motion (0165). Every duration and curve comes from here; a raw `duration-300` or `ease-in`
+   in a component is drift. Movement decelerates or eases in and out; opacity eases in, because a
+   row at 30% already reads as there on paper. */
+:root {
+  --motion-enter: 320ms;
+  --motion-enter-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-fade: 260ms;
+  --motion-fade-ease: ease-in;
+  /* The first fade starts this long before the slot has finished opening. */
+  --motion-fade-lead: 100ms;
+  --motion-stagger: 160ms;
+  /* The gaps between staggered fades never add up to more than this. */
+  --motion-stagger-budget: 480ms;
+  /* Leaving (0168): fade, then close, about 70% of arriving. The fade eases out, the time-reverse
+     of arriving's ease-in, so it lingers on the faint end where the eye still sees the row. */
+  --motion-exit-fade: 180ms;
+  --motion-exit-fade-ease: ease-out;
+  --motion-exit: 220ms;
+  --motion-exit-ease: cubic-bezier(0.4, 0, 1, 1);
+  /* A sheet sliding in from the right and back (0096, 0098): the record panel's motion, which the
+     post's Details and the portfolio item sheet share. `-wide` from 640px. Open question 25 asks
+     whether it should come down to `--motion-enter`. */
+  --motion-sheet: 500ms;
+  --motion-sheet-wide: 700ms;
+  --motion-sheet-ease: ease-in-out;
+  /* A portfolio's section links scroll the page (0276): min to max by distance, eased in and out,
+     with more of the time spent arriving. Read by the page script. */
+  --motion-travel-min: 800ms;
+  --motion-travel-max: 1300ms;
+  --motion-travel-ease: cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+/* Reduced motion means nothing moves (0167). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-enter: 0ms;
+    --motion-fade: 0ms;
+    --motion-fade-lead: 0ms;
+    --motion-stagger: 0ms;
+    --motion-stagger-budget: 0ms;
+    --motion-exit-fade: 0ms;
+    --motion-exit: 0ms;
+    --motion-sheet: 0ms;
+    --motion-sheet-wide: 0ms;
+    --motion-travel-min: 0ms;
+    --motion-travel-max: 0ms;
+  }
+}
+
+/* A row arriving in a list (0166): its slot opens from nothing to the row's height, pushing the
+   rows below down, then the row fades in. Grid rows 0fr → 1fr animate to the real height without
+   measuring it. Markup is slot > clip > content; `--arrive-delay` is set per row. While the row's
+   own data is still loading, the slot waits shut (`-wait`). */
+.imprint-arrive,
+.imprint-arrive-wait {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.imprint-arrive-wait {
+  grid-template-rows: 0fr;
+}
+
+.imprint-arrive > *,
+.imprint-arrive-wait > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.imprint-arrive-wait > * > * {
+  opacity: 0;
+}
+
+.imprint-arrive {
+  animation: imprint-arrive-open var(--motion-enter) var(--motion-enter-ease) both;
+}
+
+.imprint-arrive > * > * {
+  animation: imprint-arrive-fade var(--motion-fade) var(--motion-fade-ease) var(--arrive-delay, 0ms) both;
+}
+
+/* Something that appears in place, without a row making room for it: View page on a run (0182). */
+.imprint-fade-in {
+  animation: imprint-arrive-fade var(--motion-fade) var(--motion-fade-ease) both;
+}
+
+@keyframes imprint-arrive-open {
+  from {
+    grid-template-rows: 0fr;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+
+@keyframes imprint-arrive-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A row leaving a list (0168): it fades, then its slot closes from its height to nothing. It is
+   inert while it goes. */
+.imprint-leave {
+  display: grid;
+  grid-template-rows: 1fr;
+  pointer-events: none;
+  animation: imprint-leave-close var(--motion-exit) var(--motion-exit-ease) var(--motion-exit-fade) both;
+}
+
+.imprint-leave > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.imprint-leave > * > * {
+  animation: imprint-leave-fade var(--motion-exit-fade) var(--motion-exit-fade-ease) both;
+}
+
+@keyframes imprint-leave-close {
+  from {
+    grid-template-rows: 1fr;
+  }
+  to {
+    grid-template-rows: 0fr;
+  }
+}
+
+@keyframes imprint-leave-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imprint-arrive,
+  .imprint-arrive > * > *,
+  .imprint-leave,
+  .imprint-leave > * > * {
+    animation: none;
+  }
+}

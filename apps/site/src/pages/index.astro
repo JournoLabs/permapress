@@ -1,0 +1,40 @@
+---
+export const prerender = true
+
+import MarketingLayout from '../layouts/MarketingLayout.astro'
+import Chrome from '../components/marketing/Chrome.astro'
+import Hero from '../components/marketing/Hero.astro'
+import Stage from '../components/marketing/Stage.astro'
+import FanOut from '../components/marketing/FanOut.astro'
+import Roadmap from '../components/marketing/Roadmap.astro'
+import Schemas from '../components/marketing/Schemas.astro'
+import Compare from '../components/marketing/Compare.astro'
+import Who from '../components/marketing/Who.astro'
+import Apply from '../components/marketing/Apply.astro'
+import SiteFooter from '../components/marketing/SiteFooter.astro'
+---
+
+<MarketingLayout
+  title="PermaPress — An escape hatch for walled gardens"
+  description="PermaPress writes a post you have already published to permanent storage and records it on a public index, in a schema other tools can read. You don't migrate."
+>
+  <div class="machine">
+    <Chrome />
+    <Hero />
+    <Stage />
+  </div>
+
+  <main id="main" class="paper">
+    <FanOut />
+    <Roadmap />
+    <Schemas />
+    <Compare />
+    <Who />
+  </main>
+
+  <div class="machine">
+    <Apply />
+  </div>
+
+  <SiteFooter />
+</MarketingLayout>

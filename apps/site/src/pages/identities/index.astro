@@ -1,0 +1,43 @@
+---
+export const prerender = false
+
+import PublicLayout from '../../layouts/PublicLayout.astro'
+import Masthead from '../../components/public/Masthead.astro'
+import { DirectoryRow, HostFooter } from '@permapress/reader'
+import DirectoryNav from '../../components/public/DirectoryNav.astro'
+import { identityDirectory } from '../../lib/listings'
+import { identityPath } from '@permapress/imprint'
+import { liveIndexCacheHeaders } from '../../lib/cacheHeaders'
+
+Astro.response.headers.set('Cache-Control', liveIndexCacheHeaders()['Cache-Control'])
+
+const rows = await identityDirectory()
+---
+
+<PublicLayout title="Identities · PermaPress" description="A directory of bylines on PermaPress.">
+  <Masthead variant="host" />
+  <main class="mx-auto max-w-[720px] px-5 pb-8 pt-10 sm:px-8">
+    <DirectoryNav current="identities" />
+    <h1 class="text-[27px] font-extrabold tracking-[-0.03em]">Identities</h1>
+    <p class="mt-2 max-w-[52ch] text-[15px] text-ink-2">
+      Writers who have published at least one post on this host.
+    </p>
+    <div class="-mx-5 mt-8 border-t border-rule sm:-mx-8">
+      {
+        rows.length === 0 ? (
+          <p class="py-10 text-[14.5px] text-ink-3">No identities with posts yet.</p>
+        ) : (
+          rows.map((row) => (
+            <DirectoryRow
+              kind="identity"
+              seed={row.seed}
+              href={identityPath(row.seed)}
+              latestChildSeal={row.latestChildSeal}
+            />
+          ))
+        )
+      }
+    </div>
+  </main>
+  <HostFooter />
+</PublicLayout>

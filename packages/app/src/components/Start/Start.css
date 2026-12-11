@@ -1,0 +1,72 @@
+/* First run (0191–0194). */
+
+/* A note and a card arrive in place: opacity eases in (0165). */
+.first-time-note,
+.how-card {
+  animation: start-fade var(--motion-fade) var(--motion-fade-ease) both;
+}
+
+/* The animations on each card's stage (0193). Ink and grey on wash: no seal, no blue
+   (principle 08), no scale, bounce or loop (principle 77). Each plays once when its card
+   mounts; Replay remounts the stage. */
+.how-stage text {
+  font-family: var(--font-sans, 'Geist', sans-serif);
+  fill: var(--ink-3);
+  font-size: 12px;
+}
+.how-stage text.k {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.how-stage text.mono {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+}
+.how-stage .a-fade {
+  animation: start-fade 420ms ease-in both;
+}
+.how-stage .a-out {
+  animation: start-out 420ms ease-in both;
+}
+.how-stage .a-dim {
+  animation: start-dim 520ms ease-in both;
+}
+.how-stage .a-draw {
+  stroke-dasharray: var(--len, 300);
+  animation: start-draw 700ms var(--motion-enter-ease) both;
+}
+.how-stage .a-move {
+  animation: start-move 900ms var(--motion-enter-ease) both;
+}
+
+@keyframes start-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes start-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes start-dim {
+  from { opacity: 1; }
+  to { opacity: 0.22; }
+}
+@keyframes start-draw {
+  from { stroke-dashoffset: var(--len, 300); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes start-move {
+  from { transform: translate(var(--dx, 0), var(--dy, 0)); opacity: 0; }
+  25% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Under reduced motion, nothing moves (0167): every stage shows its last frame. */
+@media (prefers-reduced-motion: reduce) {
+  .first-time-note,
+  .how-card,
+  .how-stage * {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

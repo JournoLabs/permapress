@@ -1,0 +1,7 @@
+{
+  "handles": { "on": ["development", "preview", "staging"], "testers": ["production"], "api": ["handles"], "decision": "0281" },
+  "authors-one-at-a-time": { "on": ["development", "preview", "staging"], "decision": "0294" },
+  "owner-removes-key": { "on": ["development", "preview", "staging"], "api": ["keys-to-remove"], "decision": "0301" },
+  "auto-publish-redesign": { "on": ["development", "preview", "staging"], "decision": "0298" },
+  "sign-in-options": { "on": ["development", "preview"] }
+}

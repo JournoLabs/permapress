@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Publishing tools for the new internet</title>
+<meta name="description" content="PermaPress writes a post you have already published to permanent storage and records it on a public index, in a schema other tools can read. You don't migrate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PermaPress — marketing site, v2
+
+   Two surfaces, meaning two things:
+     .machine  dark   — chrome, hero, demo, apply. The record layer.
+     paper     light  — everything you read.
+
+   One colour key, four entries. A colour on this page always
+   names the same destination. Nothing is coloured for mood.
+   ============================================================ */
+:root{
+  /* ---- brand ----
+     #C026D3 is OKLCH(0.5915 0.2569 322.9deg). Every colour below
+     is derived from those three numbers by rule, not by eye.
+     Regenerate with palette.py if the brand hue ever moves.     */
+  --brand:#C026D3;        /* full strength: fills, marks, rails   */
+  --brand-ink:#A600B8;    /* L 0.52 - text and links on paper     */
+  --brand-lit:#DF70EE;    /* L 0.72 - text and links on the dark  */
+  --brand-soft:rgba(192,38,211,.05);
+
+  /* paper layer - neutrals carry the brand hue at 0.005-0.012 chroma,
+     so the greys are faintly plum rather than blue                */
+  --paper:#FEFCFE;
+  --paper-2:#F3F1F4;
+  --ink:#191419;
+  --ink-2:#5E595E;
+  --ink-3:#908C91;
+  --rule:#E5E2E5;
+  --rule-2:#F0EDF0;
+
+  /* machine layer - same hue, low chroma, plum-black */
+  --rec:#140E14;
+  --rec-2:#221C23;
+  --rec-rule:#373038;
+  --rec-ink:#E2DEE3;
+  --rec-ink-2:#9F99A0;
+  --rec-ink-3:#706971;
+
+  /* ---- the colour key ----
+     Four destinations, four hues: brand + n x 90deg, chroma held,
+     clamped into sRGB, lightness fixed per surface (0.52 on paper,
+     0.72 on the dark). Every pair clears 5:1 against its ground.  */
+  --c-page:#A600B8;    --c-page-l:#DF70EE;    /* the page we host   */
+  --c-store:#A24F00;   --c-store-l:#FA7D00;   /* permanent storage  */
+  --c-client:#008008;  --c-client-l:#41C33F;  /* other Seed clients */
+  --c-record:#00729C;  --c-record-l:#00B3F2;  /* the public record  */
+
+  --accent:var(--brand-ink);
+
+  --font-read:'Newsreader',Georgia,'Times New Roman',serif;
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+
+  --col:64ch;
+  --gutter:40px;
+  --margin-col:216px;
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;background:var(--rec);overflow-x:clip;}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font-ui);font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overflow-x:clip;
+}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;text-underline-offset:2px;}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px;}
+.machine :focus-visible{outline-color:var(--brand-lit);}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+h1,h2,h3{margin:0;font-weight:500;}
+p{margin:0;}
+.mono{font-family:var(--font-mono);font-size:.82em;letter-spacing:-.01em;}
+.skip{position:absolute;left:-9999px;top:0;background:var(--paper);color:var(--ink);padding:10px 14px;z-index:99;}
+.skip:focus{left:8px;top:8px;}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+
+/* record layout: reading column + margin apparatus */
+.record-grid{
+  display:grid;grid-template-columns:minmax(0,var(--col)) var(--margin-col);
+  gap:var(--gutter);align-items:start;
+}
+.apparatus{font-size:13px;line-height:1.5;color:var(--ink-3);padding-top:6px;}
+.apparatus dl{margin:0;}
+.apparatus dt{margin-top:16px;}
+.apparatus dt:first-child{margin-top:0;}
+.apparatus dd{margin:3px 0 0;color:var(--ink-2);}
+.apparatus .mono{font-size:12px;}
+.machine .apparatus{color:var(--rec-ink-3);}
+.machine .apparatus dd{color:var(--rec-ink-2);}
+
+/* ============================================================
+   The machine layer
+   ============================================================ */
+.machine{background:var(--rec);color:var(--rec-ink);}
+
+.chrome{
+  position:sticky;top:0;z-index:30;background:var(--rec);
+  border-bottom:1px solid var(--rec-rule);
+}
+.chrome-in{display:flex;align-items:center;gap:28px;height:60px;}
+.wordmark{
+  display:flex;align-items:center;gap:10px;
+}
+.wordmark:hover{text-decoration:none;}
+.mark{
+  width:26px;height:26px;flex:0 0 auto;display:block;
+  filter:brightness(0) invert(1);
+}
+/* 0053 crop: canvas 3000×759, letters 2468×304 at (266, 228).
+   --letter-h is the letterforms, not the file. Invert to white on --rec. */
+.wordmark-type{
+  --letter-h: 16px;
+  display:block;overflow:hidden;flex:0 0 auto;
+  height:var(--letter-h);
+  width:calc(var(--letter-h) * 2468 / 304);
+}
+.wordmark-type img{
+  display:block;max-width:none;
+  height:calc(var(--letter-h) * 759 / 304);
+  width:calc(var(--letter-h) * 759 / 304 * 3000 / 759);
+  margin-top:calc(var(--letter-h) * -228 / 304);
+  margin-left:calc(var(--letter-h) * -266 / 304);
+  filter:brightness(0) invert(1);
+}
+.chrome nav{display:flex;gap:22px;margin-left:auto;}
+.chrome nav a{color:var(--rec-ink-2);font-size:14px;}
+.chrome nav a:hover{color:var(--rec-ink);text-decoration:none;box-shadow:0 1px 0 currentColor;}
+.chrome .apply-link{color:var(--brand-lit);}
+
+.hero{padding:88px 0 0;}
+.hero h1{
+  font-family:var(--font-read);
+  font-size:clamp(36px,5.8vw,66px);
+  line-height:1.05;letter-spacing:-.026em;font-weight:500;
+  max-width:18ch;color:#fff;
+}
+.hero .lede{
+  margin-top:28px;max-width:58ch;
+  font-family:var(--font-read);font-size:20px;line-height:1.6;color:var(--rec-ink-2);
+}
+.hero .lede + .lede{margin-top:14px;}
+.hero-actions{display:flex;align-items:center;gap:24px;margin-top:34px;flex-wrap:wrap;}
+
+.btn{
+  display:inline-block;padding:12px 22px;border-radius:3px;
+  background:var(--brand);color:#fff;font-size:15px;font-weight:500;
+  border:1px solid var(--brand);transition:background .14s,border-color .14s;
+}
+.btn:hover{background:#CE3ADF;border-color:#CE3ADF;text-decoration:none;}
+.paper .btn{background:var(--brand);color:#fff;border-color:var(--brand);}
+.paper .btn:hover{background:#AE13C0;border-color:#AE13C0;}
+
+.verify-link{font-size:14px;color:var(--rec-ink-2);}
+.verify-link a{color:var(--brand-lit);border-bottom:1px solid rgba(223,112,238,.45);}
+.verify-link a:hover{text-decoration:none;border-bottom-color:var(--brand-lit);}
+
+/* ============================================================
+   The stage — sits inside the machine layer, no card
+   ============================================================ */
+.stage-wrap{margin-top:60px;}
+.stage{border-top:1px solid var(--rec-rule);}
+.stage-head{
+  display:flex;align-items:center;gap:14px;padding:12px 0;
+  border-bottom:1px solid var(--rec-rule);color:var(--rec-ink-2);font-size:13px;
+}
+.stage-head .t{color:var(--rec-ink);}
+.stage-head .r{margin-left:auto;}
+.playbtn{color:var(--rec-ink-2);font-size:13px;display:inline-flex;align-items:center;gap:8px;}
+.playbtn:hover{color:var(--rec-ink);}
+.playbtn i{width:8px;height:10px;background:currentColor;display:block;
+  clip-path:polygon(0 0,100% 50%,0 100%);}
+.playbtn.is-playing i{
+  clip-path:none;background:none;width:9px;
+  border-left:2px solid currentColor;border-right:2px solid currentColor;
+}
+
+.screen{position:relative;aspect-ratio:16/8.5;min-height:360px;}
+.scene{
+  position:absolute;inset:0;padding:34px 0 0;
+  opacity:0;visibility:hidden;transition:opacity .32s ease;
+}
+.scene.is-on{opacity:1;visibility:visible;}
+.scene-cap{position:absolute;left:0;right:0;bottom:20px;font-size:14.5px;color:var(--rec-ink-2);max-width:70ch;}
+.scene-cap b{color:var(--rec-ink);font-weight:500;}
+
+.win{border:1px solid var(--rec-rule);border-radius:3px;background:var(--rec-2);overflow:hidden;}
+.win-bar{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  border-bottom:1px solid var(--rec-rule);color:var(--rec-ink-3);
+  font-family:var(--font-mono);font-size:12px;
+}
+.win-bar .dots{display:flex;gap:5px;}
+.win-bar .dots i{width:7px;height:7px;border-radius:50%;background:var(--rec-rule);display:block;}
+.win-body{padding:18px 20px;}
+
+/* 1 — Ghost */
+.s1-title{font-family:var(--font-read);font-size:27px;line-height:1.2;color:var(--rec-ink);}
+.s1-meta{margin-top:8px;color:var(--rec-ink-3);font-size:13px;}
+.s1-lines{margin-top:16px;display:flex;flex-direction:column;gap:9px;}
+.s1-lines i{display:block;height:7px;border-radius:2px;background:var(--rec-rule);}
+.s1-lines i:nth-child(1){width:96%}.s1-lines i:nth-child(2){width:88%}.s1-lines i:nth-child(3){width:71%}
+.s1-pub{
+  margin-top:22px;display:inline-flex;align-items:center;gap:9px;
+  padding:7px 14px;border-radius:3px;
+  background:rgba(65,195,63,.15);color:var(--c-client-l);font-size:13px;
+}
+.is-on .s1-pub{animation:pop .4s .9s both;}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* 2 — mapping */
+.map{display:grid;grid-template-columns:1fr 60px 1fr;align-items:start;max-width:760px;}
+.map h4{margin:0 0 12px;font-size:13px;font-weight:400;color:var(--rec-ink-3);}
+.map-col{display:flex;flex-direction:column;gap:7px;}
+.fld{
+  border:1px solid var(--rec-rule);border-radius:2px;padding:8px 11px;
+  font-family:var(--font-mono);font-size:12px;color:var(--rec-ink-2);background:var(--rec-2);
+}
+.map-right .fld{color:var(--rec-ink);border-color:rgba(65,195,63,.45);}
+.map-mid{position:relative;align-self:stretch;margin-top:39px;}
+.map-mid i{position:absolute;left:6px;right:6px;height:1px;background:var(--c-client-l);opacity:.5;
+  transform:scaleX(0);transform-origin:left;}
+.is-on .map-mid i{animation:draw .34s both;}
+.map-mid i:nth-child(1){top:16px;animation-delay:.25s}
+.map-mid i:nth-child(2){top:51px;animation-delay:.35s}
+.map-mid i:nth-child(3){top:86px;animation-delay:.45s}
+.map-mid i:nth-child(4){top:121px;animation-delay:.55s}
+@keyframes draw{to{transform:scaleX(1)}}
+
+/* 3 — confirmations, each in its destination's colour */
+.steps{display:flex;flex-direction:column;max-width:560px;}
+.step{
+  display:flex;align-items:center;gap:14px;padding:15px 4px;
+  border-bottom:1px solid var(--rec-rule);color:var(--rec-ink-3);font-size:15.5px;
+}
+.step:last-child{border-bottom:none;}
+.step .tick{width:16px;height:16px;border-radius:50%;border:1px solid var(--rec-rule);flex:0 0 auto;}
+.step .val{margin-left:auto;font-family:var(--font-mono);font-size:12px;color:var(--c-record-l);opacity:0;}
+.is-on .step{animation:lite .3s both;}
+.is-on .step:nth-child(1){animation-delay:.35s}
+.is-on .step:nth-child(2){animation-delay:1.15s}
+.is-on .step:nth-child(3){animation-delay:1.95s}
+@keyframes lite{to{color:var(--rec-ink)}}
+.is-on .step .tick{animation:tick .3s both;}
+.is-on .step:nth-child(1) .tick{animation-delay:.55s;--tc:var(--c-store-l);}
+.is-on .step:nth-child(2) .tick{animation-delay:1.35s;--tc:var(--c-record-l);}
+.is-on .step:nth-child(3) .tick{animation-delay:2.15s;--tc:var(--c-record-l);}
+@keyframes tick{to{background:var(--tc);border-color:var(--tc);box-shadow:inset 0 0 0 3px var(--rec);}}
+.is-on .step .val{animation:fadein .3s 1.45s both;}
+
+/* 4 — the hash carries */
+.carry{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;max-width:840px;}
+.hashval{
+  font-family:var(--font-mono);font-size:13px;color:var(--rec-ink);
+  background:rgba(0,179,242,.20);padding:3px 6px;border-radius:2px;
+  box-shadow:inset 0 -1px 0 rgba(0,179,242,.55);
+}
+.is-on .carry-b{animation:fadein .4s 1.2s both;}
+.is-on .carry-b .hashval{animation:flash 1.2s 1.6s both;}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes flash{
+  0%{background:rgba(0,179,242,.20)}
+  22%{background:rgba(0,179,242,.58)}
+  100%{background:rgba(0,179,242,.20)}
+}
+.explorer-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--rec-rule);font-size:12px;}
+.explorer-row:last-child{border-bottom:none;}
+.explorer-row span:first-child{width:78px;flex:0 0 auto;color:var(--rec-ink-3);}
+.explorer-row span:last-child{font-family:var(--font-mono);color:var(--rec-ink-2);word-break:break-all;}
+
+/* 5 — fan-out, in the key */
+.fan{display:grid;grid-template-columns:200px 90px 1fr;align-items:center;height:calc(100% - 52px);max-width:880px;}
+.fan-src{border:1px solid var(--rec-rule);border-radius:3px;padding:14px 15px;background:var(--rec-2);}
+.fan-src .t{font-family:var(--font-read);font-size:18px;line-height:1.25;color:var(--rec-ink);}
+.fan-src .m{margin-top:8px;font-family:var(--font-mono);font-size:11.5px;color:var(--rec-ink-3);}
+.fan-lines{position:relative;align-self:stretch;}
+.fan-lines svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.fan-lines path{fill:none;stroke-width:1.25;stroke-dasharray:220;stroke-dashoffset:220;}
+.is-on .fan-lines path{animation:dash .5s both;}
+.is-on .fan-lines path:nth-child(1){animation-delay:.15s}
+.is-on .fan-lines path:nth-child(2){animation-delay:.28s}
+.is-on .fan-lines path:nth-child(3){animation-delay:.41s}
+.is-on .fan-lines path:nth-child(4){animation-delay:.54s}
+@keyframes dash{to{stroke-dashoffset:0}}
+/* Destination boxes sit on the SVG line endpoints (y = 24, 74, 126, 176
+   of a 200-unit viewBox → 12%, 37%, 63%, 88%). Tweak --fan-y-* to slide
+   a box onto its line. */
+.fan-out{
+  --fan-y-1: 12%;
+  --fan-y-2: 37%;
+  --fan-y-3: 63%;
+  --fan-y-4: 88%;
+  align-self:stretch;
+  position:relative;
+}
+.fan-dest{
+  display:flex;align-items:center;gap:12px;
+  border:1px solid var(--rec-rule);border-radius:2px;padding:10px 13px;background:var(--rec-2);
+  border-left:3px solid var(--dc);
+  position:absolute;left:0;right:0;
+  transform:translateY(-50%);
+}
+.fan-dest:nth-child(1){top:var(--fan-y-1);}
+.fan-dest:nth-child(2){top:var(--fan-y-2);}
+.fan-dest:nth-child(3){top:var(--fan-y-3);}
+.fan-dest:nth-child(4){top:var(--fan-y-4);}
+.fan-dest .n{color:var(--rec-ink);font-size:13.5px;}
+.fan-dest .v{margin-left:auto;font-family:var(--font-mono);font-size:11.5px;color:var(--dc);}
+.is-on .fan-dest{animation:fadein .4s both;}
+.is-on .fan-dest:nth-child(1){animation-delay:.5s}
+.is-on .fan-dest:nth-child(2){animation-delay:.63s}
+.is-on .fan-dest:nth-child(3){animation-delay:.76s}
+.is-on .fan-dest:nth-child(4){animation-delay:.89s}
+
+/* step rail */
+.rail{display:flex;border-top:1px solid var(--rec-rule);border-bottom:1px solid var(--rec-rule);}
+.rail button{
+  flex:1;text-align:left;padding:13px 14px 14px;position:relative;
+  border-right:1px solid var(--rec-rule);color:var(--rec-ink-3);font-size:13px;
+  transition:color .15s,background .15s;
+}
+.rail button:first-child{padding-left:0;}
+.rail button:last-child{border-right:none;}
+.rail button:hover{color:var(--rec-ink-2);}
+.rail button[aria-current="true"]{color:var(--rec-ink);}
+.rail .num{font-family:var(--font-mono);font-size:11px;color:var(--rec-ink-3);display:block;margin-bottom:5px;}
+.rail button[aria-current="true"] .num{color:var(--brand-lit);}
+.rail .bar{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--brand-lit);}
+.rail button:first-child .bar{left:0;}
+.rail button[aria-current="true"] .bar{width:100%;transition:width linear;}
+
+.stage-note{
+  display:grid;grid-template-columns:minmax(0,var(--col)) var(--margin-col);
+  gap:var(--gutter);padding:20px 0 76px;
+}
+.stage-note p{font-size:14px;color:var(--rec-ink-2);}
+.stage-note a{color:var(--brand-lit);}
+
+/* ============================================================
+   The paper layer
+   ============================================================ */
+.paper{background:var(--paper);}
+.section{padding:88px 0;border-top:1px solid var(--rule);}
+.section:first-child{border-top:none;}
+.section h2{
+  font-family:var(--font-read);font-size:clamp(28px,3.8vw,40px);
+  line-height:1.13;letter-spacing:-.02em;font-weight:500;max-width:21ch;
+}
+.section .intro{margin-top:20px;font-family:var(--font-read);font-size:19px;line-height:1.62;color:var(--ink-2);}
+.section .body{margin-top:18px;font-size:16px;line-height:1.66;color:var(--ink-2);}
+.section .body + .body{margin-top:14px;}
+.section .body strong{color:var(--ink);font-weight:500;}
+
+/* colour key, stated once so the rest of the page can rely on it */
+.key{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:34px;padding:16px 0;
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+.key span{display:inline-flex;align-items:center;gap:9px;font-size:13px;color:var(--ink-2);}
+.key i{width:10px;height:10px;border-radius:2px;display:block;background:var(--dc);}
+
+/* ruled entries, railed in the destination's colour */
+.entries{margin-top:0;}
+.entry{
+  display:grid;grid-template-columns:minmax(0,var(--col)) var(--margin-col);
+  gap:var(--gutter);padding:26px 0 26px 20px;border-bottom:1px solid var(--rule);
+  border-left:3px solid var(--dc);
+}
+.entry h3{font-size:17.5px;font-weight:500;letter-spacing:-.01em;}
+.entry p{margin-top:9px;font-size:15.5px;line-height:1.62;color:var(--ink-2);}
+.entry .side{font-size:13px;color:var(--ink-3);padding-top:3px;}
+.entry .side .k{display:block;}
+.entry .side .v{display:block;margin-top:3px;}
+.entry .side a{color:var(--dc);}
+.pending{border-bottom:1px dotted currentColor;opacity:.85;}
+
+/* today / next */
+.tracks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gutter);margin-top:40px;}
+.track{padding-left:18px;border-left:3px solid var(--c-client);}
+.track.next{border-left-style:dashed;border-left-color:var(--ink-3);}
+.track h3{font-size:17px;font-weight:500;padding-bottom:12px;border-bottom:1px solid var(--rule);}
+.track.next h3{color:var(--ink-2);}
+.track ul{list-style:none;margin:0;padding:0;}
+.track li{padding:13px 0;border-bottom:1px solid var(--rule-2);font-size:15.5px;line-height:1.55;color:var(--ink-2);}
+.track .price{margin-top:14px;font-size:13px;color:var(--ink-3);}
+
+/* schemas — minmax(0,1fr) so long mono lines can't widen the page */
+.schemas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gutter);margin-top:36px;}
+.schema{min-width:0;}
+.schema h3{font-size:14px;font-weight:500;color:var(--ink-2);margin-bottom:12px;}
+.schema pre{
+  margin:0;padding:17px 19px;border:1px solid var(--rule);border-radius:3px;
+  background:var(--paper-2);font-family:var(--font-mono);font-size:12.5px;line-height:1.78;
+  color:var(--ink-2);overflow-x:auto;max-width:100%;
+  -webkit-overflow-scrolling:touch;
+}
+.schema.good pre{border-left:3px solid var(--c-client);}
+.schema .cap{margin-top:11px;font-size:13.5px;line-height:1.55;color:var(--ink-3);}
+.schema em{font-style:normal;color:var(--ink);}
+
+/* comparison */
+table.axis{width:100%;border-collapse:collapse;margin-top:36px;font-size:15px;}
+table.axis caption{text-align:left;color:var(--ink-3);font-size:13.5px;padding-bottom:14px;}
+table.axis th{
+  text-align:left;font-weight:500;font-size:13.5px;color:var(--ink-3);
+  padding:0 20px 10px 0;border-bottom:1px solid var(--ink);
+}
+table.axis td{padding:16px 20px 16px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.6;}
+table.axis td:first-child{width:180px;color:var(--ink);}
+table.axis tr:last-child td{border-bottom:none;}
+table.axis tr.self td{background:var(--brand-soft);}
+table.axis tr.self td:first-child{box-shadow:inset 3px 0 0 var(--brand);padding-left:15px;}
+
+/* philosophy */
+.philosophy blockquote{
+  margin:0;font-family:var(--font-read);font-size:22px;line-height:1.6;color:var(--ink);max-width:54ch;
+}
+.philosophy blockquote p + p{margin-top:16px;}
+.philosophy .attrib{margin-top:22px;font-size:14px;color:var(--ink-3);}
+
+/* who */
+.who{margin-top:36px;border-top:1px solid var(--rule);}
+.who-row{
+  display:grid;grid-template-columns:minmax(0,var(--col)) var(--margin-col);
+  gap:var(--gutter);padding:22px 0;border-bottom:1px solid var(--rule);
+}
+.who-row h3{font-size:16px;font-weight:500;}
+.who-row p{margin-top:7px;font-size:15px;line-height:1.6;color:var(--ink-2);}
+.who-row .side{font-size:13px;padding-top:2px;}
+.who-row .side a{display:block;margin-bottom:5px;}
+
+/* apply, back on the machine layer */
+.apply{padding:88px 0;}
+.apply h2{
+  font-family:var(--font-read);font-size:clamp(28px,3.8vw,40px);
+  line-height:1.13;letter-spacing:-.02em;font-weight:500;max-width:21ch;color:#fff;
+}
+.apply .intro{margin-top:20px;font-family:var(--font-read);font-size:19px;line-height:1.62;color:var(--rec-ink-2);}
+.form{margin-top:34px;max-width:520px;}
+.f{margin-bottom:20px;}
+.f label{display:block;font-size:14px;color:var(--rec-ink-2);margin-bottom:7px;}
+.f input,.f select{
+  width:100%;padding:11px 12px;border:1px solid var(--rec-rule);border-radius:3px;
+  background:var(--rec-2);font-size:15px;font-family:var(--font-ui);color:var(--rec-ink);
+}
+.f input::placeholder{color:var(--rec-ink-3);}
+.f input:focus,.f select:focus{border-color:var(--brand-lit);outline:none;box-shadow:0 0 0 3px rgba(223,112,238,.20);}
+.f .hint{margin-top:6px;font-size:13px;color:var(--rec-ink-3);}
+.form-note{margin-top:18px;font-size:14px;line-height:1.6;color:var(--rec-ink-2);max-width:52ch;}
+
+/* colophon */
+.colophon{border-top:1px solid var(--rec-rule);padding:44px 0 64px;font-size:13.5px;color:var(--rec-ink-3);}
+.colophon .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gutter);}
+.colophon h4{margin:0 0 10px;font-size:13.5px;font-weight:500;color:var(--rec-ink-2);}
+.colophon a{display:block;margin-bottom:6px;color:var(--brand-lit);}
+.colophon .last{margin-top:34px;padding-top:20px;border-top:1px solid var(--rec-rule);max-width:64ch;line-height:1.6;}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width:940px){
+  :root{--margin-col:0px;--gutter:0px;}
+  .record-grid,.entry,.who-row,.stage-note{grid-template-columns:minmax(0,1fr);}
+  .apparatus{
+    padding-top:22px;margin-top:22px;border-top:1px solid var(--rule);
+    display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;
+  }
+  .machine .apparatus{border-top-color:var(--rec-rule);}
+  .entry .side,.who-row .side{margin-top:12px;}
+  .tracks,.schemas,.colophon .cols{grid-template-columns:1fr;gap:36px;}
+  .chrome nav a:not(.apply-link){display:none;}
+}
+@media (max-width:760px){
+  .wrap{padding:0 20px;}
+  .hero{padding-top:52px;}
+  .section,.apply{padding:60px 0;}
+  .screen{aspect-ratio:auto;min-height:0;height:450px;}
+  .scene{padding-top:24px;}
+  .scene-cap{bottom:12px;font-size:13.5px;}
+  .map{grid-template-columns:1fr;gap:14px;}
+  .map-mid{display:none;}
+  .map-right{padding-left:14px;border-left:1px solid var(--rec-rule);}
+  .carry{grid-template-columns:minmax(0,1fr);}
+  .fan{grid-template-columns:minmax(0,1fr);height:auto;gap:14px;}
+  .fan-lines{display:none;}
+  .fan-out{position:static;display:flex;flex-direction:column;gap:9px;}
+  .fan-dest{position:static;transform:none;flex-wrap:wrap;}
+  .fan-dest .v{margin-left:0;}
+  .rail{flex-wrap:wrap;}
+  .rail button{flex:1 0 50%;border-bottom:1px solid var(--rec-rule);padding-left:14px;}
+  .rail button:first-child{padding-left:14px;}
+  .schema pre{
+    white-space:pre-wrap;overflow-wrap:anywhere;
+    font-size:11.5px;padding:14px 14px;
+  }
+  .axis-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:36px;}
+  table.axis{margin-top:0;min-width:0;}
+  table.axis td:first-child{width:118px;}
+  .key{gap:8px 18px;}
+  .step .val{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+}
+
+/* ============================================================
+   Reduced motion — rest on the fan-out
+   ============================================================ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms!important;animation-delay:0ms!important;
+    transition-duration:.001ms!important;
+  }
+  .rail .bar{display:none;}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="machine">
+  <header class="chrome">
+    <div class="wrap chrome-in">
+      <a class="wordmark" href="/" aria-label="PermaPress">
+        <img class="mark" src="apps/desktop/resources/icon.png" alt="" width="26" height="26">
+        <span class="wordmark-type">
+          PermaPress
+        </span>
+      </a>
+      <nav>
+        <a href="#fanout">Where a post ends up</a>
+        <a href="#today">What works today</a>
+        <a href="#schemas">Why schemas</a>
+        <a href="#who">Who's building this</a>
+        <a class="apply-link" href="#apply">Apply for the beta</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <h1>Post-publish tools for the new internet</h1>
+      <!-- <h1>Publish anywhere. Make it permanent.</h1> -->
+
+      <p class="lede">
+        Switch platforms. Get cancelled. We'll make sure your work stays discoverable ... even if we disappear. PermaPress gives you
+        centralized UX with decentralized infrastructure.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn" href="#apply">Apply for the private beta</a>
+        <span class="verify-link">Or check a published post yourself:
+          <a href="https://optimism-sepolia.easscan.org/attestation/view/0x8506edd00314272d213a8774ef5d40063fbc806ddee377b93ce72859869404f2" class="mono">0x8506edd0…9404f2</a>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE ==================== -->
+  <div class="wrap stage-wrap">
+    <div class="stage">
+      <div class="stage-head">
+        <span class="t">One post, from Ghost to the public record</span>
+        <span class="r">
+          <button class="playbtn" id="playbtn" aria-label="Pause the sequence"><i></i><span id="playlabel">Pause</span></button>
+        </span>
+      </div>
+
+      <div class="screen" id="screen" aria-live="polite">
+
+        <section class="scene" data-scene="1" aria-label="Step 1: the post is published in Ghost">
+          <div class="win" style="max-width:560px">
+            <div class="win-bar"><span class="dots"><i></i><i></i><i></i></span><span>theledger.ghost.io/ghost/#/editor</span></div>
+            <div class="win-body">
+              <div class="s1-title">The bond that built nothing</div>
+              <div class="s1-meta">Mara Ellison · 14 March 2026</div>
+              <div class="s1-lines"><i></i><i></i><i></i></div>
+              <div class="s1-pub">Published to your site and your list</div>
+            </div>
+          </div>
+          <p class="scene-cap"><b>This is Ghost, not PermaPress.</b> The story starts where you already
+            work, and it stays there.</p>
+        </section>
+
+        <section class="scene" data-scene="2" aria-label="Step 2: the post's fields are mapped onto the Seed schema">
+          <div class="map">
+            <div class="map-col map-left">
+              <h4>From your feed</h4>
+              <div class="fld">title</div>
+              <div class="fld">primary_author</div>
+              <div class="fld">published_at</div>
+              <div class="fld">html</div>
+            </div>
+            <div class="map-mid"><i></i><i></i><i></i><i></i></div>
+            <div class="map-col map-right">
+              <h4>Seed schema</h4>
+              <div class="fld">Post.title</div>
+              <div class="fld">Post.author → Identity</div>
+              <div class="fld">Post.publishedAt</div>
+              <div class="fld">Post.body</div>
+            </div>
+          </div>
+          <p class="scene-cap">Fields land on definitions other software already understands. This is
+            the only PermaPress screen in the sequence.</p>
+        </section>
+
+        <section class="scene" data-scene="3" aria-label="Step 3: three publishing confirmations">
+          <div class="steps">
+            <div class="step"><span class="tick"></span>Text and images written to permanent storage</div>
+            <div class="step"><span class="tick"></span>Content hash recorded<span class="val">0x8506edd0…9404f2</span></div>
+            <div class="step"><span class="tick"></span>Authorship signed and published to the index</div>
+          </div>
+          <p class="scene-cap">Three things happen, not one. Each finishes on its own and each leaves
+            something behind you can look up.</p>
+        </section>
+
+        <section class="scene" data-scene="4" aria-label="Step 4: the same hash appears in an independent block explorer">
+          <div class="carry">
+            <div class="win">
+              <div class="win-bar"><span class="dots"><i></i><i></i><i></i></span><span>permapress.xyz</span></div>
+              <div class="win-body" style="font-size:13px;color:var(--rec-ink-2)">
+                Published. Content hash<br><br>
+                <span class="hashval">0x8506edd0…9404f2</span>
+              </div>
+            </div>
+            <div class="win carry-b">
+              <div class="win-bar"><span class="dots"><i></i><i></i><i></i></span><span>block explorers</span></div>
+              <div class="win-body">
+                <div class="explorer-row"><span>Record</span><span class="hashval">0x8506edd0…9404f2</span></div>
+                <div class="explorer-row"><span>Signed by</span><span>0x8f42…3a12</span></div>
+                <div class="explorer-row"><span>Time</span><span>2026-03-14 09:41 UTC</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="scene-cap">The same string, in a window we don't run and can't edit. That is the
+            whole argument.</p>
+        </section>
+
+        <section class="scene" data-scene="5" aria-label="Step 5: the post resolving in four places at once">
+          <div class="fan">
+            <div class="fan-src">
+              <div class="t">The bond that built nothing</div>
+              <div class="m">v1 · 0x8506edd0…9404f2</div>
+            </div>
+            <div class="fan-lines">
+              <svg viewBox="0 0 90 200" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,100 C40,100 50,24 90,24" stroke="var(--c-store-l)"/>
+                <path d="M0,100 C40,100 50,74 90,74" stroke="var(--c-record-l)"/>
+                <path d="M0,100 C40,100 50,126 90,126" stroke="var(--c-client-l)"/>
+                <path d="M0,100 C40,100 50,176 90,176" stroke="var(--c-page-l)"/>
+              </svg>
+            </div>
+            <div class="fan-out">
+              <div class="fan-dest" style="--dc:var(--c-store-l)"><span class="n">Permanent storage</span><span class="v">Arweave</span></div>
+              <div class="fan-dest" style="--dc:var(--c-record-l)"><span class="n">Public record of who published it</span><span class="v">Ethereum · EAS</span></div>
+              <div class="fan-dest" style="--dc:var(--c-client-l)"><span class="n">Readable by any Seed client</span><span class="v">Seed Protocol</span></div>
+              <div class="fan-dest" style="--dc:var(--c-page-l)"><span class="n">An ordinary page for ordinary readers</span><span class="v">permapress.xyz</span></div>
+            </div>
+          </div>
+          <p class="scene-cap">One post, resting in four places. Three of them keep working if we don't.</p>
+        </section>
+
+      </div>
+
+      <div class="rail" id="rail" aria-label="Sequence steps">
+        <button data-go="1"><span class="num">1</span>Published in Ghost/Substack<span class="bar"></span></button>
+        <button data-go="2"><span class="num">2</span>Mapped to the schema<span class="bar"></span></button>
+        <button data-go="3"><span class="num">3</span>Stored, hashed, signed<span class="bar"></span></button>
+        <button data-go="4"><span class="num">4</span>The hash carries<span class="bar"></span></button>
+        <button data-go="5"><span class="num">5</span>The fan-out<span class="bar"></span></button>
+      </div>
+    </div>
+
+    <div class="stage-note">
+      <p>The sequence above shows an automatic feed connection, which is in development. What a beta
+        user can do today is import a post by URL and publish it manually.
+        <a href="#today">The full split is below.</a></p>
+    </div>
+  </div>
+</div>
+
+<main id="main" class="paper">
+
+<!-- ==================== FAN-OUT ==================== -->
+<section class="section" id="fanout">
+  <div class="wrap">
+    <div class="record-grid">
+      <div>
+        <h2>Who has to stay in business for your work to stay live?</h2>
+        <p class="intro">
+          Publishing through PermaPress puts your content on the permaweb, so even if we disappear, 
+          or you lapse on your hosting, your work stays live. We also offer redundancy while we're here.</p>
+      </div>
+      <div class="apparatus">
+        <dl>
+          <dt>Storage cost</dt>
+          <dd>Paid once at publish. No renewal, no invoice, no lapse.</dd>
+          <dt>Record cost</dt>
+          <dd>One transaction per published version.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="key">
+      <span style="--dc:var(--c-store)"><i></i>Permanent storage</span>
+      <span style="--dc:var(--c-record)"><i></i>The public record</span>
+      <span style="--dc:var(--c-client)"><i></i>Other Seed clients</span>
+      <span style="--dc:var(--c-page)"><i></i>The page we host</span>
+    </div>
+
+    <div class="entries">
+      <div class="entry" style="--dc:var(--c-store)">
+        <div>
+          <h3>Permanent storage holds the actual text and images</h3>
+          <p>The bytes go to Arweave, where storage is paid for once rather than rented monthly.
+            Nobody sends you a renewal notice, so nobody can fail to pay one. </p>
+        </div>
+        <div class="side">
+          <span class="k">Example transaction</span>
+          <span class="v"><a class="mono" href="https://viewblock.io/arweave/tx/9DleYK_zbquXUtNAOXh723lsL7v9OEaTU9BiBneRgiQ">9DleY…RgiQ</a></span>
+        </div>
+      </div>
+
+      <div class="entry" style="--dc:var(--c-record)">
+        <div>
+          <h3>A public record says who published it and when</h3>
+          <p>
+            An attestation on Ethereum ties the content hash to the identity that signed it and to
+            a timestamp. A reader can confirm authorship and an edit chain without going through PermaPress.
+            Metadata can be read on any block explorer.
+          </p>
+        </div>
+        <div class="side">
+          <span class="k">Example attestation</span>
+          <span class="v"><a class="mono" href="https://optimism-sepolia.easscan.org/attestation/view/0x8506edd00314272d213a8774ef5d40063fbc806ddee377b93ce72859869404f2">0x8506edd0…9404f2</a></span>
+        </div>
+      </div>
+
+      <div class="entry" style="--dc:var(--c-client)">
+        <div>
+          <h3>Can be read by RSS readers and other clients</h3>
+          <p>
+            Because the record uses Seed Protocol's shared schemas, another client can resolve your
+            title, your byline, your revision history, and the relationship between a post and a
+            publication. It doesn't need our code and it doesn't need our permission.
+          </p>
+        </div>
+        <div class="side">
+          <span class="k">Schema definitions</span>
+          <span class="v"><a class="mono" href="https://seedprotocol.io">seedprotocol.io</a></span>
+        </div>
+      </div>
+
+      <div class="entry" style="--dc:var(--c-page)">
+        <div>
+          <h3>And a normal web page, for people who just want to read it</h3>
+          <p>
+            A public URL that loads in a browser with no wallet, no extension, and no explanation.
+            This is the one piece we host. If PermaPress stops existing, this page goes away and the
+            other three don't.
+          </p>
+        </div>
+        <div class="side">
+          <span class="k">Public page</span>
+          <span class="v"><a class="mono" href="https://permapress.xyz/re-public-9471af33/humanity-s-transition-from-capital-to-data-8506edd0">permapress.xyz/…/8506edd0</a></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TODAY / NEXT ==================== -->
+<section class="section" id="today">
+  <div class="wrap">
+    <div class="record-grid">
+      <div>
+        <h2>Our roadmap</h2>
+        <p class="intro">
+          We're shipping fast based off the feedback we've received from our beta users.
+        </p>
+      </div>
+      <div class="apparatus">
+        <dl>
+          <dt>Status</dt>
+          <dd>Private beta. Small cohort, hand-selected.</dd>
+          <dt>Sign-in</dt>
+          <dd>Email or passkey. No seed phrase, no browser extension, no gas prompt.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="tracks">
+      <div class="track">
+        <h3>Works today</h3>
+        <ul>
+          <li>Import any post you've published, by URL</li>
+          <li>Edit it locally in the browser, offline if you want</li>
+          <li>Publish to permanent storage with a signed public record</li>
+          <li>Get a public page and a content hash anyone can verify</li>
+          <li>Publish corrections as new versions, with the old ones still readable</li>
+        </ul>
+        <p class="price">Free during the beta.</p>
+      </div>
+      <div class="track next">
+        <h3>In development</h3>
+        <ul>
+          <li>Connect a Ghost, WordPress or Substack feed and mirror new posts automatically</li>
+          <li>Managed hosting on your own domain</li>
+          <li>Subscription payments taken directly from readers</li>
+          <li>Licensing terms recorded alongside the post</li>
+        </ul>
+        <p class="price">Planned as paid features. Nothing here is available yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCHEMAS ==================== -->
+<section class="section" id="schemas">
+  <div class="wrap">
+    <div class="record-grid">
+      <div>
+        <h2>Storage is one thing. Discovery is another.</h2>
+        <p class="intro">
+          Writing bytes to storage that outlives a company is close to a solved
+          problem. Several products do it, like Arweave and IPFS. PermaPress is concerned with the other half of the equation: 
+          how to find that content again.
+        </p>
+        <p class="body">
+          Because the concept and ability is so new, few users or products have had to grapple with
+          the finding of old content that was created by a tool that  no longer exists.
+          Most tools invent their own structure, schema, or format. The file survives but the
+          metadata and viewing instructions lived in that company's codebase. Open the
+          file with anything but their reader and you get an undifferentiated block of text with no
+          byline, no date, and no history. Technically permanent, practically illegible.
+        </p>
+        <p class="body">PermaPress writes against universal schemas and Seed Protocol's semantic design: shared, public
+          definitions that any client can resolve. <strong>The meaning travels with the
+          bytes.</strong> It creates an archive rather than a backup you can't find or open.</p>
+      </div>
+      <div class="apparatus">
+        <dl>
+          <dt>Schema registry</dt>
+          <dd><a class="mono" href="https://seedprotocol.io">seedprotocol.io</a></dd>
+          <dt>Built on</dt>
+          <dd>Ethereum Attestation Service</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="schemas">
+      <div class="schema">
+        <h3>The same post, stored against a private schema</h3>
+<pre>{
+  "d": "&lt;p&gt;The county approved forty-…",
+  "m": "eyJ0IjoiVGhlIGJvbmQ...",
+  "v": 4
+}</pre>
+        <p class="cap">Permanent, and <em>opaque</em>. The metadata blob is only meaningful to the
+          application that wrote it.</p>
+      </div>
+      <div class="schema good">
+        <h3>The same post, stored against a shared schema</h3>
+<pre>Post {
+  title:       "The bond that built nothing"
+  author:      Identity(mara.eth)
+  publishedAt: 2026-03-14T09:41Z
+  supersedes:  Post(v3)
+}</pre>
+        <p class="cap">Permanent, and <em>resolvable</em>. Another client can list your work, credit
+          you, and order your revisions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== COMPARISON ==================== -->
+<section class="section" id="compare">
+  <div class="wrap">
+    <div class="record-grid">
+      <div>
+        <h2>What's left when your publishing tools stop working?</h2>
+        <p class="intro">
+          Current publishing tools work well in short to medium time horizons. They match user expectations
+          that come from years of losing work or migrating to new platforms every few years.
+        </p>
+      </div>
+      <div class="apparatus">
+        <dl>
+          <dt>Note</dt>
+          <dd>Every tool here is good at other things this table doesn't measure.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="axis-wrap">
+    <table class="axis">
+      <caption>If the company shuts down tomorrow, what survives and where can you find it?</caption>
+      <thead>
+        <tr><th scope="col">Where you publish</th><th scope="col">What remains</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Substack</td>
+          <td>Whatever you exported while it was running, in a format you'd need to re-host
+            yourself. Your subscriber list is portable; the archive's public URLs are not.</td>
+        </tr>
+        <tr>
+          <td>Ghost, self-hosted</td>
+          <td>Everything, for as long as you keep paying for and patching a server. Genuinely yours,
+            and genuinely your problem.</td>
+        </tr>
+        <tr>
+          <td>WordPress, self-hosted</td>
+          <td>The same trade, with more surface area to maintain and a longer history of abandoned
+            sites going dark quietly.</td>
+        </tr>
+        <tr>
+          <td>Mirror, Paragraph</td>
+          <td>The content is on permanent storage and will still be there. The records use each
+            product's own structure, so reading it usefully still means using their reader.</td>
+        </tr>
+        <tr class="self">
+          <td>PermaPress</td>
+          <td>The content is on permanent storage, and the record of it is written against public
+            schemas on a public index, so any client that speaks the protocol can resolve it. Today
+            we are the only such client. The schemas and the index are public, which is what makes a
+            second one possible — not a promise that one exists.</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PHILOSOPHY ==================== -->
+<section class="section philosophy" id="philosophy">
+  <div class="wrap">
+    <div class="record-grid">
+      <div>
+        <blockquote>
+          <p>The internet took a side quest into advertising as its base business model. We're
+            building for the model it skipped, where value goes to the people making the work
+            through a direct relationship with the people reading it.</p>
+          <p>PermaPress is a convenience layer over an exchange that happens between the two of
+            them. We don't block or surveil anything. It runs on your device by default and doesn't
+            phone home unless a feature can't work without it. We want to build software you can use
+            however you like, including in ways that are against our interest.</p>
+        </blockquote>
+        <p class="attrib"><span class="pending" title="Placeholder. Add the founder's name before launch.">Founder name</span>, JournoLabs</p>
+      </div>
+      <div class="apparatus"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== WHO ==================== -->
+<section class="section" id="who">
+  <div class="wrap">
+    <div class="record-grid">
+      <div>
+        <h2>Who's building this</h2>
+        <p class="intro">A small team, in public, with the commit history to check.</p>
+      </div>
+      <div class="apparatus">
+        <dl>
+          <dt>Licence</dt>
+          <dd><span class="pending" title="Planned licence; the source is not public yet.">MIT</span></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="who">
+      <div class="who-row">
+        <div>
+          <h3>PermaPress</h3>
+          <p>The publishing client. Offline-first, runs in the browser, stores drafts on your device.
+            Built and maintained by one developer, which is a real risk and is named as one in our
+            planning documents rather than hidden. The client will be open source and self-hostable,
+            the same way Ghost is — that packaging isn't ready yet.</p>
+        </div>
+        <div class="side">
+          <span class="pending" title="Packaging for self-hosting still needs work.">Source not yet public</span>
+        </div>
+      </div>
+      <div class="who-row">
+        <div>
+          <h3>Seed Protocol</h3>
+          <p>The data layer underneath, built on the Ethereum Attestation Service. The schemas are
+            public and any application can read from and write to the same content layer. It will be
+            held by a nonprofit entity, separately from the product.</p>
+        </div>
+        <div class="side">
+          <a class="mono" href="https://seedprotocol.io">seedprotocol.io</a>
+          <a class="mono pending" href="#" title="Add the real repository URL.">github.com/seed-protocol</a>
+        </div>
+      </div>
+      <div class="who-row">
+        <div>
+          <h3>JournoLabs</h3>
+          <p>The team incubating PermaPress, with backgrounds in journalism and nonprofit education.
+            Communications, outreach, partnerships and testing.</p>
+        </div>
+        <div class="side">
+          <span class="pending" title="Team bios and contact details are still outstanding — flagged in the business plan.">Bios to come</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ==================== APPLY ==================== -->
+<div class="machine">
+  <section class="apply" id="apply">
+    <div class="wrap">
+      <div class="record-grid">
+        <div>
+          <h2>Apply for the private beta</h2>
+          <p class="intro">We're taking a small first group so we can actually read what you send
+            back and fix it. If we're not a fit for what you publish, we'll say so.</p>
+
+          <form class="form" onsubmit="return false">
+            <div class="f">
+              <label for="email">Email</label>
+              <input id="email" type="email" autocomplete="email" required>
+            </div>
+            <div class="f">
+              <label for="platform">Where you publish now</label>
+              <select id="platform">
+                <option>Substack</option>
+                <option>Ghost</option>
+                <option>WordPress</option>
+                <option>Self-hosted or custom</option>
+                <option>Somewhere else</option>
+              </select>
+            </div>
+            <div class="f">
+              <label for="what">What you publish, in a sentence</label>
+              <input id="what" type="text" placeholder="Municipal finance reporting, twice a month">
+              <p class="hint">Optional: a link to something you've written recently.</p>
+            </div>
+            <button class="btn" type="submit">Apply for the beta</button>
+            <p class="form-note">We'll reply either way. We don't add you to a mailing list, and
+              there's nothing to install while you wait.</p>
+          </form>
+        </div>
+        <div class="apparatus">
+          <dl>
+            <dt>Cost</dt>
+            <dd>Free during the beta.</dd>
+            <dt>What you'd need</dt>
+            <dd>An email address and something you've already published.</dd>
+            <dt>What you wouldn't</dt>
+            <dd>A wallet, a seed phrase, or any change to how you publish now.</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="colophon">
+    <div class="wrap">
+      <div class="cols">
+        <div>
+          <h4>Product</h4>
+          <a href="#fanout">Where a post ends up</a>
+          <a href="#today">What works today</a>
+          <a href="#schemas">Why schemas</a>
+        </div>
+        <div>
+          <h4>Source</h4>
+          <a class="mono pending" href="#" title="Add the real repository URL.">github.com/journolabs/permapress</a>
+          <a class="mono" href="https://seedprotocol.io">seedprotocol.io</a>
+          <a class="mono pending" href="#" title="Add a contact address.">hello@permapress.xyz</a>
+        </div>
+        <div>
+          <h4>Index</h4>
+          <a class="mono" href="#">index.seedprotocol.io</a>
+          <span>The source Discover reads from. You can point the app somewhere else.</span>
+        </div>
+      </div>
+      <p class="last">Set in Newsreader and IBM Plex. The four key colours are derived from the brand
+        hue by rule — <span class="mono">brand + n × 90°</span> in OKLCH, chroma held, lightness
+        fixed per surface — so the palette can be regenerated rather than redrawn. PermaPress is
+        incubated by JournoLabs and built on Seed Protocol. Dotted underlines on this page mark
+        values that are placeholders in this draft and must be replaced with real, verifiable ones
+        before it ships.</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var DUR = [4200, 4600, 5200, 5000, 6000];
+  var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene'));
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.rail button'));
+  var playbtn = document.getElementById('playbtn');
+  var playlabel = document.getElementById('playlabel');
+  var screen = document.getElementById('screen');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var i = 0, timer = null, playing = false;
+
+  function show(n, replay){
+    i = n;
+    scenes.forEach(function(s, k){
+      if (k === n){
+        if (replay){ s.classList.remove('is-on'); void s.offsetWidth; }
+        s.classList.add('is-on');
+      } else {
+        s.classList.remove('is-on');
+      }
+    });
+    buttons.forEach(function(b, k){
+      b.setAttribute('aria-current', k === n ? 'true' : 'false');
+      var bar = b.querySelector('.bar');
+      bar.style.transition = 'none';
+      bar.style.width = '0';
+      if (k === n && playing && !reduce){
+        void bar.offsetWidth;
+        bar.style.transition = 'width ' + DUR[n] + 'ms linear';
+        bar.style.width = '100%';
+      }
+    });
+  }
+
+  function advance(){ show((i + 1) % scenes.length, true); queue(); }
+  function queue(){
+    clearTimeout(timer);
+    if (playing && !reduce) timer = setTimeout(advance, DUR[i]);
+  }
+  function setPlaying(v){
+    playing = v;
+    playbtn.classList.toggle('is-playing', v);
+    playlabel.textContent = v ? 'Pause' : 'Play';
+    playbtn.setAttribute('aria-label', v ? 'Pause the sequence' : 'Play the sequence');
+    if (v){ show(i, true); queue(); } else { clearTimeout(timer); show(i, false); }
+  }
+
+  buttons.forEach(function(b, k){
+    b.addEventListener('click', function(){ clearTimeout(timer); show(k, true); queue(); });
+  });
+  playbtn.addEventListener('click', function(){ setPlaying(!playing); });
+
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (!e.isIntersecting) clearTimeout(timer);
+        else if (playing) queue();
+      });
+    }, {threshold:0.25}).observe(screen);
+  }
+
+  if (reduce){
+    show(scenes.length - 1, false);
+    setPlaying(false);
+  } else {
+    show(0, true);
+    setPlaying(true);
+  }
+})();
+</script>
+</body>
+</html>

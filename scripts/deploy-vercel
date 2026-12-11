@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Builds one Vercel project from the checkout in the current directory and uploads it. Used by
+# .github/workflows/deploy-staging.yml and scripts/promote (0172, 0187), so the CLI version and
+# the project ids live only here.
+#
+#   scripts/deploy-vercel <web|site> <staging|production>     prints the deployment URL
+#   scripts/deploy-vercel promote <web|site> <url>             gives a production deployment the domains
+#
+# staging builds with the `staging` custom environment's values and deploys with --target=staging,
+# which takes the staging domains at once. production builds with --prod and deploys with
+# --skip-domain; promote moves the domains afterwards.
+#
+# web: after the build, scripts/ensure-chain-schemas.ts registers any Seed schema the app needs
+# that the chain lacks (only with CHAIN_SETUP_KEY set; without it a missing schema fails).
+# site: the build must pass scripts/check-site-ssr.mjs, and the deployment must pass
+# scripts/smoke-public-pages.mjs (0218), which reads VERCEL_AUTOMATION_BYPASS_SECRET. That secret
+# is kept out of the CLI's and the builds' environment.
+#
+# Vercel: VERCEL_TOKEN, else the CLI's login (production only). VERCEL_ORG_ID defaults to the
+# JournoLabs team, and production always uses that team.
+# Logs go to stderr; stdout carries only the deployment URL, printed as soon as it exists.
+# Exit 0: deployed. 3: the site deployed but its pages don't render. 1: anything else failed.
+set -euo pipefail
+
+VERCEL_CLI=vercel@62.5.0
+VERCEL_TEAM=team_iu4Yoz4EqzDuPwUGTxpufgwE # JournoLabs
+VERCEL_PROJECT_WEB=prj_cuHPts7IIzGkcTrMTuTP9amyyWAp # permapress-web (apps/web)
+VERCEL_PROJECT_SITE=prj_TBIZbBKXHQ6gJ4lFYHaXsEmWL4k9 # permapress (apps/site)
+
+usage() { sed -n '6,7{s/^# \{0,1\}//;p;}' "$0" >&2; exit 1; }
+
+promote_url=""
+if [ "${1:-}" = promote ]; then
+  [ $# -eq 3 ] || usage
+  app=$2 env=production promote_url=$3
+else
+  [ $# -eq 2 ] || usage
+  app=$1 env=$2
+fi
+case "$app" in
+  web) export VERCEL_PROJECT_ID=$VERCEL_PROJECT_WEB ;;
+  site) export VERCEL_PROJECT_ID=$VERCEL_PROJECT_SITE ;;
+  *) usage ;;
+esac
+case "$env" in
+  staging) export VERCEL_ORG_ID=${VERCEL_ORG_ID:-$VERCEL_TEAM} ;;
+  production) export VERCEL_ORG_ID=$VERCEL_TEAM ;;
+  *) usage ;;
+esac
+
+bypass_secret=${VERCEL_AUTOMATION_BYPASS_SECRET:-}
+unset VERCEL_AUTOMATION_BYPASS_SECRET
+
+vercel() {
+  # `vercel promote` takes the CLI login's current scope, not VERCEL_ORG_ID, so production names
+  # the team.
+  local scope=""
+  [ "$env" = production ] && scope=$VERCEL_ORG_ID
+  if [ -n "${VERCEL_TOKEN:-}" ]; then
+    npx --yes "$VERCEL_CLI" "$@" ${scope:+--scope "$scope"} --token "$VERCEL_TOKEN"
+  else
+    [ "$env" = production ] || { echo "VERCEL_TOKEN is not set." >&2; exit 1; }
+    npx --yes "$VERCEL_CLI" "$@" ${scope:+--scope "$scope"}
+  fi
+}
+
+if [ -n "$promote_url" ]; then
+  vercel promote "$promote_url" --yes >&2
+  exit 0
+fi
+
+if [ "$env" = staging ]; then
+  build_target=(--target=staging)
+  deploy_target=(--target=staging)
+else
+  build_target=(--prod)
+  deploy_target=(--prod --skip-domain)
+fi
+
+rm -rf .vercel
+vercel pull --yes --environment="$env" >&2
+vercel build "${build_target[@]}" >&2
+
+if [ "$app" = web ]; then
+  # Commits from before the step lack the script: a hotfix branched from a main that predates
+  # 439f9529. Drop this check once a promote has carried 439f9529.
+  if [ -f scripts/ensure-chain-schemas.ts ]; then
+    [ -d node_modules ] || bun install --frozen-lockfile >&2
+    if [ -f ".vercel/.env.$env.local" ]; then
+      bun --env-file=".vercel/.env.$env.local" scripts/ensure-chain-schemas.ts >&2
+    else
+      bun scripts/ensure-chain-schemas.ts >&2
+    fi
+  fi
+else
+  # The site's pages must load as Vercel's runtime loads them.
+  node scripts/check-site-ssr.mjs .vercel/output >&2
+fi
+
+url=$(vercel deploy --prebuilt "${deploy_target[@]}")
+printf '%s\n' "$url"
+
+if [ "$app" = site ]; then
+  # Braced: macOS bash 3.2 in a UTF-8 locale reads the first byte of … as part of a bare name.
+  echo "Rendering the public pages on ${url}…" >&2
+  VERCEL_AUTOMATION_BYPASS_SECRET=$bypass_secret node scripts/smoke-public-pages.mjs "$url" >&2 || exit 3
+fi

@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the app chrome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --pub-1:#0F8A5F; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#7A2E8F; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+/* ---------- document chrome ---------- */
+.doc-head{padding:88px 0 0;max-width:660px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:62ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:40px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:62ch;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:52ch;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.01em;}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+code{font-family:var(--mono);font-size:11.5px;}
+
+.variant{margin-bottom:60px;}
+.variant:last-child{margin-bottom:0;}
+.variant-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap;}
+.variant-h h3{font-size:17px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.variant-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.variant > p{max-width:60ch;color:var(--ink-2);font-size:14.5px;line-height:1.6;margin:0 0 22px;}
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);font-family:var(--mono);font-size:11px;color:var(--ink-3);}
+.tr .c1{width:230px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;}
+.tr .c2{flex:1;color:var(--ink-2);line-height:1.55;}
+.tr.h .c1,.tr.h .c2{font-family:var(--mono);color:var(--ink-3);}
+.cut{color:#C3372F;font-weight:700;}
+
+.anat{border:1px solid var(--rule);padding:34px 30px 30px;background:var(--wash);}
+.dim{display:flex;margin-top:26px;border-top:1px solid var(--rule);}
+.dim > div{flex:1;padding:14px 18px 0 0;border-right:1px solid var(--rule);margin-right:18px;}
+.dim > div:last-child{border-right:none;padding-right:0;margin-right:0;}
+.dim dt{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-bottom:5px;}
+.dim dd{margin:0;font-size:13px;line-height:1.5;color:var(--ink-2);}
+.dim dd b{color:var(--ink);font-weight:700;}
+
+/* =================================================================
+   THE SHELL — product chrome
+   ================================================================= */
+.app{border:1px solid var(--rule);font-size:13px;color:var(--ink);
+  display:flex;flex-direction:column;height:404px;overflow:hidden;background:var(--paper);}
+.app.tall{height:452px;}
+
+/* -- topbar -- */
+.topbar{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:14px;
+  padding:0 14px 0 18px;background:var(--paper);border-bottom:1px solid var(--rule);}
+.wordmark{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14.5px;
+  letter-spacing:-0.025em;height:100%;padding-right:16px;flex:0 0 auto;
+  border-right:1px solid var(--rule);}
+.wm-dot{width:9px;height:9px;border-radius:2px;background:var(--ink);flex:0 0 auto;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+.iconbtn{width:30px;height:30px;border-radius:9999px;display:flex;align-items:center;
+  justify-content:center;color:var(--ink-3);border:none;background:none;cursor:pointer;}
+.iconbtn:hover{background:var(--wash);color:var(--ink);}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;white-space:nowrap;}
+.connect:hover{background:var(--wash);}
+.connect.linked{font-weight:400;color:var(--ink-2);}
+.connect .dot{width:6px;height:6px;border-radius:50%;background:var(--pub-1);flex:0 0 auto;}
+
+/* -- breadcrumbs -- */
+.crumbs{display:flex;align-items:center;gap:2px;flex:1;min-width:0;overflow:hidden;}
+.crumb{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:6px;
+  color:var(--ink-2);white-space:nowrap;max-width:230px;border:none;background:none;
+  cursor:pointer;font:inherit;font-size:13px;}
+.crumb:hover{background:var(--wash);color:var(--ink);}
+.crumb span.t{overflow:hidden;text-overflow:ellipsis;}
+.crumb.is-last{color:var(--ink);font-weight:700;cursor:default;}
+.crumb.is-last:hover{background:none;}
+.crumb-sep{color:var(--ink-3);flex:0 0 auto;display:flex;align-items:center;}
+.crumb-sib{display:flex;align-items:center;padding:5px 3px;border-radius:6px;
+  color:var(--ink-3);border:none;background:none;cursor:pointer;}
+.crumb-sib:hover{background:var(--wash);color:var(--ink);}
+.crumb-mk{width:14px;height:14px;border-radius:4px;flex:0 0 auto;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-size:8px;font-weight:800;}
+
+/* -- shell -- */
+.shell{flex:1;display:flex;min-height:0;}
+.side{width:240px;flex:0 0 240px;background:var(--paper);
+  border-right:1px solid var(--rule);display:flex;flex-direction:column;overflow-y:auto;}
+.side-zone{padding:14px 10px 4px;}
+.side-zone.util{margin-top:auto;padding:10px 10px 12px;border-top:1px solid var(--rule);}
+.zone-label{display:flex;align-items:center;gap:6px;padding:0 8px 8px;
+  font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:.02em;text-transform:uppercase;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border-radius:6px;
+  color:var(--ink-2);text-align:left;border:none;background:none;cursor:pointer;
+  font:inherit;font-size:13.5px;}
+.navitem:hover{color:var(--ink);}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.navitem svg{flex:0 0 auto;}
+.navitem .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.navitem .ct{margin-left:auto;font-size:11.5px;color:var(--ink-3);
+  font-variant-numeric:tabular-nums;font-weight:400;}
+.side-pubs{padding:2px 0 4px;}
+.side-pub{display:flex;align-items:center;gap:9px;width:100%;padding:5px 9px 5px 30px;
+  border-radius:6px;color:var(--ink-2);text-align:left;border:none;background:none;
+  cursor:pointer;font:inherit;font-size:12.5px;}
+.side-pub:hover{color:var(--ink);}
+.side-pub.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.side-pub .sw{width:10px;height:10px;border-radius:3px;flex:0 0 auto;}
+.side-pub .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* -- main -- */
+.main{flex:1;min-width:0;background:var(--paper);overflow-y:auto;}
+.pane{padding:22px 24px;}
+.pane h1{font-size:21px;font-weight:800;letter-spacing:-0.03em;margin:0 0 4px;}
+.pane .psub{color:var(--ink-2);font-size:12.5px;margin:0 0 16px;}
+.netstrip{display:flex;align-items:center;gap:9px;padding:9px 24px;background:var(--wash);
+  border-bottom:1px solid var(--rule);color:var(--ink-2);font-size:12px;}
+.netstrip svg{flex:0 0 auto;color:var(--ink-3);}
+
+/* -- rows inside the shell -- */
+.rows{border-top:1px solid var(--rule);}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:9px 10px 9px 12px;border-bottom:1px solid var(--rule);
+  border-left:none;border-right:none;border-top:none;background:none;
+  font:inherit;color:inherit;cursor:pointer;font-size:12.5px;}
+.row:hover{background:var(--wash);}
+.row-slot{width:32px;height:32px;border-radius:8px;flex:0 0 auto;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;
+  letter-spacing:-0.03em;overflow:hidden;}
+.row-body{min-width:0;flex:1;}
+.row-title{font-weight:700;letter-spacing:-0.012em;font-size:13px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.row-meta{color:var(--ink-3);font-size:11.5px;margin-top:1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.row-right{margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:8px;}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;
+  color:var(--ink);white-space:nowrap;}
+.live svg{width:13px;height:13px;color:var(--seal);display:block;}
+.act{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:11.5px;font-weight:700;
+  color:var(--ink);white-space:nowrap;}
+
+/* -- the dark variant, for comparison only -- */
+.app.dark-rail .side{background:#0F1419;border-right-color:#0F1419;}
+.app.dark-rail .zone-label{color:#6A7783;}
+.app.dark-rail .navitem{color:#9AA7B2;}
+.app.dark-rail .navitem:hover{color:#fff;}
+.app.dark-rail .navitem.on{background:#212A31;color:#fff;}
+.app.dark-rail .navitem .ct{color:#6A7783;}
+.app.dark-rail .side-pub{color:#9AA7B2;}
+.app.dark-rail .side-zone.util{border-top-color:#212A31;}
+
+/* -- the tinted-network variant, for comparison only -- */
+.app.tinted .main{background:#EDF1F5;}
+.app.tinted .rows{background:#F8FAFC;border:1px solid #C2CFD9;border-radius:8px;}
+.app.tinted .row:last-child{border-bottom:none;}
+.app.tinted .netstrip{background:#E3EAF1;border-bottom-color:#C2CFD9;color:#33414E;}
+.app.tinted .side-zone.net{background:#EDF1F5;border-top:1px solid #C2CFD9;
+  border-bottom:1px solid #C2CFD9;margin-top:6px;padding-bottom:10px;}
+.app.tinted .side-zone.net .zone-label{color:#66757F;}
+.app.tinted .side-zone.net .navitem{color:#33414E;}
+
+/* -- mobile -- */
+.phones{display:flex;gap:28px;flex-wrap:wrap;}
+.phone{width:250px;flex:0 0 auto;border:1px solid var(--rule);height:380px;
+  display:flex;flex-direction:column;overflow:hidden;position:relative;background:var(--paper);}
+.phone .topbar{height:50px;flex:0 0 50px;padding:0 10px 0 12px;gap:10px;}
+.phone .wordmark{font-size:13.5px;padding-right:12px;gap:7px;}
+.phone .pane{padding:16px 14px;}
+.phone .pane h1{font-size:18px;}
+.sheet{position:absolute;inset:0 auto 0 0;width:206px;background:var(--paper);
+  border-right:1px solid var(--rule);display:flex;flex-direction:column;z-index:3;}
+.scrim{position:absolute;inset:0;background:rgba(15,20,25,.34);z-index:2;}
+.phone-cap{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-top:10px;}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.grid3,.verdict,.dim{display:block;}
+  .grid2 > div,.grid3 > div,.verdict > div{border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.grid3 > div:last-child,
+  .verdict > div:last-child{border-bottom:none;}
+  .dim > div{border-right:none;padding-right:0;margin-right:0;
+    border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:14px;}
+  .app{height:auto;}
+  .shell{display:block;}
+  .side{width:auto;flex:none;border-right:none;border-bottom:1px solid var(--rule);}
+  .tr{flex-wrap:wrap;gap:8px;}
+  .tr .c1{width:auto;}
+  .anat{padding:18px 12px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 06</div>
+  <h1>The app chrome</h1>
+  <p>Five studies argued about rows. This one is about everything around them — and the chrome is where
+  a theme built on spending nothing is easiest to get wrong, because chrome is the part that feels like
+  it should look designed.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>What the chrome is for</h2></div>
+
+  <p class="sec-lede">The shipped app has a <span class="mono">#111827</span> sidebar, a white top bar
+  with a drop shadow, and fuchsia breadcrumb links. Each of those is a normal, defensible product-UI
+  decision, and together they make the navigation the highest-contrast object on every screen in a
+  product whose entire pitch is the thing in the middle.</p>
+
+  <p class="law">Chrome is the frame, not the picture. In Imprint it earns exactly one hairline and no
+  colour at all.</p>
+
+  <p class="sec-lede">That isn't minimalism for its own sake. Every list in studies 01 to 04 was
+  designed on the assumption that the loudest things on screen are a publication mark, a photograph and
+  a seal. Put a black rail down the left edge and a shadow across the top and those three all drop a
+  rank — the mark that was supposed to be the brightest object in the row is now competing with 240px
+  of solid ink beside it. The chrome doesn't have to be beautiful. It has to lose.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>The dark rail</h2></div>
+  <p class="sec-lede">This is the biggest single decision in the chrome and the one place Imprint most
+  visibly disagrees with the shipped app. Both versions below are the same markup with the same rows.</p>
+
+  <!-- A -->
+  <div class="variant">
+    <div class="variant-h"><h3>Dark rail</h3><span class="k">A</span>
+      <span class="mono" style="color:var(--ink-3)">as shipped</span></div>
+    <p>A solid ink sidebar, which is the dominant convention in developer and workspace tools and reads
+    as immediately competent.</p>
+
+    <div class="app dark-rail" style="height:492px">
+      <div class="topbar">
+        <div class="wordmark"><span class="wm-dot"></span>PermaPress</div>
+        <div class="crumbs">
+          <button class="crumb is-last"><span class="t">Publications</span></button>
+        </div>
+        <div class="tb-right"><span class="connect linked"><span class="dot"></span>0x8f42…3a12</span></div>
+      </div>
+      <div class="shell">
+        <nav class="side">
+          <div class="side-zone">
+            <div class="zone-label">Your workspace</div>
+            <button class="navitem on">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span class="lbl">Publications</span></button>
+            <div class="side-pubs">
+              <button class="side-pub"><span class="sw" style="background:var(--pub-1)"></span><span class="lbl">The Ledger</span></button>
+              <button class="side-pub"><span class="sw" style="background:var(--pub-2)"></span><span class="lbl">Field Notes</span></button>
+              <button class="side-pub"><span class="sw" style="background:var(--pub-5)"></span><span class="lbl">Tidewater Review</span></button>
+            </div>
+            <button class="navitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              <span class="lbl">Posts</span></button>
+            <button class="navitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              <span class="lbl">Identities</span></button>
+            <button class="navitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span class="lbl">Files</span></button>
+          </div>
+          <div class="side-zone" style="padding-top:8px">
+            <div class="zone-label">Network</div>
+            <button class="navitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <span class="lbl">Discover</span></button>
+          </div>
+          <div class="side-zone util">
+            <button class="navitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+              <span class="lbl">Trash</span><span class="ct">2</span></button>
+            <button class="navitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.9 15.5a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.87 1.2V22a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-2.93-1.16l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3.1 15.5H3a2 2 0 1 1 0-4h.11A1.7 1.7 0 0 0 4.27 8.5l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 10 4.6V4a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 2.93 1.16l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 20.9 11.5H21a2 2 0 1 1 0 4h-.11a1.7 1.7 0 0 0-1.56 1z"/></svg>
+              <span class="lbl">Settings</span></button>
+          </div>
+        </nav>
+        <div class="main">
+          <div class="pane" style="padding-bottom:0">
+            <h1>Publications</h1>
+            <p class="psub">Each one is a real page on the web with its own address.</p>
+          </div>
+          <div class="rows" style="margin:0 24px">
+            <button class="row">
+              <span class="row-slot" style="background:var(--pub-1)">L</span>
+              <span class="row-body"><span class="row-title">The Ledger</span>
+                <span class="row-meta mono">permapress.xyz/the-ledger · 12 posts published</span></span>
+              <span class="row-right"><span class="live"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Live</span></span>
+            </button>
+            <button class="row">
+              <span class="row-slot" style="background:var(--pub-2)">F</span>
+              <span class="row-body"><span class="row-title">Field Notes</span>
+                <span class="row-meta mono">permapress.xyz/field-notes · 3 published, 9 drafts</span></span>
+              <span class="row-right"><span class="act">Publish 3 changes</span></span>
+            </button>
+            <button class="row" style="border-bottom:none">
+              <span class="row-slot" style="background:var(--pub-5)">T</span>
+              <span class="row-body"><span class="row-title">Tidewater Review</span>
+                <span class="row-meta mono">not published yet · 2 drafts</span></span>
+              <span class="row-right"><span class="act">Publish</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="no"><h4>Doesn't work</h4><p>Squint at it. The first thing you see is the black
+      rectangle, and the publication marks — the one element carrying brand, colour and ownership —
+      read as small decorations beside it. The rail also has nothing to say: it's the same on every
+      screen, so all that contrast is spent on a region whose content never changes.</p></div>
+      <div class="no"><h4>And it costs a second palette</h4><p>Ink-on-dark needs its own scale. The
+      shipped app already carries <span class="mono">gray-400</span>, <span class="mono">gray-800</span>
+      and a <code>#left-nav { color: white !important }</code> override to make it work — three values
+      and a specificity hack that exist only because the rail is dark.</p></div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="variant">
+    <div class="variant-h"><h3>Paper, one hairline</h3><span class="k">B</span>
+      <span class="pick">Recommended</span></div>
+    <p>The sidebar is the same paper as the content, separated by the same 1px rule that separates every
+    other region in the product. Nothing else changes.</p>
+
+    <div class="app" style="height:492px">
+      <div class="topbar">
+        <div class="wordmark"><span class="wm-dot"></span>PermaPress</div>
+        <div class="crumbs">
+          <button class="crumb is-last"><span class="t">Publications</span></button>
+        </div>
+        <div class="tb-right"><span class="connect linked"><span class="dot"></span>0x8f42…3a12</span></div>
+      </div>
+      <div class="shell">
+        <nav class="side">
+          <div class="side-zone">
+            <div class="zone-label">Your workspace</div>
+            <button class="navitem on">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span class="lbl">Publications</span></button>
+            <div class="side-pubs">
+              <button class="side-pub"><span class="sw" style="background:var(--pub-1)"></span><span class="lbl">The Ledger</span></button>
+              <button class="side-pub"><span class="sw" style="background:var(--pub-2)"></span><span class="lbl">Field Notes</span></button>
+              <button class="side-pub"><span class="sw" style="background:var(--pub-5)"></span><span class="lbl">Tidewater Review</span></button>
+            </div>
+            <button class="navitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              <span class="lbl">Posts</span></button>
+            <button class="navitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              <span class="lbl">Identities</span></button>
+            <button class="navitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span class="lbl">Files</span></button>
+          </div>
+          <div class="side-zone" style="padding-top:8px">
+            <div class="zone-label">Network</div>
+            <button class="navitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <span class="lbl">Discover</span></button>
+          </div>
+          <div class="side-zone util">
+            <button class="navitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+              <span class="lbl">Trash</span><span class="ct">2</span></button>
+            <button class="navitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.9 15.5a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.87 1.2V22a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-2.93-1.16l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3.1 15.5H3a2 2 0 1 1 0-4h.11A1.7 1.7 0 0 0 4.27 8.5l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 10 4.6V4a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 2.93 1.16l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 20.9 11.5H21a2 2 0 1 1 0 4h-.11a1.7 1.7 0 0 0-1.56 1z"/></svg>
+              <span class="lbl">Settings</span></button>
+          </div>
+        </nav>
+        <div class="main">
+          <div class="pane" style="padding-bottom:0">
+            <h1>Publications</h1>
+            <p class="psub">Each one is a real page on the web with its own address.</p>
+          </div>
+          <div class="rows" style="margin:0 24px">
+            <button class="row">
+              <span class="row-slot" style="background:var(--pub-1)">L</span>
+              <span class="row-body"><span class="row-title">The Ledger</span>
+                <span class="row-meta mono">permapress.xyz/the-ledger · 12 posts published</span></span>
+              <span class="row-right"><span class="live"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Live</span></span>
+            </button>
+            <button class="row">
+              <span class="row-slot" style="background:var(--pub-2)">F</span>
+              <span class="row-body"><span class="row-title">Field Notes</span>
+                <span class="row-meta mono">permapress.xyz/field-notes · 3 published, 9 drafts</span></span>
+              <span class="row-right"><span class="act">Publish 3 changes</span></span>
+            </button>
+            <button class="row" style="border-bottom:none">
+              <span class="row-slot" style="background:var(--pub-5)">T</span>
+              <span class="row-body"><span class="row-title">Tidewater Review</span>
+                <span class="row-meta mono">not published yet · 2 drafts</span></span>
+              <span class="row-right"><span class="act">Publish</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="yes"><h4>Works</h4><p>The publication marks are now the brightest things on screen,
+      which is correct — they're the only elements carrying identity. The nav recedes to what it is: a
+      list of words you occasionally click. And the sidebar gains a real feature for free, because
+      nesting your publications under the nav item is legible on paper and was unreadable on ink.</p></div>
+      <div class="yes"><h4>And it deletes tokens</h4><p>No dark scale, no white-text override, no
+      second hover colour. The sidebar uses <code>--paper</code>, <code>--rule</code>,
+      <code>--wash</code>, <code>--ink</code>, <code>--ink-2</code> and <code>--ink-3</code> — six
+      tokens it already shares with every row in the product.</p></div>
+    </div>
+
+    <p class="caption">The one thing genuinely lost: a dark rail makes an app feel like a tool
+    immediately, and this doesn't. That's worth naming rather than pretending the trade is free — but
+    PermaPress isn't selling a tool, it's selling a permanent record, and paper is the right lie to
+    tell about that.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>Where the hairlines meet</h2></div>
+  <p class="sec-lede">A theme whose only structural device is a 1px rule has to be careful about how
+  those rules intersect, because a hairline that stops halfway is much more visible than one that runs
+  the full width. There are two shell architectures and they differ in exactly that.</p>
+
+  <div class="grid2">
+    <div>
+      <h4>L-shape &nbsp;<span class="mono" style="font-weight:400;color:var(--ink-3)">as shipped</span></h4>
+      <p>Sidebar is full height (<code>lg:inset-y-0</code>), the top bar sits only above the content
+      column. The wordmark lives at the top of the sidebar. Two rules meet at a corner, and the
+      horizontal one starts 288px in.</p>
+      <p><b>Costs.</b> Breadcrumbs get the content width rather than the page width, which matters
+      because breadcrumb segments are publication and post titles and they are long. The top-left
+      corner also becomes a junction the eye keeps finding.</p>
+    </div>
+    <div>
+      <h4>Full-width bar &nbsp;<span class="mono" style="font-weight:400;color:var(--seal)">recommended</span></h4>
+      <p>Top bar spans the page, the shell sits under it. One unbroken horizontal rule across the whole
+      app, one vertical rule descending from it. The wordmark sits left of the breadcrumb trail, which
+      is where the trail actually starts.</p>
+      <p><b>Why it suits Imprint.</b> It produces a masthead rule — the oldest structural device in
+      print, and the one this theme is named after. It also gives breadcrumbs the full measure and puts
+      the wallet control top-right where it is in every other product.</p>
+    </div>
+  </div>
+
+  <p class="law" style="margin:34px 0 0">Both bars are 56px, so the sidebar's first rule and the top
+  bar's rule are the same rule. If two hairlines are within 4px of each other, one of them is wrong.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>The sidebar</h2></div>
+
+  <p class="sec-lede">Three zones, and the split is the same one studies 02 and 04 arrived at
+  independently: things that are yours, things that are the network's, and the plumbing. Making that
+  the structure of the nav means the distinction is learned once, in the place you look first.</p>
+
+  <div class="anat">
+    <div style="background:var(--paper);border:1px solid var(--rule)">
+      <nav class="side" style="width:100%;flex:none;border-right:none;height:auto">
+        <div class="side-zone">
+          <div class="zone-label">Your workspace</div>
+          <button class="navitem on">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span class="lbl">Publications</span></button>
+          <div class="side-pubs">
+            <button class="side-pub on"><span class="sw" style="background:var(--pub-1)"></span><span class="lbl">The Ledger</span></button>
+            <button class="side-pub"><span class="sw" style="background:var(--pub-2)"></span><span class="lbl">Field Notes</span></button>
+          </div>
+          <button class="navitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <span class="lbl">Posts</span></button>
+        </div>
+        <div class="side-zone util" style="margin-top:0">
+          <button class="navitem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+            <span class="lbl">Trash</span><span class="ct">2</span></button>
+        </div>
+      </nav>
+    </div>
+
+    <div class="dim">
+      <div><dt>width</dt><dd><b>240px</b>. Sized to the longest label plus a nested publication title at
+        12.5px, and no wider. The shipped 288px is 48px of paper doing nothing.</dd></div>
+      <div><dt>item</dt><dd><b>13.5px / 400</b> in <code>--ink-2</code>, 7px/9px padding, 6px radius,
+        10px gap, 15px icon. Nested publications at 12.5px, indented to align with the label rather
+        than the icon.</dd></div>
+      <div><dt>active</dt><dd><b><code>--wash</code> ground and ink at 700.</b> Hover on an inactive
+        item shifts colour to ink and adds no ground — so <em>ground means you are here</em> and
+        <em>colour means you could go here</em>. No accent rail: blue is the seal's.</dd></div>
+      <div><dt>zones</dt><dd>Separated by whitespace and an uppercase 11px label, except the utility
+        zone which is pinned with <code>margin-top:auto</code> and takes an actual rule, because it's
+        below the fold of meaning.</dd></div>
+    </div>
+  </div>
+
+  <div class="sub">Two things the shipped nav gets right and one it doesn't</div>
+  <div class="grid3">
+    <div>
+      <h4>Keep: Network as a group</h4>
+      <p>The shipped nav nests Posts / Identities / Publications under Network, which correctly says
+      these are the same three objects seen from outside. Imprint keeps the grouping and promotes it to
+      a zone, so the reason for the nesting is stated rather than implied by indentation.</p>
+    </div>
+    <div>
+      <h4>Keep: no counts, mostly</h4>
+      <p>Rule 09 forbids numbers the product can't observe; local counts <em>are</em> observable, so
+      they're permitted. But a count earns its place only if it changes what you'd do, and
+      "Publications 3" doesn't — you're about to see the list. <b>Trash</b> is the exception: whether
+      there's anything in it is the only question that item raises.</p>
+    </div>
+    <div>
+      <h4>Fix: nest the publications</h4>
+      <p>The prototype lists your publications under the nav item with their accent swatch, and it's the
+      best idea in the whole prototype chrome. It's the fastest path to the object you actually work in,
+      and it puts the accent from study 04 to work as navigation rather than decoration.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>Breadcrumbs</h2></div>
+
+  <p class="sec-lede">The app already has breadcrumbs, already derives them from the route, and already
+  hides them when there's only one segment — all correct. Two problems: they're
+  <span class="mono">fuchsia</span>, and they don't do the one thing that would make them worth the
+  vertical space.</p>
+
+  <div style="border:1px solid var(--rule);padding:22px 24px">
+    <div class="crumbs" style="flex:none">
+      <button class="crumb"><span class="t">Publications</span></button>
+      <span class="crumb-sep"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></span>
+      <button class="crumb"><span class="crumb-mk" style="background:var(--pub-1)">L</span><span class="t">The Ledger</span></button>
+      <button class="crumb-sib" aria-label="Switch publication"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <span class="crumb-sep"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></span>
+      <button class="crumb is-last"><span class="t">The bond that built nothing</span></button>
+    </div>
+  </div>
+  <p class="caption">Segments are <code>--ink-2</code> and become ink on hover; the last is ink at 700
+  and isn't a link. The publication segment carries its 14px mark, so the accent identifies the
+  container here exactly as it does in a row.</p>
+
+  <div class="verdict">
+    <div class="no"><h4>Cut the fuchsia</h4><p>Breadcrumb links are currently
+    <span class="mono">text-fuchsia-600</span>, set twice — once in the primitive and once as a global
+    override in <code>index.css</code>. It's a fourth brand colour, it's the loudest thing in the top
+    bar, and it breaks rule 06 outright. Breadcrumbs are structure, and structure is ink.</p></div>
+    <div class="yes"><h4>Add the sibling switcher</h4><p>The chevron after a segment opens its
+    siblings — the other publications, the other posts in this publication. That's the feature that
+    justifies a breadcrumb over a back button: it turns a trail you read into a control you use, and
+    it's the fastest way to move between two publications you're editing in parallel.</p></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px"><b>Truncation.</b> Segments are post and publication
+  titles, so they will overflow. Each segment caps at 230px with an ellipsis, and the trail drops
+  <em>middle</em> segments before it shortens the last one — the current page's name is the only one
+  you can't infer from context. On narrow viewports the trail collapses to the final two
+  segments.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>The network, without a second palette</h2></div>
+
+  <p class="sec-lede">The prototype tints everything network-related: a cool grey wash behind the
+  sidebar zone, a different wash behind the whole content area, cards lifted back to near-white on top
+  of it, and its own ink scale — <span class="mono">--net-bg</span>,
+  <span class="mono">--net-card</span>, <span class="mono">--net-ink</span>,
+  <span class="mono">--net-ink-2</span>, <span class="mono">--net-line</span>,
+  <span class="mono">--net-hover</span>. Six tokens and a whole second surface treatment, to
+  communicate one fact.</p>
+
+  <div class="app tinted" style="height:270px">
+    <div class="topbar">
+      <div class="wordmark"><span class="wm-dot"></span>PermaPress</div>
+      <div class="crumbs">
+        <button class="crumb"><span class="t">Discover</span></button>
+        <span class="crumb-sep"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></span>
+        <button class="crumb is-last"><span class="t">Salt Line</span></button>
+      </div>
+    </div>
+    <div class="shell">
+      <nav class="side">
+        <div class="side-zone">
+          <div class="zone-label">Your workspace</div>
+          <button class="navitem"><span class="lbl">Publications</span></button>
+          <button class="navitem"><span class="lbl">Posts</span></button>
+        </div>
+        <div class="side-zone net">
+          <div class="zone-label">Network</div>
+          <button class="navitem"><span class="lbl">Discover</span></button>
+        </div>
+      </nav>
+      <div class="main">
+        <div class="netstrip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span>Published by someone else. You can read it and save a copy — you can't change it.</span>
+        </div>
+        <div class="pane" style="padding-bottom:12px">
+          <h1>Salt Line</h1>
+        </div>
+        <div class="rows" style="margin:0 24px">
+          <button class="row"><span class="row-slot" style="background:var(--pub-3)">S</span>
+            <span class="row-body"><span class="row-title">The harbour that moved</span>
+              <span class="row-meta">Rosa Bandini · 12 Mar 2026</span></span></button>
+          <button class="row"><span class="row-slot" style="background:var(--pub-3)">S</span>
+            <span class="row-body"><span class="row-title">Substations at sea level</span>
+              <span class="row-meta">Rosa Bandini, Kaito Vance · 2 Mar 2026</span></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">The prototype's treatment, rebuilt. It is genuinely legible and it is the wrong
+  trade.</p>
+
+  <p class="law" style="margin:34px 0 32px">The reading surface is the one surface in a publishing
+  product you may never tint. If a page holds someone's journalism, it is paper.</p>
+
+  <div class="verdict">
+    <div class="no"><h4>Why the tint fails</h4><p>It applies a permanent visual cost to a fact that is
+    only relevant at the moment you try to act. You read network content the same way you read your
+    own — that's the entire point of the network — and colouring the page behind a story you're reading
+    says the story is a different class of object. It isn't.</p></div>
+    <div class="yes"><h4>What replaces it</h4><p>A strip, once, at the top: <em>Published by someone
+    else. You can read it and save a copy — you can't change it.</em> On <code>--wash</code>, above the
+    content, gone when you scroll past. It states the fact where the fact matters — right before you
+    look for an edit button — and costs zero tokens.</p></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px">Read-only-ness then lives where studies 02 and 04 already
+  put it: in the section labels (<b>Yours</b> · editable, <b>Following</b> · read-only) and in the
+  right-hand column, which simply has no actions in it. A row with nothing to press is a better
+  explanation of read-only than a background colour, because it's the same explanation the row would
+  give you anyway.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>Narrow</h2></div>
+  <p class="sec-lede">The shipped sidebar is <code>hidden lg:flex</code> and the hamburger's click
+  handler is an empty function, so below 1024px the app currently has no navigation at all. That's the
+  most clear-cut defect in the chrome and it's also the cheapest to fix, because the
+  <code>Sheet</code> primitive it needs is already in the repo.</p>
+
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="topbar">
+          <button class="iconbtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+          <div class="wordmark" style="border-right:none;padding-right:0"><span class="wm-dot"></span>PermaPress</div>
+          <div class="tb-right"><span class="iconbtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span></div>
+        </div>
+        <div class="crumbs" style="flex:none;padding:8px 12px;border-bottom:1px solid var(--rule)">
+          <button class="crumb" style="padding-left:0"><span class="crumb-mk" style="background:var(--pub-1)">L</span><span class="t">The Ledger</span></button>
+          <span class="crumb-sep"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          <button class="crumb is-last"><span class="t">The bond that…</span></button>
+        </div>
+        <div class="pane" style="padding-bottom:0">
+          <h1>The Ledger</h1>
+        </div>
+        <div class="rows" style="margin:0 14px">
+          <button class="row" style="padding-left:6px"><span class="row-slot" style="background:var(--pub-1)">L</span>
+            <span class="row-body"><span class="row-title">The bond that built…</span>
+              <span class="row-meta">Mara Ellison · 2 days ago</span></span></button>
+          <button class="row" style="padding-left:6px;border-bottom:none"><span class="row-slot" style="background:var(--pub-1)">L</span>
+            <span class="row-body"><span class="row-title">Records request log</span>
+              <span class="row-meta">Mara Ellison · 4 hours ago</span></span></button>
+        </div>
+      </div>
+      <p class="phone-cap">closed · breadcrumbs move to their own line</p>
+    </div>
+
+    <div>
+      <div class="phone">
+        <div class="topbar">
+          <button class="iconbtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+          <div class="wordmark" style="border-right:none;padding-right:0"><span class="wm-dot"></span>PermaPress</div>
+        </div>
+        <div class="pane"><h1>The Ledger</h1></div>
+        <div class="scrim"></div>
+        <nav class="sheet">
+          <div class="topbar" style="border-bottom:1px solid var(--rule);padding-left:12px">
+            <div class="wordmark" style="border-right:none;padding-right:0"><span class="wm-dot"></span>PermaPress</div>
+            <div class="tb-right"><button class="iconbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+          </div>
+          <div class="side-zone">
+            <div class="zone-label">Your workspace</div>
+            <button class="navitem on"><span class="lbl">Publications</span></button>
+            <div class="side-pubs">
+              <button class="side-pub" style="padding-left:18px"><span class="sw" style="background:var(--pub-1)"></span><span class="lbl">The Ledger</span></button>
+              <button class="side-pub" style="padding-left:18px"><span class="sw" style="background:var(--pub-2)"></span><span class="lbl">Field Notes</span></button>
+            </div>
+            <button class="navitem"><span class="lbl">Posts</span></button>
+            <button class="navitem"><span class="lbl">Identities</span></button>
+          </div>
+          <div class="side-zone" style="padding-top:8px">
+            <div class="zone-label">Network</div>
+            <button class="navitem"><span class="lbl">Discover</span></button>
+          </div>
+          <div class="side-zone util">
+            <button class="navitem"><span class="lbl">Trash</span><span class="ct">2</span></button>
+            <button class="navitem"><span class="lbl">Settings</span></button>
+          </div>
+        </nav>
+      </div>
+      <p class="phone-cap">open · Sheet from the left, 206px</p>
+    </div>
+  </div>
+
+  <div class="verdict" style="margin-top:26px">
+    <div><h4>Same nav, not a different one</h4><p>The drawer is the identical component at a narrower
+    width, including the nested publications. A separate mobile information architecture is a second
+    thing to keep correct, and this nav is six items long.</p></div>
+    <div><h4>The wallet is the hard part</h4><p><code>ConnectButton</code> comes from thirdweb and
+    brings its own styling, which we can't fully reach. At this width it should collapse to an icon and
+    the address should move into the drawer footer, where a 12-character mono string has room.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>What the chrome deletes</h2></div>
+  <p class="sec-lede">Adopting Imprint's chrome is mostly subtraction, which is worth stating plainly
+  because it means the work is smaller than it looks.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">in the app today</span><span class="c2">what happens to it</span></div>
+    <div class="tr"><span class="c1">bg-gray-900 sidebar</span>
+      <span class="c2"><span class="cut">Deleted.</span> Becomes <code>--paper</code> with a
+      <code>--rule</code> right border.</span></div>
+    <div class="tr"><span class="c1">#left-nav { text-white !important }</span>
+      <span class="c2"><span class="cut">Deleted.</span> A specificity hack that exists only to
+      survive the dark rail. Nothing needs it once the rail is paper.</span></div>
+    <div class="tr"><span class="c1">text-fuchsia-600 (breadcrumbs)</span>
+      <span class="c2"><span class="cut">Deleted</span> in both places — the primitive and the global
+      override in <code>index.css</code>. Segments are <code>--ink-2</code>, current page is ink.</span></div>
+    <div class="tr"><span class="c1">shadow-sm on the top bar</span>
+      <span class="c2"><span class="cut">Deleted.</span> Imprint has no shadows on structure. The 1px
+      rule is the separation.</span></div>
+    <div class="tr"><span class="c1">--net-* palette (prototype)</span>
+      <span class="c2"><span class="cut">Never ported.</span> Six tokens replaced by one strip on
+      <code>--wash</code>.</span></div>
+    <div class="tr"><span class="c1">lg:w-72 / lg:pl-72</span>
+      <span class="c2">Becomes 240px. Sized to content rather than to a Tailwind step.</span></div>
+    <div class="tr"><span class="c1">empty handleOpenMobileNav</span>
+      <span class="c2">Wired to the existing <code>Sheet</code> primitive. The only net-new behaviour in
+      this study.</span></div>
+    <div class="tr"><span class="c1">classNames() in the shell</span>
+      <span class="c2">Replaced by <code>cn()</code>. Two merge helpers is how conflicting Tailwind
+      classes survive a refactor.</span></div>
+  </div>
+
+  <p class="caption">One addition, seven removals, and a width change. The nested publication list and
+  the breadcrumb sibling switcher are the only genuinely new UI.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>Open items</h2></div>
+
+  <p class="sec-lede"><b>The wordmark is drawn.</b> Resolved in study 11 §12 —
+  <code>packages/app/src/assets/img/wordmark.png</code>, type only, 15px in this chrome. The 9px
+  square in the mocks above is stale as a specimen. The octagon was not borrowed; the seal and the
+  wordmark are not the same mark.</p>
+
+  <p class="sec-lede"><b>Imprint has no red.</b> The chrome needs a destructive colour — <em>Move to
+  trash</em>, <em>Delete permanently</em> — and the studies have only ever used
+  <span class="mono">#C3372F</span> as document chrome for a "doesn't work" heading. shadcn's
+  <code>--destructive</code> token is wired up and currently oklch red. It needs a real value chosen
+  against paper and audited, or the one genuinely dangerous action in the product will be styled by
+  default.</p>
+
+  <p class="sec-lede" style="margin-bottom:0"><b>A paper sidebar makes dark mode harder, not easier.</b>
+  A dark rail is a partial dark mode that already works. Going all-paper means the eventual dark theme
+  has to invert the whole surface at once, and the contrast audit in study 05 is entirely against white.
+  Worth accepting deliberately rather than discovering later.</p>
+</section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,167 @@
+name: CI
+
+# Every push to every branch (0171). Deploys gate on the `verify` job's check run, so it runs on
+# every commit; a docs-only push skips its steps (see "What changed").
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Every main and staging commit gets a full run (0172); other branches give way to newer pushes.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/staging' }}
+
+permissions:
+  contents: read
+  checks: read
+
+env:
+  BUN_VERSION: '1.3.14'
+  # Vercel's function runtime; tsx test scripts run on it too.
+  NODE_VERSION: '22'
+
+jobs:
+  verify:
+    name: Install, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Docs-only when every changed path is docs/, prototype/ or *.md AND the previous commit passed
+      # this job. Without the second half, a docs push on top of a red commit would pass the gate.
+      - name: What changed
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          code=true
+          if [ "${{ github.event_name }}" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] \
+            && git fetch -q --depth=1 origin "$BEFORE" \
+            && ! git diff --name-only "$BEFORE" HEAD | grep -qvE '^(docs/|prototype/)|\.md$'; then
+            before_ok=$(gh api "repos/${{ github.repository }}/commits/$BEFORE/check-runs?check_name=Install,%20test,%20build" \
+              --jq '[.check_runs[] | select(.conclusion == "success")] | length')
+            if [ "${before_ok:-0}" -gt 0 ]; then code=false; fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [ "$code" = true ] || echo "Docs-only on top of a passing commit: skipping install, tests and builds." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: oven-sh/setup-bun@v2
+        if: steps.changes.outputs.code == 'true'
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: actions/setup-node@v4
+        if: steps.changes.outputs.code == 'true'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: "Reject local seed-sdk link: deps"
+        if: steps.changes.outputs.code == 'true'
+        run: bun run seed-sdk:check
+
+      - uses: actions/cache@v4
+        if: steps.changes.outputs.code == 'true'
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ env.BUN_VERSION }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ env.BUN_VERSION }}-
+
+      - name: Install dependencies
+        if: steps.changes.outputs.code == 'true'
+        run: bun install --frozen-lockfile
+
+      # Runs every `test:*` script in package.json, so a new one is picked up without editing this file.
+      - name: Tests
+        if: steps.changes.outputs.code == 'true'
+        run: |
+          failed=()
+          for script in $(node -p 'Object.keys(require("./package.json").scripts).filter(k => k.startsWith("test:")).join("\n")'); do
+            echo "::group::$script"
+            if ! bun run "$script"; then failed+=("$script"); fi
+            echo "::endgroup::"
+          done
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "::error::Failed: ${failed[*]}"
+            exit 1
+          fi
+
+      - name: Build web
+        if: steps.changes.outputs.code == 'true'
+        run: bun run build:web
+
+      - name: Build site
+        if: steps.changes.outputs.code == 'true'
+        run: bun run build:site
+
+      # Loads every built page as Vercel's runtime does, which refuses require(esm). Bun and
+      # Node 22 allow it, so a CJS dep requiring an ESM-only one builds fine and 500s on Vercel.
+      - name: Check site SSR loads on Vercel's runtime
+        if: steps.changes.outputs.code == 'true'
+        run: bun run check:site-ssr
+
+      - name: Build desktop renderer
+        if: steps.changes.outputs.code == 'true'
+        run: bun run build:desktop
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ env.BUN_VERSION }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ env.BUN_VERSION }}-
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run type-check
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ env.BUN_VERSION }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ env.BUN_VERSION }}-
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run lint
+
+  # 0172: promotion fast-forwards main onto a staging commit, which needs main inside staging.
+  staging-contains-main:
+    name: Staging contains main
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: main is an ancestor of staging
+        run: |
+          if ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "::error::main isn't in staging. Merge main into staging (after a hotfix, that's the back-merge 0172 requires)."
+            exit 1
+          fi

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["bun", "jsdom", "pluralize", "react", "react-dom"]
+  },
+  "include": ["packages/app/src/**/*.test.ts", "packages/app/src/**/*.test.tsx", "packages/app/src/vite-env.d.ts", "packages/app/src/types/permapress.d.ts"],
+  "exclude": []
+}

@@ -1,0 +1,167 @@
+{
+  "_comment": "Hand-made in the shapes @seedprotocol/query 0.7.5 returns: getSeed on the portfolio expands `sections` one level to flat objects whose `clips` are uids; clips are read on their own. No published portfolio exists yet to record from. Uids are fictional.",
+  "owner": "0x1111111111111111111111111111111111111111",
+  "stranger": "0x2222222222222222222222222222222222222222",
+  "portfolio": {
+    "seedUid": "0xa000000000000000000000000000000000000000000000000000000000000001",
+    "schemaName": "portfolio",
+    "attester": "0x1111111111111111111111111111111111111111",
+    "timeCreated": 1792000000,
+    "versionUid": "0xa100000000000000000000000000000000000000000000000000000000000001",
+    "data": {
+      "name": "Ada Quill",
+      "description": "Investigative reporter covering the coast.",
+      "sections": [
+        {
+          "seedUid": "0xb000000000000000000000000000000000000000000000000000000000000001",
+          "attester": "0x1111111111111111111111111111111111111111",
+          "name": "Reporting",
+          "layout": "list",
+          "order": "date",
+          "clips": [
+            "0xc000000000000000000000000000000000000000000000000000000000000001",
+            "0xc000000000000000000000000000000000000000000000000000000000000002",
+            "0xc000000000000000000000000000000000000000000000000000000000000003",
+            "0xc000000000000000000000000000000000000000000000000000000000000009"
+          ]
+        },
+        {
+          "seedUid": "0xb000000000000000000000000000000000000000000000000000000000000002",
+          "attester": "0x1111111111111111111111111111111111111111",
+          "name": "Photographs",
+          "layout": "gallery",
+          "order": "manual",
+          "clips": [
+            "0xc000000000000000000000000000000000000000000000000000000000000004",
+            "0xc000000000000000000000000000000000000000000000000000000000000001"
+          ]
+        },
+        {
+          "seedUid": "0xb000000000000000000000000000000000000000000000000000000000000003",
+          "attester": "0x2222222222222222222222222222222222222222",
+          "name": "Not hers",
+          "layout": "grid",
+          "order": "date",
+          "clips": []
+        }
+      ],
+      "featured": [
+        "0xc000000000000000000000000000000000000000000000000000000000000002",
+        "0xc000000000000000000000000000000000000000000000000000000000000005"
+      ]
+    }
+  },
+  "seeds": [
+    {
+      "seedUid": "0xc000000000000000000000000000000000000000000000000000000000000001",
+      "schemaName": "portfolio_clip",
+      "attester": "0x1111111111111111111111111111111111111111",
+      "timeCreated": 1792000001,
+      "versionUid": "0xc100000000000000000000000000000000000000000000000000000000000001",
+      "data": {
+        "url": "https://harborledger.example/2024/tidewater-pensions",
+        "title": "Tidewater's pension fund bet on a port that was never built",
+        "kind": "page",
+        "outlet": "The Harbor Ledger",
+        "role": "Reporter",
+        "datePublished": "2024-06-14",
+        "copy": "https://arweave.net/cG5UIo5fDce9iSGz0aXUZNr37MQw-TpwRVeSbbqMYxY",
+        "savedAt": "2026-10-17T09:00:00.000Z",
+        "image": { "storageTransactionId": "cG5UIo5fDce9iSGz0aXUZNr37MQw-TpwRVeSbbqMYxY" },
+        "width": "1200",
+        "height": "800"
+      }
+    },
+    {
+      "seedUid": "0xc000000000000000000000000000000000000000000000000000000000000002",
+      "schemaName": "portfolio_clip",
+      "attester": "0x1111111111111111111111111111111111111111",
+      "timeCreated": 1792000002,
+      "versionUid": "0xc100000000000000000000000000000000000000000000000000000000000002",
+      "data": {
+        "url": "https://northline.example/episodes/last-ferry",
+        "title": "The last ferry to Callow Island",
+        "kind": "audio",
+        "outlet": "Northline Radio",
+        "role": "Host",
+        "datePublished": "2026-02-02",
+        "file": "https://arweave.net/dG5UIo5fDce9iSGz0aXUZNr37MQw-TpwRVeSbbqMYxY",
+        "savedAt": "2026-10-17T09:01:00.000Z",
+        "duration": "38:12"
+      }
+    },
+    {
+      "seedUid": "0xc000000000000000000000000000000000000000000000000000000000000003",
+      "schemaName": "portfolio_clip",
+      "attester": "0x1111111111111111111111111111111111111111",
+      "timeCreated": 1792000003,
+      "versionUid": "0xc100000000000000000000000000000000000000000000000000000000000003",
+      "data": {
+        "url": "https://www.coastalreview.example/print/salt-in-the-wells",
+        "title": "Salt in the wells",
+        "kind": "page"
+      }
+    },
+    {
+      "seedUid": "0xc000000000000000000000000000000000000000000000000000000000000004",
+      "schemaName": "portfolio_clip",
+      "attester": "0x1111111111111111111111111111111111111111",
+      "timeCreated": 1792000004,
+      "versionUid": "0xc100000000000000000000000000000000000000000000000000000000000004",
+      "data": {
+        "title": "Night shift, Pier 9",
+        "kind": "image",
+        "image": { "storageTransactionId": "eG5UIo5fDce9iSGz0aXUZNr37MQw-TpwRVeSbbqMYxY" },
+        "width": "4032",
+        "height": "3024",
+        "datePublished": "2025-11-03"
+      }
+    },
+    {
+      "seedUid": "0xc000000000000000000000000000000000000000000000000000000000000005",
+      "schemaName": "portfolio_clip",
+      "attester": "0x1111111111111111111111111111111111111111",
+      "timeCreated": 1792000005,
+      "versionUid": "0xc100000000000000000000000000000000000000000000000000000000000005",
+      "data": {
+        "title": "",
+        "kind": "post",
+        "post": "0xd000000000000000000000000000000000000000000000000000000000000001",
+        "postVersion": "0xd100000000000000000000000000000000000000000000000000000000000001",
+        "datePublished": "2026-03-01"
+      }
+    },
+    {
+      "seedUid": "0xc000000000000000000000000000000000000000000000000000000000000009",
+      "schemaName": "portfolio_clip",
+      "attester": "0x2222222222222222222222222222222222222222",
+      "timeCreated": 1792000009,
+      "versionUid": "0xc100000000000000000000000000000000000000000000000000000000000009",
+      "data": { "url": "https://elsewhere.example/a", "title": "Someone else's clip", "kind": "page" }
+    },
+    {
+      "seedUid": "0xd000000000000000000000000000000000000000000000000000000000000001",
+      "schemaName": "post",
+      "attester": "0x1111111111111111111111111111111111111111",
+      "timeCreated": 1792000010,
+      "versionUid": "0xd100000000000000000000000000000000000000000000000000000000000002",
+      "data": {
+        "title": "The tender that never happened, revised",
+        "summary": "The second version.",
+        "slug": "the-tender"
+      },
+      "changelog": [
+        {
+          "type": "version",
+          "versionUid": "0xd100000000000000000000000000000000000000000000000000000000000001",
+          "after": { "title": "The tender that never happened", "summary": "The harbour authority confirmed the contract was never put out to tender.", "slug": "the-tender" }
+        },
+        {
+          "type": "version",
+          "versionUid": "0xd100000000000000000000000000000000000000000000000000000000000002",
+          "after": { "title": "The tender that never happened, revised", "summary": "The second version.", "slug": "the-tender" }
+        }
+      ]
+    }
+  ]
+}

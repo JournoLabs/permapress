@@ -1,0 +1,609 @@
+<title>Portfolio Scroll and Top</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&family=Geist+Mono:wght@400;600&display=swap">
+<style>
+/* One 760px measure for the argument; the page frame breaks out to 1040px. Imprint ships light (principle 51). */
+:root{
+  --paper:#ffffff; --wash:#f7f9f9; --rule:#eff3f4; --field:#c5cdd3;
+  --ink:#0f1419; --ink-2:#536471; --ink-3:#6a7783; --line:#7f8d9a;
+  --pub-4:#a8620e; --seal:#0f6fde; --press:#c026d3;
+  --motion-fade:260ms; --motion-fade-ease:ease-in;
+  --sans:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:20px;padding-block:48px 96px}
+.measure{max-width:760px}
+h1{font-size:40px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h3{font-size:16px;font-weight:700;margin:22px 0 6px}
+p{margin:0 0 12px}
+.dek{font-size:19px;color:var(--ink-2);line-height:1.5}
+.meta{font-size:12.5px;color:var(--ink-3);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:28px}
+.meta b{color:var(--ink-2);font-weight:600}
+.sec-label{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:64px 0 18px}
+.sec-label::after{content:"";flex:1;border-top:1px solid var(--rule)}
+.answer{border-top:1px solid var(--ink);padding-top:16px;display:grid;gap:14px;margin:0}
+.answer div{display:grid;grid-template-columns:120px 1fr;gap:14px}
+.answer dt{font-weight:700;font-size:13px}
+.answer dd{margin:0}
+@media (max-width:560px){.answer div{grid-template-columns:1fr;gap:2px}}
+code{font-family:var(--mono);font-size:.86em;background:var(--wash);padding:1px 5px}
+.cap{font-size:12.5px;color:var(--ink-3);margin-top:8px}
+.note{font-size:13.5px;color:var(--ink-2);border-left:2px solid var(--field);padding-left:12px;margin:14px 0}
+
+/* The frame and its controls */
+.frame{border:1px solid var(--rule);margin:20px 0 10px;background:var(--wash)}
+.frame-bar{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--paper);font-size:12px;color:var(--ink-3)}
+.ctl{display:flex;gap:6px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px}
+.seg button{border:0;background:transparent;font:inherit;font-size:12.5px;padding:4px 11px;border-radius:999px;cursor:pointer;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.stage{padding:18px;display:flex;justify-content:center}
+.device{position:relative;width:100%;max-width:1000px;background:var(--paper);box-shadow:0 0 0 1px var(--rule);overflow:hidden}
+.device.phone{max-width:390px}
+.readout{font-family:var(--mono);font-size:11px;color:var(--ink-3);padding:8px 14px;border-top:1px solid var(--rule);background:var(--paper);min-height:32px}
+
+/* The public page, inside its own scroller */
+.vp{height:640px;overflow-y:auto;container-type:inline-size;position:relative;overscroll-behavior:contain}
+.mast{display:flex;align-items:center;justify-content:space-between;padding:14px 32px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--ink-2)}
+.mast b{color:var(--ink);font-weight:800;letter-spacing:-.02em;font-size:15px}
+.pf-main{max-width:960px;margin:0 auto;padding:0 32px 48px}
+.pf-head{display:flex;gap:18px;align-items:center;padding:34px 32px 0;max-width:960px;margin:0 auto}
+.pf-head .av{width:72px;height:72px;flex:none;border-radius:50%;background:var(--pub-4);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px}
+.pf-name{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.pf-sub{color:var(--ink-2);font-size:14.5px;margin-top:4px;max-width:52ch}
+
+.links-row{position:sticky;top:0;z-index:10;margin:26px -32px 0;padding:0 32px;display:flex;align-items:stretch;border-bottom:1px solid var(--rule);background:var(--paper)}
+.links{display:flex;gap:2px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a,.top{margin-bottom:-1px;white-space:nowrap;border-bottom:2px solid transparent;padding:12px 10px 10px;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none}
+.links a:hover,.top:hover{color:var(--ink)}
+.links a[aria-current="true"]{border-bottom-color:var(--ink);color:var(--ink)}
+.links a:focus-visible,.top:focus-visible,.end-top:focus-visible,.fab:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.top{flex:none;display:flex;align-items:center;gap:5px;position:relative;padding-left:14px;margin-left:6px;opacity:0;pointer-events:none;transition:opacity var(--motion-fade) var(--motion-fade-ease)}
+.top::before{content:"";position:absolute;left:0;top:50%;height:16px;margin-top:-8px;border-left:1px solid var(--rule)}
+.top.on{opacity:1;pointer-events:auto}
+.top .ar,.end-top .ar{font-size:13px}
+
+.label{display:flex;align-items:center;gap:12px;margin:36px 0 14px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.label::after{content:"";flex:1;border-top:1px solid var(--rule)}
+.label.hit{animation:hit 1.2s ease-in}
+@keyframes hit{0%{color:var(--ink)}100%{color:var(--ink-3)}}
+
+.ph{background:var(--wash);position:relative}
+.t1{background:linear-gradient(160deg,#dfe6e4,#b9c7c2)}
+.t2{background:linear-gradient(160deg,#e9e1d8,#c9b8a4)}
+.t3{background:linear-gradient(160deg,#dde2ea,#aab4c3)}
+.t4{background:linear-gradient(160deg,#e6e3dc,#bdb6a8)}
+.t5{background:linear-gradient(160deg,#e3e8e1,#a9b8a3)}
+.facts{font-size:12.5px;color:var(--ink-3)}
+.facts .k{color:var(--ink-2);font-weight:600}
+.feat{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:24px}
+.feat .media{aspect-ratio:3/2;border-radius:16px}
+.feat .ttl{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-top:6px;text-wrap:balance}
+.feat .dk{color:var(--ink-2);margin-top:8px;font-size:14.5px}
+.v-list .yr{font-size:12.5px;font-weight:600;color:var(--ink-3);margin:18px 0 0;font-variant-numeric:tabular-nums}
+.v-list .it{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.v-list .slot{width:72px;height:72px;border-radius:16px}
+.v-list .ttl{font-weight:700;font-size:17px;line-height:1.3;margin-top:3px;text-wrap:balance}
+.v-list .dk{font-size:14px;color:var(--ink-2);margin-top:3px}
+.v-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px}
+.v-grid .media{aspect-ratio:3/2;border-radius:16px}
+.v-grid .ttl{font-weight:700;font-size:15.5px;line-height:1.3;margin:10px 0 3px;text-wrap:balance}
+.v-gal{display:flex;flex-wrap:wrap;gap:8px}
+.v-gal figure{margin:0;flex-grow:var(--ar);flex-basis:calc(var(--ar) * 150px);min-width:0}
+.v-gal .media{aspect-ratio:var(--ar);border-radius:16px}
+.v-gal figcaption{font-size:12px;color:var(--ink-3);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-gal .gap{flex-grow:99}
+.end-top{display:inline-flex;gap:5px;align-items:center;margin-top:28px;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none;padding:4px 0}
+.end-top:hover{color:var(--ink)}
+.foot{border-top:1px solid var(--rule);padding:22px 32px 40px;font-size:13px;color:var(--ink-3);display:flex;gap:18px;flex-wrap:wrap}
+.foot b{color:var(--ink-2)}
+
+.fab{position:absolute;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;border:1px solid var(--field);background:var(--paper);color:var(--ink);font-size:18px;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(15,20,25,.12);opacity:0;pointer-events:none;transition:opacity var(--motion-fade) var(--motion-fade-ease);z-index:20}
+.fab.on{opacity:1;pointer-events:auto}
+.fab[hidden]{display:none}
+
+@container (max-width:640px){
+  .mast,.pf-head,.foot{padding-left:20px;padding-right:20px}
+  .pf-main{padding:0 20px 40px}
+  .links-row{margin-left:-20px;margin-right:-20px;padding:0 0 0 20px}
+  .top{padding-right:16px}
+  /* The row scrolls sideways under Top; a short fade says there is more. */
+  .links{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+  .feat{grid-template-columns:1fr;gap:12px}
+  .v-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pf-head .av{width:56px;height:56px;font-size:18px}
+  .pf-name{font-size:23px}
+}
+@container (max-width:440px){.v-grid{grid-template-columns:1fr}}
+.reduced *{transition-duration:0ms!important;animation:none!important}
+
+/* The editor: manage with the Details sheet open (0208) */
+.ed{display:grid;grid-template-columns:minmax(0,1fr) min(420px,100%);background:var(--paper);min-height:520px}
+@media (max-width:760px){.ed{grid-template-columns:1fr}.ed-page{display:none}}
+.ed-page{padding:22px 24px;opacity:.55}
+.ed-head{display:flex;justify-content:space-between;align-items:center;font-size:20px;letter-spacing:-.02em}
+.ed-acts{display:flex;gap:16px;font-size:13.5px;font-weight:600;color:var(--ink-2);letter-spacing:0}
+.ed-acts .on{color:var(--ink)}
+.ed-tabs{display:flex;gap:16px;margin:22px 0 6px;border-bottom:1px solid var(--rule);font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.ed-tabs span{padding:8px 0}
+.ed-tabs .on{color:var(--ink);border-bottom:2px solid var(--ink);margin-bottom:-1px}
+.ed-row{display:grid;grid-template-columns:56px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.ed-row i{display:block;width:56px;height:56px;border-radius:14px}
+.ed-row b,.ed-row em{display:block;height:10px;border-radius:3px;background:var(--rule);margin-top:10px;width:70%}
+.ed-row em{width:40%;margin-top:8px}
+.ed-sheet{border-left:1px solid var(--rule);padding:16px 22px 32px}
+@media (max-width:760px){.ed-sheet{border-left:0}}
+.ed-pub{display:flex;justify-content:flex-end;align-items:center;gap:12px;font-size:12.5px;color:var(--ink-3);padding-bottom:14px;border-bottom:1px solid var(--rule);margin-bottom:14px}
+.pill{border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.pill.press{background:var(--press);color:#fff}
+.pill[disabled]{background:var(--field);cursor:default}
+.pill:focus-visible,.sh-f select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sh-top{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:8px}
+.sh-top span{color:var(--ink-3);font-size:18px}
+.sh-f{display:block;padding:10px 0}
+.sh-f .lbl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+.sh-f .lbl.dirty::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink-2)}
+.sh-f .val{display:block;font-size:14px;border-bottom:1px solid var(--field);padding:5px 0}
+.sh-f .val.muted{color:var(--ink-3)}
+.sh-f select{width:100%;border:0;border-bottom:1px solid var(--field);border-radius:0;padding:5px 0;font:inherit;font-size:14px;background:transparent;color:var(--ink)}
+.sh-f .hint{display:block;font-size:12.5px;color:var(--ink-3);margin-top:6px;line-height:1.45}
+.sh-sec{display:flex;align-items:center;gap:10px;margin:22px 0 4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.sh-sec::after{content:"";flex:1;border-top:1px solid var(--rule)}
+
+/* The seal and the dateline that open the record (0094) */
+.seal{display:inline-block;vertical-align:-3px;color:var(--seal)}
+.seal-btn{border:0;background:transparent;padding:0;cursor:pointer;line-height:0;border-radius:4px}
+.dateline{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:0;background:transparent;padding:0;font:inherit;font-size:12.5px;color:var(--ink-3);cursor:pointer}
+.dateline:hover{text-decoration:underline;text-underline-offset:2px}
+.seal-btn:focus-visible,.dateline:focus-visible,.rp button:focus-visible,.rp summary:focus-visible,.rp a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* The record panel: tokens.css .record-panel and its rows (0252), drawn inside the frame */
+.scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--ink) 40%,transparent);opacity:0;pointer-events:none;transition:opacity 700ms ease-in-out;z-index:30}
+.scrim.on{opacity:1;pointer-events:auto}
+.rp{position:absolute;top:0;right:0;bottom:0;width:min(28rem,100%);overflow:auto;background:var(--paper);border-left:1px solid var(--rule);padding:28px 24px;transform:translateX(100%);transition:transform 700ms ease-in-out,visibility 0s 700ms;visibility:hidden;z-index:31;font-size:12.5px}
+.rp.on{transform:none;visibility:visible;transition:transform 700ms ease-in-out}
+.device.phone .rp,.device.phone .scrim{transition-duration:500ms}
+.rp-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.rp-title{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1}
+.rp-close{border:0;background:transparent;padding:0;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.rp-close:hover{color:var(--ink)}
+.rp dl{margin:0}
+.proof{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:10px;padding:5px 0;align-items:baseline}
+.proof dt{color:var(--ink-3);overflow-wrap:anywhere}
+.proof dd{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0}
+.proof .v{font-family:var(--mono);font-size:12px;word-break:break-all}
+.proof a.v{text-decoration:underline;text-underline-offset:2px}
+.proof a.v.sealed{color:var(--seal);text-decoration-color:var(--seal)}
+.proof a.v.stored{color:var(--ink);text-decoration-color:var(--line)}
+.proof .plain{color:var(--ink)}
+.copy{flex:none;border:0;background:transparent;padding:0;font:inherit;font-size:11.5px;color:var(--ink-3);cursor:pointer}
+.copy:hover{color:var(--ink)}
+.rp-sec{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3)}
+.rp-sec::after{content:"";flex:1;height:1px;background:var(--rule)}
+.tl{position:relative;list-style:none;margin:0;padding:0}
+.tl::before{content:"";position:absolute;top:8px;bottom:8px;left:4px;width:1px;background:var(--field)}
+.tl li{position:relative;padding:0 0 18px 22px}
+.tl li::before{content:"";position:absolute;top:5px;left:0;width:9px;height:9px;box-sizing:border-box;border:1px solid var(--line);border-radius:50%;background:var(--paper)}
+.tl li.cur::before{border-color:var(--ink);background:var(--ink)}
+.tl summary{cursor:pointer;list-style:none}
+.tl summary::-webkit-details-marker{display:none}
+.tl .when{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:600;color:var(--ink)}
+.tl .tag{font-size:11.5px;font-weight:500;color:var(--ink-3)}
+.tl .what{display:block;margin-top:1px;font-size:12.5px;color:var(--ink-2)}
+.tl .proofs{margin-top:8px;border-top:1px solid var(--rule);padding-top:6px}
+.tl .child{margin:8px 0 2px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.tl .child span{font-weight:400;color:var(--ink-3)}
+.tl .same{margin:0;padding:4px 0;font-size:12px;color:var(--ink-3)}
+</style>
+
+<div class="wrap">
+<div class="measure">
+  <div class="meta"><span><b>Portfolio</b> · public page</span><span>Click-through</span><span>6 Nov 2026</span><span>Status: proposal, not recorded</span></div>
+  <h1>Section links scroll, and Top comes back</h1>
+  <p class="dek">The section links on a portfolio's public page jump instantly and land each label under the sticky row. This proposes a smooth scroll that stops just below the row, and a Top link that sits in the row once it has stuck. It also gives the portfolio the record panel that post pages have.</p>
+  <dl class="answer">
+    <div><dt>Scroll</dt><dd>A paced scroll from the page script: 800 to 1300 ms by distance, on a curve that lifts off slowly and settles for longer. The browser's own smooth scroll can't be slowed, so this replaces it. A wheel, touch or key stops it where it is. Without script the anchors still jump, and under reduced motion they jump instantly (0167).</dd></div>
+    <div><dt>Landing</dt><dd>Each label has a <code>scroll-margin-top</code> the height of the row plus 12px, so it lands in view. Today the label ends up under the row.</dd></div>
+    <div><dt>Marker</dt><dd>The clicked link is marked at once and holds until the scroll ends, so the underline doesn't run through every section in between.</dd></div>
+    <div><dt>Top</dt><dd><b>↑ Top</b> at the right end of the row, outside the part that scrolls sideways. It fades in on <code>--motion-fade</code> once the row has stuck. It's ink, like the links beside it.</dd></div>
+    <div><dt>Settings</dt><dd>Two choices in the portfolio's Details: whether earlier versions show, and which dates sit under the name. Both are attested and take effect at the next Publish.</dd></div>
+    <div><dt>Record</dt><dd>The post page's record panel (0094, 0252), opened from the seal by the name or the dateline under the description. Its history rows are the portfolio's Publishes, each with the attestations for the sections and clips that Publish carried (0205).</dd></div>
+  </dl>
+</div>
+
+<div class="sec-label">Try it</div>
+<div class="frame">
+  <div class="frame-bar">
+    <div class="ctl">Behaviour <span class="seg" data-ctl="mode"><button type="button" data-v="proposed">Proposed</button><button type="button" data-v="today">Today</button></span></div>
+    <div class="ctl">Pace <span class="seg" data-ctl="pace"><button type="button" data-v="leisurely">Leisurely</button><button type="button" data-v="slow">Slower</button><button type="button" data-v="browser">Browser</button></span></div>
+    <div class="ctl">Top <span class="seg" data-ctl="top"><button type="button" data-v="row">In the row</button><button type="button" data-v="fab">Floating</button></span></div>
+    <div class="ctl">Width <span class="seg" data-ctl="width"><button type="button" data-v="desktop">Desktop</button><button type="button" data-v="phone">Phone</button></span></div>
+    <div class="ctl">Motion <span class="seg" data-ctl="motion"><button type="button" data-v="full">Full</button><button type="button" data-v="reduced">Reduced</button></span></div>
+    <div class="ctl">Sections <span class="seg" data-ctl="sections"><button type="button" data-v="many">Five</button><button type="button" data-v="one">One</button></span></div>
+  </div>
+  <div class="stage"><div class="device" id="device"><div class="vp" id="vp"></div><button type="button" class="fab" id="fab" aria-label="Back to top" hidden><span aria-hidden="true">↑</span></button><div class="scrim" id="scrim"></div><div class="rp" id="rp" role="dialog" aria-modal="true" aria-labelledby="rp-title"></div></div></div>
+  <div class="readout" id="readout" aria-live="polite">Click a section link, or scroll the page.</div>
+</div>
+<p class="cap measure">Sample portfolio, fictional. The page scrolls inside the frame; on the site it is the whole window. Clicks here don't change this document's URL.</p>
+
+<div class="sec-label">The editor</div>
+<div class="measure">
+  <p>Two settings join the portfolio's Details sheet (0208), under <i>On the public page</i>. Both are attested properties of the portfolio, as <i>Earlier versions</i> is on posts and titles (0258), so they take effect at the next Publish. Change one, press <b>Publish</b>, and the page above follows.</p>
+</div>
+<div class="frame">
+  <div class="frame-bar"><span>Portfolio manage · Details open</span><span>Change a setting, then Publish</span></div>
+  <div class="ed">
+    <div class="ed-page" aria-hidden="true">
+      <div class="ed-head"><b>Ada Quill</b><span class="ed-acts"><span>Preview</span><span class="on">Details</span></span></div>
+      <div class="ed-tabs"><span class="on">Featured</span><span>Reporting</span><span>Photography</span><span>Radio</span><span>Essays</span></div>
+      <div class="ed-row"><i class="ph t1"></i><span><b></b><em></em></span></div>
+      <div class="ed-row"><i class="ph t2"></i><span><b></b><em></em></span></div>
+      <div class="ed-row"><i class="ph t3"></i><span><b></b><em></em></span></div>
+    </div>
+    <aside class="ed-sheet" aria-label="Details">
+      <div class="ed-pub"><span id="est">No changes</span><button type="button" class="pill press" id="pub" disabled>Publish</button></div>
+      <div class="sh-top"><b>This portfolio</b><span aria-hidden="true">×</span></div>
+      <div class="sh-f"><span class="lbl">Name</span><span class="val">Ada Quill</span></div>
+      <div class="sh-f"><span class="lbl">Description</span><span class="val">Investigative reporter covering the coast and its infrastructure. Tidewater.</span></div>
+      <div class="sh-f"><span class="lbl">Website</span><span class="val muted">adaquill.example</span></div>
+      <div class="sh-sec">On the public page</div>
+      <label class="sh-f"><span class="lbl" id="l-versions">Earlier versions</span>
+        <select id="f-versions" data-key="versions"><option value="shown">Show on the public page</option><option value="hidden">Hide from the public page</option></select>
+        <span class="hint">Hiding drops the earlier Publishes from the record panel on this site. The attestations and Arweave files stay public, and the panel says the portfolio has changed. Takes effect when you publish.</span></label>
+      <label class="sh-f"><span class="lbl" id="l-dates">Dates under the name</span>
+        <select id="f-dates" data-key="dates"><option value="both">Published and updated</option><option value="published">Published only</option><option value="none">None</option></select>
+        <span class="hint">The seal by the name opens the record either way, with every date in it. Takes effect when you publish.</span></label>
+    </aside>
+  </div>
+</div>
+<p class="cap measure">The rest of manage is drawn as placeholders. Publish here stands in for the portfolio's whole Publish run.</p>
+
+<div class="sec-label">What to look at</div>
+<div class="measure">
+  <h3>Today, then Proposed</h3>
+  <p>Under <b>Today</b>, click <i>Radio</i>: the page jumps and the RADIO label is hidden behind the row, so the first thing you see is a tile with no heading. Under <b>Proposed</b> the same click scrolls there and the label stops 12px under the row. The label darkens briefly in this mockup only, to show where it landed.</p>
+  <h3>Pace</h3>
+  <p><b>Leisurely</b> takes 800 ms for a short hop and 1300 ms for the longest jump, growing with the square root of the distance so long jumps don't drag. <b>Slower</b> is 1100 to 1800 ms, to compare against. <b>Browser</b> is the native smooth scroll from the first draft, usually 300 to 600 ms. The curve is <code>cubic-bezier(.45, 0, .15, 1)</code>: it eases in and out, as 0165 asks of movement settling into place, but spends more of its time arriving. No overshoot. Scroll the wheel mid-flight and the page stops where it is.</p>
+  <h3>The marker during a long scroll</h3>
+  <p>From the top, click <i>Essays</i>. The underline moves to Essays straight away and stays there while the page passes Reporting, Photography and Radio. Scroll by hand and the marker follows the page as it does today.</p>
+  <h3>In the row or floating</h3>
+  <p>Switch <b>Top</b> to <b>Floating</b> and scroll to Photography at phone width. The round button sits on the gallery, which is the work itself. The row already sticks to the top and is the page's navigation, so Top costs no new layer there. The row keeps Top's space reserved, so the links don't shift when it appears.</p>
+  <h3>One section</h3>
+  <p>With one section there is no row (0200 shows it at two or more), so there is nowhere for Top to sit. My recommendation is to show nothing. If single-section pages should get something, the version shown here is a plain <b>↑ Back to top</b> at the end of the work, above the footer, which works with no script.</p>
+  <h3>The record</h3>
+  <p>Click the seal by <i>Ada Quill</i> or <i>Published Oct 14, 2026 · Updated Nov 3, 2026</i>. The panel is the post page's: same width, slide, head and timeline, and the same split between seal-blue attestations and ink Arweave files. In the product it is a popover over the window; here it covers the frame. The uids are made up.</p>
+  <p class="note">The Floating option is here for comparison. It also needs its own stacking layer and a position that clears the phone browser's toolbar, which the row version doesn't.</p>
+</div>
+
+<div class="sec-label">If we go ahead</div>
+<div class="measure">
+  <p>A new decision that extends 0200 and 0165, with three new motion tokens: <code>--motion-travel-min</code> (800 ms), <code>--motion-travel-max</code> (1300 ms) and <code>--motion-travel-ease</code>. Under reduced motion both durations are <code>0ms</code> (0167). The scroll runs in the page script the portfolio route already loads for the marker, which reads the tokens with <code>getComputedStyle</code> as 0165 allows. It pushes the section's hash so Back still returns. The change touches <code>PortfolioPage.tsx</code>, <code>portfolioSectionLinks.ts</code> and <code>tokens.css</code>, and adds the <code>scroll-margin-top</code> on each label that the marker's comment assumes is already there.</p>
+  <p>For the editor: <code>Portfolio</code> gains <code>earlierVersions</code> (<code>shown</code> or <code>hidden</code>, read from the head, as 0258 reads it on posts) and <code>dates</code> (<code>both</code>, <code>published</code> or <code>none</code>). Absent or unknown values read as <code>shown</code> and <code>both</code>. Both need a schema bump and the matching change in <code>permapress-api</code>'s copy of <code>seedSchema.json</code>.</p>
+  <h3>The record panel</h3>
+  <p>A portfolio differs from a post in two ways the panel has to show:</p>
+  <ul>
+    <li><b>Its contents are other seeds.</b> Sections and clips are seeds of their own, and a Publish sends edited ones before the portfolio (0205). A history row groups everything that run attested, with each section or clip under its own name. Lists of more than three clips fold, with <b>Show all</b> (principle 76).</li>
+    <li><b>Rows are named from list changes.</b> <i>Added 2 clips to Radio</i> and <i>Reordered Photography</i> come from comparing a list attestation with the one before it, which is an EAS read. A reorder is a change (0205), so it gets a row.</li>
+  </ul>
+  <p>The panel leaves out <b>Read this version</b> and <b>What changed</b>. Rendering an earlier portfolio means an <code>asOf</code> read of every section and clip, and a clip that is a post pins a version of its own (0211). That needs its own decision. The head gains <b>Updated</b> next to <b>Published</b> by default: a portfolio changes often, and the newest Publish is a time the product can observe.</p>
+  <h3>The two settings</h3>
+  <p><b>Earlier versions</b> works as it does on posts. Hidden, the panel shows the current row and one line: <i>Changed 4 times since Oct 14, 2026. Those versions are not shown on this site. Their attestations stay public.</i> Hiding is never silent, and changing the setting is itself a row that the count leaves out (0258).</p>
+  <p><b>Dates under the name</b> is for an author who wants a plain profile. <i>None</i> drops the dateline. It doesn't remove the record: the seal by the name still opens the panel, because the seal is how a reader checks the page (principle 1). Both default to showing, so a portfolio that never opens Details reads as this page does now.</p>
+  <p>A change to either setting is a Publish, so it moves the <b>Updated</b> date too. That's what the record says happened.</p>
+  <p class="cap">Still open: whether single-section pages get the end link; whether a portfolio's earlier versions can be read; whether a settings-only Publish should move the Updated date.</p>
+</div>
+</div>
+
+<script>
+(function(){
+  var state={mode:'proposed',pace:'leisurely',top:'row',width:'desktop',motion:matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full',sections:'many'};
+  var vp=document.getElementById('vp'),device=document.getElementById('device'),fab=document.getElementById('fab'),readout=document.getElementById('readout');
+
+  var reporting=[
+    {y:2026,k:'Article',o:'The Harbor Ledger',d:'Sep 2026',r:'Reporter',t:'The second audit: what the port authority knew in 2023',n:'Records show the board saw the shortfall a year early.',m:'t1'},
+    {y:2026,k:'Article',o:'Field & Fathom',d:'Jun 2026',r:'Writer',t:'Who owns the sea wall?',n:'',m:'t4'},
+    {y:2026,k:'Article',o:'The Harbor Ledger',d:'Mar 2026',r:'Reporter',t:'Dredging bids that were never opened',n:'',m:'t3'},
+    {y:2025,k:'Article',o:'The Harbor Ledger',d:'Nov 2025',r:'Reporter',t:'The audit the port authority asked for, then buried',n:'Follow-up to the pension investigation.',m:'t2'},
+    {y:2025,k:'Article',o:'Coastline Weekly',d:'Aug 2025',r:'Reporter',t:'Flood insurance maps lag five years behind the tide',n:'',m:'t5'},
+    {y:2025,k:'Article',o:'The Harbor Ledger',d:'Jun 2025',r:'Reporter',t:"Tidewater's pension fund bet on a port that was never built",n:'Eighteen months of records requests.',m:'t1'},
+    {y:2024,k:'Article',o:'Coastline Weekly',d:'Oct 2024',r:'Writer',t:'The ferry subsidy nobody voted on',n:'',m:'t3'},
+    {y:2024,k:'Article',o:'Field & Fathom',d:'Apr 2024',r:'Writer',t:'Inside a town that moved its school uphill',n:'',m:'t4'}
+  ];
+  var photos=[1.5,.75,1,1.78,.8,1.5,1.33,.67,1.5].map(function(ar,i){return{ar:ar,m:'t'+(i%5+1),t:['Night shift, Pier 9','Net mender, Callow','Low tide, east breakwater','Dredger at dawn','The last ferry captain','Storm surge, Front Street','Fish market closing','Lighthouse keeper','Sea wall, after'][i]}});
+  var radio=['The last ferry to Callow Island','Who pays for the sea wall','Pension day','A harbour without ships','Tide tables','The tender that never happened'].map(function(t,i){return{t:t,m:'t'+((i+2)%5+1),d:['Feb 2026','Dec 2025','Oct 2025','Jul 2025','Apr 2025','Jan 2025'][i]}});
+  var essays=[
+    {y:2026,k:'Essay',o:'Field & Fathom',d:'Aug 2026',r:'Writer',t:'On reading a budget like a coastline',n:'',m:'t5'},
+    {y:2025,k:'Essay',o:'The Coastal Review',d:'Dec 2025',r:'Writer',t:'Records requests are a kind of patience',n:'',m:'t2'},
+    {y:2024,k:'Essay',o:'Coastline Weekly',d:'Jul 2024',r:'Writer',t:'What the harbour sounds like at four',n:'',m:'t3'},
+    {y:2023,k:'Essay',o:'The Coastal Review',d:'Mar 2023',r:'Writer',t:'Leaving the island, twice',n:'',m:'t4'}
+  ];
+
+  function facts(it){return '<div class="facts"><span class="k">'+it.k+'</span> · '+it.o+' · '+it.d+' · '+it.r+'</div>'}
+  function list(items){
+    var h='<div class="v-list">',y=null;
+    items.forEach(function(it){
+      if(it.y!==y){y=it.y;h+='<div class="yr">'+y+'</div>'}
+      h+='<div class="it"><div class="slot ph '+it.m+'"></div><div style="min-width:0">'+facts(it)+'<div class="ttl">'+it.t+'</div>'+(it.n?'<div class="dk">'+it.n+'</div>':'')+'</div></div>';
+    });
+    return h+'</div>';
+  }
+  function gallery(){return '<div class="v-gal">'+photos.map(function(p){return '<figure style="--ar:'+p.ar+'"><div class="media ph '+p.m+'"></div><figcaption>'+p.t+'</figcaption></figure>'}).join('')+'<span class="gap"></span></div>'}
+  function grid(){return '<div class="v-grid">'+radio.map(function(r){return '<div style="min-width:0"><div class="media ph '+r.m+'"></div><div class="ttl">'+r.t+'</div><div class="facts"><span class="k">Episode</span> · Northline Radio · '+r.d+'</div></div>'}).join('')+'</div>'}
+  function featured(){
+    return [['t1','Article · The Harbor Ledger · Jun 14, 2025 · Reporter',"Tidewater's pension fund bet on a port that was never built",'Eighteen months of records requests. The fund wrote down $41M the week after this ran.'],
+            ['t2','Episode · Northline Radio · Feb 2, 2026 · Host','The last ferry to Callow Island','What happens to an island when its ferry route is cut.']]
+      .map(function(f){return '<div class="feat"><div class="media ph '+f[0]+'"></div><div><div class="facts">'+f[1]+'</div><div class="ttl">'+f[2]+'</div><div class="dk">'+f[3]+'</div></div></div>'}).join('');
+  }
+
+  /* ---- The record panel (0094, 0252), with made-up uids ---- */
+  function seal(s){var d=s*0.11;return '<svg class="seal" width="'+s+'" height="'+s+'" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.5 1L13.5 4.2V10.8L7.5 14L1.5 10.8V4.2L7.5 1Z" fill="currentColor"/><circle cx="7.5" cy="7.5" r="'+(1.65)+'" fill="#fff"/></svg>'}
+  function hex(key,len){var h=2166136261,out='';for(var i=0;i<key.length;i++){h^=key.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+    while(out.length<len){h=Math.imul(h^(h>>>13),1597334677)>>>0;out+=('00000000'+h.toString(16)).slice(-8)}return out.slice(0,len)}
+  function uid(k){return '0x'+hex(k,64)}
+  function tx(k){var a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',s='',x=hex(k,86);for(var i=0;i<43;i++)s+=a[parseInt(x.substr(i*2,2),16)%64];return s}
+  function short(v,a,b){return v.length>a+b+1?v.slice(0,a)+'…'+v.slice(-b):v}
+  function proof(label,value,kind){
+    var text=kind==='stored'?short(value,5,4):short(value,6,4);
+    var link=kind==='plain'?'<span class="v plain">'+text+'</span>':'<a class="v '+(kind||'sealed')+'" href="#" title="'+(kind==='stored'?'Opens the file on an Arweave gateway':'Opens the attestation')+'">'+text+'</a>';
+    return '<div class="proof"><dt>'+label+'</dt><dd>'+link+'<button type="button" class="copy" data-copy="'+value+'">Copy</button></dd></div>';
+  }
+  function att(label,k){return proof(label,uid(k))}
+  function file(label,k){return proof(label,tx(k),'stored')}
+  function child(name,kind,body){return '<div class="child">'+name+' <span>'+kind+'</span></div><dl>'+body+'</dl>'}
+  function clips(section,titles){
+    var rows=titles.map(function(t){return att(t,'clip:'+t)});
+    if(rows.length<=3) return rows.join('');
+    return rows.slice(0,2).join('')+'<div class="more" hidden>'+rows.slice(2).join('')+'</div><div class="proof"><dt></dt><dd><button type="button" class="copy" data-more>Show all '+rows.length+' clips</button></dd></div>';
+  }
+  var V1=uid('version:1'),V2=uid('version:2');
+  var history=[
+    {when:'Nov 3, 2026, 2:22 PM',tag:'Current',what:'Added 2 clips to Radio and changed the description',same:true,body:function(){return '<dl>'+proof('Version',V2)+'</dl><p class="same">Same Version as the row below, updated by new property attestations.</p><dl>'+att('description','p:desc:2')+'</dl>'+
+      child('Radio','section',att('clips','s:radio:clips:2'))+
+      child('Tide tables','clip',att('Seed','clip:Tide tables')+file('Image','img:Tide tables'))+
+      child('The tender that never happened','clip',att('Seed','clip:The tender')+file('Image','img:The tender'))}},
+    {when:'Oct 28, 2026, 9:10 AM',what:'Reordered Photography',same:true,body:function(){return '<dl>'+proof('Version',V2)+'</dl><p class="same">Same Version as the row below, updated by new property attestations.</p>'+
+      child('Photography','section',att('clips','s:photo:clips:2'))}},
+    {when:'Oct 21, 2026, 4:48 PM',what:'Added the Essays section',body:function(){return '<dl>'+proof('Version',V2)+att('sections','p:sections:2')+'</dl>'+
+      child('Essays','section',att('Seed','s:essays')+att('name','s:essays:name')+att('clips','s:essays:clips'))+
+      child('Clips','4 in Essays',clips('essays',essays.map(function(e){return e.t})))}},
+    {when:'Oct 16, 2026, 11:30 AM',what:'Changed the cover',same:true,body:function(){return '<dl>'+proof('Version',V1)+'</dl><p class="same">Same Version as the row below, updated by new property attestations.</p><dl>'+att('coverImage','p:cover:2')+file('Cover','img:cover')+'</dl>'}},
+    {when:'Oct 14, 2026, 10:02 AM',tag:'First sealed',what:'First sealed',body:function(){return '<dl>'+proof('Version',V1)+att('name','p:name')+att('description','p:desc:1')+att('sections','p:sections:1')+att('featured','p:featured')+file('Logo','img:logo')+'</dl>'+
+      child('Reporting','section',att('Seed','s:rep')+clips('rep',reporting.map(function(r){return r.t})))+
+      child('Photography','section',att('Seed','s:photo')+clips('photo',photos.map(function(p){return p.t})))+
+      child('Radio','section',att('Seed','s:radio')+clips('radio',radio.slice(0,4).map(function(r){return r.t})))}}
+  ];
+  /* What the portfolio's head attests (live) and what the editor holds until Publish (draft). */
+  var live={versions:'shown',dates:'both'},draft={versions:'shown',dates:'both'};
+  function day(row){return row.when.split(', ').slice(0,2).join(', ')}
+  function dateline(){
+    if(live.dates==='none') return '';
+    var first=history[history.length-1],last=history[0];
+    var text='Published '+day(first)+(live.dates==='both'&&history.length>1?' · Updated '+day(last):'');
+    return '<button type="button" class="dateline" data-record aria-haspopup="dialog">'+text+'</button>';
+  }
+  // Rows that only changed a display setting aren't counted (0258).
+  function changes(){return history.filter(function(r,i){return i<history.length-1&&!r.setting}).length}
+
+  var rp=document.getElementById('rp'),scrim=document.getElementById('scrim'),opener=null;
+  function renderPanel(){
+    var hidden=live.versions==='hidden',rows=hidden?history.slice(0,1):history,n=changes();
+    rp.innerHTML='<div class="rp-head"><h2 class="rp-title" id="rp-title">'+seal(15)+'Published</h2><button type="button" class="rp-close">Close</button></div>'+
+      '<dl style="margin-top:24px">'+
+        '<div class="proof"><dt>Published</dt><dd><span class="plain">Oct 14, 2026, 10:02 AM</span></dd></div>'+
+        att('Seed','portfolio:seed')+
+        proof('Signed by','0x'+hex('wallet',40))+
+        '<div class="proof"><dt>Network</dt><dd><span class="plain">OP Sepolia</span></dd></div>'+
+      '</dl><div class="rp-sec">History</div><ol class="tl">'+
+      rows.map(function(r,i){
+        var cur=i===0;
+        return '<li'+(cur?' class="cur"':'')+'><details'+(cur?' open':'')+'><summary><span class="when"><span>'+r.when+'</span>'+(cur?'<span class="tag">Current</span>':'')+'</span><span class="what">'+r.what+'</span></summary><div class="proofs">'+r.body()+'</div></details></li>';
+      }).join('')+
+      (hidden&&n>0?'<li><div class="when"><span>Earlier versions</span></div><span class="what">Changed '+n+' '+(n===1?'time':'times')+' since '+day(history[history.length-1])+'. Those versions are not shown on this site. Their attestations stay public.</span></li>':'')+
+      '</ol>';
+  }
+  function openPanel(from){
+    opener=from;renderPanel();
+    rp.classList.add('on');scrim.classList.add('on');
+    rp.scrollTop=0;
+    setTimeout(function(){rp.querySelector('.rp-close').focus({preventScroll:true})},0);
+    readout.textContent='Record panel open. Esc, Close or the backdrop closes it.';
+  }
+  function closePanel(){
+    if(!rp.classList.contains('on'))return;
+    rp.classList.remove('on');scrim.classList.remove('on');
+    if(opener)opener.focus({preventScroll:true});
+    readout.textContent='Record panel closed.';
+  }
+  scrim.addEventListener('click',closePanel);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closePanel()});
+  rp.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.closest('.rp-close')){closePanel();return}
+    if(t.closest('a')){e.preventDefault();readout.textContent='In the product this opens '+(t.closest('a').classList.contains('stored')?'the file on an Arweave gateway (ink: stored bytes).':'the attestation (seal blue: a record you can check).');return}
+    if(t.matches('[data-more]')){var dd=t.closest('.proof'),more=dd.previousElementSibling;more.hidden=false;dd.remove();return}
+    if(t.matches('[data-copy]')){try{navigator.clipboard.writeText(t.dataset.copy)}catch(err){}t.textContent='Copied';setTimeout(function(){t.textContent='Copy'},1200)}
+  });
+
+  var nav,linksEl,topLink,sentinel,targets=[],anchors=[],current=-1,locked=false,unlockTimer=0,frame=0;
+
+  function render(){
+    var many=state.sections==='many';
+    var secs=many
+      ?[['featured','Featured',featured()],['reporting','Reporting',list(reporting)],['photography','Photography',gallery()],['radio','Radio',grid()],['essays','Essays',list(essays)]]
+      :[['reporting','Reporting',list(reporting.concat(essays))]];
+    var h='<div class="mast" id="pf-top"><b>PermaPress</b><span>Portfolios</span></div>'+
+      '<div class="pf-head"><div class="av">AQ</div><div><div class="pf-name">Ada Quill <button type="button" class="seal-btn" data-record aria-haspopup="dialog" aria-label="The record">'+seal(22)+'</button></div><div class="pf-sub">Investigative reporter covering the coast and its infrastructure. Tidewater.</div>'+
+      dateline()+'</div></div>'+
+      '<main class="pf-main">';
+    if(many){
+      h+='<div id="sentinel"></div><nav class="links-row" aria-label="Sections"><div class="links">'+
+        secs.map(function(s,i){return '<a href="#pf-'+s[0]+'" data-i="'+i+'">'+s[1]+'</a>'}).join('')+
+        '</div>'+(state.mode==='proposed'&&state.top==='row'?'<a class="top" href="#pf-top" aria-label="Back to top" inert><span class="ar" aria-hidden="true">↑</span>Top</a>':'')+'</nav>';
+    }
+    secs.forEach(function(s){h+='<section><h2 class="label" id="pf-'+s[0]+'">'+s[1]+'</h2>'+s[2]+'</section>'});
+    if(!many&&state.mode==='proposed'&&state.top==='row') h+='<a class="end-top" href="#pf-top"><span class="ar" aria-hidden="true">↑</span>Back to top</a>';
+    h+='</main><div class="foot"><b>PermaPress</b><span>Directory</span><span>About the record</span><span>Terms</span></div>';
+    vp.innerHTML=h;
+    vp.scrollTop=0;
+    nav=vp.querySelector('.links-row');linksEl=vp.querySelector('.links');topLink=vp.querySelector('.top');sentinel=vp.querySelector('#sentinel');
+    anchors=nav?Array.prototype.slice.call(linksEl.querySelectorAll('a')):[];
+    targets=anchors.map(function(a){return vp.querySelector(a.getAttribute('href'))});
+    current=-1;locked=false;
+    fab.hidden=!(state.mode==='proposed'&&state.top==='fab');
+    fab.classList.remove('on');
+    update();
+  }
+
+  function smooth(){return state.mode==='proposed'&&state.motion==='full'}
+  function rel(el){return el.getBoundingClientRect().top-vp.getBoundingClientRect().top+vp.scrollTop}
+  function landing(label){
+    if(state.mode==='today') return rel(label); // no scroll-padding: the label's top meets the scroller's top, under the row
+    return rel(label)-(nav?nav.offsetHeight:0)-12;
+  }
+  function mark(i){
+    if(i===current) return;
+    current=i;
+    anchors.forEach(function(a,j){if(j===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+    var link=anchors[i];
+    if(link&&(link.offsetLeft<linksEl.scrollLeft||link.offsetLeft+link.offsetWidth>linksEl.scrollLeft+linksEl.clientWidth)){
+      linksEl.scrollLeft=Math.max(0,link.offsetLeft-16);
+    }
+  }
+  function update(){
+    frame=0;
+    var stuck=sentinel?vp.scrollTop>sentinel.offsetTop-1:vp.scrollTop>180;
+    if(topLink){topLink.classList.toggle('on',stuck);if(stuck)topLink.removeAttribute('inert');else topLink.setAttribute('inert','')}
+    if(!fab.hidden) fab.classList.toggle('on',vp.scrollTop>180);
+    if(!nav||locked) return;
+    var vpTop=vp.getBoundingClientRect().top,line=nav.getBoundingClientRect().bottom-vpTop+40,c=0;
+    targets.forEach(function(t,i){if(t.getBoundingClientRect().top-vpTop<=line)c=i});
+    if(vp.scrollTop>0&&vp.clientHeight+vp.scrollTop>=vp.scrollHeight-2) c=targets.length-1;
+    mark(c);
+  }
+  function unlock(){locked=false;clearTimeout(unlockTimer);update()}
+  vp.addEventListener('scroll',function(){
+    if(locked&&!anim){clearTimeout(unlockTimer);unlockTimer=setTimeout(unlock,150)}
+    if(!frame) frame=requestAnimationFrame(update);
+  },{passive:true});
+  if('onscrollend' in vp) vp.addEventListener('scrollend',function(){if(locked&&!anim)unlock()});
+
+  /* The paced scroll. Proposed tokens: --motion-travel-min/-max and --motion-travel-ease. */
+  var PACE={leisurely:{min:800,max:1300},slow:{min:1100,max:1800}};
+  function bezier(x1,y1,x2,y2){
+    function at(u,a,b){return 3*(1-u)*(1-u)*u*a+3*(1-u)*u*u*b+u*u*u}
+    return function(t){var lo=0,hi=1,u=t;for(var i=0;i<30;i++){var x=at(u,x1,x2);if(Math.abs(x-t)<1e-5)break;if(x<t)lo=u;else hi=u;u=(lo+hi)/2}return at(u,y1,y2)};
+  }
+  var travelEase=bezier(.45,0,.15,1),anim=0,travelDone=null;
+  window.__travelEase=travelEase;
+  function travelMs(dist){var p=PACE[state.pace];return Math.round(p.min+(p.max-p.min)*Math.min(1,Math.sqrt(dist/5000)))}
+  function stopTravel(){
+    if(!anim) return;
+    cancelAnimationFrame(anim);anim=0;
+    var d=travelDone;travelDone=null;if(d)d();
+  }
+  /* Returns how it moved, for the readout. */
+  function travel(to,done){
+    stopTravel();
+    to=Math.max(0,Math.min(to,vp.scrollHeight-vp.clientHeight));
+    var from=vp.scrollTop,dist=Math.abs(to-from);
+    if(!smooth()||dist<2){vp.scrollTop=to;if(done)done();return 'instant jump'+(state.motion==='reduced'&&state.mode==='proposed'?' (reduced motion)':'')}
+    if(state.pace==='browser'){vp.scrollTo({top:to,behavior:'smooth'});unlockTimer=setTimeout(unlock,1500);return 'browser smooth scroll'}
+    var dur=travelMs(dist),t0=null;
+    travelDone=done||null;
+    function step(ts){
+      if(t0===null)t0=ts;
+      var k=Math.min(1,(ts-t0)/dur);
+      vp.scrollTop=from+(to-from)*travelEase(k);
+      if(k<1){anim=requestAnimationFrame(step);return}
+      anim=0;var d=travelDone;travelDone=null;if(d)d();
+    }
+    anim=requestAnimationFrame(step);
+    return dur+' ms paced scroll';
+  }
+  // A reader who reaches for the page takes it back at once.
+  ['wheel','touchstart','keydown','pointerdown'].forEach(function(ev){vp.addEventListener(ev,stopTravel,{passive:true})});
+
+  function goTop(how){
+    var moved=travel(0);
+    readout.textContent=how+': back to the top of the page, '+moved+'.';
+  }
+  vp.addEventListener('click',function(e){
+    var rec=e.target.closest('[data-record]');if(rec){openPanel(rec);return}
+    var a=e.target.closest('a');if(!a)return;
+    e.preventDefault();
+    if(a.classList.contains('top')){goTop('↑ Top');return}
+    if(a.classList.contains('end-top')){goTop('↑ Back to top');return}
+    var i=+a.dataset.i,label=targets[i];if(!label)return;
+    var from=current;
+    stopTravel();
+    if(state.mode==='proposed'){locked=true;mark(i);clearTimeout(unlockTimer)}
+    var moved=travel(landing(label),state.mode==='proposed'?function(){
+      unlock();
+      label.classList.remove('hit');void label.offsetWidth;label.classList.add('hit');
+    }:null);
+    var name=a.textContent,passed=Math.abs(i-from)-1;
+    readout.textContent=state.mode==='today'
+      ?name+': instant jump. The label sits under the sticky row.'
+      :name+': '+moved+', label 12px under the row.'+(passed>0&&smooth()?' Marker held on '+name+' past '+passed+' section'+(passed>1?'s':'')+'.':'');
+  });
+  fab.addEventListener('click',function(){goTop('Floating ↑')});
+
+  document.querySelectorAll('[data-ctl]').forEach(function(seg){
+    var key=seg.dataset.ctl;
+    seg.querySelectorAll('button').forEach(function(b){
+      b.setAttribute('aria-pressed',b.dataset.v===state[key]?'true':'false');
+      b.addEventListener('click',function(){
+        state[key]=b.dataset.v;
+        seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+        apply();
+      });
+    });
+  });
+  function apply(){
+    stopTravel();
+    rp.classList.remove('on');scrim.classList.remove('on');
+    device.classList.toggle('phone',state.width==='phone');
+    device.classList.toggle('reduced',state.motion==='reduced');
+    render();
+    readout.textContent='Click a section link, or scroll the page.';
+  }
+  /* The editor's two settings. They stay a draft until Publish, which attests them as one row. */
+  var pub=document.getElementById('pub'),est=document.getElementById('est');
+  var fields={versions:document.getElementById('f-versions'),dates:document.getElementById('f-dates')};
+  var labels={versions:document.getElementById('l-versions'),dates:document.getElementById('l-dates')};
+  var PROP={versions:'earlierVersions',dates:'dates'};
+  function pending(){return Object.keys(draft).filter(function(k){return draft[k]!==live[k]})}
+  function syncEditor(){
+    var p=pending();
+    Object.keys(fields).forEach(function(k){fields[k].value=draft[k];labels[k].classList.toggle('dirty',draft[k]!==live[k])});
+    pub.disabled=!p.length;
+    est.textContent=p.length?p.length+' unpublished '+(p.length===1?'change':'changes'):'No changes';
+  }
+  Object.keys(fields).forEach(function(k){fields[k].addEventListener('change',function(){draft[k]=fields[k].value;syncEditor()})});
+  function stamp(){
+    var d=new Date(),h=d.getHours(),m=('0'+d.getMinutes()).slice(-2);
+    return 'Nov 6, 2026, '+((h+11)%12+1)+':'+m+' '+(h<12?'AM':'PM');
+  }
+  pub.addEventListener('click',function(){
+    var p=pending();if(!p.length)return;
+    var names=p.map(function(k){return k==='versions'?'earlier versions':'dates'});
+    var what='Changed the '+names.join(' and ')+' setting'+(p.length>1?'s':'');
+    var n=history.length;
+    history.unshift({when:stamp(),what:what,setting:true,body:function(){
+      return '<dl>'+proof('Version',V2)+'</dl><p class="same">Same Version as the row below, updated by new property attestations.</p><dl>'+
+        p.map(function(k){return att(PROP[k],'setting:'+k+':'+n)}).join('')+'</dl>'}});
+    p.forEach(function(k){live[k]=draft[k]});
+    syncEditor();
+    apply();
+    readout.textContent='Published from the editor: '+what.toLowerCase()+'. The head and the record panel now follow it.';
+  });
+  syncEditor();
+
+  apply();
+})();
+</script>

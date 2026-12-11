@@ -1,0 +1,41 @@
+---
+export const prerender = false
+
+import PublicationView from '../../components/public/PublicationView.astro'
+import { resolvePublicationSegment } from '../../lib/resolve'
+import { loadPublicationPage } from '../../lib/recordPages'
+import { DEFAULT_PUBLIC_HOST } from '@permapress/imprint'
+import {
+  liveIndexCacheHeaders,
+  negativeCacheHeaders,
+} from '../../lib/cacheHeaders'
+import { serverTiming } from '../../lib/serverTiming'
+import { handlePathForSegment } from '../../lib/handles'
+
+const { pub } = Astro.params
+if (!pub) {
+  return new Response(null, { status: 404, headers: negativeCacheHeaders() })
+}
+// `/%40name` reaches this route, not `/@[handle]` (0281).
+const handlePath = handlePathForSegment(pub)
+if (handlePath) {
+  return Astro.redirect(handlePath, 301)
+}
+
+const timing = serverTiming(Astro.url.pathname, Astro.locals.requestStart)
+const resolved = await timing.time('pub', resolvePublicationSegment(pub))
+if (resolved.status === 'not_found') {
+  return new Response(null, { status: 404, headers: negativeCacheHeaders() })
+}
+if (resolved.status === 'redirect') {
+  return Astro.redirect(resolved.location, 301)
+}
+
+const host = Astro.site ? new URL(Astro.site).host : DEFAULT_PUBLIC_HOST
+const page = await loadPublicationPage(resolved.seed, { host, time: timing.time })
+
+Astro.response.headers.set('Cache-Control', liveIndexCacheHeaders()['Cache-Control'])
+Astro.response.headers.set('Server-Timing', timing.header())
+---
+
+<PublicationView page={page} />

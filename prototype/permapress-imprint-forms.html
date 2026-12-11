@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --danger:#B3261E;
+  --danger-soft:#FBEDEB;
+  --pub-1:#0D7E57; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#7A2E8F; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono',var(--mono);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:64ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:64ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:54ch;}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.01em;}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:196px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:148px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+.cut{color:#C3372F;font-weight:700;}
+.keep{color:#007A52;font-weight:700;}
+
+.bug{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug:last-child{margin-bottom:0;}
+.bug.hot{border-left-color:var(--danger);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.bug .where{display:block;margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--ink-3);}
+
+.cand{border:1px solid var(--rule);margin-bottom:22px;}
+.cand:last-child{margin-bottom:0;}
+.cand-h{display:flex;align-items:baseline;gap:12px;padding:16px 20px 0;flex-wrap:wrap;}
+.cand-h h3{font-size:16px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.cand-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.cand > p{margin:8px 20px 16px;font-size:13.5px;line-height:1.6;color:var(--ink-2);max-width:70ch;}
+.cand-stage{border-top:1px solid var(--rule);background:var(--paper);padding:22px 24px;}
+.cand-note{border-top:1px solid var(--rule);margin:0;padding:14px 20px;
+  font-size:13px;line-height:1.6;color:var(--ink-2);}
+.cand-note b{color:var(--ink);}
+.cand.win{border-color:var(--ink);}
+.cand.lose{opacity:.92;}
+
+.twoup{display:flex;gap:26px;flex-wrap:wrap;}
+.twoup > div{flex:1;min-width:300px;}
+.demo{border:1px solid var(--rule);overflow:hidden;background:var(--paper);}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;}
+
+/* =================================================================
+   PRODUCT ATOMS
+   ================================================================= */
+.pp{font-family:var(--geist);color:var(--ink);}
+.pp input,.pp textarea,.pp button{font:inherit;color:inherit;}
+.pp button{cursor:pointer;}
+
+.fld{margin:0 0 22px;max-width:36rem;}
+.fld:last-child{margin-bottom:0;}
+.fld-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:7px;}
+.fld-h{font-size:12.5px;color:var(--ink-3);margin-top:7px;line-height:1.45;}
+.fld-h.err{color:var(--danger);}
+.fld-h .n{font-variant-numeric:tabular-nums;font-family:var(--geist-mono);font-size:11.5px;}
+
+.inp{
+  display:block;width:100%;
+  border:none;border-radius:0;
+  border-bottom:1px solid var(--line);
+  background:none;font-family:inherit;color:var(--ink);
+  padding:0 0 6px;outline:none;
+}
+.inp:hover{border-bottom-color:var(--ink-3);}
+.inp:focus{border-bottom-color:var(--ink);}
+.inp:focus-visible{outline:2px solid var(--seal);outline-offset:3px;}
+.inp::placeholder{color:var(--ink-3);}
+.inp:disabled{color:var(--ink-3);border-bottom-color:var(--rule);cursor:not-allowed;}
+.fld.invalid .inp{border-bottom-color:var(--danger);}
+.fld.invalid .inp:focus{border-bottom-color:var(--danger);}
+
+.inp.name{font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;
+  width:auto;max-width:100%;field-sizing:content;min-width:8ch;}
+.inp.deck{font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch;
+  resize:none;padding-bottom:5px;}
+.inp.mono{font-family:var(--geist-mono);font-size:13px;letter-spacing:-0.01em;}
+
+/* boxed — refused, drawn only as a candidate */
+.box-inp{
+  display:block;width:100%;max-width:36rem;
+  border:1px solid #D1D5DB;border-radius:6px;
+  background:#fff;padding:8px 12px;
+  font-family:var(--geist);font-size:14px;color:#111827;outline:none;
+}
+.box-inp:focus{border-color:#C026D3;box-shadow:0 0 0 2px #F5D0FE;}
+.box-l{display:block;font-size:14px;font-weight:600;color:#111827;margin-bottom:6px;}
+.box-h{font-size:13px;color:#6B7280;margin-top:8px;}
+.v5-inp{
+  display:block;width:100%;max-width:36rem;
+  border:1px solid var(--line);border-radius:8px;
+  background:var(--paper);padding:8px 10px;
+  font-family:var(--geist);font-size:14.5px;color:var(--ink);outline:none;
+}
+.v5-inp:focus{border-color:var(--ink-3);}
+.v5-l{display:block;font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:7px;}
+
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;}
+.act:hover{background:var(--wash);}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;border:none;
+  cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn:hover{background:#272C30;}
+.btn:disabled{background:var(--rule);color:var(--ink-3);cursor:not-allowed;}
+.btn.quiet{background:var(--paper);color:var(--ink);border:1px solid var(--line);}
+.btn.quiet:hover{background:var(--wash);}
+.btn.sm{padding:6px 14px;font-size:12.5px;}
+.iconbtn{width:32px;height:32px;border-radius:9999px;display:flex;align-items:center;
+  justify-content:center;color:var(--ink-3);border:none;background:none;cursor:pointer;flex:0 0 auto;}
+.iconbtn:hover{background:var(--wash);color:var(--ink);}
+.fact{font-size:12.5px;color:var(--ink-3);}
+.fact b{color:var(--ink);font-weight:700;}
+
+/* fuchsia split — as shipped, refused */
+.fuch{display:inline-flex;align-items:stretch;}
+.fuch > button:first-child{
+  width:9rem;background:#C026D3;color:#fff;border:none;border-radius:6px 0 0 6px;
+  font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;}
+.fuch > button:last-child{
+  background:#C026D3;color:#fff;border:none;border-left:1px solid rgba(255,255,255,.25);
+  border-radius:0 6px 6px 0;padding:0 8px;cursor:pointer;}
+
+.swatches{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.sw{width:28px;height:28px;border-radius:7px;border:none;padding:0;cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(15,20,25,.12);}
+.sw.on{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--sw);}
+.sw:focus-visible{outline:2px solid var(--seal);outline-offset:3px;}
+
+.slug{display:flex;align-items:baseline;gap:0;max-width:36rem;
+  border-bottom:1px solid var(--line);padding-bottom:6px;}
+.slug:focus-within{border-bottom-color:var(--ink);}
+.slug .host{font-family:var(--geist-mono);font-size:13px;color:var(--ink-3);
+  letter-spacing:-0.01em;flex:0 0 auto;}
+.slug .inp{border:none;padding:0;font-family:var(--geist-mono);font-size:13px;
+  letter-spacing:-0.01em;}
+.slug .inp:hover,.slug .inp:focus{border:none;}
+
+/* identity / publication heads */
+.banner{height:160px;position:relative;background:var(--wash);
+  border-bottom:1px solid var(--rule);}
+.banner.photo{border-bottom-color:transparent;}
+.banner.photo.harbour::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+.banner .badd{position:absolute;right:20px;top:16px;z-index:2;}
+.head{padding:0 24px 26px;position:relative;}
+.head-top{display:flex;align-items:flex-end;gap:16px;}
+.head-act{margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:2px;}
+
+.id-top{height:48px;}
+.avwrap{margin-top:-48px;flex:0 0 auto;margin-left:-4px;}
+.av{width:96px;height:96px;border-radius:50%;overflow:hidden;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:34px;
+  letter-spacing:-0.03em;box-shadow:0 0 0 4px var(--paper);background:var(--wash);}
+.ph{position:relative;overflow:hidden;background:#DDE3E6;}
+.ph::after{content:'';position:absolute;inset:0;}
+.ph-mara::after{background:linear-gradient(150deg,#C4A99A 0%,#9E8271 48%,#6F5A4C 100%);}
+
+.pub-top{height:28px;}
+.mkwrap{margin-top:-28px;flex:0 0 auto;}
+.pmk{width:56px;height:56px;border-radius:14px;overflow:hidden;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:24px;
+  letter-spacing:-0.03em;box-shadow:0 0 0 4px var(--paper);background:var(--pub-1);}
+
+.nameedit{display:flex;align-items:center;gap:8px;margin-top:14px;}
+.nameedit .seal{width:24px;height:24px;color:var(--seal);flex:0 0 auto;display:block;}
+.fieldnote{font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.5;}
+.facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px;
+  font-size:12.5px;color:var(--ink-3);}
+.facts b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;}
+.facts .sep{color:var(--rule);}
+.facts .addr{font-family:var(--geist-mono);font-size:11.5px;letter-spacing:-0.01em;}
+.more{display:flex;align-items:center;gap:8px;padding:14px 24px 22px;
+  font-size:12.5px;color:var(--ink-3);}
+
+.states{display:flex;flex-direction:column;gap:0;border:1px solid var(--rule);}
+.st{display:flex;align-items:flex-start;gap:20px;padding:18px 22px;
+  border-bottom:1px solid var(--rule);}
+.st:last-child{border-bottom:none;}
+.st .k{width:88px;flex:0 0 auto;font-family:var(--mono);font-size:11px;color:var(--ink-3);
+  padding-top:8px;}
+.st .v{flex:1;min-width:0;}
+
+.atomrow{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);}
+.atomrow > div{padding:20px 22px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+.atomrow > div:nth-child(2n){border-right:none;}
+.atomrow > div:nth-last-child(-n+2){border-bottom:none;}
+.atomrow h4{margin:0 0 14px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  font-weight:400;text-transform:uppercase;letter-spacing:.04em;}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.grid3,.verdict,.atomrow{display:block;}
+  .grid2 > div,.grid3 > div,.verdict > div,.atomrow > div{
+    border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.grid3 > div:last-child,
+  .verdict > div:last-child,.atomrow > div:last-child{border-bottom:none;}
+  .atomrow > div:nth-last-child(-n+2){border-bottom:1px solid var(--rule);}
+  .tr{flex-wrap:wrap;gap:8px;}
+  .tr .c1,.tr .c2{width:auto;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 14</div>
+  <h1>The form</h1>
+  <p>Thirteen studies of lists, pages and tokens, and the surface that writes the record is still
+  a fuchsia Tailwind stack on a second route. Publication and identity share every control. They
+  do not share a layout. One study.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>Why this is one study</h2></div>
+
+  <p class="sec-lede">The question was whether Publication and Identity need their own form
+  documents. They don't. The fields are the same five kinds of thing — a name, a sentence, a
+  picture of a face or a mark, a picture of a place, and an address — and the control language
+  for those five things has to be identical or the product will grow two input styles the first
+  time someone copies a <code>FormField</code>. What differs is the page those fields sit on,
+  and those pages are already drawn.</p>
+
+  <p class="sec-lede">Study 09 decided the identity profile <em>is</em> the form: no
+  <code>/edit</code> route, no preview, no Save. Study 11 drew the publication head to the same
+  geometry — banner, overlapping mark, name at 27&nbsp;/&nbsp;800, description on 60ch. The v5
+  prototype in <code>imprint-prototype.jsx</code> still does what both studies refused: a
+  <em>Manage</em> / <em>Edit</em> switcher that swaps the page for a stack of labelled boxes.
+  That stack is the thing this document replaces.</p>
+
+  <p class="law">The page is the form. A second layout for editing is a second page, and the
+  two will drift.</p>
+
+  <p class="sec-lede">The next study is the publish process — the side panel that currently
+  opens when the fuchsia split-button is pressed. This one stops at that press. It decides
+  what the fields look like, where the commit lives, and what the button is allowed to mean.
+  It does not decide what happens after.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>What ships, and what v5 proposed</h2></div>
+
+  <p class="sec-lede">The app has two edit routes, <code>/identities/:id/edit</code> and
+  <code>/publications/:id/edit</code>, each a <code>FormField</code> stack under a header that
+  also holds the publish control. Identity still explains itself with a heading that names the
+  chain. Publication still asks for a free-text <em>URL</em>. Both focus in fuchsia.</p>
+
+  <div class="bug hot">
+    <h4>The input is a well, and the focus is a colour the theme retired</h4>
+    <p>Every text field is <code>rounded-md</code>, <code>outline-gray-300</code>,
+    <code>focus:outline-fuchsia-600</code>. That is the Tailwind Plus default the product was
+    built in, unmodified. It introduces a second surface on paper and spends the one hue
+    study 06 already took off the breadcrumbs.
+    <span class="where">components/Form/FormField.tsx · IdentityForm.tsx · PublicationEditForm.tsx</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>A cloud icon claims the field is saved. A Save button would be the same lie.</h4>
+    <p><code>FormField</code> already patches on change via <code>itemProperty.save()</code>.
+    Then it draws a <code>CloudUpload</code> tooltip that says <em>Saved to your seed</em>,
+    plus an unpublished-change dot, plus a fuchsia <em>Publish / Update</em> split with
+    <em>New version</em> in the chevron. Three statuses for one local write. Study 09 already
+    called the Save button a lie about where the data lives. The cloud is that button as an
+    icon.
+    <span class="where">FormField.tsx · IdentityEditPage.tsx · PublicationEditPage.tsx</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>The publication form asks for a website we do not host</h4>
+    <p>The field is labelled <em>URL</em>, placeholder <code>https://example.com</code>. The
+    public route is <code>permapress.xyz/{publication}</code>, and the model has no slug —
+    the gap study 04 opened and every study since has leaned on. Drawing an external URL
+    here is the same class of invention as <code>mara.eth</code> in study 09: the row looked
+    like it needed a mono string, so one was typed in.
+    <span class="where">PublicationEditForm.tsx · seedSchema.json · schema-gaps.md</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>There is no accent on the form that assigns one</h4>
+    <p>Study 04 locked six values and forbade a colour picker. The shipped publication form
+    has no swatches at all. The mark in every list is currently unchosen, or chosen by
+    accident in code the author never sees.
+    <span class="where">PublicationEditForm.tsx · decision 0012</span></p>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px">v5 was closer and still wrong. It put the
+  fields on the publication page instead of a second route, used <code>--line</code> instead
+  of gray-300, and dropped the fuchsia. It also wrapped every value in an 8px box, labelled
+  them like a settings panel, and hid them behind a <em>Reader view · Manage</em> switch.
+  Identity got the same switch, labelled <em>Public profile · Edit</em>. Study 09 killed the
+  identity half. This study kills the publication half, and the box.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">as shipped — IdentityForm</p>
+      <div class="demo" style="padding:22px 24px 26px">
+        <div style="font-size:16px;font-weight:600;margin-bottom:4px;font-family:var(--geist)">Identity on Base</div>
+        <p style="margin:0 0 18px;font-size:13px;color:#6B7280;max-width:46ch">All data saved locally to your device until you decide to publish to Arweave and EAS.</p>
+        <label class="box-l">Display Name</label>
+        <input class="box-inp" value="Mara Ellison">
+        <p class="box-h" style="margin-bottom:16px"></p>
+        <label class="box-l">Profile</label>
+        <textarea class="box-inp" rows="3">Covers municipal finance in coastal towns.</textarea>
+        <p class="box-h">What do you want people to know about this identity? 500 character limit.</p>
+      </div>
+      <p class="caption">A card on paper. Fuchsia focus. A paragraph that restates the
+      local-first model as if it were a disclaimer.</p>
+    </div>
+    <div>
+      <p class="demo-lbl">v5 — Manage mode</p>
+      <div class="demo" style="padding:22px 24px 26px">
+        <div class="pp">
+          <label class="v5-l">Publication name</label>
+          <input class="v5-inp" value="The Ledger" style="margin-bottom:16px">
+          <label class="v5-l">Description</label>
+          <textarea class="v5-inp" rows="3" style="margin-bottom:16px">Municipal finance in coastal towns. Bonds, assessments, and the projects they never quite funded.</textarea>
+          <label class="v5-l">Accent colour</label>
+          <div class="swatches">
+            <i class="sw on" style="--sw:var(--pub-1);background:var(--pub-1)"></i>
+            <i class="sw" style="background:var(--pub-2)"></i>
+            <i class="sw" style="background:var(--pub-3)"></i>
+            <i class="sw" style="background:var(--pub-4)"></i>
+            <i class="sw" style="background:var(--pub-5)"></i>
+            <i class="sw" style="background:var(--pub-6)"></i>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Tokens are right; the well and the switcher are not. The name is
+      already a 27px heading on the page this is hiding.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>Comps, and what they are for</h2></div>
+
+  <p class="sec-lede">No house style was offered, so this section is the research. The useful
+  split is not “which form looks expensive.” It is which products treat a form as a
+  <em>settings panel</em> and which treat it as <em>the thing itself, made editable</em>.
+  PermaPress is the second kind, because everything on these two pages is public the moment
+  it is attested, and because study 09 already spent a verdict box on that fact.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">comp</span><span class="c2">kind</span><span class="c3">take / refuse</span></div>
+    <div class="tr"><span class="c1">Tailwind Plus / Catalyst</span><span class="c2">settings stack</span>
+      <span class="c3">The shipped form, unmodified. Label above, <code>rounded-md</code>
+      well, ring in the brand colour. <b>Refuse the well and the ring colour.</b> Take the
+      habit of a visible label, a helper, and an error that belongs to the field — shadcn
+      later named this <code>Field</code>.</span></div>
+    <div class="tr"><span class="c1">shadcn default / new-york</span><span class="c2">settings stack</span>
+      <span class="c3">Study 07 already mapped tokens onto this library
+      (<a href="../docs/imprint/decisions/README.md">0028</a>). <code>Field</code> +
+      <code>FieldGroup</code> + <code>data-invalid</code> is the right anatomy. The visual
+      default is still a well at 6–8px. <b>Take the anatomy. Restyle the control to a
+      hairline.</b> An unmodified shadcn input on this page would look like every other
+      unmodified shadcn app, which is the failure the Stripe/Linear writing keeps naming.</span></div>
+    <div class="tr"><span class="c1">Vercel project settings</span><span class="c2">horizontal settings</span>
+      <span class="c3">Label in a left column, control in a right, helper under the control.
+      Excellent for <em>build command</em> and <em>node version</em> — values that are not
+      also the page. <b>Refuse as the layout for name, bio, banner, mark.</b> Keep in mind
+      for a future Settings screen, which this study does not draw.</span></div>
+    <div class="tr"><span class="c1">Stripe Dashboard</span><span class="c2">settings stack</span>
+      <span class="c3">Dense, labelled, boxed, errors written as sentences. Six microstates
+      on every control. <b>Take completeness</b> — default, hover, focus, invalid, disabled,
+      filled are all drawn below, not left as browser leftovers. Refuse the box, and refuse
+      any second accent.</span></div>
+    <div class="tr"><span class="c1">Linear</span><span class="c2">inline / sparse chrome</span>
+      <span class="c3">Hairlines, almost no colour, optimistic local writes, density as a
+      rhythm. <b>Take the discipline, not the look.</b> Linear is dark-first and indigo-lit;
+      we are paper-first and the indigo band is reserved
+      (<a href="../docs/imprint/decisions/0011-reserve-hue-band.md">0011</a>). The useful
+      lift is “update locally, sync in the background,” which the SDK already does.</span></div>
+    <div class="tr"><span class="c1">Notion</span><span class="c2">the page is the form</span>
+      <span class="c3">Click a title and it is an input of the same type. Nothing moves.
+      <b>Take the test:</b> if the edit state has a different layout from the read state,
+      you have built two pages. Refuse hover-reveal-everything — study 09 already said a
+      quietly editable page is a discoverability risk, and Notion accepts a steeper one
+      than we should.</span></div>
+    <div class="tr"><span class="c1">Ghost Admin</span><span class="c2">settings, separate from the site</span>
+      <span class="c3">Publication settings live in Shade (Radix + Tailwind), a stack the
+      public theme never sees. Ghost can do this because the admin and the site are two
+      products. <b>Refuse the split.</b> Our public page and our edit page are views of the
+      same record; building them apart is how the fuchsia pencil happened.</span></div>
+    <div class="tr"><span class="c1">Substack</span><span class="c2">settings + preview</span>
+      <span class="c3">A publication has a settings form and a separate reader preview,
+      because the public page is a capture surface the author is staging. We have nothing
+      to stage. <b>Refuse preview.</b> Study 09: there is no private half.</span></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px">The range inside “Tailwind / shadcn” is the
+  whole of this table. Catalyst and shadcn default are the boxed stack. Linear, if you
+  restyle shadcn hard enough, is the hairline. Notion is what happens when you stop drawing
+  a form component and start making the existing type editable. We are Notion’s structure
+  with Stripe’s completeness and shadcn’s field anatomy, on paper, in ink.</p>
+
+  <p class="law">A control that writes the record uses the type of the record. A well is a
+  second surface, and paper already has one.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>Four treatments of the same name</h2></div>
+
+  <p class="sec-lede">One field, four chrome decisions. The value is <em>The Ledger</em>.
+  Click into them. The test is whether you still believe you are on a publication page, or
+  whether you believe you have been sent to settings.</p>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>Boxed, Tailwind default</h3><span class="k">A</span>
+      <span class="mono">as shipped</span></div>
+    <p>The Catalyst input. A well, a 6px radius, a fuchsia ring. The label is the same
+    weight as a heading in a settings card.</p>
+    <div class="cand-stage">
+      <label class="box-l">Publication name</label>
+      <input class="box-inp" value="The Ledger">
+    </div>
+    <p class="cand-note">Refused. Radius 6px means nothing in this system — pills are
+    pressed, 16px is media, zero is structure
+    (<a href="../docs/imprint/decisions/README.md">0020</a>). The ring is a second blue.</p>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>Boxed, v5 tokens</h3><span class="k">B</span>
+      <span class="mono">imprint-prototype.jsx</span></div>
+    <p>The same well in the right colours. <code>--line</code> at 8px. Focus darkens the
+    border and drops the ring, which is how v5 avoided a second blue and still built a
+    box.</p>
+    <div class="cand-stage">
+      <div class="pp">
+        <label class="v5-l">Publication name</label>
+        <input class="v5-inp" value="The Ledger">
+      </div>
+    </div>
+    <p class="cand-note">Refused. Recolouring a well does not make it paper. The name of a
+    publication is a heading, and a heading does not live in a tray.</p>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>Labelled hairline</h3><span class="k">C</span>
+      <span class="mono">the settings atom</span></div>
+    <p>The underline, a small label, helper text. This is the control we <em>do</em> keep —
+    for values that are not already the page. It is not how you rename a title that is
+    sitting on the page at 27px.</p>
+    <div class="cand-stage">
+      <div class="pp">
+        <div class="fld">
+          <label class="fld-l" for="c-name">Publication name</label>
+          <input class="inp" id="c-name" value="The Ledger">
+          <p class="fld-h">The name on the masthead, the row, and the attestation.</p>
+        </div>
+      </div>
+    </div>
+    <p class="cand-note">Kept as the <b>addressed</b> atom. Used for a slug when it is not
+    inline, for a future Settings field, and for anything the publish process asks. Not
+    used for the name of the thing you are looking at.</p>
+  </div>
+
+  <div class="cand win">
+    <div class="cand-h"><h3>In place</h3><span class="k">D</span>
+      <span class="pick">taken</span></div>
+    <p>The heading is the input. Same size, same weight, same position as the read state.
+    The underline is the only thing that appears. The seal stays, because editing a name
+    does not unattest it.</p>
+    <div class="cand-stage">
+      <div class="pp">
+        <div class="nameedit">
+          <input class="inp name" value="The Ledger" aria-label="Publication name">
+          <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Sealed"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+        </div>
+        <p class="fieldnote">This is the title. It appears on the public page, in every list,
+          and on the attestation.</p>
+      </div>
+    </div>
+    <p class="cand-note"><b>Taken for every page field.</b> Name, description, bio, the slug
+    as it appears in the head. The test from study 09 still holds: if anything moves when
+    you click into it, the layouts have already diverged.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>The input</h2></div>
+
+  <p class="sec-lede">One control, two presentations. <b>In place</b> inherits the type of
+  the thing it is editing. <b>Addressed</b> is 14.5 on a measure, with a 12.5 / 600 label in
+  <code>--ink-3</code> and a helper under it. Both are a hairline, never a well. The
+  hairline is <code>--line</code>, the same token study 05 put on control boundaries
+  (<a href="../docs/imprint/decisions/0016-line-7f8d9a.md">0016</a>).</p>
+
+  <p class="law">An editable value is a hairline, not a well. The line is
+  <code>--line</code>. The focus ring is the one permitted blue.</p>
+
+  <p class="sec-lede">Six states. Stripe and Linear treat a missing one as unfinished; so
+  does this. Hover darkens the line to <code>--ink-3</code>. Focus darkens it to
+  <code>--ink</code> and adds the 2px <code>--seal</code> ring at a 3px offset — slightly
+  more air than the 2px offset on buttons, because a text field is taller and the ring
+  otherwise kisses the descenders. Invalid paints the line and the message
+  <code>--danger</code>, and leaves the ring blue: focus and error are different facts.
+  Disabled is <code>--ink-3</code> on <code>--rule</code>, and it does not take focus.
+  Filled is just the value. Empty shows a placeholder in <code>--ink-3</code>, never a
+  fabricated sentence.</p>
+
+  <div class="atomrow pp">
+    <div>
+      <h4>default</h4>
+      <div class="fld">
+        <label class="fld-l" for="a-def">Display name</label>
+        <input class="inp" id="a-def" placeholder="Untitled">
+      </div>
+    </div>
+    <div>
+      <h4>filled</h4>
+      <div class="fld">
+        <label class="fld-l" for="a-fill">Display name</label>
+        <input class="inp" id="a-fill" value="Mara Ellison">
+      </div>
+    </div>
+    <div>
+      <h4>invalid</h4>
+      <div class="fld invalid">
+        <label class="fld-l" for="a-bad">Address</label>
+        <input class="inp mono" id="a-bad" value="The Ledger">
+        <p class="fld-h err">This address is taken. Try <span class="n">the-ledger-2</span>.</p>
+      </div>
+    </div>
+    <div>
+      <h4>disabled</h4>
+      <div class="fld">
+        <label class="fld-l" for="a-off">Attestation uid</label>
+        <input class="inp mono" id="a-off" value="0x8f42…3a12" disabled>
+        <p class="fld-h">Assigned when the identity is first attested. It cannot be edited.</p>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Click the first two. The invalid field is typed as a collision, not as
+  a warning — there is no warning yellow in this theme, and a taken slug is a fact. The
+  uid is disabled because it is not a field an author typed; it is a property of the
+  record.</p>
+
+  <div class="sub">What the input is not</div>
+  <div class="tbl">
+    <div class="tr h"><span class="c1">treatment</span><span class="c2">from</span><span class="c3">why not</span></div>
+    <div class="tr"><span class="c1">filled wash well</span><span class="c2">some shadcn themes</span>
+      <span class="c3"><code>--wash</code> inside an input on <code>--paper</code> is a
+      tray. Chrome does not get a second surface.</span></div>
+    <div class="tr"><span class="c1">shadow on focus</span><span class="c2">Material / old Tailwind</span>
+      <span class="c3">Shadows are for things that float. A field does not float.</span></div>
+    <div class="tr"><span class="c1">1px --rule underline</span><span class="c2">tempting</span>
+      <span class="c3"><code>--rule</code> is structure. A control boundary is
+      <code>--line</code>, or it disappears on a white desk.</span></div>
+    <div class="tr"><span class="c1">radius 8 / --r-btn</span><span class="c2">v5</span>
+      <span class="c3">8px is a button. An input is structure. Zero.</span></div>
+    <div class="tr"><span class="c1">blue underline</span><span class="c2">browser default</span>
+      <span class="c3">Blue means there is a record of this. A focused draft is not that,
+      even in a different tense — the ring already covers the tense.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>Label, helper, error, count</h2></div>
+
+  <p class="sec-lede">shadcn’s <code>Field</code> is four slots: label, control, description,
+  error. We keep all four and we do not always show the first. An in-place name is labelled
+  by being the heading; the accessible name is <code>aria-label</code>. A fieldnote under
+  it is the description — 11.5 on <code>--ink-3</code>, the same voice study 09 put under
+  Mara’s name. An addressed field uses the 12.5 / 600 label, because without the heading
+  there is nothing else to name it.</p>
+
+  <p class="sec-lede">Errors are sentences. <em>This address is taken</em> is a fact.
+  <em>Invalid slug</em> is a label whose only content is a problem, which principle 13
+  forbids. The line goes <code>--danger</code>; the message goes <code>--danger</code>;
+  colour is never the only marker
+  (<a href="../docs/imprint/decisions/README.md">0034</a>). No yellow, no alert icon, no
+  shake.</p>
+
+  <p class="sec-lede">A character count is legal: it is computed from the field, so it is
+  observable. It earns its place only if it changes what you’d do. The identity bio is the
+  one field in the shipped form that names a 500-character limit; the schema does not
+  actually declare one. Until it does, drawing a countdown is fiction. When it does, the
+  count appears as a helper in tabular mono, and turns to the danger sentence only at the
+  limit — not at 80%, not as a bar.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">helper as a fact</p>
+      <div class="demo" style="padding:22px 24px">
+        <div class="pp">
+          <div class="fld">
+            <label class="fld-l" for="bio-ok">Bio</label>
+            <textarea class="inp deck" id="bio-ok" rows="3">Covers municipal finance in coastal towns. Twelve years on the harbour bond beat, four of them spent on one records request.</textarea>
+            <p class="fld-h">Appears under the byline on every post signed with this name.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="demo-lbl">count, only once a real limit exists</p>
+      <div class="demo" style="padding:22px 24px">
+        <div class="pp">
+          <div class="fld" id="bio-count-fld">
+            <label class="fld-l" for="bio-count">Bio</label>
+            <textarea class="inp deck" id="bio-count" rows="3" maxlength="180">Covers municipal finance in coastal towns. Twelve years on the harbour bond beat, four of them spent on one records request.</textarea>
+            <p class="fld-h" id="bio-count-h"><span class="n">112</span> / 180</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">The right-hand specimen is a demonstration of the atom, not a claim
+  that 180 is the limit. Do not ship a number the schema cannot enforce.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>Pictures, without a drop zone</h2></div>
+
+  <p class="sec-lede">Study 09 already chose this, and the form study does not reopen it.
+  Banner and portrait (or logo) reveal a labelled button — <em>Change banner</em>,
+  <em>Change portrait</em>, <em>Change mark</em> — in the action row, not a camera glyph
+  floating on someone’s face. A dashed well that says <em>Click to upload or drag</em> is
+  a third surface, and it is how every Catalyst form draws an image field. We already have
+  the image. The button changes it.</p>
+
+  <p class="sec-lede">Empty is the same geometry as full. A wash banner with the button
+  still reading <em>Add banner</em>; a mark showing the letterform; a portrait showing
+  initials. Principle 02: the slot is always present and always the same size. A drop zone
+  that collapses from 160px to a 96px dashed rectangle is a slot that changed size because
+  there was no photograph.</p>
+
+  <p class="sec-lede">The crop was open question 15. This study does not invent a
+  cropper so that a phone photograph can be a 3:1 banner. Closed in review — 0072: keep
+  the source, persist a focal point, adjust in this slot. Until the adjuster exists, the
+  honest helper is still <em>Shown as a 3:1 strip from the centre</em> — a fact about what
+  the page will do, not a promise of a tool we do not have.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>Six swatches, not a picker</h2></div>
+
+  <p class="sec-lede">Decision <a href="../docs/imprint/decisions/README.md">0012</a> is the
+  whole rule: author-chosen from six fixed values, and the escape hatch for a seventh title
+  is uploading a logo. The shipped form forgot to offer the six. v5 drew them and then hid
+  them in Manage. They belong next to the mark, because the mark <em>is</em> the accent.</p>
+
+  <p class="sec-lede">0012 also said <em>locked once assigned</em>. Read next to a draft,
+  that freezes a misclick. The intent of 0012 was to refuse a free colour picker, not to
+  punish the first tap. The swatches stay live. Sealing writes the choice. Renaming a
+  publication on a later attestation can change the accent the same way it can change the
+  name — both are properties of the record, both update when you attest again. A fieldnote
+  says the mark is how the title is recognised in every list. No lock glyph. No picker.</p>
+
+  <div class="demo pp" style="padding:22px 24px 26px">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <span class="pmk" id="accent-mark" style="margin:0;box-shadow:none">L</span>
+      <div>
+        <div class="fld-l" style="margin-bottom:8px">Accent</div>
+        <div class="swatches" id="accent-row" role="radiogroup" aria-label="Publication accent">
+          <button type="button" class="sw on" data-sw="1" style="--sw:var(--pub-1);background:var(--pub-1)" aria-label="Accent 1" aria-checked="true" role="radio"></button>
+          <button type="button" class="sw" data-sw="2" style="--sw:var(--pub-2);background:var(--pub-2)" aria-label="Accent 2" aria-checked="false" role="radio"></button>
+          <button type="button" class="sw" data-sw="3" style="--sw:var(--pub-3);background:var(--pub-3)" aria-label="Accent 3" aria-checked="false" role="radio"></button>
+          <button type="button" class="sw" data-sw="4" style="--sw:var(--pub-4);background:var(--pub-4)" aria-label="Accent 4" aria-checked="false" role="radio"></button>
+          <button type="button" class="sw" data-sw="5" style="--sw:var(--pub-5);background:var(--pub-5)" aria-label="Accent 5" aria-checked="false" role="radio"></button>
+          <button type="button" class="sw" data-sw="6" style="--sw:var(--pub-6);background:var(--pub-6)" aria-label="Accent 6" aria-checked="false" role="radio"></button>
+        </div>
+        <p class="fieldnote">The mark in every list. Locked to these six; a logo replaces it.</p>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Squares, radius 1:4 of their size — they contain, they do not sign.
+  The selected ring is the swatch’s own colour on a paper gap, never <code>--seal</code>.
+  Click them: the letterform mark follows, which is the only preview this control needs.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>The address is a slug, not a URL</h2></div>
+
+  <p class="sec-lede">The public publication page is
+  <code>permapress.xyz/{publication}</code>. The form that writes that page currently asks
+  for <code>https://example.com</code>. Until <code>slug</code> exists on the model, any
+  address we draw is a prototype of a field we still have to add — and drawing it as an
+  external website is how the gap stays unclosed.</p>
+
+  <p class="law">The address field writes the path the public page will live at. It is not
+  a website, and it is not a uid the author has to type.</p>
+
+  <p class="sec-lede">In the publication head the slug is already on the page, as the
+  address line study 11 specified. So it is in-place: the host is a prefix in
+  <code>--ink-3</code>, the editable segment is mono at 13, the hairline runs under both so
+  the row is one control. Invalid is a collision or an illegal character, written as a
+  sentence. The uid remains a fact in the overflow, for the people who need to transcribe
+  it — not a field.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">in the head</p>
+      <div class="demo" style="padding:22px 24px">
+        <div class="pp">
+          <div class="slug" id="slug-row">
+            <span class="host">permapress.xyz/</span>
+            <input class="inp" id="slug-in" value="the-ledger" aria-label="Publication address" spellcheck="false" autocomplete="off">
+          </div>
+          <p class="fieldnote">Readers reach the publication here. Letters, numbers and hyphens.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="demo-lbl">collision</p>
+      <div class="demo" style="padding:22px 24px">
+        <div class="pp">
+          <div class="fld invalid" style="margin:0">
+            <div class="slug" style="border-bottom-color:var(--danger);max-width:none">
+              <span class="host">permapress.xyz/</span>
+              <input class="inp" value="field-notes" aria-label="Publication address" spellcheck="false">
+            </div>
+            <p class="fld-h err">field-notes is already a title on this host.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Type in the left one. The field lowercases and hyphenates as you go,
+  which is a preview of the claim, not a silent mutation after Publish. If the author types
+  a space, they see the hyphen appear. A slug that changes only at attest-time is how you
+  publish a different address from the one on screen.</p>
+
+  <p class="sec-lede" style="margin-top:28px">Identity has no equivalent. The public URL is
+  the seed uid
+  (<a href="../docs/imprint/decisions/0065-identity-url-is-the-uid.md">0065</a>), and a
+  handle is still open question 13. This study does not invent a handle field so the two
+  forms look symmetrical. An identity you cannot name with a short string is an ugly URL;
+  it is also the honest one until ENS (or something like it) exists.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">10</span><h2>Identity, applied</h2></div>
+
+  <p class="sec-lede">Study 09 §07 is still the drawing. This section does not redesign it.
+  It confirms that the atoms above are the ones that page already used, and it puts the
+  commit where this study needs it — because the next document starts at that button, and
+  study 09 left it as “the Attest pill,” which the shipped page implemented as a fuchsia
+  split.</p>
+
+  <div class="demo pp">
+    <div class="banner">
+      <button class="act badd" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7a2 2 0 0 1 2-2h2l1.5-2h5L17 5h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12.5" cy="12" r="3.4"/></svg>
+        Change banner</button>
+    </div>
+    <div class="head">
+      <div class="head-top id-top">
+        <span class="avwrap"><span class="av ph ph-mara"></span></span>
+        <span class="head-act">
+          <button class="act" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7a2 2 0 0 1 2-2h2l1.5-2h5L17 5h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12.5" cy="12" r="3.4"/></svg>
+            Change portrait</button>
+          <button class="btn sm" type="button">Publish</button>
+          <button class="iconbtn" type="button" aria-label="More">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+          </button>
+        </span>
+      </div>
+      <div class="nameedit">
+        <input class="inp name" value="Mara Ellison" aria-label="Display name">
+        <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Attested on Ethereum"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+      </div>
+      <p class="fieldnote">This is the byline. It appears under every post signed with this identity, and
+        on the attestation.</p>
+      <textarea class="inp deck" rows="2" aria-label="Bio">Covers municipal finance in coastal towns. Twelve years on the harbour bond beat, four of them spent on one records request.</textarea>
+      <div class="facts">
+        <span><b>3</b> posts signed</span>
+        <span class="sep">·</span>
+        <span>attested 12 Mar 2026</span>
+        <span class="sep">·</span>
+        <span class="addr">0x8f42…3a12</span>
+      </div>
+    </div>
+    <div class="more">Posts list continues, unchanged. No <span class="mono">/edit</span> route. No Save.</div>
+  </div>
+  <p class="caption">The only addition to study 09 is the ink <b>Publish</b> in the action
+  slot. Section 12 says why it is not labelled Attest, and what pressing it is allowed to
+  start.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">11</span><h2>Publication, applied</h2></div>
+
+  <p class="sec-lede">Same rule, study 11’s geometry. The owner’s publication page is the
+  public head, made editable, with drafts visible in the archive underneath. There is no
+  Manage mode. There is no <code>/publications/:id/edit</code>. Premium typesetting tools
+  are a different study and a different object — they restyle the page, they do not write
+  the record (<a href="../docs/imprint/decisions/0057-premium-restyles-this-page.md">0057</a>).
+  This form writes the record: name, description, mark, banner, accent, slug.</p>
+
+  <div class="demo pp">
+    <div class="banner photo harbour">
+      <button class="act badd" type="button">Change banner</button>
+    </div>
+    <div class="head">
+      <div class="head-top pub-top">
+        <span class="mkwrap"><span class="pmk" id="pub-mark">L</span></span>
+        <span class="head-act">
+          <button class="act" type="button">Change mark</button>
+          <button class="btn sm" type="button">Publish</button>
+          <button class="iconbtn" type="button" aria-label="More">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+          </button>
+        </span>
+      </div>
+      <div class="nameedit">
+        <input class="inp name" value="The Ledger" aria-label="Publication name">
+        <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Sealed"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+      </div>
+      <p class="fieldnote">The title on the public page, in every list, and on the attestation.</p>
+      <textarea class="inp deck" rows="2" aria-label="Description">Municipal finance in coastal towns. Bonds, assessments, and the projects they never quite funded.</textarea>
+      <div style="margin-top:16px">
+        <div class="fld-l">Accent</div>
+        <div class="swatches" id="pub-accents" role="radiogroup" aria-label="Publication accent">
+          <button type="button" class="sw on" data-sw="1" style="--sw:var(--pub-1);background:var(--pub-1)" aria-label="Accent 1" role="radio" aria-checked="true"></button>
+          <button type="button" class="sw" data-sw="2" style="--sw:var(--pub-2);background:var(--pub-2)" aria-label="Accent 2" role="radio" aria-checked="false"></button>
+          <button type="button" class="sw" data-sw="3" style="--sw:var(--pub-3);background:var(--pub-3)" aria-label="Accent 3" role="radio" aria-checked="false"></button>
+          <button type="button" class="sw" data-sw="4" style="--sw:var(--pub-4);background:var(--pub-4)" aria-label="Accent 4" role="radio" aria-checked="false"></button>
+          <button type="button" class="sw" data-sw="5" style="--sw:var(--pub-5);background:var(--pub-5)" aria-label="Accent 5" role="radio" aria-checked="false"></button>
+          <button type="button" class="sw" data-sw="6" style="--sw:var(--pub-6);background:var(--pub-6)" aria-label="Accent 6" role="radio" aria-checked="false"></button>
+        </div>
+      </div>
+      <div class="facts">
+        <div class="slug" style="border:none;padding:0;max-width:none">
+          <span class="host">permapress.xyz/</span>
+          <input class="inp" value="the-ledger" aria-label="Publication address" spellcheck="false" style="width:14ch">
+        </div>
+        <span class="sep">·</span>
+        <span>sealed 4 Jan 2026</span>
+      </div>
+    </div>
+    <div class="more">Drafts and sealed posts continue underneath, as the owner’s archive. Readers never see this page; they see study 11.</div>
+  </div>
+  <p class="caption">The description keeps the 14.5 / 400 and the 60ch measure of the public
+  deck, so a line break you type is a line break a reader sees. The accent sits under the
+  title rather than in a settings card, because changing it changes the 56px mark that is
+  already on screen.</p>
+
+  <div class="sub">Empty, which is most new titles</div>
+  <p class="sec-lede">A publication with no photograph, no description and a placeholder
+  name is the ordinary create state, not an error. Wash banner, letterform mark, name field
+  hugging <em>Untitled publication</em>, empty deck with a placeholder that is an
+  instruction, six swatches with none yet chosen — or the first of the six, assigned the
+  moment the title is created, so the row in the list is never colourless. Prefer assigning
+  the first unused accent at create time. That is a default, not a lock, and it means the
+  empty page still has a true mark.</p>
+
+  <div class="demo pp">
+    <div class="banner">
+      <button class="act badd" type="button">Add banner</button>
+    </div>
+    <div class="head">
+      <div class="head-top pub-top">
+        <span class="mkwrap"><span class="pmk" style="background:var(--pub-4)">U</span></span>
+        <span class="head-act">
+          <button class="act" type="button">Add mark</button>
+          <button class="btn sm" type="button">Publish</button>
+          <button class="iconbtn" type="button" aria-label="More">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+          </button>
+        </span>
+      </div>
+      <div class="nameedit">
+        <input class="inp name" value="Untitled publication" aria-label="Publication name">
+      </div>
+      <textarea class="inp deck" rows="2" aria-label="Description" placeholder="What this title is for. Appears under the name on the public page."></textarea>
+      <div class="facts">
+        <span class="addr">permapress.xyz/untitled-publication</span>
+        <span class="sep">·</span>
+        <span>draft</span>
+      </div>
+    </div>
+    <div class="more">No posts sealed yet. The archive empty-state from study 11, with a New post action for the owner.</div>
+  </div>
+  <p class="caption">Placeholder name is a real string in the field, not greyed page
+  chrome pretending to be a heading. The author overtypes it. The slug preview follows the
+  name until they touch the slug — one automatic suggestion, then the field is theirs.
+  Publishing an <em>Untitled publication</em> is allowed; it is also a blank page, and
+  study 04 already said that gap has to stay visible.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">12</span><h2>What Publish is allowed to mean</h2></div>
+
+  <p class="sec-lede">The shipped control is a fuchsia split-button. Primary label flips
+  from <em>Publish</em> to <em>Update</em> once an attestation exists; the chevron hides
+  <em>New version</em>, <em>Activity</em>, and <em>Move to trash</em>. Pressing primary
+  writes a publish process and opens the side panel. That panel is the next study. This
+  one has to leave it a clean entrance.</p>
+
+  <p class="law">Publish is the only commit. It is an ink pill in the head action slot. It
+  starts the process; it is not the process.</p>
+
+  <p class="sec-lede">Why not <em>Attest</em>, which study 09 used, or <em>Seal</em>, which
+  is the reader-facing verb for a post. Because both pages start the same machine — bytes
+  to Arweave, a signature to EAS — and the next study is that machine. Three verbs for one
+  entrance is how the split-button grew a second mode called Update. The <em>state</em>
+  remains Attested on an identity and Sealed on a publication and a post
+  (<a href="../docs/imprint/decisions/README.md">0022</a>). The <em>action</em> that
+  produces the state is Publish, on every form that has one.</p>
+
+  <p class="sec-lede"><em>Update</em> is refused. It is the CMS word for save-to-server, and
+  it does not say where. A later attestation of changed fields is still publishing. The
+  pending-diff machinery that currently disables the button when nothing changed is
+  correct behaviour; the label it wants is not Update, and it is not a disabled Publish
+  sitting there as a puzzle. Principle 13: state a fact when there is nothing to do.</p>
+
+  <div class="states pp">
+    <div class="st">
+      <span class="k">draft</span>
+      <span class="v"><button class="btn sm" type="button">Publish</button>
+        <p class="fieldnote" style="margin-top:10px">Never attested. The pill is available
+        the moment the page can produce a record — a name is enough. Empty description and
+        wash banner are legal.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">pending</span>
+      <span class="v"><button class="btn sm" type="button">Publish</button>
+        <p class="fieldnote" style="margin-top:10px">Attested, and local fields differ from
+        the head. Same verb. The process study decides whether this is a patch or a new
+        version; the form does not ask.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">current</span>
+      <span class="v"><span class="fact">Attested 12 Mar 2026</span>
+        <p class="fieldnote" style="margin-top:10px">No unpublished local changes. No
+        button. The date is the attestation timestamp, the same dateline study 10 put on
+        the post. Overflow still holds View attestation and New version.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">busy</span>
+      <span class="v"><button class="btn sm" type="button" disabled>Publishing</button>
+        <p class="fieldnote" style="margin-top:10px">The process is running. The form stays
+        on the page — we do not navigate to a progress route. The panel the next study
+        draws is the place the steps live. This button does not grow a spinner in seal
+        blue.</p></span>
+    </div>
+    <div class="st">
+      <span class="k">refused</span>
+      <span class="v">
+        <span class="fuch">
+          <button type="button">Update</button>
+          <button type="button" aria-label="More">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </span>
+        <p class="fieldnote" style="margin-top:10px">As shipped. A second action hidden
+        inside a primary, in a colour the theme does not have. New version, Activity and
+        Move to trash already have a home: the overflow, and the process.</p></span>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="yes"><h4>What the form promises the process</h4><p>A single ink entrance,
+    available only when there is something to attest. Local writes have already happened.
+    The page does not change layout when the process starts. Version policy — patch versus
+    new snapshot — is not chosen here.</p></div>
+    <div class="no"><h4>What the form does not promise</h4><p>A side-panel design, a step
+    list, a wallet prompt, a retry, or a word for failure. Those are the next study. If
+    that study wants a confirm before a new version, it can have one; this page will not
+    have pre-asked.</p></div>
+  </div>
+
+  <div class="sub">And the statuses we delete</div>
+  <p class="sec-lede">The cloud icon, the unpublished-change dot on every label, and the
+  <em>Last attested</em> line under the split-button are three ways of saying the SDK
+  already patched. Local-first means saved is the default. Showing saved on every field is
+  like showing online on every screen. Pending changes are expressed by the Publish pill
+  being present. Current is expressed by the date. There is no third glyph.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">13</span><h2>What this does not draw</h2></div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">surface</span><span class="c2">owner</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">the post editor</span><span class="c2">still overdue</span>
+      <span class="c3">Title and summary will use these atoms. The body will not — a
+      document is not a form. Eight studies now, if you count this one.</span></div>
+    <div class="tr"><span class="c1">publish process</span><span class="c2">next</span>
+      <span class="c3">The panel, the steps, patch vs new version, failure, retry.
+      Constrained by §12.</span></div>
+    <div class="tr"><span class="c1">premium typesetting tools</span><span class="c2">study 11 §09</span>
+      <span class="c3">A different object. They must not land in this form or they will
+      ship as extra fields on the record.</span></div>
+    <div class="tr"><span class="c1">Settings</span><span class="c2">unwritten</span>
+      <span class="c3">Addressed fields, horizontal if it helps. Not a reason to bring the
+      well back.</span></div>
+    <div class="tr"><span class="c1">a handle</span><span class="c2">open question 13</span>
+      <span class="c3">Not drawn. Symmetry with the publication slug is the wrong reason
+      to invent one.</span></div>
+    <div class="tr"><span class="c1">a cropper</span><span class="c2">0072</span>
+      <span class="c3">Closed in review. Not a cropper — source plus a focal
+      point, adjusted in the live slot. The helper copy in §07 holds until
+      that ships.</span></div>
+    <div class="tr"><span class="c1">admins / staff</span><span class="c2">schema, no UI</span>
+      <span class="c3">The publication model has both relations. No study has asked for
+      the roster, so this one does not add a people picker to look complete.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">14</span><h2>Laws</h2></div>
+
+  <p class="sec-lede">The ones this document added, so they can be harvested without
+  rereading the comps.</p>
+
+  <p class="law">The page is the form. A second layout for editing is a second page, and the
+  two will drift.</p>
+  <p class="law">A control that writes the record uses the type of the record. A well is a
+  second surface, and paper already has one.</p>
+  <p class="law">An editable value is a hairline, not a well. The line is
+  <code>--line</code>. The focus ring is the one permitted blue.</p>
+  <p class="law">The address field writes the path the public page will live at. It is not
+  a website, and it is not a uid the author has to type.</p>
+  <p class="law">Publish is the only commit. It is an ink pill in the head action slot. It
+  starts the process; it is not the process.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">also</span><span class="c2">from</span><span class="c3">applied here</span></div>
+    <div class="tr"><span class="c1">no Save</span><span class="c2">S09 · 0039</span>
+      <span class="c3">Local-first already patches. The cloud icon is Save as a glyph and
+      comes off with it.</span></div>
+    <div class="tr"><span class="c1">edit in place</span><span class="c2">S09 · 0039</span>
+      <span class="c3">Now also the publication page. <code>/edit</code> routes go.</span></div>
+    <div class="tr"><span class="c1">no second blue</span><span class="c2">S05 · 0008</span>
+      <span class="c3">Focus ring only. No fuchsia, no indigo, no blue underline.</span></div>
+    <div class="tr"><span class="c1">red never travels alone</span><span class="c2">S08 · 0034</span>
+      <span class="c3">Invalid is a sentence plus a danger line. No icon, no yellow.</span></div>
+    <div class="tr"><span class="c1">state a fact</span><span class="c2">S04 · 0013</span>
+      <span class="c3">Nothing to attest: a date, not a disabled Publish.</span></div>
+    <div class="tr"><span class="c1">six accents</span><span class="c2">S04 · 0012</span>
+      <span class="c3">Swatches stay live; sealing writes the choice. No picker.</span></div>
+    <div class="tr"><span class="c1">circles sign, squares contain</span><span class="c2">S02 · 0004</span>
+      <span class="c3">Portrait is a circle. Mark and swatches are squares at 1:4.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">15</span><h2>What the model doesn't have</h2></div>
+
+  <p class="sec-lede">Nothing new that a previous study has not already named. The form
+  makes two of the old gaps load-bearing, because they are now on the page as fields.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">field</span><span class="c2">on</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">slug</span><span class="c2">Publication</span>
+      <span class="c3">Already the blocker. This study draws it as the address and refuses
+      the free-text <code>url</code>. Uniqueness, collision copy, and whether it can change
+      after the first seal are still product questions — the pointer layer in 0049 makes a
+      change survivable, and the form will treat a change as a pending publish like any
+      other field.</span></div>
+    <div class="tr"><span class="c1">accent</span><span class="c2">Publication</span>
+      <span class="c3">Already listed. The form now has somewhere to write it.</span></div>
+    <div class="tr"><span class="c1">profile max length</span><span class="c2">Identity</span>
+      <span class="c3">The shipped form claims 500 characters. The schema does not. Either
+      declare it or delete the sentence. Do not ship the countdown until one of those
+      happens.</span></div>
+    <div class="tr"><span class="c1">handle / ENS</span><span class="c2">Identity</span>
+      <span class="c3">Still open question 13. Not drawn.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">16</span><h2>Open items</h2></div>
+
+  <p class="sec-lede"><b>Discoverability of a quietly editable page</b> is still the risk
+  study 09 named and did not test. This study took the same bet for publications. Worth
+  sitting with someone who has never seen the product, specifically on the empty
+  publication — a wash, a letterform, and an underline are a quieter create-state than a
+  stack of boxes, and quiet can read as broken.</p>
+
+  <p class="sec-lede"><b>Whether a slug may change after the first seal</b> is now a form
+  question as well as a schema one. The drawing allows it (the field stays live). The
+  pointer layer allows it. A product that tells authors the address is permanent and then
+  lets them edit it is the other kind of lie. Decide before this ships, and if the answer
+  is no, the field becomes the disabled uid-style fact after first seal, with the same
+  helper voice.</p>
+
+  <p class="sec-lede"><b>The publish process is the next study.</b> §12 is the brief:
+  one ink entrance, no version choice on this page, no layout change when the process
+  starts, no second colour. The side panel as it exists is not a starting point so much as
+  a list of jobs that panel still has to do.</p>
+
+  <p class="sec-lede"><b>The editor still hasn't been drawn.</b> This study gives it a
+  name field and a summary field. It does not give it a body. That remains the surface
+  where a writer spends the day.</p>
+
+  <p class="sec-lede" style="margin-bottom:0"><b>Dark mode is still against white only.</b>
+  A hairline input on paper is a hairline input on ink only if <code>--line</code> still
+  clears AA on the inverted ground. It will not be decided by inverting the hex.</p>
+</section>
+
+</div>
+
+<script>
+(function () {
+  var pubs = { 1: '#0D7E57', 2: '#C81E5A', 3: '#5A45D6', 4: '#A8620E', 5: '#7A2E8F', 6: '#4E4B45' };
+
+  function bindSwatches(rowId, markId) {
+    var row = document.getElementById(rowId);
+    var mark = document.getElementById(markId);
+    if (!row || !mark) return;
+    row.addEventListener('click', function (e) {
+      var btn = e.target.closest('.sw');
+      if (!btn) return;
+      row.querySelectorAll('.sw').forEach(function (s) {
+        s.classList.remove('on');
+        s.setAttribute('aria-checked', 'false');
+      });
+      btn.classList.add('on');
+      btn.setAttribute('aria-checked', 'true');
+      mark.style.background = pubs[btn.getAttribute('data-sw')];
+    });
+  }
+  bindSwatches('accent-row', 'accent-mark');
+  bindSwatches('pub-accents', 'pub-mark');
+
+  var slug = document.getElementById('slug-in');
+  if (slug) {
+    slug.addEventListener('input', function () {
+      var v = slug.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (slug.value !== v) {
+        var end = v.length;
+        slug.value = v;
+        slug.setSelectionRange(end, end);
+      }
+    });
+  }
+
+  var bio = document.getElementById('bio-count');
+  var bioH = document.getElementById('bio-count-h');
+  var bioFld = document.getElementById('bio-count-fld');
+  if (bio && bioH && bioFld) {
+    var max = 180;
+    function sync() {
+      var n = bio.value.length;
+      bioH.innerHTML = '<span class="n">' + n + '</span> / ' + max;
+      if (n >= max) {
+        bioFld.classList.add('invalid');
+        bioH.classList.add('err');
+        bioH.innerHTML = 'That’s the limit. ' + '<span class="n">' + n + '</span> / ' + max;
+      } else {
+        bioFld.classList.remove('invalid');
+        bioH.classList.remove('err');
+      }
+    }
+    bio.addEventListener('input', sync);
+    sync();
+  }
+})();
+</script>
+</body>
+</html>
+</

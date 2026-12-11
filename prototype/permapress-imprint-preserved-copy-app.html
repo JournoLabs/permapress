@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preserved Copy Click-through</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Imprint is specified against paper (principle 51), so this click-through is light only, by choice.
+   Layout: the repo's -app click-throughs. Guide strip, hint bar, then the public post or the app. */
+:root{
+  color-scheme:light;
+  --paper:#FFFFFF; --wash:#F7F9F9; --rule:#EFF3F4; --field:#C5CDD3;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783; --line:#7F8D9A;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --ok:#2E7D32; --fail:#C5221F;
+  --scrim:rgba(15,20,25,.4);
+  --geist:'Geist','Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --ease:cubic-bezier(.45,0,.55,1);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--geist);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button{font:inherit;color:inherit;cursor:pointer;}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-block:8px;border-bottom:1px solid var(--rule);background:var(--wash);font-size:12.5px;color:var(--ink-2);}
+.guide .lab{font-weight:700;color:var(--ink);margin:0 2px 0 6px;}
+.guide .lab:first-child{margin-left:0;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.guide .sep{width:1px;height:18px;background:var(--field);margin:0 6px;}
+.hintbar{padding-block:10px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--ink-2);}
+.hintbar p{margin:0;max-width:62rem;}
+.hintbar b{color:var(--ink);}
+.hintbar .needs{display:block;margin-top:3px;font-size:12px;color:var(--ink-3);}
+
+/* ---- public post ---- */
+.mast{display:flex;align-items:center;gap:10px;height:56px;border-bottom:1px solid var(--rule);font-weight:700;}
+.sq{width:26px;height:26px;border-radius:6px;background:#0D7E57;color:#fff;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;}
+.article{max-width:40rem;margin:0 auto;padding-block:44px 120px;}
+.article h1{font-size:clamp(30px,5vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0 0 12px;text-wrap:balance;}
+.dek{font-size:18px;color:var(--ink-2);line-height:1.4;margin:0 0 18px;}
+.byline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px;margin-bottom:30px;padding-bottom:18px;border-bottom:1px solid var(--rule);}
+.dateline{border:none;background:none;padding:0;font-size:12.5px;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px;}
+.dateline:hover{text-decoration:underline;}
+.article p.b{font-size:17px;line-height:1.65;margin:0 0 18px;}
+
+/* ---- record panel (tokens.css) ---- */
+.scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .5s ease-in-out;z-index:20;}
+.scrim.on{opacity:1;pointer-events:auto;}
+.panel{position:fixed;inset:0 0 0 auto;width:min(28rem,100vw);height:100dvh;padding:1.75rem max(1.5rem,env(safe-area-inset-right,0px)) 2.5rem 1.5rem;overflow:auto;background:var(--paper);border-left:1px solid var(--rule);transform:translateX(100%);visibility:hidden;transition:transform .7s ease-in-out,visibility .7s;z-index:21;}
+.panel.on{transform:none;visibility:visible;}
+.p-head{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.p-head h2{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:700;line-height:1;letter-spacing:-.01em;}
+.close{border:none;background:none;padding:0;font-size:13.5px;font-weight:600;color:var(--ink-2);}
+.close:hover{color:var(--ink);}
+dl{margin:0;}
+.proof{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.625rem;padding:.3125rem 0;align-items:baseline;font-size:12.5px;}
+.proof dt{color:var(--ink-3);}
+.proof dd{margin:0;min-width:0;}
+.tx{font-family:var(--mono);font-size:12px;text-decoration:underline;text-underline-offset:2px;word-break:break-all;}
+.tx.s{color:var(--seal);text-decoration-color:var(--seal);}
+.tx.i{color:var(--ink);text-decoration-color:var(--line);}
+.section{display:flex;align-items:center;gap:.625rem;margin:1.625rem 0 .75rem;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);}
+.section::after{content:'';flex:1;height:1px;background:var(--rule);}
+.timeline{position:relative;list-style:none;margin:0;padding:0;}
+.timeline::before{content:'';position:absolute;top:.5rem;bottom:.5rem;left:4px;width:1px;background:var(--field);}
+.row{position:relative;padding:0 0 1.125rem 1.375rem;}
+.row::before{content:'';position:absolute;top:5px;left:0;width:9px;height:9px;border:1px solid var(--line);border-radius:50%;background:var(--paper);}
+.row.cur::before{border-color:var(--ink);background:var(--ink);}
+summary{cursor:pointer;list-style:none;}
+summary::-webkit-details-marker{display:none;}
+.when{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;}
+.when span+span{font-size:11.5px;font-weight:500;color:var(--ink-3);}
+.chg{display:block;margin-top:1px;font-size:12.5px;color:var(--ink-2);}
+.links{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:12.5px;font-weight:600;}
+.links a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px;}
+.proofs{margin-top:8px;padding-top:6px;border-top:1px solid var(--rule);}
+.note{margin:0;padding:4px 0;font-size:12px;color:var(--ink-3);}
+
+/* preserved copy, under a Publish row's proofs */
+.copy{margin-top:10px;padding-top:9px;border-top:1px solid var(--rule);}
+.copy h3{margin:0 0 3px;font-size:12.5px;font-weight:700;}
+.checkbtn{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:6px 13px;border-radius:9999px;border:1px solid var(--seal);background:var(--paper);color:var(--seal);font-size:13px;font-weight:700;}
+.checkbtn:hover{background:var(--wash);}
+.sizeline{display:block;margin-top:5px;font-size:12px;color:var(--ink-3);}
+.progress{margin-top:9px;font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.spin{width:13px;height:13px;border:2px solid var(--rule);border-top-color:var(--ink);border-radius:50%;animation:spin .9s linear infinite;flex:0 0 auto;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{flex:1 1 100%;height:2px;background:var(--rule);}
+.bar i{display:block;height:100%;background:var(--ink);transition:width .25s linear;}
+.quiet{border:none;background:none;padding:0;font-size:12.5px;font-weight:600;color:var(--ink-3);}
+.quiet:hover{color:var(--ink);}
+.results{list-style:none;margin:10px 0 0;padding:0;}
+.results li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:7px;padding:6px 0;border-top:1px solid var(--rule);font-size:13px;line-height:1.4;}
+.results .m{padding-top:2px;}
+.results .why{display:block;font-size:12px;color:var(--ink-3);margin-top:1px;}
+.results .pass{color:var(--ink);}
+.results .skip{color:var(--ink-3);}
+.results .fail{color:var(--ink);font-weight:600;}
+.scope{margin:9px 0 0;font-size:12px;line-height:1.5;color:var(--ink-3);}
+.after{display:flex;gap:14px;margin-top:8px;}
+
+/* ---- the app ---- */
+.topbar{display:flex;align-items:center;gap:14px;height:48px;border-bottom:1px solid var(--rule);}
+.wm{display:flex;align-items:center;gap:8px;font-weight:700;}
+.wm i{width:9px;height:9px;border-radius:50%;background:var(--ink);}
+.crumbs{font-size:13px;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.crumbs b{color:var(--ink);}
+.page{max-width:46rem;margin:0 auto;padding-block:32px 120px;}
+.h1{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:0 0 6px;text-wrap:balance;}
+.status{margin:0 0 22px;font-size:13px;color:var(--ink-2);}
+.commit{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--rule);}
+.verb{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;}
+.verb:hover:not(:disabled){background:var(--press-2);}
+.verb:disabled{opacity:.45;cursor:not-allowed;}
+.cost{border:none;background:none;padding:0;font-size:13px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.costpanel{margin-top:10px;padding:12px 14px;border:1px solid var(--rule);max-width:21rem;font-size:13px;}
+.costpanel b{display:block;margin-bottom:6px;}
+.costpanel div{display:flex;justify-content:space-between;gap:12px;padding:2px 0;color:var(--ink-2);font-variant-numeric:tabular-nums;}
+.chip{display:inline-flex;align-items:center;gap:8px;border-radius:9999px;border:1px solid var(--line);padding:4px 12px;font-size:12.5px;font-weight:600;max-width:100%;}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--ink);animation:pulse 1.6s var(--ease) infinite;flex:0 0 auto;}
+.chip .st{color:var(--ink-3);font-weight:500;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.stack{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:14px;}
+.done{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;}
+.failcell{display:flex;gap:8px;align-items:flex-start;}
+.failcell .t{font-size:13.5px;font-weight:700;line-height:1.35;}
+.failcell p{margin:2px 0 0;font-size:12.5px;color:var(--ink-3);}
+.linkish{border:none;background:none;padding:0;margin-top:6px;font-weight:700;font-size:12.5px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.sec{display:flex;align-items:center;gap:12px;margin:30px 0 8px;}
+.sec h3{margin:0;font-size:13px;font-weight:700;white-space:nowrap;}
+.sec i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.run{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:13px 0;border-bottom:1px solid var(--rule);}
+.run .t{font-weight:700;letter-spacing:-.015em;line-height:1.3;}
+.run .m{font-size:12.5px;color:var(--ink-3);margin-top:2px;}
+.run .c{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12.5px;color:var(--ink-2);}
+.run .c .small{width:11px;height:11px;border-width:1.5px;}
+.notice{margin-top:20px;padding:10px 0;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-3);}
+
+@media (max-width:640px){
+  .guide .sep{display:none;}
+  .proof{grid-template-columns:5.5rem minmax(0,1fr);}
+}
+@media (prefers-reduced-motion:reduce){
+  .panel,.scrim{transition:none;}
+  .spin,.chip .dot{animation:none;}
+}
+</style>
+</head>
+<body>
+<div class="guide gut" id="guide"></div>
+<div class="hintbar gut"><p id="hint"></p></div>
+<main id="view"></main>
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" role="dialog" aria-labelledby="ptitle"></aside>
+
+<script>
+const SEAL = s => `<svg width="${s}" height="${s}" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd" role="img" aria-label="Attested on network" style="flex:0 0 auto"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>`
+const FAIL = `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#C5221F" stroke-width="1.8" stroke-linecap="round" role="img" aria-label="Failed" style="flex:0 0 auto"><circle cx="8" cy="8" r="6.6"/><path d="M8 4.6v4.2M8 11.2v.1"/></svg>`
+const DASH = `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#6A7783" stroke-width="1.6" stroke-linecap="round" role="img" aria-label="Not checked"><path d="M4 8h8"/></svg>`
+const OK = `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#2E7D32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Done" style="flex:0 0 auto"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>`
+
+const READER = [
+  ['pass', 'Every check passes'],
+  ['gateway', 'Gateway down'],
+  ['altered', 'File altered'],
+  ['revoked', 'Version revoked'],
+  ['none', 'No copy yet'],
+  ['large', 'Large post'],
+  ['hidden', 'Earlier versions hidden'],
+]
+const AUTHOR = [
+  ['hand', 'Publish by hand'],
+  ['closed', 'Tab closed'],
+  ['notsaved', 'Copy not saved'],
+  ['auto', 'Auto-publish'],
+]
+const HINTS = {
+  pass: ['<b>Public post.</b> Press <b>Published</b> beside the byline, then <b>Check this copy</b> on the current row. Each result stands alone, with no overall verdict. Open the 14:16 row: it has its own copy, because a patch keeps the uid and only a time separates them (0211).',
+         'The last row needs item 5 of the reply. Without it, drop the row and keep the sentence under the list.'],
+  gateway: ['<b>An outage is not a failure.</b> The anchor was read, then no gateway served the package. The file checks say why they didn’t run, in ink-3, and <b>Try again</b> stays.',
+            ''],
+  altered: ['<b>One file doesn’t match.</b> The row that failed says which file, with a --fail icon and an ink sentence (0240). The other rows stay as they are. Nothing says “tampered”, because the record can’t tell why it differs.',
+            ''],
+  revoked: ['<b>A revoked Version on an earlier row.</b> The files still match, so they stay blue. Only the revocation row fails. This is the 14:16 row; the host’s 404 (0081) covers a revoked seed, not a Version under a live seed.',
+            'Rests on item 7 of the reply for seed revocation.'],
+  none: ['<b>No anchor, no offer (principle 03).</b> The row prints what it always printed. Older posts, a run still working, and a package that never saved all look like this. There’s no “pending” for a reader to wait on.',
+         'Needs item 4 of the reply, so the panel can look for an anchor without downloading a bag.'],
+  large: ['<b>The size comes first.</b> Above 25 MB the button asks before it downloads, and the bar has <b>Stop</b>. 25 MB is a placeholder.',
+          'Needs item 6 of the reply. Today the verifier gives no size, progress or abort.'],
+  hidden: ['<b>Earlier versions hidden (0258).</b> Only the current row prints, so only its copy can be checked. The closing row still says earlier attestations stay public.',
+           ''],
+  hand: ['<b>Press Publish.</b> Publish finishes on its own, then a second run saves the copy below it. The author can leave the page. The dollar figure and its split are illustrative, because Turbo hasn’t been measured.',
+         'Whether a smart-account wallet prompts for the second attestation, and who pays for it, are still open.'],
+  closed: ['<b>A tab closed mid-run (0262).</b> This is the next load: the run picks up at the step it reached and pays for nothing twice.',
+           'Resuming past the upload needs the journal change in the reply’s corrections.'],
+  notsaved: ['<b>The post is published regardless.</b> The failure sits on the copy’s own line and names what to do. <b>Try again</b> says when it costs money.',
+             ''],
+  auto: ['<b>Auto-publish.</b> The run’s result is the post. The copy is a line under it and never turns a run red. The second row shows a job that found the post unpublished and stopped, so no new permanent bytes were written.',
+         ''],
+}
+
+const state = { view: 'pass', panelOpen: false, check: {}, tick: null }
+const isAuthor = v => AUTHOR.some(([k]) => k === v)
+
+function renderGuide() {
+  const chips = list => list.map(([k, l]) => `<button type="button" data-view="${k}" class="${state.view === k ? 'on' : ''}">${l}</button>`).join('')
+  document.getElementById('guide').innerHTML = `<span class="lab">Reader</span>${chips(READER)}<span class="sep"></span><span class="lab">Author</span>${chips(AUTHOR)}`
+  const [h, needs] = HINTS[state.view]
+  document.getElementById('hint').innerHTML = h + (needs ? `<span class="needs">${needs}</span>` : '')
+}
+
+/* ---- public post ---- */
+function renderPost() {
+  document.getElementById('view').innerHTML = `
+    <header class="mast gut"><span class="sq">T</span>The Tidewater Ledger</header>
+    <article class="article gut">
+      <h1>The harbor board’s missing minutes</h1>
+      <p class="dek">Eleven months of closed sessions, and the one vote nobody can find.</p>
+      <div class="byline"><b>Morgan Reyes</b>
+        <button type="button" class="dateline" id="opener">Published 30 Oct 2026 ${SEAL(15)}</button></div>
+      <p class="b">The harbor board has met in closed session twenty-three times since last November. State law asks it to keep minutes of each one. The clerk’s office produced twelve.</p>
+      <p class="b">The missing set includes the March meeting at which, according to two people who attended, the board agreed to extend the dredging contract without a public bid.</p>
+    </article>`
+  document.getElementById('opener').onclick = () => openPanel(true)
+}
+
+const ROWS = [
+  { key: 'a', when: '30 Oct 2026, 14:22', change: 'Changed the Body', current: true, version: '0x8f3a…c1d2', prop: '0x41be…07a9', propLabel: 'html', tx: 'hK2vd…Qm4s', shares: true,
+    anchor: '0x7c10…e93f', pkg: 'Zx9fT…a7Lw', size: '2.4 MB', files: 7 },
+  { key: 'b', when: '30 Oct 2026, 14:16', change: 'First sealed', current: false, version: '0x8f3a…c1d2', prop: '0x2d77…b310', propLabel: 'title', tx: 'pR0bn…x2Ke',
+    anchor: '0x19ae…40cc', pkg: 'bW4kE…s1Gy', size: '2.3 MB', files: 7 },
+]
+
+function renderPanel() {
+  const v = state.view
+  const rows = v === 'hidden' ? ROWS.slice(0, 1) : ROWS
+  const open = {}
+  document.querySelectorAll('#panel details').forEach(d => { open[d.dataset.k] = d.open })
+  const row = (r, i) => {
+    const hasCopy = v !== 'none'
+    const isOpen = open[r.key] ?? (r.current || (v === 'revoked' && r.key === 'b'))
+    return `<li class="row ${r.current ? 'cur' : ''}"><details data-k="${r.key}" ${isOpen ? 'open' : ''}>
+      <summary><span class="when"><span>${r.when}</span>${r.current ? '<span>Current</span>' : ''}</span><span class="chg">${r.change}</span></summary>
+      <div class="links">${i === 0 && v !== 'hidden' ? '<a href="#" data-noop>What changed</a>' : ''}${!r.current ? '<a href="#" data-noop>Read this version</a>' : ''}</div>
+      <dl class="proofs">
+        <div class="proof"><dt>Version</dt><dd><a class="tx s" href="#" data-noop>${r.version}</a></dd></div>
+        ${r.shares ? '<p class="note">Same Version as the row below, updated by new property attestations.</p>' : ''}
+        <div class="proof"><dt>${r.propLabel}</dt><dd><a class="tx s" href="#" data-noop>${r.prop}</a></dd></div>
+        <div class="proof"><dt>Body</dt><dd><a class="tx i" href="#" data-noop>${r.tx}</a></dd></div>
+      </dl>
+      ${hasCopy ? copyBlock(r) : ''}
+    </details></li>`
+  }
+  document.getElementById('panel').innerHTML = `
+    <div class="p-head"><h2 id="ptitle">${SEAL(15)} Published</h2><button type="button" class="close" id="closep">Close</button></div>
+    <dl style="margin-top:24px">
+      <div class="proof"><dt>Published</dt><dd>30 Oct 2026, 14:16</dd></div>
+      <div class="proof"><dt>Seed</dt><dd><a class="tx s" href="#" data-noop>0xa04e…77f1</a></dd></div>
+      <div class="proof"><dt>Signed by</dt><dd><a class="tx s" href="#" data-noop>0x3B91…E20a</a></dd></div>
+      <div class="proof"><dt>Network</dt><dd>OP Sepolia</dd></div>
+    </dl>
+    <div class="section">History</div>
+    <ol class="timeline">${rows.map(row).join('')}
+      ${v === 'hidden' ? `<li class="row"><div style="font-size:14px;font-weight:600">Earlier versions</div><p style="margin:1px 0 0;font-size:12.5px;color:var(--ink-2)">Changed 1 time since 30 Oct 2026. Those versions are not shown on this site. Their attestations stay public.</p></li>` : ''}
+    </ol>`
+  document.getElementById('closep').onclick = () => openPanel(false)
+  document.querySelectorAll('[data-check]').forEach(b => { b.onclick = () => startCheck(b.dataset.check) })
+  document.querySelectorAll('[data-stop]').forEach(b => { b.onclick = () => stopCheck(b.dataset.stop) })
+  document.querySelectorAll('[data-confirm]').forEach(b => { b.onclick = () => { state.check[b.dataset.confirm] = { phase: 'idle', ok: true }; startCheck(b.dataset.confirm) } })
+  document.querySelectorAll('[data-noop]').forEach(a => { a.onclick = e => e.preventDefault() })
+}
+
+function copyBlock(r) {
+  const c = state.check[r.key] || { phase: 'idle' }
+  const large = state.view === 'large'
+  const size = large ? '184 MB' : r.size
+  const files = large ? 19 : r.files
+  let body
+  if (c.phase === 'running') {
+    const pct = Math.round(c.pct)
+    body = `<div class="progress"><span class="spin"></span><span>${c.label}</span><button type="button" class="quiet" data-stop="${r.key}">Stop</button><span class="bar"><i style="width:${pct}%"></i></span></div>`
+  } else if (c.phase === 'done') {
+    body = results(r) + `<div class="after"><button type="button" class="quiet" data-check="${r.key}">${state.view === 'gateway' ? 'Try again' : 'Check again'}</button></div>`
+  } else if (large && !c.ok) {
+    body = `<button type="button" class="checkbtn" data-check="${r.key}">${SEAL(15)} Check this copy</button><span class="sizeline">Downloads ${size} in ${files} files. Your browser holds all of it until the check ends.</span>`
+    if (c.phase === 'ask') body = `<p class="scope" style="color:var(--ink)">This downloads ${size}.</p><div class="after"><button type="button" class="checkbtn" style="margin-top:0" data-confirm="${r.key}">Download and check</button><button type="button" class="quiet" data-stop="${r.key}">Not now</button></div>`
+  } else {
+    body = `<button type="button" class="checkbtn" data-check="${r.key}">${SEAL(15)} Check this copy</button><span class="sizeline">Downloads ${size} in ${files} files.</span>`
+  }
+  return `<div class="copy"><h3>Preserved copy</h3><dl>
+    <div class="proof"><dt>Anchor</dt><dd><a class="tx s" href="#" data-noop>${r.anchor}</a></dd></div>
+    <div class="proof"><dt>Package</dt><dd><a class="tx i" href="#" data-noop>${r.pkg}</a></dd></div>
+  </dl>${body}</div>`
+}
+
+function results(r) {
+  const v = state.view
+  const t = r.when.split(', ')[1]
+  const pass = (label) => ({ s: 'pass', label })
+  const skip = (label, why) => ({ s: 'skip', label, why })
+  const fail = (label, why) => ({ s: 'fail', label, why })
+  let list = [
+    pass('The wallet that signed this version signed the anchor'),
+    pass('Every file matches the package’s list'),
+    pass('The package matches the hash in the anchor'),
+    pass(`The package says it is this version as of ${t}`),
+    pass('This version has not been revoked'),
+    pass('The package holds this row’s Body'),
+  ]
+  if (v === 'gateway') list = [
+    list[0],
+    skip('Files not checked', 'No gateway served the package. Tried arweave.net and permagate.io.'),
+    skip('Hash not compared', 'There is no package to compare.'),
+    skip('Version not read from the package', 'There is no package to read.'),
+    list[4],
+  ]
+  if (v === 'altered') list = [
+    list[0],
+    fail('data/index.html does not match the package’s list', 'Expected 9c41…d0e2, read 02af…7b16.'),
+    list[2], list[3], list[4],
+    skip('Body not compared', 'A file in the package did not match.'),
+  ]
+  if (v === 'revoked' && r.key === 'b') list[4] = fail('This version was revoked', 'Revoked 30 Oct 2026, 16:05, by the wallet that signed it.')
+  const mark = { pass: SEAL(15), skip: DASH, fail: FAIL }
+  return `<ul class="results">${list.map(x => `<li><span class="m">${mark[x.s]}</span><span class="${x.s}">${x.label}${x.why ? `<span class="why">${x.why}</span>` : ''}</span></li>`).join('')}</ul>
+    <p class="scope">This shows who committed to this package and that it arrived unchanged. It doesn’t say the writing is true.</p>`
+}
+
+function startCheck(k) {
+  const large = state.view === 'large'
+  const cur = state.check[k] || {}
+  if (large && !cur.ok && cur.phase !== 'ask') { state.check[k] = { phase: 'ask' }; renderPanel(); return }
+  clearInterval(state.tick)
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
+  if (reduced) { state.check[k] = { phase: 'done', ok: cur.ok }; renderPanel(); return }
+  const total = large ? 184 : parseFloat(ROWS.find(r => r.key === k).size)
+  const c = { phase: 'running', pct: 0, label: 'Reading the anchor', ok: cur.ok }
+  state.check[k] = c
+  renderPanel()
+  state.tick = setInterval(() => {
+    c.pct += large ? 3 : 7
+    if (state.view === 'gateway' && c.pct > 34) c.label = 'Trying the next gateway'
+    else if (c.pct > 12) c.label = `Downloading ${(total * Math.min(c.pct, 92) / 92).toFixed(1)} of ${total} MB`
+    if (c.pct > 92) c.label = 'Comparing hashes'
+    if (c.pct >= 100) { clearInterval(state.tick); c.phase = 'done' }
+    renderPanel()
+  }, 120)
+}
+function stopCheck(k) { clearInterval(state.tick); state.check[k] = { phase: 'idle' }; renderPanel() }
+function openPanel(on) {
+  state.panelOpen = on
+  document.getElementById('panel').classList.toggle('on', on)
+  document.getElementById('scrim').classList.toggle('on', on)
+}
+
+/* ---- the app ---- */
+const COPY_STEPS = ['Building the package', 'Uploading to Arweave', 'Attesting the anchor']
+const app = { phase: 'draft', step: 0, cost: false, timer: null }
+
+function shell(crumb, inner) {
+  document.getElementById('view').innerHTML = `
+    <header class="topbar gut"><span class="wm"><i></i>PermaPress</span><span class="crumbs">${crumb}</span></header>
+    <div class="page gut">${inner}</div>`
+}
+function renderHand() {
+  const v = state.view
+  const head = `<h1 class="h1">The harbor board’s missing minutes</h1>`
+  const crumb = 'Posts / <b>The harbor board’s missing minutes</b>'
+  const published = `<div class="done">${SEAL(15)} Published</div>`
+  let line = ''
+  if (app.phase === 'draft') {
+    shell(crumb, `${head}<p class="status">Draft, saved 2 minutes ago.</p>
+      <div class="commit"><button type="button" class="verb" id="pub">Publish</button><button type="button" class="cost" id="cost">$0.12</button></div>
+      ${app.cost ? `<div class="costpanel"><b>About $0.12</b><div><span>Post and images</span><span>$0.09</span></div><div><span>Preserved copy</span><span>$0.03</span></div></div>` : ''}`)
+    document.getElementById('pub').onclick = startPublish
+    document.getElementById('cost').onclick = () => { app.cost = !app.cost; renderHand() }
+    return
+  }
+  if (app.phase === 'publishing') {
+    shell(crumb, `${head}<p class="status">Publishing.</p><div class="stack"><span class="chip"><span class="dot"></span>Publish <span class="st">Attesting</span></span></div>`)
+    return
+  }
+  if (app.phase === 'copying') line = `<span class="chip"><span class="dot"></span>Preserved copy <span class="st">${COPY_STEPS[app.step]}</span></span>`
+  if (app.phase === 'copied') line = `<div class="done" style="font-weight:500;color:var(--ink-2)">${OK} Preserved copy saved</div>`
+  if (app.phase === 'failed') line = `<div class="failcell">${FAIL}<div><div class="t">Preserved copy not saved</div><p>Arweave didn’t confirm the upload. Your post is published and unchanged.</p><button type="button" class="linkish" id="retry">Try again</button> <span style="font-size:12px;color:var(--ink-3)">Uploads again, about $0.03.</span></div></div>`
+  shell(crumb, `${head}<p class="status">Published 30 Oct 2026, 14:22.</p><div class="stack">${published}${line}</div>
+    ${v === 'closed' && app.phase === 'copying' ? '<div class="notice">Picked up where it stopped: the package was already uploaded.</div>' : ''}`)
+  const retry = document.getElementById('retry')
+  if (retry) retry.onclick = () => runCopy(0, false)
+}
+function startPublish() {
+  app.phase = 'publishing'; renderHand()
+  clearTimeout(app.timer)
+  app.timer = setTimeout(() => runCopy(0, state.view === 'notsaved'), 1200)
+}
+function runCopy(step, willFail) {
+  app.phase = 'copying'; app.step = step; renderHand()
+  clearTimeout(app.timer)
+  app.timer = setTimeout(() => {
+    if (willFail && step === 1) { app.phase = 'failed'; renderHand(); return }
+    if (step < COPY_STEPS.length - 1) runCopy(step + 1, willFail)
+    else { app.phase = 'copied'; renderHand() }
+  }, 1300)
+}
+function renderAuto() {
+  shell('Auto-publish / <b>Ledger feed</b>', `
+    <h1 class="h1">Ledger feed</h1><p class="status">On. Publishing to The Tidewater Ledger.</p>
+    <div class="sec"><h3>Latest runs</h3><i></i></div>
+    <div class="run">${SEAL(15)}<div><div class="t">The county’s quiet surplus</div><div class="m">Published 30 Oct, 14:40</div><div class="c"><span class="spin small"></span>Saving a preserved copy</div></div></div>
+    <div class="run">${SEAL(15)}<div><div class="t">Dredging, annotated</div><div class="m">Published 30 Oct, 13:05, unpublished 13:06</div><div class="c">No preserved copy: the post was unpublished first.</div></div></div>
+    <div class="run">${SEAL(15)}<div><div class="t">Budget week, annotated</div><div class="m">Published 29 Oct, 09:12</div><div class="c">${OK}Preserved copy saved</div></div></div>
+    <div class="run">${SEAL(15)}<div><div class="t">Public comment, in full</div><div class="m">Published 28 Oct, 18:31</div><div class="c">${FAIL}Preserved copy not saved after 5 tries. The gateway didn’t serve a file. <button type="button" class="linkish" id="retryrun" style="margin:0">Try again</button></div></div></div>`)
+  document.getElementById('retryrun').onclick = e => { e.target.closest('.c').innerHTML = '<span class="spin small"></span>Saving a preserved copy' }
+}
+
+function go(v) {
+  clearInterval(state.tick); clearTimeout(app.timer)
+  const wasPanel = state.panelOpen
+  state.view = v; state.check = {}
+  document.getElementById('panel').innerHTML = ''
+  renderGuide()
+  if (isAuthor(v)) {
+    openPanel(false)
+    Object.assign(app, { phase: 'draft', cost: false, step: 0 })
+    if (v === 'auto') return renderAuto()
+    if (v === 'closed') { renderHand(); runCopy(2, false); return }
+    return renderHand()
+  }
+  renderPost(); renderPanel()
+  if (wasPanel || v !== 'pass') openPanel(true)
+}
+document.getElementById('guide').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) go(b.dataset.view) })
+document.getElementById('scrim').onclick = () => openPanel(false)
+document.addEventListener('keydown', e => { if (e.key === 'Escape') openPanel(false) })
+go('pass')
+</script>
+</body>
+</html>

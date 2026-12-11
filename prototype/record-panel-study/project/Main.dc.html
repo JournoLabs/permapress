@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Record panel study</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fff;--wash:#f7f9f9;--rule:#eff3f4;--field:#c5cdd3;--ink:#0f1419;--ink-2:#536471;--ink-3:#6a7783;--line:#7f8d9a;--seal:#0f6fde;--press:#c026d3}
+body{margin:0;background:var(--wash)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.root{font-family:Geist,system-ui,sans-serif;color:var(--ink);padding:16px;box-sizing:border-box;min-height:100%;font-size:14px;line-height:1.45}
+.ctl{max-width:1240px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.grp b{font-size:12px;font-weight:600;color:var(--ink-2);margin-right:4px}
+.opt{font-size:12.5px;font-weight:500;padding:7px 10px;min-height:32px;box-sizing:border-box;border:1px solid var(--field);background:var(--paper);border-radius:999px}
+.opt.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.stage{position:relative;max-width:1240px;height:860px;margin:0 auto;border:1px solid var(--field);background:var(--paper);overflow:hidden}
+.stage.phone{max-width:390px;height:800px}
+.url{height:36px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;border-bottom:1px solid var(--rule);font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden}
+.view{position:absolute;top:36px;left:0;right:0;bottom:0;overflow:hidden}
+.page{position:absolute;inset:0;overflow:auto}
+.mast{padding:16px 32px;border-bottom:1px solid var(--rule);font-weight:800;font-size:17px;letter-spacing:-.02em}
+.art{max-width:720px;margin:0 auto;padding:40px 32px 64px;box-sizing:border-box}
+.phone .art{padding:28px 20px 48px}.phone .mast{padding:14px 20px}
+.art h1{font-size:40px;font-weight:800;line-height:1.08;letter-spacing:-.035em;margin:0}
+.phone .art h1{font-size:30px}
+.dek{font-size:19px;line-height:1.6;color:var(--ink-2);margin:18px 0 0}
+.by{margin-top:16px;display:flex;align-items:center;gap:10px}
+.av{width:32px;height:32px;border-radius:50%;background:#0d7e57;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.byn{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:5px}
+.dl{font-size:12.5px;color:var(--ink-3)}
+.dl button{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px;color:var(--ink-2);min-height:24px}
+.body{margin-top:36px}.body p{font-size:19px;line-height:1.65;margin:0 0 1.15em}
+.old{font-size:13.5px;color:var(--ink-2);padding-bottom:14px;margin-bottom:24px;border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:4px 12px}
+.ink{font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
+.scrim{position:absolute;inset:0;background:rgba(15,20,25,.4);border:0;width:100%}
+.panel{position:absolute;top:0;right:0;bottom:0;width:448px;max-width:100%;box-sizing:border-box;padding:28px 24px;overflow:auto;background:var(--paper);border-left:1px solid var(--rule)}
+.phone .panel{width:100%;border-left:0;padding:24px 20px}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.ph h2{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700;margin:0;letter-spacing:-.01em}
+.close{font-size:13.5px;font-weight:600;color:var(--ink-2);min-height:32px}
+.sec{display:flex;align-items:center;gap:10px;font-family:'Geist Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);margin:26px 0 12px}
+.sec::after{content:'';flex:1;height:1px;background:var(--rule)}
+.pf{display:grid;grid-template-columns:112px 1fr;gap:10px;padding:5px 0;font-size:12.5px;align-items:baseline}
+.pfl{color:var(--ink-3)}
+.pfv{display:flex;justify-content:space-between;gap:8px;min-width:0}
+.mono{font-family:'Geist Mono',monospace;font-size:12px}
+.lnk{font-family:'Geist Mono',monospace;font-size:12px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px;word-break:break-all;min-height:20px}
+.lnk.seal{color:var(--seal);text-decoration-color:var(--seal)}
+.lnk.url2{font-family:Geist,system-ui,sans-serif;font-size:13px}
+.cp{font-size:11.5px;color:var(--ink-3);flex:none;min-height:20px}
+.tl{position:relative;margin:0;padding:0;list-style:none}
+.tl::before{content:'';position:absolute;left:4px;top:8px;bottom:8px;width:1px;background:var(--field)}
+.it{position:relative;padding:0 0 18px 22px}
+.it::before{content:'';position:absolute;left:0;top:5px;width:9px;height:9px;border-radius:50%;background:var(--paper);border:1px solid var(--line);box-sizing:border-box}
+.it.cur::before{background:var(--ink);border-color:var(--ink)}
+.ith{display:block;width:100%}
+.itt{font-size:14px;font-weight:600;display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.tag{font-size:11.5px;font-weight:500;color:var(--ink-3)}
+.its{font-size:12.5px;color:var(--ink-2);margin-top:1px}
+.acts{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:12.5px}
+.act{font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px;min-height:24px}
+.prf{margin-top:8px;padding-top:6px;border-top:1px solid var(--rule)}
+.shot{display:block;width:100%;margin-top:10px;border:1px solid var(--field);border-radius:16px;overflow:hidden;background:var(--paper)}
+.sb{height:18px;border-bottom:1px solid var(--rule);background:var(--wash)}
+.sp{padding:12px 14px}.sl{height:7px;background:var(--rule);margin-bottom:7px}.sl.h{height:13px;width:76%;background:var(--field)}.sl.s{width:62%}
+.cap{font-size:12px;color:var(--ink-3);margin-top:6px}
+.vr{display:flex;width:100%;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--rule);font-size:13px;min-height:24px}
+.vr.on{font-weight:700}
+.lede{font-size:15px;line-height:1.55;margin:0 0 12px}
+.pill{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--ink);border-radius:999px;font-weight:600;font-size:13.5px;margin-top:20px}
+.step{padding:14px 0;border-top:1px solid var(--rule)}.step h3{margin:0;font-size:14px;font-weight:700}.step p{margin:4px 0 8px;font-size:12.5px;color:var(--ink-2)}
+.cmp{position:absolute;top:0;bottom:0;right:0;background:var(--paper);overflow:auto;box-sizing:border-box;padding:28px 32px;border-left:1px solid var(--rule)}
+.cmp.full{left:0;border-left:0}.cmp.wide{width:896px;max-width:100%}
+.phone .cmp{left:0;width:100%;padding:22px 16px}
+.cmpi{max-width:760px;margin:0 auto}
+.cmph{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.cmp h2{font-size:25px;font-weight:700;letter-spacing:-.02em;margin:0}
+.ks{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--ink-2);margin:10px 0 18px}
+.dr{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--rule);font-size:16px;line-height:1.6}
+.phone .dr{font-size:15px}
+.sg{font-family:'Geist Mono',monospace;font-size:14px;font-weight:500;color:var(--ink-3)}
+.dr.add .sg{color:var(--ink);font-weight:700}
+.dl2{font-family:'Geist Mono',monospace;font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;display:block}
+.dr.del .tx{color:var(--ink-2)}.dr.ctx .tx{color:var(--ink-2)}
+.w-ins{background:var(--field);box-shadow:0 2px 0 var(--ink);color:var(--ink);font-weight:600}
+.w-del{text-decoration:line-through;text-decoration-thickness:2px;color:var(--ink-3)}
+.fold{font-size:12.5px;color:var(--ink-3);padding:8px 0 8px 28px;border-top:1px solid var(--rule)}
+.modal{position:absolute;inset:0;background:rgba(15,20,25,.4);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.mbox{background:var(--paper);width:560px;max-width:100%;padding:20px;border:1px solid var(--rule);box-sizing:border-box}
+.note{position:absolute;left:16px;bottom:16px;right:16px;max-width:520px;background:var(--ink);color:#fff;padding:10px 12px;font-size:12.5px;display:flex;justify-content:space-between;gap:12px}
+.note button{color:#fff;font-weight:600;text-decoration:underline;flex:none}
+.au{position:absolute;inset:0;display:flex}
+.aued{flex:1;min-width:0;padding:32px 40px;overflow:auto}
+.phone .aued{display:none}
+.aued h1{font-size:30px;margin:0 0 14px;letter-spacing:-.03em}.aued p{color:var(--ink-2);font-size:16px}
+.ausheet{width:448px;max-width:100%;box-sizing:border-box;border-left:1px solid var(--rule);overflow:auto}
+.ash{padding:20px 24px;border-bottom:1px solid var(--rule);font-weight:600;font-size:16px;display:flex;justify-content:space-between}
+.asb{padding:20px 24px}
+.fld{margin-bottom:20px}.fld label,.fl{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.fv{font-size:13.5px;color:var(--ink-2)}
+select{width:100%;font:inherit;font-size:14px;padding:9px 8px;border:1px solid var(--field);border-radius:0;background:var(--paper);color:var(--ink)}
+.hint{font-size:12.5px;color:var(--ink-3);margin:7px 0 0}
+</style>
+</helmet>
+<div class="root">
+  <div class="ctl">
+    <div class="grp"><b>Direction</b><sc-for list="{{dirs}}" as="o" hint-placeholder-count="3"><button class="opt {{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+    <div class="grp"><b>Post</b><sc-for list="{{posts}}" as="o" hint-placeholder-count="4"><button class="opt {{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+    <div class="grp"><b>Screenshot</b><sc-for list="{{shots}}" as="o" hint-placeholder-count="2"><button class="opt {{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+    <div class="grp"><b>Viewer</b><sc-for list="{{screens}}" as="o" hint-placeholder-count="2"><button class="opt {{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+    <div class="grp"><b>Width</b><sc-for list="{{devices}}" as="o" hint-placeholder-count="2"><button class="opt {{o.cls}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+  </div>
+
+  <div class="stage {{stageCls}}">
+    <div class="url">{{url}}</div>
+    <div class="view">
+
+      <sc-if value="{{isPublic}}" hint-placeholder-val="{{true}}">
+        <div class="page">
+          <div class="mast">The Ledger</div>
+          <div class="art">
+            <sc-if value="{{viewingOld}}" hint-placeholder-val="{{false}}">
+              <div class="old"><span>You are reading the version from {{shown.short}}. The post has changed since.</span><button class="ink" onClick="{{toCurrent}}">Read the current version</button></div>
+            </sc-if>
+            <h1>{{shown.title}}</h1>
+            <p class="dek">A review of the public calendar found gaps going back to January.</p>
+            <div class="by">
+              <span class="av" aria-hidden="true">NH</span>
+              <div>
+                <div class="byn">Noor Haddad <svg width="15" height="15" viewBox="0 0 15 15" role="img" aria-label="Attested on network"><path d="M7.5 1L13.5 4.2V10.8L7.5 14L1.5 10.8V4.2L7.5 1Z" fill="#0f6fde"></path><circle cx="7.5" cy="7.5" r="1.65" fill="#fff"></circle></svg></div>
+                <div class="dl"><button onClick="{{openPanel}}">Published {{publishedShort}}</button> · 2 min read</div>
+              </div>
+            </div>
+            <div class="body"><sc-for list="{{shown.paras}}" as="p" hint-placeholder-count="3"><p>{{p}}</p></sc-for></div>
+          </div>
+        </div>
+
+        <sc-if value="{{open}}" hint-placeholder-val="{{false}}">
+          <button class="scrim" aria-label="Close the record" onClick="{{closePanel}}"></button>
+          <div class="panel" role="dialog" aria-label="Record">
+            <div class="ph">
+              <h2><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.5 1L13.5 4.2V10.8L7.5 14L1.5 10.8V4.2L7.5 1Z" fill="#0f6fde"></path><circle cx="7.5" cy="7.5" r="1.65" fill="#fff"></circle></svg>Published</h2>
+              <button class="close" onClick="{{closePanel}}">Close</button>
+            </div>
+
+            <sc-if value="{{isA}}" hint-placeholder-val="{{true}}">
+              <sc-for list="{{topFacts}}" as="p" hint-placeholder-count="3">
+                <div class="pf"><div class="pfl">{{p.label}}</div><div class="pfv"><sc-if value="{{p.link}}" hint-placeholder-val="{{true}}"><button class="lnk {{p.cls}}" onClick="{{p.go}}">{{p.val}}</button><sc-if value="{{p.hasCopy}}" hint-placeholder-val="{{true}}"><button class="cp" onClick="{{p.copy}}">{{p.copyLabel}}</button></sc-if></sc-if><sc-if value="{{p.fact}}" hint-placeholder-val="{{false}}"><span>{{p.val}}</span></sc-if></div></div>
+              </sc-for>
+              <div class="sec">History</div>
+              <ol class="tl">
+                <sc-for list="{{timeline}}" as="item" hint-placeholder-count="4">
+                  <li class="it {{item.cls}}">
+                    <button class="ith" onClick="{{item.toggle}}" aria-expanded="{{item.expanded}}">
+                      <span class="itt"><span>{{item.title}}</span><span class="tag">{{item.tag}}</span></span>
+                      <span class="its">{{item.sub}}</span>
+                    </button>
+                    <sc-if value="{{item.hasShot}}" hint-placeholder-val="{{false}}">
+                      <button class="shot" onClick="{{openShot}}" aria-label="Open the screenshot"><div class="sb"></div><div class="sp"><div class="sl h"></div><div class="sl"></div><div class="sl"></div><div class="sl s"></div></div></button>
+                      <div class="cap">Screenshot taken at import.</div>
+                    </sc-if>
+                    <sc-if value="{{item.expanded}}" hint-placeholder-val="{{false}}">
+                      <sc-if value="{{item.hasActs}}" hint-placeholder-val="{{true}}">
+                        <div class="acts"><sc-if value="{{item.canDiff}}" hint-placeholder-val="{{true}}"><button class="act" onClick="{{item.diff}}">What changed</button></sc-if><sc-if value="{{item.canView}}" hint-placeholder-val="{{true}}"><button class="act" onClick="{{item.view}}">Read this version</button></sc-if></div>
+                      </sc-if>
+                      <div class="prf">
+                        <sc-for list="{{item.proofs}}" as="p" hint-placeholder-count="3">
+                          <div class="pf"><div class="pfl">{{p.label}}</div><div class="pfv"><sc-if value="{{p.link}}" hint-placeholder-val="{{true}}"><button class="lnk {{p.cls}}" onClick="{{p.go}}">{{p.val}}</button><sc-if value="{{p.hasCopy}}" hint-placeholder-val="{{true}}"><button class="cp" onClick="{{p.copy}}">{{p.copyLabel}}</button></sc-if></sc-if><sc-if value="{{p.fact}}" hint-placeholder-val="{{false}}"><span>{{p.val}}</span></sc-if></div></div>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                  </li>
+                </sc-for>
+              </ol>
+            </sc-if>
+
+            <sc-if value="{{isB}}" hint-placeholder-val="{{false}}">
+              <sc-if value="{{hasSource}}" hint-placeholder-val="{{true}}">
+                <div class="sec">Original</div>
+                <button class="lnk url2" onClick="{{goSource}}">{{src.url}}</button>
+                <div class="cap">{{src.line}}</div>
+                <sc-if value="{{hasShotNow}}" hint-placeholder-val="{{true}}">
+                  <button class="shot" onClick="{{openShot}}" aria-label="Open the screenshot"><div class="sb"></div><div class="sp"><div class="sl h"></div><div class="sl"></div><div class="sl"></div><div class="sl s"></div></div></button>
+                  <div class="cap">Screenshot taken at import.</div>
+                </sc-if>
+              </sc-if>
+              <div class="sec">Dates</div>
+              <div class="pf"><div class="pfl">Published</div><div class="pfv">{{publishedLong}}</div></div>
+              <div class="pf"><div class="pfl">Sealed</div><div class="pfv">Oct 12, 2026, 9:40 AM UTC</div></div>
+              <sc-if value="{{hasChanges}}" hint-placeholder-val="{{true}}"><div class="pf"><div class="pfl">Last changed</div><div class="pfv">Oct 28, 2026, 2:12 PM UTC</div></div></sc-if>
+              <div class="sec">Versions</div>
+              <sc-if value="{{showHistory}}" hint-placeholder-val="{{true}}">
+                <sc-for list="{{vrows}}" as="v" hint-placeholder-count="3">
+                  <button class="vr {{v.cls}}" onClick="{{v.pick}}"><span>{{v.short}}</span><span class="tag">{{v.tag}}</span></button>
+                </sc-for>
+                <div class="acts"><sc-if value="{{sel.canDiff}}" hint-placeholder-val="{{true}}"><button class="act" onClick="{{sel.diff}}">What changed on {{sel.short}}</button></sc-if><sc-if value="{{sel.canView}}" hint-placeholder-val="{{true}}"><button class="act" onClick="{{sel.view}}">Read this version</button></sc-if></div>
+              </sc-if>
+              <sc-if value="{{hiddenWithChanges}}" hint-placeholder-val="{{false}}"><div class="its">{{hiddenLine}}</div></sc-if>
+              <div class="sec">Attestations, {{sel.short}}</div>
+              <sc-for list="{{bAtt}}" as="p" hint-placeholder-count="4">
+                <div class="pf"><div class="pfl">{{p.label}}</div><div class="pfv"><sc-if value="{{p.link}}" hint-placeholder-val="{{true}}"><button class="lnk {{p.cls}}" onClick="{{p.go}}">{{p.val}}</button><sc-if value="{{p.hasCopy}}" hint-placeholder-val="{{true}}"><button class="cp" onClick="{{p.copy}}">{{p.copyLabel}}</button></sc-if></sc-if><sc-if value="{{p.fact}}" hint-placeholder-val="{{false}}"><span>{{p.val}}</span></sc-if></div></div>
+              </sc-for>
+              <div class="sec">Arweave, {{sel.short}}</div>
+              <sc-for list="{{bAr}}" as="p" hint-placeholder-count="2">
+                <div class="pf"><div class="pfl">{{p.label}}</div><div class="pfv"><button class="lnk {{p.cls}}" onClick="{{p.go}}">{{p.val}}</button><button class="cp" onClick="{{p.copy}}">{{p.copyLabel}}</button></div></div>
+              </sc-for>
+            </sc-if>
+
+            <sc-if value="{{isC}}" hint-placeholder-val="{{false}}">
+              <sc-if value="{{cTop}}" hint-placeholder-val="{{true}}">
+                <p class="lede">{{cLede}}</p>
+                <sc-if value="{{hasSource}}" hint-placeholder-val="{{true}}">
+                  <button class="lnk url2" onClick="{{goSource}}">{{src.url}}</button>
+                  <div class="cap">{{src.line}}</div>
+                  <sc-if value="{{hasShotNow}}" hint-placeholder-val="{{true}}">
+                    <button class="shot" onClick="{{openShot}}" aria-label="Open the screenshot"><div class="sb"></div><div class="sp"><div class="sl h"></div><div class="sl"></div><div class="sl"></div><div class="sl s"></div></div></button>
+                    <div class="cap">Screenshot taken at import.</div>
+                  </sc-if>
+                </sc-if>
+                <sc-if value="{{showHistory}}" hint-placeholder-val="{{true}}">
+                  <div class="sec">Versions</div>
+                  <sc-for list="{{vrows}}" as="v" hint-placeholder-count="3">
+                    <div class="vr"><span>{{v.short}} <span class="tag">{{v.tag}}</span></span><span class="acts" style="margin-top:0"><sc-if value="{{v.canDiff}}" hint-placeholder-val="{{true}}"><button class="act" onClick="{{v.diff}}">What changed</button></sc-if><sc-if value="{{v.canView}}" hint-placeholder-val="{{true}}"><button class="act" onClick="{{v.view}}">Read</button></sc-if></span></div>
+                  </sc-for>
+                </sc-if>
+                <sc-if value="{{hiddenWithChanges}}" hint-placeholder-val="{{false}}"><div class="its">{{hiddenLine}}</div></sc-if>
+                <button class="pill" onClick="{{toChecks}}">Check this record</button>
+              </sc-if>
+              <sc-if value="{{cCheck}}" hint-placeholder-val="{{false}}">
+                <button class="act" onClick="{{toTop}}">Back to the record</button>
+                <sc-for list="{{checks}}" as="c" hint-placeholder-count="3">
+                  <div class="step" style="margin-top:10px">
+                    <h3>{{c.title}}</h3><p>{{c.line}}</p>
+                    <sc-for list="{{c.proofs}}" as="p" hint-placeholder-count="2">
+                      <div class="pf"><div class="pfl">{{p.label}}</div><div class="pfv"><sc-if value="{{p.link}}" hint-placeholder-val="{{true}}"><button class="lnk {{p.cls}}" onClick="{{p.go}}">{{p.val}}</button><sc-if value="{{p.hasCopy}}" hint-placeholder-val="{{true}}"><button class="cp" onClick="{{p.copy}}">{{p.copyLabel}}</button></sc-if></sc-if><sc-if value="{{p.fact}}" hint-placeholder-val="{{false}}"><span>{{p.val}}</span></sc-if></div></div>
+                    </sc-for>
+                  </div>
+                </sc-for>
+              </sc-if>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{hasCompare}}" hint-placeholder-val="{{false}}">
+          <div class="cmp {{cmpCls}}">
+            <div class="cmpi">
+              <div class="cmph"><div><h2>What changed on {{cmp.short}}</h2></div><button class="close" onClick="{{closeCompare}}">Back to the record</button></div>
+              <div class="ks"><span>Compared with {{cmp.prev}}</span><span>{{cmp.delta}}</span></div>
+              <div class="acts" style="margin:0 0 14px"><button class="act" onClick="{{toggleWhole}}">{{wholeLabel}}</button><button class="act" onClick="{{cmp.view}}">Read the {{cmp.short}} version</button></div>
+              <sc-for list="{{drows}}" as="r" hint-placeholder-count="4">
+                <sc-if value="{{r.isFold}}" hint-placeholder-val="{{false}}"><div class="fold">{{r.text}}</div></sc-if>
+                <sc-if value="{{r.isRow}}" hint-placeholder-val="{{true}}">
+                  <div class="dr {{r.cls}}"><span class="sg" aria-label="{{r.aria}}">{{r.sign}}</span><div class="tx"><sc-if value="{{r.hasLabel}}" hint-placeholder-val="{{false}}"><span class="dl2">{{r.label}}</span></sc-if><sc-for list="{{r.segs}}" as="s" hint-placeholder-count="2"><span class="{{s.cls}}">{{s.t}}</span></sc-for></div></div>
+                </sc-if>
+              </sc-for>
+              <div class="sec">Check both sides</div>
+              <sc-for list="{{cmp.proofs}}" as="p" hint-placeholder-count="2">
+                <div class="pf"><div class="pfl">{{p.label}}</div><div class="pfv"><button class="lnk {{p.cls}}" onClick="{{p.go}}">{{p.val}}</button></div></div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{shotOpen}}" hint-placeholder-val="{{false}}">
+          <div class="modal">
+            <div class="mbox" role="dialog" aria-label="Screenshot">
+              <div class="shot" style="margin-top:0"><div class="sb"></div><div class="sp" style="padding:24px"><div class="sl h"></div><div class="sl"></div><div class="sl"></div><div class="sl s"></div><div class="sl"></div><div class="sl"></div><div class="sl s"></div></div></div>
+              <p class="cap">Saved from {{src.host}} on Oct 12, 2026. The original may have changed since.</p>
+              <div class="pf"><div class="pfl">Arweave</div><div class="pfv"><button class="lnk" onClick="{{goShotTx}}">Zp3L…c7Ga</button><button class="close" onClick="{{closeShot}}">Close</button></div></div>
+            </div>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{isAuthor}}" hint-placeholder-val="{{false}}">
+        <div class="au">
+          <div class="aued"><h1>{{current.title}}</h1><sc-for list="{{current.paras}}" as="p" hint-placeholder-count="3"><p>{{p}}</p></sc-for></div>
+          <div class="ausheet">
+            <div class="ash"><span>Details</span><button class="close" onClick="{{toPublic}}">View page ↗</button></div>
+            <div class="asb">
+              <sc-if value="{{hasSource}}" hint-placeholder-val="{{true}}"><div class="fld"><span class="fl">Original page</span><div class="fv">{{src.url}}</div></div></sc-if>
+              <div class="fld"><span class="fl">Published</span><div class="fv">{{publishedLong}}</div></div>
+              <div class="fld">
+                <label for="ev">Earlier versions</label>
+                <select id="ev" value="{{pref}}" onChange="{{setPref}}">
+                  <option value="default">Use the publication's setting (Shown)</option>
+                  <option value="show">Show on the public page</option>
+                  <option value="hide">Hide from the public page</option>
+                </select>
+                <p class="hint">{{prefLine}}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{hasNote}}" hint-placeholder-val="{{false}}">
+        <div class="note"><span>{{note}}</span><span style="display:flex;gap:12px"><sc-if value="{{hasUndo}}" hint-placeholder-val="{{false}}"><button onClick="{{undo}}">Undo</button></sc-if><button onClick="{{clearNote}}">Dismiss</button></span></div>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1320,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dir: 'a', post: 'imported', shot: true, screen: 'public', device: 'desktop', open: true, expanded: 'v3', pref: 'default', prev: null, compare: null, whole: false, viewing: null, level: 'top', sel: 'v3', shotOpen: false, note: '', copied: '' };
+  }
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const P1a = 'The Port Alder Harbor Commission has not posted minutes for ', P1b = ' of its meetings since January, according to a review of the commission\'s public calendar.';
+    const P3 = 'State law requires public bodies to make minutes available within thirty days of approval. The commission\'s next meeting is November 3.';
+    const P2v1 = 'A commission clerk said the records exist but were delayed by a software migration.';
+    const P2v2 = 'A commission clerk said the records exist but were delayed by a software migration that began in March.';
+    const P2v3 = 'Commission clerk Dana Reyes said the records exist but were delayed by a software migration that began in April.';
+    const P4 = 'Correction: An earlier version of this story gave the wrong month for the migration.';
+    const T1 = 'Harbor commission minutes are missing for eleven meetings', T2 = 'Harbor commission minutes are missing for twelve meetings';
+    const AV1 = '0xa71d…3c55', AV2 = '0xc09e…71fa', SEED = '0x4e1c…9b02', SIGN = '0x7a3f…c21e', FEAT = 'Hq9d…v2Ns';
+    const all = [
+      { id: 'v3', short: 'Oct 28', date: 'Oct 28, 2026', time: '2:12 PM UTC', title: T2, paras: [P1a + 'twelve' + P1b, P2v3, P3, P4], change: 'Changed the body', delta: '+14 words, −2 words', version: AV2, sameVersion: true, props: [['html', '0x91fe…06ab']], body: 'tB4z…8sJc', prev: 'Oct 20', prevBody: 'm7Ra…L0eY' },
+      { id: 'v2', short: 'Oct 20', date: 'Oct 20, 2026', time: '6:03 PM UTC', title: T2, paras: [P1a + 'twelve' + P1b, P2v2, P3], change: 'Changed the title and body', delta: '+6 words, −1 word', version: AV2, props: [['title', '0x3ca2…d118'], ['html', '0xe57b…2f90']], body: 'm7Ra…L0eY', prev: 'Oct 12', prevBody: 'Xk2P…q9Tw' },
+      { id: 'v1', short: 'Oct 12', date: 'Oct 12, 2026', time: '9:40 AM UTC', title: T1, paras: [P1a + 'eleven' + P1b, P2v1, P3], change: 'First sealed', delta: '', version: AV1, props: [['title', '0x18d4…77c3'], ['summary', '0x6b20…a1e7'], ['html', '0xd3f9…4b16'], ['featureImage', '0x02ae…f5d8'], ['importUrl', '0x5c71…9e3b']], body: 'Xk2P…q9Tw' },
+    ];
+    const seg = (t, cls) => ({ t, cls: cls || '' });
+    const diffs = {
+      v3: [
+        { k: 'ctx', text: P1a + 'twelve' + P1b },
+        { k: 'del', segs: [seg('A commission clerk', 'w-del'), seg(' said the records exist but were delayed by a software migration that began in '), seg('March', 'w-del'), seg('.')] },
+        { k: 'add', segs: [seg('Commission clerk Dana Reyes', 'w-ins'), seg(' said the records exist but were delayed by a software migration that began in '), seg('April', 'w-ins'), seg('.')] },
+        { k: 'ctx', text: P3 },
+        { k: 'add', segs: [seg(P4, 'w-ins')] },
+      ],
+      v2: [
+        { k: 'del', label: 'Title', segs: [seg('Harbor commission minutes are missing for '), seg('eleven', 'w-del'), seg(' meetings')] },
+        { k: 'add', label: 'Title', segs: [seg('Harbor commission minutes are missing for '), seg('twelve', 'w-ins'), seg(' meetings')] },
+        { k: 'del', segs: [seg(P1a), seg('eleven', 'w-del'), seg(P1b)] },
+        { k: 'add', segs: [seg(P1a), seg('twelve', 'w-ins'), seg(P1b)] },
+        { k: 'del', segs: [seg('A commission clerk said the records exist but were delayed by a software migration.')] },
+        { k: 'add', segs: [seg('A commission clerk said the records exist but were delayed by a software migration'), seg(' that began in March', 'w-ins'), seg('.')] },
+        { k: 'ctx', text: P3 },
+      ],
+    };
+    const one = st.post === 'one', written = st.post === 'written', feed = st.post === 'feed';
+    const versions = one ? [all[2]] : all;
+    const current = versions[0];
+    const hasChanges = versions.length > 1;
+    const showHistory = hasChanges && st.pref !== 'hide';
+    const hiddenWithChanges = hasChanges && st.pref === 'hide';
+    const hasSource = !written;
+    const src = { host: 'harborwatch.example', url: 'harborwatch.example/2026/10/missing-minutes', line: feed ? 'Auto-published from the author\'s feed. Cited by the author.' : 'Imported on Oct 12, 2026. Cited by the author.' };
+    const hasShotNow = hasSource && st.shot;
+    const say = (note) => set({ note, undoable: false });
+    const pf = (label, val, kind, hasCopy) => ({
+      label, val, link: !!kind, fact: !kind, hasCopy: hasCopy !== false,
+      cls: kind === 'seal' ? 'seal' : '',
+      go: () => say('Opens ' + (kind === 'seal' ? 'EAS Scan' : kind === 'ar' ? 'the Arweave gateway' : 'the original page') + ' for ' + val),
+      copy: () => set({ copied: label + val }),
+      copyLabel: st.copied === label + val ? 'Copied' : 'Copy',
+    });
+    const seedPf = () => pf('Seed', SEED, 'seal');
+    const proofsFor = (v) => {
+      const out = [pf('Version', v.version, 'seal')];
+      if (v.sameVersion) out.push(pf('Note', 'Same Version as Oct 20. New property attestations.', null));
+      v.props.filter((p) => hasSource || p[0] !== 'importUrl').forEach((p) => out.push(pf(p[0], p[1], 'seal')));
+      out.push(pf('Body', v.body, 'ar'));
+      if (v.id === 'v1') out.push(pf('Feature image', FEAT, 'ar'));
+      return out;
+    };
+    const openDiff = (id) => () => set({ compare: id, whole: false, viewing: null, open: false });
+    const openView = (id) => () => set({ viewing: id === current.id ? null : id, compare: null, open: false });
+    const toggle = (id) => () => set({ expanded: st.expanded === id ? '' : id });
+
+    const timeline = [];
+    versions.forEach((v, i) => {
+      if (!showHistory && i > 0 && v.id !== 'v1') return;
+      if (hiddenWithChanges && i === versions.length - 1) {
+        timeline.push({ id: 'hid', title: 'Earlier versions', tag: '', sub: 'Changed 2 times since Oct 12. Those versions are not shown on this site. Their attestations stay public.', cls: '', expanded: false, toggle: () => {}, proofs: [], hasActs: false });
+      }
+      const canDiff = showHistory && !!diffs[v.id] && !one;
+      timeline.push({ id: v.id, title: v.date, tag: i === 0 ? 'Current' : (v.id === 'v1' ? 'First sealed' : ''), sub: v.change, cls: i === 0 ? 'cur' : '', expanded: st.expanded === v.id, toggle: toggle(v.id), proofs: proofsFor(v), hasActs: canDiff || (showHistory && i > 0), canDiff, canView: showHistory && i > 0, diff: openDiff(v.id), view: openView(v.id) });
+      if (showHistory && v.id === 'v2') {
+        timeline.splice(timeline.length - 1, 0, { id: 'inc', title: 'Oct 22, 2026', tag: '', sub: 'Included in Salt Line, which shows the Oct 20 version', cls: '', expanded: st.expanded === 'inc', toggle: toggle('inc'), proofs: [pf('Inclusion', '0x2bd8…e410', 'seal')], hasActs: false });
+      }
+    });
+    if (hasSource) {
+      timeline.push({ id: 'src', title: feed ? 'From the author\'s feed' : 'Imported', tag: 'Oct 12', sub: src.host, cls: '', expanded: st.expanded === 'src', toggle: toggle('src'), proofs: st.shot ? [pf('Screenshot', 'Zp3L…c7Ga', 'ar')] : [pf('importUrl', '0x5c71…9e3b', 'seal')], hasActs: false, hasShot: st.shot });
+    }
+    const topFacts = [];
+    if (hasSource) topFacts.push(pf('Original', src.url, 'src', false));
+    topFacts.push(pf('Published', feed ? 'Oct 9, 2026' : 'Oct 12, 2026', null));
+    topFacts.push(seedPf());
+    topFacts.push(pf('Signed by', SIGN, 'seal'));
+    topFacts.push(pf('Network', 'OP Sepolia', null));
+
+    const vis = showHistory ? versions : [current];
+    const selV = vis.find((v) => v.id === st.sel) || current;
+    const vrows = vis.map((v, i) => ({ short: v.short, tag: i === 0 ? 'Current' : (v.delta || 'First sealed'), cls: v.id === selV.id ? 'on' : '', pick: () => set({ sel: v.id }), canDiff: !!diffs[v.id], canView: i > 0, diff: openDiff(v.id), view: openView(v.id) }));
+    const sel = { short: selV.short, canDiff: showHistory && !!diffs[selV.id], canView: showHistory && selV.id !== current.id, diff: openDiff(selV.id), view: openView(selV.id) };
+    const bAtt = [seedPf(), pf('Version', selV.version, 'seal')].concat(selV.props.map((p) => pf(p[0], p[1], 'seal')), [pf('Signed by', SIGN, 'seal')]);
+    if (showHistory) bAtt.push(pf('Salt Line', '0x2bd8…e410', 'seal'));
+    bAtt.push(pf('Network', 'OP Sepolia', null));
+    const bAr = [pf('Body', selV.body, 'ar'), pf('Feature image', FEAT, 'ar')];
+    if (hasShotNow) bAr.push(pf('Screenshot', 'Zp3L…c7Ga', 'ar'));
+
+    const hiddenLine = 'Changed 2 times since Oct 12. Those versions are not shown on this site. Their attestations stay public.';
+    const cLede = 'Published ' + (feed ? 'Oct 9' : 'Oct 12') + (hasChanges ? ', last changed Oct 28. ' : '. ') + (hasSource ? 'It first ran at the page below.' : 'It was first published here.');
+    const checks = [
+      { title: 'Who signed it', line: 'The Seed attestation is the post\'s permanent identity. The wallet that signed it signed every version.', proofs: [seedPf(), pf('Signed by', SIGN, 'seal'), pf('Network', 'OP Sepolia', null)] },
+      { title: 'What this version says', line: 'The Version and its property attestations list what was published, and when. The chain sets the time.', proofs: [pf('Version', current.version, 'seal')].concat(current.props.map((p) => pf(p[0], p[1], 'seal'))) },
+      { title: 'The stored files', line: 'The html attestation names this Arweave transaction, so the words can be matched to the signature.', proofs: [pf('Body', current.body, 'ar'), pf('Feature image', FEAT, 'ar')].concat(hasShotNow ? [pf('Screenshot', 'Zp3L…c7Ga', 'ar')] : []) },
+    ];
+    if (showHistory) checks.push({ title: 'Where else it appears', line: 'A title that includes this post attests which version it shows.', proofs: [pf('Salt Line', '0x2bd8…e410', 'seal')] });
+
+    let cmp = { short: '', prev: '', delta: '', proofs: [], view: () => {} };
+    let drows = [];
+    if (st.compare) {
+      const v = all.find((x) => x.id === st.compare);
+      cmp = { short: v.short, prev: v.prev, delta: v.delta, view: openView(v.id), proofs: [pf('Before, ' + v.prev, v.prevBody, 'ar'), pf('After, ' + v.short, v.body, 'ar')] };
+      drows = diffs[v.id].map((r) => {
+        if (r.k === 'ctx' && !st.whole) return { isFold: true, isRow: false, text: 'One paragraph unchanged', segs: [] };
+        const sign = r.k === 'add' ? '+' : r.k === 'del' ? '−' : ' ';
+        return { isFold: false, isRow: true, cls: r.k, sign, aria: r.k === 'add' ? 'Added' : r.k === 'del' ? 'Removed' : 'Unchanged', hasLabel: !!r.label, label: r.label || '', segs: r.segs || [seg(r.text)] };
+      });
+    }
+    const shown = (st.viewing && all.find((v) => v.id === st.viewing)) || current;
+    const base = '/the-ledger/missing-minutes-8f3a';
+    const url = st.screen === 'author' ? 'app.permapress.xyz/posts/missing-minutes' : 'permapress.xyz' + base + (st.compare ? '/v/' + st.compare + '/changes' : st.viewing ? '/v/' + st.viewing : '');
+    const opts = (key, list) => list.map((o) => ({ label: o[1], cls: st[key] === o[0] ? 'on' : '', pick: () => set({ [key]: o[0], compare: null, viewing: null, note: '', level: 'top', sel: 'v3', open: key === 'post' || key === 'dir' ? true : st.open }) }));
+    const prefLine = st.pref === 'hide'
+      ? 'This site drops the list and the version pages. The attestations and Arweave files stay public, and the page says the post has changed.'
+      : 'Readers can open each earlier version and see what changed.';
+    return {
+      dirs: opts('dir', [['a', 'A Timeline'], ['b', 'B Ledger'], ['c', 'C Plain first']]),
+      posts: opts('post', [['imported', 'Imported'], ['feed', 'Auto-published'], ['written', 'Written here'], ['one', 'One version']]),
+      shots: opts('shot', [[true, 'Taken'], [false, 'None']]),
+      screens: opts('screen', [['public', 'Public reader'], ['author', 'Author']]),
+      devices: opts('device', [['desktop', 'Desktop'], ['phone', 'Phone']]),
+      stageCls: st.device === 'phone' ? 'phone' : '', url,
+      isPublic: st.screen === 'public', isAuthor: st.screen === 'author',
+      open: st.open, isA: st.dir === 'a', isB: st.dir === 'b', isC: st.dir === 'c',
+      viewingOld: !!st.viewing, shown, current, publishedShort: feed ? 'Oct 9' : 'Oct 12', publishedLong: feed ? 'Oct 9, 2026' : 'Oct 12, 2026',
+      topFacts, timeline, src, hasSource, hasShotNow, hasChanges, showHistory, hiddenWithChanges, hiddenLine,
+      vrows, sel, bAtt, bAr, cLede, checks, cTop: st.level === 'top', cCheck: st.level === 'check',
+      hasCompare: !!st.compare, cmp, drows, cmpCls: st.dir === 'b' ? 'wide' : 'full', wholeLabel: st.whole ? 'Show changes only' : 'Show the whole post',
+      shotOpen: st.shotOpen, pref: st.pref, prefLine,
+      note: st.note, hasNote: !!st.note, hasUndo: !!st.undoable,
+      openPanel: () => set({ open: true }), closePanel: () => set({ open: false, level: 'top' }),
+      toCurrent: () => set({ viewing: null }), toChecks: () => set({ level: 'check' }), toTop: () => set({ level: 'top' }),
+      closeCompare: () => set({ compare: null, open: true }), toggleWhole: () => set({ whole: !st.whole }),
+      openShot: () => set({ shotOpen: true }), closeShot: () => set({ shotOpen: false }),
+      goSource: () => say('Opens the original page: ' + src.url), goShotTx: () => say('Opens the Arweave gateway for Zp3L…c7Ga'),
+      toPublic: () => set({ screen: 'public', open: true, note: '' }),
+      setPref: (e) => { const v = e.target.value; set({ prev: st.pref, pref: v, undoable: true, note: v === 'hide' ? 'Earlier versions hidden from the public page.' : 'Earlier versions shown on the public page.' }); },
+      undo: () => set({ pref: st.prev, note: '', undoable: false }), clearNote: () => set({ note: '', undoable: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

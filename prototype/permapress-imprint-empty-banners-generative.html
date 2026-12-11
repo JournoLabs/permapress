@@ -1,0 +1,476 @@
+<title>Generative Banner Styles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;800&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column. Each style is a full-width 160px band at the real head, three more seeds below it, then its sources. Imprint is light-only, so this page commits to paper in both themes. */
+:root {
+  color-scheme: light;
+  --paper: #ffffff; --rule: #eff3f4; --wash: #f7f9f9; --field: #c5cdd3;
+  --ink: #0f1419; --ink-2: #536471; --ink-3: #6a7783;
+  --seal: #0f6fde; --press: #c026d3; --warn: #b3261e;
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-inline: 20px; padding-block: 44px 96px; }
+h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+.group { display: grid; gap: 4px; padding-top: 20px; border-top: 2px solid var(--ink); margin-bottom: -28px; }
+.group .gh { font-size: 24px; }
+.group .gs { color: var(--ink-2); font-size: 14px; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--ink-2); font-size: 16px; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+
+.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; background: var(--paper); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 10px; }
+.seg { display: inline-flex; padding: 3px; border: 1px solid var(--rule); border-radius: 9999px; }
+.seg button { height: 28px; padding: 0 13px; border: none; border-radius: 9999px; background: none; color: var(--ink-3); font-size: 12.5px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.chip { height: 30px; padding: 0 13px; border-radius: 9999px; border: 1px solid var(--field); background: var(--paper); font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.chip[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+.uid { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+
+.opts { display: grid; gap: 64px; margin-top: 48px; }
+.opt { display: grid; gap: 12px; min-width: 0; }
+.opt header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.tag { font: 500 11px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+.tag.rec { color: var(--press); }
+.tag.warn { color: var(--warn); }
+.weight { margin-left: auto; font: 500 11.5px var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.spec { border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.band { position: relative; height: 160px; overflow: hidden; }
+.band svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.head { padding: 0 32px 18px; }
+.mark { width: 56px; height: 56px; border-radius: 14px; margin-top: -28px; position: relative; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 24px; box-shadow: 0 0 0 4px var(--paper); }
+.spec.id .mark { width: 96px; height: 96px; border-radius: 50%; margin-top: -48px; font-size: 36px; }
+.name { margin-top: 12px; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; display: flex; align-items: center; gap: 8px; }
+.name svg { width: 20px; height: 20px; }
+.seeds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.seed { height: 64px; position: relative; overflow: hidden; border-radius: 6px; border: 1px solid var(--rule); }
+.seed svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.body { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px 28px; }
+.body p { font-size: 14px; color: var(--ink-2); }
+.body .src { font-size: 13px; color: var(--ink-3); }
+.body .src b { color: var(--ink-2); font-weight: 600; }
+
+section.notes { margin-top: 72px; display: grid; gap: 12px; }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 72ch; color: var(--ink-2); font-size: 14px; }
+.notes li b { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .band { height: 100px; }
+  .head { padding-inline: 20px; }
+  .spec.id .mark { width: 72px; height: 72px; margin-top: -36px; font-size: 28px; }
+  .mark { width: 44px; height: 44px; margin-top: -22px; font-size: 19px; }
+  .body { grid-template-columns: 1fr; }
+  .seeds { grid-template-columns: 1fr 1fr; }
+  .seeds .seed:nth-child(3) { display: none; }
+  .weight { margin-left: 0; }
+  h1 { font-size: 27px; }
+}
+</style>
+
+<div class="wrap">
+  <h1>Generative banner styles</h1>
+  <p class="lede">Six styles for publications and six for identities, to replace Solid, Ruled, Endpaper and Fingerprint. The split mostly follows principle 03: built, geometric forms for publications (squares contain), drawn, organic ones for people (circles sign). L-system plants are the exception, placed with publications. Tint stays the default for both. Each style covers the full band without a visible repeat, uses only the owner's accent, and is seeded from the seed uid. The bottom of each band fades to its ground so the mark has a calm edge to sit on.</p>
+
+  <div class="controls" role="group" aria-label="Controls">
+    <button class="chip" id="reroll">New seed uid</button>
+    <button class="chip" id="calm" aria-pressed="true">Calm lower edge</button>
+    <span class="uid" id="uid"></span>
+  </div>
+
+  <div class="opts" id="opts"></div>
+
+  <section class="notes">
+    <h2>Also considered</h2>
+    <ul>
+      <li><b>Apollonian gasket.</b> Promising and light, but some seeds land on one or two huge circles and look empty. The crop rule needs another pass.</li>
+      <li><b>Reaction-diffusion.</b> A striking coral-like maze, but hundreds of milliseconds to compute per band.</li>
+      <li><b>Vera Molnár's <i>Interruptions</i>.</b> Reads as thatch.</li>
+      <li><b>Georg Nees's <i>Schotter</i>, Sierpinski, Hilbert curve.</b> The grid, a logo-like triangle, or blocks that repeat.</li>
+      <li><b>Marbled as first drawn, and Feathered.</b> Spiky crests, and a chevron that repeats.</li>
+    </ul>
+    <p style="color:var(--ink-3);font-size:13px">All of these are drawn on the Banner Style Sketches page, <span class="mono">permapress-imprint-empty-banners-sketches.html</span>.</p>
+    <p class="muted" style="color:var(--ink-3);font-size:13px">Weights are the size of the SVG this page generated for the band above, before compression. A real renderer would cache it under the render key, so the drawing cost is paid once per sealed version; the bytes are paid on every page view.</p>
+  </section>
+</div>
+
+<script>
+/* ---- seed, colour and noise ---- */
+const PUB = ['#0D7E57','#C81E5A','#5A45D6','#A8620E','#3F5414','#4E4B45'];
+const hueOf = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
+const reserved = h => (h >= 190 && h <= 225) || (h >= 275 && h <= 310);
+const skip = h => { h = ((h % 360) + 360) % 360; let g = 0; while (reserved(h) && g++ < 24) h = (h + 30) % 360; return h; };
+const fnv = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const mulberry = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const norm = u => u.trim().toLowerCase().replace(/^0x/, '');
+const newUid = () => '0x' + Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
+const tint = (c, p) => `color-mix(in srgb, ${c} ${p}%, #ffffff)`;
+const f1 = n => Math.round(n * 10) / 10;
+
+function makeNoise(seed) {
+  const hash = (ix, iy) => { let h = seed ^ Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  const sm = t => t * t * (3 - 2 * t);
+  const noise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = sm(x - ix), fy = sm(y - iy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
+  return (x, y, oct = 4) => { let s = 0, amp = 0.5, f = 1, n = 0; for (let o = 0; o < oct; o++) { s += amp * noise(x * f + o * 17.3, y * f - o * 9.1); n += amp; amp *= 0.5; f *= 2.03; } return s / n; };
+}
+
+/* ---- the styles. Each gets (ctx) and returns SVG body markup on a 1200 x 160 frame. ---- */
+const W = 1200, H = 160;
+
+function guilloche({ a, r }) {
+  // Two families of waves whose phase advances line by line, so neighbours cross and weave as on a
+  // rose-engine plate. A slow third wave swells the weave so no stretch repeats.
+  const period = 150 + r() * 120, k = Math.PI * 2 / period;
+  const slow = 0.0023 + r() * 0.0015, ps = r() * 6.28, amp = 16 + r() * 10;
+  const fam = (n, sign, ph) => {
+    const dph = sign * (0.42 + r() * 0.2);
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const base = -24 + (H + 48) * i / (n - 1);
+      for (let x = -10, j = 0; x <= W + 10; x += 6, j++) {
+        const swell = 0.55 + 0.45 * Math.sin(slow * x + ps + i * 0.05);
+        const y = base + amp * swell * Math.sin(k * x + ph + i * dph) + 5 * Math.sin(k * 2.618 * x - i * 0.3);
+        d += (j ? 'L' : 'M') + x + ' ' + f1(y);
+      }
+    }
+    return d;
+  };
+  return `<path d="${fam(20, 1, r() * 6.28)}" fill="none" stroke="${a}" stroke-width="0.7" opacity="0.55"/><path d="${fam(20, -1, r() * 6.28)}" fill="none" stroke="${a}" stroke-width="0.7" opacity="0.4"/>`;
+}
+
+const P = p => f1(p[0]) + ' ' + f1(p[1]);
+// Ink drop (Jaffer): P' = C + (P - C) * sqrt(1 + r^2 / |P - C|^2)
+const drop = (pts, cx, cy, rad) => { const r2 = rad * rad; for (const p of pts) { const dx = p[0] - cx, dy = p[1] - cy, d2 = dx * dx + dy * dy || 1e-6, s = Math.sqrt(1 + r2 / d2); p[0] = cx + dx * s; p[1] = cy + dy * s; } };
+// Tine line through (bx,by) along unit (mx,my). Cusp falloff is λ/(d+λ); smooth is a Gaussian.
+const tineS = (pts, bx, by, mx, my, z, lam, smooth) => { const nx = -my, ny = mx;
+  for (const p of pts) { const d = Math.abs((p[0] - bx) * nx + (p[1] - by) * ny); const m = smooth ? z * Math.exp(-((d / lam) ** 2)) : z * lam / (d + lam); p[0] += m * mx; p[1] += m * my; } };
+const vortex = (pts, cx, cy, z, lam) => { for (const p of pts) { const dx = p[0] - cx, dy = p[1] - cy, d = Math.hypot(dx, dy), t = z * Math.exp(-((d / lam) ** 2)), c = Math.cos(t), s = Math.sin(t); p[0] = cx + dx * c - dy * s; p[1] = cy + dx * s + dy * c; } };
+const stripes = step => { const lines = []; for (let i = 0; i < 26; i++) { const y = -40 + i * 10, L = []; for (let x = -60; x <= W + 60; x += step) L.push([x, y]); lines.push(L); } return lines; };
+const fillStripes = (lines, a) => { let out = ''; for (let i = 0; i < lines.length - 1; i += 2) {
+  const d = 'M' + lines[i].map(P).join('L') + 'L' + lines[i + 1].slice().reverse().map(P).join('L') + 'Z';
+  out += `<path d="${d}" fill="${a}" opacity="${[0.22, 0.12, 0.32][(i / 2) % 3]}"/>`; } return out; };
+
+
+function swirl({ a, r }) {
+  // Stripes turned by four to six vortices with a Gaussian falloff, as a stylus drawn in circles
+  // marbles the bath.
+  const L = stripes(3.5), pts = L.flat();
+  for (let q = 0, n = 4 + Math.floor(r() * 3); q < n; q++) vortex(pts, (q + 0.3 + r() * 0.4) / n * W, 30 + r() * (H - 60), (r() < 0.5 ? -1 : 1) * (2.2 + r() * 2), 45 + r() * 40);
+  return fillStripes(L, a);
+}
+
+function stone({ a, r }) {
+  // Ebru's battal: ringed ink drops, each pushing every earlier drop aside. Nothing is combed.
+  const shapes = [];
+  const n = 26 + Math.floor(r() * 10);
+  for (let k = 0; k < n; k++) {
+    const cx = r() * W, cy = r() * H, rings = 2 + Math.floor(r() * 3), r0 = 10 + r() * 22;
+    for (let j = rings; j >= 1; j--) {
+      const rad = r0 * j / rings;
+      drop(shapes.flatMap(sh => sh.pts), cx, cy, rad);
+      const pts = []; for (let t = 0; t < 72; t++) { const th = t / 72 * Math.PI * 2; pts.push([cx + rad * Math.cos(th), cy + rad * Math.sin(th)]); }
+      shapes.push({ pts, o: [0.3, 0.12, 0.22][(k + j) % 3] });
+    }
+  }
+  return `<rect width="${W}" height="${H}" fill="${a}" opacity="0.1"/>` + shapes.map(sh => `<path d="M${sh.pts.map(P).join('L')}Z" fill="${a}" opacity="${sh.o}"/>`).join('');
+}
+
+function voronoi({ a, r, n }) {
+  // Sites thinned by noise, cells clipped by bisector half-planes, filled by noise tone.
+  const sites = [];
+  for (let y = -10; y < H + 10; y += 11) for (let x = -10; x < W + 10; x += 11) {
+    const px = x + r() * 11, py = y + r() * 11; if (r() < 0.25 + n(px / 300, py / 300) * 0.75) sites.push([px, py]);
+  }
+  const clip = (poly, a0, b0, c0) => { const out = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length];
+    const fp = a0 * p[0] + b0 * p[1] - c0, fq = a0 * q[0] + b0 * q[1] - c0;
+    if (fp <= 0) out.push(p); if (fp * fq < 0) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); } } return out; };
+  let edges = '', fills = ['', '', ''];
+  for (const s of sites) {
+    let poly = [[s[0] - 40, s[1] - 40], [s[0] + 40, s[1] - 40], [s[0] + 40, s[1] + 40], [s[0] - 40, s[1] + 40]];
+    for (const t of sites) { if (t === s) continue; const dx = t[0] - s[0], dy = t[1] - s[1]; if (dx * dx + dy * dy > 3200) continue;
+      poly = clip(poly, dx, dy, (dx * (s[0] + t[0]) + dy * (s[1] + t[1])) / 2); if (poly.length < 3) break; }
+    if (poly.length < 3) continue;
+    const d = 'M' + poly.map(P).join('L') + 'Z'; edges += d;
+    const tone = Math.floor(n(s[0] / 160 + 50, s[1] / 160) * 3.2); if (tone < 3) fills[tone] += d;
+  }
+  return fills.map((f, i) => `<path d="${f}" fill="${a}" opacity="${[0.04, 0.12, 0.22][i]}"/>`).join('') + `<path d="${edges}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.45"/>`;
+}
+
+function packing({ a, r, n }) {
+  const cs = [], cell = 24, grid = new Map(), key = (i, j) => i + ',' + j;
+  for (let t = 0; t < 9000; t++) {
+    const x = r() * W, y = r() * H, maxR = 4 + Math.pow(n(x / 260, y / 260), 2) * 46;
+    let rad = maxR; const gi = Math.floor(x / cell), gj = Math.floor(y / cell);
+    for (let i = gi - 3; i <= gi + 3 && rad > 1.5; i++) for (let j = gj - 3; j <= gj + 3; j++) for (const c of grid.get(key(i, j)) || []) { rad = Math.min(rad, Math.hypot(c[0] - x, c[1] - y) - c[2] - 1.5); }
+    if (rad < 2) continue;
+    const c = [x, y, rad]; cs.push(c);
+    for (let i = Math.floor((x - rad) / cell); i <= Math.floor((x + rad) / cell); i++) for (let j = Math.floor((y - rad) / cell); j <= Math.floor((y + rad) / cell); j++) { const k = key(i, j); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c); }
+  }
+  let d = '', f = '';
+  cs.forEach((c, i) => { const s = `M${f1(c[0] - c[2])} ${f1(c[1])}a${f1(c[2])} ${f1(c[2])} 0 1 0 ${f1(2 * c[2])} 0a${f1(c[2])} ${f1(c[2])} 0 1 0 ${f1(-2 * c[2])} 0`; d += s; if (i % 3 === 0) f += s; });
+  return `<path d="${f}" fill="${a}" opacity="0.16"/><path d="${d}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.5"/>`;
+}
+
+function lsystem({ a, r }) {
+  // Bracketed L-system plants rising from the lower edge.
+  let d = '';
+  const rule = 'F[+F]F[-F][F]';
+  for (let x0 = 20 + r() * 40; x0 < W; x0 += 70 + r() * 90) {
+    let s = 'F'; const gens = 4; for (let g = 0; g < gens; g++) s = s.replace(/F/g, rule);
+    const ang = (20 + r() * 9) * Math.PI / 180, step = 2.2 + r() * 1.6;
+    let x = x0, y = H + 4, t = -Math.PI / 2 + (r() - 0.5) * 0.4; const st = [];
+    d += `M${f1(x)} ${f1(y)}`;
+    for (const c of s) {
+      if (c === 'F') { x += Math.cos(t) * step; y += Math.sin(t) * step; d += `L${f1(x)} ${f1(y)}`; }
+      else if (c === '+') t += ang; else if (c === '-') t -= ang;
+      else if (c === '[') st.push([x, y, t]); else if (c === ']') { [x, y, t] = st.pop(); d += `M${f1(x)} ${f1(y)}`; }
+    }
+  }
+  return `<path d="${d}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.55" stroke-linecap="round"/>`;
+}
+
+function contour({ a, n }) {
+  // Marching squares on fBm. Every fifth level is an index contour, as on a survey map.
+  const g = 8, cols = W / g + 1, rowsN = H / g + 1, v = [];
+  for (let j = 0; j < rowsN; j++) for (let i = 0; i < cols; i++) v.push(n(i * g / 230, j * g / 230, 5));
+  let lo = 1, hi = 0; for (const x of v) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  const levels = 22, at = (i, j) => v[j * cols + i];
+  let thin = '', thick = '';
+  for (let l = 1; l < levels; l++) {
+    const t = lo + (hi - lo) * l / levels; let d = '';
+    for (let j = 0; j < rowsN - 1; j++) for (let i = 0; i < cols - 1; i++) {
+      const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+      const c = (q[0] > t) | (q[1] > t) << 1 | (q[2] > t) << 2 | (q[3] > t) << 3;
+      if (c === 0 || c === 15) continue;
+      const x = i * g, y = j * g, lerp = (p, q2) => (t - p) / (q2 - p) * g;
+      const e = [[x + lerp(q[0], q[1]), y], [x + g, y + lerp(q[1], q[2])], [x + lerp(q[3], q[2]), y + g], [x, y + lerp(q[0], q[3])]];
+      const segs = { 1: [[3, 0]], 2: [[0, 1]], 3: [[3, 1]], 4: [[1, 2]], 5: [[3, 0], [1, 2]], 6: [[0, 2]], 7: [[3, 2]], 8: [[2, 3]], 9: [[0, 2]], 10: [[0, 1], [2, 3]], 11: [[1, 2]], 12: [[1, 3]], 13: [[0, 1]], 14: [[0, 3]] }[c];
+      for (const [s0, s1] of segs) d += `M${f1(e[s0][0])} ${f1(e[s0][1])}L${f1(e[s1][0])} ${f1(e[s1][1])}`;
+    }
+    if (l % 5 === 0) thick += d; else thin += d;
+  }
+  return `<path d="${thin}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.4" stroke-linecap="round"/><path d="${thick}" fill="none" stroke="${a}" stroke-width="1.6" opacity="0.55" stroke-linecap="round"/>`;
+}
+
+function truchet({ a, r }) {
+  // Multi-scale Truchet: a quadtree of squares, each carrying two quarter-arcs. Smaller cells sit on top.
+  const leaves = [];
+  const split = (x, y, s, depth) => {
+    const p = [0.75, 0.55, 0.4, 0][depth];
+    if (s > 20 && r() < p) { const h = s / 2; split(x, y, h, depth + 1); split(x + h, y, h, depth + 1); split(x, y + h, h, depth + 1); split(x + h, y + h, h, depth + 1); }
+    else leaves.push([x, y, s, depth]);
+  };
+  for (let x = 0; x < W; x += 160) split(x, 0, 160, 0);
+  let fills = '', arcs = '';
+  for (const [x, y, s, depth] of leaves) {
+    const h = s / 2, flip = r() < 0.5;
+    if ((Math.round(x / s) + Math.round(y / s) + depth) % 2) fills += `M${x} ${y}h${s}v${s}h${-s}Z`;
+    const sw = f1(Math.max(1.2, s * 0.09));
+    arcs += flip
+      ? `<path d="M${x + h} ${y}A${h} ${h} 0 0 1 ${x} ${y + h}M${x + s} ${y + h}A${h} ${h} 0 0 0 ${x + h} ${y + s}" stroke-width="${sw}"/>`
+      : `<path d="M${x + h} ${y}A${h} ${h} 0 0 0 ${x + s} ${y + h}M${x} ${y + h}A${h} ${h} 0 0 1 ${x + h} ${y + s}" stroke-width="${sw}"/>`;
+  }
+  return `<path d="${fills}" fill="${a}" opacity="0.07"/><g fill="none" stroke="${a}" opacity="0.5">${arcs}</g>`;
+}
+
+function penrose({ a, r }) {
+  // Penrose P3 by Robinson-triangle subdivision. Aperiodic: no part of it repeats by translation.
+  const phi = (1 + Math.sqrt(5)) / 2;
+  const cx = r() * W, cy = H / 2 + (r() - 0.5) * 400, R = 1500, rot = r() * Math.PI * 2;
+  let tris = [];
+  for (let i = 0; i < 10; i++) {
+    let b = [cx + R * Math.cos(rot + (2 * i - 1) * Math.PI / 10), cy + R * Math.sin(rot + (2 * i - 1) * Math.PI / 10)];
+    let c = [cx + R * Math.cos(rot + (2 * i + 1) * Math.PI / 10), cy + R * Math.sin(rot + (2 * i + 1) * Math.PI / 10)];
+    if (i % 2 === 0) [b, c] = [c, b];
+    tris.push([0, [cx, cy], b, c]);
+  }
+  const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const touches = ([, A, B, C]) => { const xs = [A[0], B[0], C[0]], ys = [A[1], B[1], C[1]];
+    return Math.max(...xs) > -20 && Math.min(...xs) < W + 20 && Math.max(...ys) > -20 && Math.min(...ys) < H + 20; };
+  for (let gen = 0; gen < 8; gen++) {
+    const next = [];
+    for (const [k, A, B, C] of tris) {
+      if (k === 0) { const P = lerp(A, B, 1 / phi); next.push([0, C, P, B], [1, P, C, A]); }
+      else { const Q = lerp(B, A, 1 / phi), Rr = lerp(B, C, 1 / phi); next.push([1, Rr, C, A], [1, Q, Rr, B], [0, Rr, Q, A]); }
+    }
+    tris = next.filter(touches);
+  }
+  let thin = '', thick = '', edges = '';
+  const P = p => f1(p[0]) + ' ' + f1(p[1]);
+  for (const [k, A, B, C] of tris) {
+    const d = `M${P(A)}L${P(B)}L${P(C)}Z`;
+    if (k === 0) thin += d; else thick += d;
+    edges += `M${P(C)}L${P(A)}L${P(B)}`;
+  }
+  return `<path d="${thin}" fill="${a}" opacity="0.2"/><path d="${thick}" fill="${a}" opacity="0.06"/><path d="${edges}" fill="none" stroke="${a}" stroke-width="0.8" opacity="0.4" stroke-linejoin="round"/>`;
+}
+
+function ridgelines({ a, n, r, ground }) {
+  // Stacked plots that occlude the ones behind, after the Unknown Pleasures cover.
+  const rows = 17, gap = 9.5; let out = '';
+  const centre = 0.25 + r() * 0.5;
+  for (let i = 0; i < rows; i++) {
+    const base = 16 + i * gap; let d = `M-10 ${H + 10}`;
+    for (let x = -10; x <= W + 10; x += 6) {
+      const env = Math.exp(-Math.pow((x / W - centre) / 0.28, 2)) * 0.8 + n(x / 400, i * 0.5 + 40, 2) * 0.5;
+      const pk = Math.pow(n(x / 70, i * 0.9, 4), 3) * 150 * env;
+      d += `L${x} ${f1(base - pk + 24)}`;
+    }
+    d += `L${W + 10} ${H + 10}Z`;
+    out += `<path d="${d}" fill="${ground}" stroke="${a}" stroke-width="0.9" stroke-opacity="0.6"/>`;
+  }
+  return out;
+}
+
+function flow({ a, n, r }) {
+  // Streamlines through an fBm angle field, after Tyler Hobbs's flow-field essay.
+  const ang = (x, y) => n(x / 340, y / 340, 3) * Math.PI * 4;
+  let d = '';
+  for (let y0 = -8; y0 < H + 8; y0 += 20) for (let x0 = -20; x0 < W; x0 += 20) {
+    let x = x0 + r() * 10, y = y0 + r() * 10; d += `M${f1(x)} ${f1(y)}`;
+    const len = 10 + Math.floor(r() * 18);
+    for (let s = 0; s < len; s++) { const t = ang(x, y); x += Math.cos(t) * 5; y += Math.sin(t) * 5; d += `L${f1(x)} ${f1(y)}`; }
+  }
+  return `<path d="${d}" fill="none" stroke="${a}" stroke-width="0.9" opacity="0.38" stroke-linecap="round"/>`;
+}
+
+function halftone({ a, n }) {
+  // An AM halftone screen at 45 degrees, the angle presses give the black plate. Dot size follows
+  // fBm tone. Dots are binned by size and drawn as round-capped zero-length strokes.
+  const pitch = 9, c = Math.SQRT1_2, bins = Array.from({ length: 9 }, () => '');
+  for (let v = -W; v < W + H; v += pitch) for (let u = -H; u < W + H; u += pitch) {
+    const x = (u - v) * c, y = (u + v) * c;
+    if (x < -6 || x > W + 6 || y < -6 || y > H + 6) continue;
+    let t = n(x / 260, y / 260, 4); t = Math.min(1, Math.max(0, (t - 0.28) / 0.46));
+    const b = Math.round(t * 8);
+    if (b) bins[b] += `M${f1(x)} ${f1(y)}h0`;
+  }
+  return bins.map((d, b) => d ? `<path d="${d}" stroke="${a}" stroke-width="${f1(b / 8 * pitch * 0.95)}" stroke-linecap="round" opacity="0.42"/>` : '').join('');
+}
+
+function stipple({ a, n, r }) {
+  // Hedcut-style stippling: dots on a jittered grid, kept with a probability set by hill-shading
+  // a fractal surface, so dense dots read as the shadowed side of soft forms.
+  const pitch = 4.2, light = [-0.6, -0.8], e = 3;
+  let d = '';
+  for (let y = 0; y < H; y += pitch) for (let x = 0; x < W; x += pitch) {
+    const px = x + (r() - 0.5) * pitch, py = y + (r() - 0.5) * pitch;
+    const h = q => n(q[0] / 210, q[1] / 210, 4);
+    const gx = (h([px + e, py]) - h([px - e, py])) * 260, gy = (h([px, py + e]) - h([px, py - e])) * 260;
+    const len = Math.hypot(gx, gy, 1);
+    const shade = (light[0] * -gx + light[1] * -gy + 0.35) / len;
+    const dens = Math.min(1, Math.max(0, 0.5 - shade * 1.1 + (0.5 - h([px, py])) * 0.6)) ** 1.2;
+    if (r() < dens) d += `M${f1(px)} ${f1(py)}h0`;
+  }
+  return `<path d="${d}" stroke="${a}" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>`;
+}
+
+const STYLES = [
+  { key: 'guilloche', kind: 'pub', name: 'Guilloche', fn: guilloche,
+    what: 'Two families of wave lines whose phase shifts from one line to the next, so neighbours cross and weave. A slow third wave swells and narrows the weave along the band, so no stretch repeats. Period, amplitude and phases come from the uid.',
+    why: 'This is the engraving on banknotes, stock certificates and passports, used there because it is hard to forge. For a product whose blue means "there is a record and you can check it", the vocabulary of certificates fits without being blue.',
+    src: '<b>Rose-engine and geometric lathe engraving</b>, 18th century onward; banknote and security printing.' },
+  { key: 'swirl', kind: 'id', name: 'Swirl', tag: 'New', cls: 'rec', fn: swirl,
+    what: 'Marbled stripes turned by four to six vortices. Where each vortex sits, which way it turns and how far it reaches come from the uid. The falloff is smooth, so no crest comes to a point.',
+    why: 'Replaces Marbled. Marbling is hand work, one sheet at a time, which suits a person. Swirl is the most expressive of the marbling variations; some seeds look like smoke.',
+    src: '<b>Aubrey Jaffer, "Mathematical Marbling"</b> (ink-drop and vortex transforms); Turkish ebru.' },
+  { key: 'contour', kind: 'id', name: 'Contour', fn: contour,
+    what: 'Contour lines over fractal (fBm) noise, with every fifth line drawn heavier as an index contour. The terrain is seeded by the uid.',
+    why: 'Fractal in the literal sense: the noise has detail at four octaves, so there is structure at every scale and no repeat across any width. Survey-map conventions keep it reading as a document, not decoration.',
+    src: '<b>USGS topographic maps</b> (index contours); <b>Ken Perlin</b>\'s noise and fractional Brownian motion.' },
+  { key: 'truchet', kind: 'pub', name: 'Multi-scale Truchet', fn: truchet,
+    what: 'Squares split recursively to four sizes, from 160px to 20px, each carrying a pair of quarter-arcs. Which squares split and which way the arcs turn come from the uid.',
+    why: 'The most geometric of the set and the most fractal in structure: a quadtree, so big and small forms nest. Reads as type ornament rather than as an image.',
+    src: '<b>Sébastien Truchet</b>, 1704; <b>Christopher Carlson</b>, "Multi-Scale Truchet Patterns" (Bridges, 2018).' },
+  { key: 'penrose', kind: 'pub', name: 'Penrose', fn: penrose,
+    what: 'A Penrose rhombus tiling, cut from a different place and angle for each uid. Thin and thick rhombs take two strengths of the accent.',
+    why: 'Literally never repeats: the tiling is aperiodic, so no region of it recurs by sliding. Quieter and more architectural than the others. At small sizes it can read as a floor.',
+    src: '<b>Roger Penrose</b>, P3 tiling (1974); drawn by Robinson-triangle subdivision.' },
+  { key: 'ridgelines', kind: 'id', name: 'Ridgelines', fn: ridgelines,
+    what: 'Seventeen stacked plots, each hiding the one behind it, with peaks drawn from noise and gathered around a centre set by the uid.',
+    why: 'Looks like data, which suits a record. The reference is very well known, so it reads as a quotation of an album cover.',
+    src: '<b>Peter Saville</b>, <i>Unknown Pleasures</i> cover (1979), after Harold Craft\'s plots of pulsar CP 1919.' },
+  { key: 'flow', kind: 'none', name: 'Flow field', tag: 'Not used', cls: 'warn', fn: flow,
+    what: 'Short streamlines following an angle field made of noise.',
+    why: 'The best-known generative look of the last five years, which is the problem: it is the Art Blocks and NFT aesthetic. Decision 0036 refused generated banners because they read as crypto. This one would.',
+    src: '<b>Tyler Hobbs</b>, "Flow Fields" (2020) and <i>Fidenza</i> (Art Blocks, 2021).' },
+  { key: 'halftone', kind: 'pub', name: 'Halftone', fn: halftone,
+    what: 'A dot screen at 45 degrees with dot size following fractal noise, so the tone drifts in large soft forms and never repeats. Where the tone lies comes from the uid; the screen itself is fixed, as it is on a press.',
+    why: 'The press\'s own mark: every printed newspaper picture is made of this screen. It is mechanical and regular, which is the publication side of the split, and it is light: dots are binned by size into nine paths.',
+    src: '<b>AM halftone screening</b>, Frederic Ives and the Levy screen (1880s–1890s); 45 degrees is the conventional screen angle for black.' },
+  { key: 'stipple', kind: 'id', name: 'Stipple', fn: stipple,
+    what: 'Hand-placed dots, denser on the shadowed side of soft forms lit from the upper left. The forms come from fractal noise seeded by the uid.',
+    why: 'Newspapers draw people this way: the stipple portrait, or hedcut. It pairs with Halftone as hand with press, the same split as the circle and the square.',
+    src: '<b>Stipple engraving</b>; <b>Kevin Sprouls</b>\'s hedcuts for <i>The Wall Street Journal</i> (from 1979).' },
+  { key: 'voronoi', kind: 'pub', name: 'Voronoi', tag: 'New', cls: 'rec', fn: voronoi,
+    what: 'Cells around scattered sites, denser where noise is high, each filled at one of three strengths. Sites and tones come from the uid.',
+    why: 'A computed partition with straight edges, so it sits with the built styles. It reads as cracked glaze. At about 130 KB it is the heaviest style kept.',
+    src: '<b>Georgy Voronoi</b> (1908); cells clipped by bisector half-planes.' },
+  { key: 'lsystem', kind: 'pub', name: 'L-system plants', tag: 'New', cls: 'rec', fn: lsystem,
+    what: 'Bracketed L-system shrubs rising from the lower edge, spaced, angled and sized by the uid.',
+    why: 'Placed with publications at your call, as the one grown form in the built set. It crowds the edge the mark sits on, and at about 120 KB it is heavy.',
+    src: '<b>Aristid Lindenmayer</b> (1968); <b>Prusinkiewicz and Lindenmayer</b>, <i>The Algorithmic Beauty of Plants</i> (1990).' },
+  { key: 'stone', kind: 'id', name: 'Stone', tag: 'New', cls: 'rec', fn: stone,
+    what: 'Ringed ink drops, each pushing every earlier drop aside. Drop positions, sizes and ring counts come from the uid.',
+    why: 'The calmest of the marbling family and the oldest ebru pattern. At some seeds the ringed drops read as cells or eyes.',
+    src: '<b>Ebru battal</b> (stone) marbling; Jaffer\'s ink-drop transform.' },
+  { key: 'packing', kind: 'id', name: 'Circle packing', tag: 'New', cls: 'rec', fn: packing,
+    what: 'Circles placed at random and grown until they touch, with the largest allowed size set by noise. Every third is filled.',
+    why: 'Organic and soft, so it sits with identities. It reads as bubbles, and is close to Stipple in feel.',
+    src: '<b>Random sequential packing</b>, as in generative work by Jared Tarbell and others.' },
+];
+
+/* ---- page ---- */
+const state = { kind: 'pub', uid: '0x6a3f1c90b2e44d7a8f05c3e19d2b7a6e40c8f1d3925e7b0a4c6d81f2e3b5a902', calm: true };
+const OTHER = ['0x1f9e0c27a4b35d6e8f7012c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d', '0xc0ffee5eed00d1ab2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f6a7b8c9d', '0x8b7a6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b'];
+const NAMES = { pub: ['Salt Line', 'S'], id: ['Ines Okafor', 'I'] };
+let uidN = 0;
+
+function draw(style, uid) {
+  const u = norm(uid);
+  const a = state.kind === 'pub' ? PUB[hueOf(u) % 6] : `hsl(${skip(hueOf(u))} 62% 40%)`;
+  const seed = fnv(u + ':' + style.key);
+  const ground = tint(a, 7);
+  const body = style.fn({ a, r: mulberry(seed), n: makeNoise(seed), ground });
+  const id = 'f' + (uidN++);
+  const calm = state.calm ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="${ground}" stop-opacity="0"/><stop offset="1" stop-color="${ground}" stop-opacity="0.92"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>` : '';
+  const svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${ground}"/>${body}${calm}</svg>`;
+  return { svg, a };
+}
+const seal = `<svg viewBox="0 0 22 22" role="img" aria-label="Sealed"><circle cx="11" cy="11" r="10" fill="var(--seal)"/><path d="M6.5 11.3l3 3 6-6.3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const kb = s => (new Blob([s]).size / 1024).toFixed(0) + ' KB';
+
+function render() {
+  document.getElementById('uid').textContent = 'seed uid ' + state.uid;
+  const groups = [
+    ['pub', 'Publications: built, geometric', 'Shown with the square mark, in the publication accent. Press and drafting-table work, plus L-system plants as the one grown form.'],
+    ['id', 'Identities: drawn, organic', 'Shown with the circle portrait, in the identity colour. Hand, ink, terrain and bubbles.'],
+    ['none', 'Not used', ''],
+  ];
+  document.getElementById('opts').innerHTML = groups.map(([g, title, sub]) => `<div class="group"><h2 class="gh">${title}</h2>${sub ? `<p class="gs">${sub}</p>` : ''}</div>` + STYLES.filter(st => st.kind === g).map(st => {
+    state.kind = st.kind === 'id' ? 'id' : 'pub';
+    const [nm, ini] = NAMES[state.kind];
+    const main = draw(st, state.uid);
+    const others = OTHER.map(u => `<div class="seed">${draw(st, u).svg}</div>`).join('');
+    return `<article class="opt">
+      <header>${st.tag ? `<span class="tag ${st.cls || ''}">${st.tag}</span>` : ''}<h3>${st.name}</h3><span class="weight">${kb(main.svg)} SVG</span></header>
+      <div class="spec ${state.kind === 'id' ? 'id' : ''}"><div class="band">${main.svg}</div>
+        <div class="head"><div class="mark" style="background:${main.a}">${ini}</div><div class="name">${nm}${seal}</div></div></div>
+      <div class="seeds" aria-label="Three other seeds">${others}</div>
+      <div class="body"><p>${st.what}</p><p>${st.why}</p><p class="src">${st.src}</p></div>
+    </article>`;
+  }).join('')).join('');
+}
+document.getElementById('reroll').onclick = () => { state.uid = newUid(); render(); };
+document.getElementById('calm').onclick = e => { state.calm = !state.calm; e.currentTarget.setAttribute('aria-pressed', state.calm); render(); };
+render();
+</script>

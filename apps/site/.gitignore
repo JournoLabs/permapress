@@ -1,0 +1,15 @@
+# dependencies
+node_modules/
+
+# build
+dist/
+.astro/
+.vercel/
+
+# query / runtime caches
+cache/
+
+# env
+.env
+.env.*
+!.env.example

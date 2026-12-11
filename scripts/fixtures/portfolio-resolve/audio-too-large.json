@@ -1,0 +1,12 @@
+{
+ "url": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+ "recordedAt": "2026-10-17",
+ "response": {
+  "kind": "audio",
+  "outlet": "soundhelix.com",
+  "contentType": "audio/mpeg",
+  "fileBytes": 8945229,
+  "state": "ok"
+ },
+ "media": {}
+}

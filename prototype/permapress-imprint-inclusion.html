@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: inclusion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --field:#C5CDD3;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --press:#C026D3;
+  --press-2:#A21CAF;
+  --press-soft:#F9E9FB;
+  --danger:#B3261E;
+  --pub-1:#0D7E57; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#3F5414; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono',var(--mono);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:64ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:64ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:56ch;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:196px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:148px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+
+.bug{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug.hot{border-left-color:var(--danger);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+
+.twoup{display:flex;gap:26px;flex-wrap:wrap;}
+.twoup > div{flex:1;min-width:300px;}
+.demo{border:1px solid var(--rule);overflow:hidden;background:var(--paper);}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;}
+.jump{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;}
+.jump a{color:var(--ink);font-weight:700;text-decoration:underline;
+  text-decoration-color:var(--line);text-underline-offset:3px;}
+
+.pp{font-family:var(--geist);color:var(--ink);}
+.pp input,.pp textarea,.pp button,.pp select{font:inherit;color:inherit;}
+.pp button{cursor:pointer;}
+
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;}
+.act:hover{background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;
+  cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn:hover{background:var(--press-2);}
+.btn.sm{padding:6px 14px;font-size:12.5px;}
+.btn:disabled{background:var(--rule);color:var(--ink-3);cursor:not-allowed;}
+.iconbtn{width:32px;height:32px;border-radius:9999px;display:flex;align-items:center;
+  justify-content:center;color:var(--ink-3);border:none;background:none;cursor:pointer;flex:0 0 auto;}
+.iconbtn:hover{background:var(--wash);color:var(--ink);}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.5;}
+.fact b{color:var(--ink);font-weight:700;}
+.quiet{border:none;background:none;padding:0;font:inherit;font-size:12.5px;color:var(--ink-3);
+  cursor:pointer;}
+.quiet:hover{color:var(--ink);}
+
+.fld{margin:0 0 22px;max-width:36rem;}
+.fld:last-child{margin-bottom:0;}
+.fld-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:7px;}
+.fld-h{font-size:12.5px;color:var(--ink-3);margin-top:7px;line-height:1.45;}
+.inp{
+  display:block;width:100%;
+  border:none;border-radius:0;
+  border-bottom:1px solid var(--field);
+  background:none;font-family:inherit;color:var(--ink);
+  padding:0 0 6px;outline:none;
+}
+.inp:hover{border-bottom-color:var(--line);}
+.inp:focus{border-bottom-color:var(--ink);border-bottom-width:2px;padding-bottom:5px;}
+.inp::placeholder{color:var(--ink-3);}
+
+.sec-lab{display:flex;align-items:center;gap:12px;margin:0 0 14px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.sec-lab .r{font-size:12.5px;color:var(--ink-3);white-space:nowrap;}
+
+.banner{height:120px;position:relative;background:var(--wash);border-bottom:1px solid var(--rule);}
+.banner.harbour::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+.head{padding:0 24px 26px;position:relative;max-width:680px;margin:0 auto;}
+.head-top{display:flex;align-items:flex-end;gap:16px;height:28px;}
+.mkwrap{margin-top:-28px;flex:0 0 auto;}
+.pmk{width:56px;height:56px;border-radius:14px;overflow:hidden;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:24px;
+  letter-spacing:-0.03em;box-shadow:0 0 0 4px var(--paper);background:var(--pub-1);}
+.head-act{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.pname{display:flex;align-items:center;gap:8px;margin:16px 0 0;
+  font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;}
+.pname .seal,.row-title .seal,.in-fact .seal{width:18px;height:18px;color:var(--seal);flex:0 0 auto;}
+.pdesc{margin:9px 0 0;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch;}
+.facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:14px;
+  font-size:12.5px;color:var(--ink-3);}
+.facts .sep{color:var(--rule);}
+.staffline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;}
+.staffline .who{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;
+  letter-spacing:-0.01em;}
+
+.av{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:800;font-size:9px;flex:0 0 auto;
+  letter-spacing:-0.03em;}
+.av.lg{width:28px;height:28px;font-size:11px;}
+.av.mara{background:#A8620E;}
+.av.sam{background:#4E4B45;}
+.av.dev{background:#3F5414;}
+
+.page-pad{padding:28px 24px 8px;max-width:680px;margin:0 auto;}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:4px 8px 4px 4px;
+  margin:0 8px 8px 0;}
+.chip .x{width:22px;height:22px;border:none;background:none;color:var(--ink-3);
+  border-radius:9999px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.chip .x:hover{background:var(--wash);color:var(--ink);}
+.add-name{display:inline-flex;align-items:center;gap:6px;padding:5px 0;border:none;
+  background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);
+  cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);
+  text-underline-offset:3px;}
+.add-name:hover{text-decoration-color:var(--ink);}
+
+.take{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  max-width:36rem;}
+.take p{margin:0;font-size:14.5px;}
+.take p b{font-weight:700;}
+
+.srow{display:flex;align-items:center;gap:12px;padding:14px 0;
+  border-bottom:1px solid var(--rule);}
+.srow:first-of-type{border-top:1px solid var(--rule);}
+.srow-body{min-width:0;flex:1;}
+.srow-t{display:block;font-weight:700;letter-spacing:-0.015em;}
+.srow-m{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12.5px;color:var(--ink-3);}
+.empty-bit{padding:22px 0 8px;color:var(--ink-2);font-size:14.5px;}
+
+.guest{border-top:1px solid var(--rule);}
+.guest-bar{display:flex;align-items:center;gap:12px;padding:12px 20px;
+  border-bottom:1px solid var(--rule);}
+.guest-bar .sp{margin-left:auto;}
+.guest-body{padding:28px 24px 32px;max-width:36rem;}
+.guest-body h2{font-size:22px;font-weight:800;letter-spacing:-0.025em;margin:0 0 8px;
+  line-height:1.2;}
+.guest-body .by{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:0 0 14px;}
+.guest-body .dek{margin:0 0 18px;color:var(--ink-2);font-size:14.5px;line-height:1.6;}
+.guest-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+
+.toast{display:flex;align-items:center;gap:14px;margin:16px 24px 0;padding:10px 14px;
+  border:1px solid var(--rule);background:var(--paper);font-size:13.5px;}
+.toast button{margin-left:auto;border:none;background:none;font:inherit;font-weight:700;
+  cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);
+  text-underline-offset:3px;}
+
+.pcard{display:block;padding:18px 0;border-bottom:1px solid var(--rule);}
+.pc-k{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-3);margin-bottom:6px;}
+.pc-t{font-size:17px;font-weight:700;letter-spacing:-0.015em;line-height:1.3;margin:0 0 6px;}
+.pc-x{margin:0;color:var(--ink-2);line-height:1.5;font-size:14.5px;}
+
+.mast{height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;
+  border-bottom:1px solid var(--rule);}
+.mast-pub{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700;
+  letter-spacing:-0.02em;}
+.mast-mk{width:24px;height:24px;border-radius:6px;background:var(--pub-1);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;}
+.mast-right{margin-left:auto;font-size:13px;color:var(--ink-2);}
+.wm{font-weight:700;letter-spacing:-0.02em;display:flex;align-items:center;gap:8px;}
+.wm i{width:9px;height:9px;border-radius:50%;background:var(--seal);}
+
+.sheet{padding:22px 24px 26px;max-width:36rem;}
+.sheet h3{margin:0 0 18px;font-size:15px;font-weight:700;letter-spacing:-0.02em;}
+.menu{border:1px solid var(--rule);}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:11px 12px;border:none;border-bottom:1px solid var(--rule);background:var(--paper);}
+.menu button:last-child{border-bottom:none;}
+.menu button:hover{background:var(--wash);}
+.menu .t{font-weight:700;letter-spacing:-0.015em;}
+.menu .m{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px;}
+
+.in-fact{display:flex;align-items:center;gap:6px;font-size:13.5px;}
+
+.refused{opacity:.92;}
+.badge-row{display:flex;align-items:center;gap:8px;}
+.fake-badge{padding:2px 8px;border-radius:9999px;background:#FEF3C7;color:#92400E;
+  font-size:11px;font-weight:700;}
+.fake-green{padding:2px 8px;border-radius:9999px;background:#D1FAE5;color:#065F46;
+  font-size:11px;font-weight:700;}
+.fake-blue{padding:5px 13px;border-radius:9999px;background:var(--seal);color:#fff;
+  font-size:12.5px;font-weight:700;}
+
+.steps{display:flex;gap:18px;font-size:12.5px;color:var(--ink-3);}
+.steps b{color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i> Imprint · study 21 · exploration</div>
+  <h1>A post is in a title only when the title says so.</h1>
+  <p>Anyone can offer a piece. Staff is who the masthead prints. Inclusion is the record.
+  The ask never becomes an attestation. Click-through:
+  <a href="./permapress-imprint-inclusion-app.html" style="color:inherit;font-weight:700">the flows</a>.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>Three facts, none of them an ACL</h2></div>
+
+  <p class="sec-lede">Seed lets any wallet seal a post that names any publication uid.
+  The PermaPress picker hides that. The public host, as 0054 is written, would honour the
+  pointer. That is the hole. Closing it by inventing “sanctioned authors” who may submit
+  makes the next hole: every post those people publish would appear to belong here, and
+  an unsolicited piece could never arrive.</p>
+
+  <p class="law">Staff is masthead copy. Inclusion is membership. Submit is a request
+  the host holds.</p>
+
+  <div class="grid3">
+    <div>
+      <h4>Staff</h4>
+      <p>Identities printed in the head of the public page. Sealed on the publication.
+      Adding or removing them is an edit of the title; Publish commits. Accepting a
+      post does not write this list. Permissions are not drawn. They may be none.</p>
+    </div>
+    <div>
+      <h4>Inclusion</h4>
+      <p>The title’s speech act: this post is in this title. An attestation, issued by
+      the publication owner. Honest clients treat only this (or a post the owner
+      themselves sealed into the title) as membership. Revoke it and the piece leaves
+      the archive. The bytes stay.</p>
+    </div>
+    <div>
+      <h4>Submit</h4>
+      <p>A PermaPress row. Not a pointer on the post, not a filing on EAS. Open titles
+      take them from anyone with a sealed post. Decline deletes the row. A rejected
+      ask is not a record.</p>
+    </div>
+  </div>
+
+  <p class="caption">Study 14 left <code>admins</code> / <code>staff</code> as “schema,
+  no UI.” This study draws <code>staff</code> as the masthead. It does not give
+  <code>admins</code> a job.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>The words</h2></div>
+
+  <p class="sec-lede">Approve, reject, contributor, member, and pending are CMS words
+  for a workflow the network does not have. The verbs have to name the act.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">act</span><span class="c2">who</span><span class="c3">why this word</span></div>
+    <div class="tr"><span class="c1">Submit</span><span class="c2">author</span>
+      <span class="c3">Offers a sealed post to a title. Host row. Quiet ink, never
+      <code>--press</code>, never seal blue.</span></div>
+    <div class="tr"><span class="c1">Withdraw</span><span class="c2">author</span>
+      <span class="c3">Takes the offer back. Undo toast. The post is unchanged.</span></div>
+    <div class="tr"><span class="c1">Accept</span><span class="c2">owner</span>
+      <span class="c3">Seals Inclusion. The page’s verb on the review guest. Starts a
+      run. Not Approve — nothing was being graded.</span></div>
+    <div class="tr"><span class="c1">Decline</span><span class="c2">owner</span>
+      <span class="c3">Closes the host row. Undo toast. Not Reject. No persistent
+      wound on the author’s post.</span></div>
+    <div class="tr"><span class="c1">Remove from publication</span><span class="c2">owner</span>
+      <span class="c3">Revokes Inclusion. The post stays published at
+      <code>/posts/…</code>. Undo reseals. The owner cannot Unpublish someone else’s
+      seed.</span></div>
+    <div class="tr"><span class="c1">Take submissions</span><span class="c2">owner</span>
+      <span class="c3">Host switch. Immediate. Not a field Publish has to commit,
+      because the queue is not on the seed.</span></div>
+    <div class="tr"><span class="c1">Staff</span><span class="c2">owner</span>
+      <span class="c3">Who the head prints. Not who may submit, and not who has a
+      piece in the archive.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>The owner’s page is still the form</h2></div>
+
+  <p class="sec-lede">0073 stands. Staff and the submissions door live on the publication
+  page, under the head, as labeled sections — not a Manage tab, not
+  <code>/publications/:id/submissions</code>. The inbox is not a field on the record.
+  It is a live list, the way the archive already is. A tab strip with one real tab in
+  it is still a heading with extra clicks.</p>
+
+  <p class="law">Taking submissions is a fact plus a quiet action. Staff is a list of
+  names. Neither is a badge, a switch well, or a permission table.</p>
+
+  <div class="sub">Closed. No staff. The ordinary title.</div>
+  <div class="demo pp">
+    <div class="banner harbour"></div>
+    <div class="head">
+      <div class="head-top">
+        <span class="mkwrap"><span class="pmk">L</span></span>
+        <span class="head-act">
+          <button class="btn sm" type="button">Publish</button>
+          <button class="iconbtn" type="button" aria-label="More">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+          </button>
+        </span>
+      </div>
+      <div class="pname">The Ledger
+        <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-label="Sealed"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+      </div>
+      <p class="pdesc">Municipal finance in coastal towns. Bonds, assessments, and the projects they never quite funded.</p>
+      <div class="facts">
+        <span>permapress.xyz/the-ledger</span>
+        <span class="sep">·</span>
+        <span>sealed 4 Jan 2026</span>
+      </div>
+    </div>
+    <div class="page-pad">
+      <div class="sec-lab"><h3>Staff</h3><i></i></div>
+      <p class="empty-bit">No staff. The head names the title only.</p>
+      <button class="add-name" type="button">Add a name</button>
+      <p class="fld-h" style="margin:10px 0 28px">Printed in the head of the public page. Not a permission.</p>
+
+      <div class="sec-lab"><h3>Submissions</h3><i></i></div>
+      <div class="take">
+        <p>Not taking submissions.</p>
+        <button class="act" type="button">Take submissions</button>
+      </div>
+      <p class="fld-h" style="margin-top:10px">Anyone with a published post can offer it. Accepting a piece does not add the writer to staff.</p>
+    </div>
+  </div>
+  <p class="caption">Publish remains the page’s one <code>--press</code>. It commits the
+  head — including staff. The submissions door is not on that snapshot, so it is not
+  waiting on Publish.</p>
+
+  <div class="sub">Open, with a masthead</div>
+  <div class="demo pp">
+    <div class="page-pad">
+      <div class="sec-lab"><h3>Staff</h3><i></i></div>
+      <div class="chip">
+        <span class="av lg mara">MC</span>
+        <span style="font-weight:600;letter-spacing:-0.01em">Mara Chen</span>
+        <button class="x" type="button" aria-label="Remove Mara Chen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div><button class="add-name" type="button">Add a name</button></div>
+      <p class="fld-h" style="margin:10px 0 28px">Printed in the head of the public page. Not a permission.</p>
+
+      <div class="sec-lab"><h3>Submissions</h3><i></i><span class="r">2 waiting</span></div>
+      <div class="take" style="margin-bottom:18px">
+        <p>Taking submissions.</p>
+        <button class="act" type="button">Stop taking submissions</button>
+      </div>
+      <div class="srow">
+        <span class="av sam">SO</span>
+        <span class="srow-body">
+          <span class="srow-t">The assessment of Pier 9</span>
+          <span class="srow-m">Sam Ortiz · offered 3 hours ago</span>
+        </span>
+        <button class="act" type="button">Review</button>
+      </div>
+      <div class="srow">
+        <span class="av dev">DK</span>
+        <span class="srow-body">
+          <span class="srow-t">Notes from the levy hearing</span>
+          <span class="srow-m">Dev Khanna · offered yesterday</span>
+        </span>
+        <button class="act" type="button">Review</button>
+      </div>
+      <p style="margin:16px 0 8px"><button class="add-name" type="button">Add a post</button></p>
+      <p class="fld-h">A sealed post you did not wait for. Paste a uid, or search the network.</p>
+    </div>
+  </div>
+  <p class="caption">“2 waiting” is a host count you can observe, and it changes whether
+  you open the section. It is not a badge. Add a post is pull: the owner can include
+  without a submission. Same Accept, later.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>Review is a guest. Accept starts a run.</h2></div>
+
+  <p class="sec-lede">The inbox row is a pointer. The post is the thing being read.
+  A modal is a dialog; a dialog is for the one action that cannot be walked back.
+  Accept can be walked forward — it is a publish of Inclusion — so it lives in a
+  named guest, the way Runs and Details already do. Decline is the quiet sibling.</p>
+
+  <p class="law">Accept is the guest’s one <code>--press</code>. It seals Inclusion.
+  It does not write staff.</p>
+
+  <div class="demo pp">
+    <div class="guest-bar">
+      <button class="act" type="button">Back</button>
+      <span class="fact">Review</span>
+      <span class="sp fact">The Ledger</span>
+    </div>
+    <div class="guest-body">
+      <h2>The assessment of Pier 9</h2>
+      <p class="by"><span class="av sam">SO</span> Sam Ortiz</p>
+      <p class="dek">What the bond counsel left out of the harbour assessment, and why the
+        levy still names a pier that has not been load-rated since 1998.</p>
+      <p class="fact" style="margin-bottom:18px">Offered 3 hours ago. Sam Ortiz is not on staff.</p>
+      <div class="guest-acts">
+        <button class="btn" type="button">Accept</button>
+        <button class="act" type="button">Decline</button>
+      </div>
+    </div>
+  </div>
+  <p class="caption">The sentence “Sam Ortiz is not on staff” is a fact, not a prompt to
+  hire them. If the owner wants the name in the head, that is a later edit of Staff,
+  committed with Publish.</p>
+
+  <div class="sub">Accept occupies the slot</div>
+  <div class="demo pp">
+    <div class="guest-bar">
+      <span class="fact">Accepting</span>
+      <span class="sp">
+        <span class="steps"><b>Preparing</b> Uploading Attesting</span>
+      </span>
+    </div>
+    <div class="guest-body">
+      <h2>The assessment of Pier 9</h2>
+      <p class="dek">The run is Inclusion, not a new version of Sam’s post. The owner
+        does not reseal the author’s seed.</p>
+    </div>
+  </div>
+
+  <div class="sub">Decline is a toast</div>
+  <div class="demo pp">
+    <div class="page-pad">
+      <div class="sec-lab"><h3>Submissions</h3><i></i><span class="r">1 waiting</span></div>
+      <div class="srow">
+        <span class="av dev">DK</span>
+        <span class="srow-body">
+          <span class="srow-t">Notes from the levy hearing</span>
+          <span class="srow-m">Dev Khanna · offered yesterday</span>
+        </span>
+        <button class="act" type="button">Review</button>
+      </div>
+    </div>
+    <div class="toast">
+      Declined The assessment of Pier 9.
+      <button type="button">Undo</button>
+    </div>
+  </div>
+  <p class="caption">Undo restores the host row. Nothing was attested. The author’s
+  Details returns to “Not submitted.” Do not keep a Declined chip on their post —
+  a label whose only content is a problem.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>The author offers a piece they already published</h2></div>
+
+  <p class="sec-lede">Submit is not the Publication field. That field still lists titles
+  this wallet owns, and assigning one is implicit inclusion when they publish — the
+  owner already decided. A stranger’s title is a different verb, on the same Details
+  guest, underneath.</p>
+
+  <p class="law">Submit does not write <code>Post.publication</code>. Until Inclusion
+  exists the post stays at <code>/posts/…</code>.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">Not submitted</p>
+      <div class="demo pp">
+        <div class="sheet">
+          <h3>Details</h3>
+          <div class="fld">
+            <span class="fld-l">Publication</span>
+            <div class="inp" style="color:var(--ink-3)">None</div>
+            <p class="fld-h">Titles you own. Publishing with one puts the post in that title.</p>
+          </div>
+          <div class="fld">
+            <span class="fld-l">Submit</span>
+            <div class="take">
+              <p>Not submitted.</p>
+              <button class="act" type="button">Submit</button>
+            </div>
+            <p class="fld-h">Offer this published post to a title that is taking submissions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="demo-lbl">Waiting</p>
+      <div class="demo pp">
+        <div class="sheet">
+          <h3>Details</h3>
+          <div class="fld">
+            <span class="fld-l">Publication</span>
+            <div class="inp" style="color:var(--ink-3)">None</div>
+          </div>
+          <div class="fld">
+            <span class="fld-l">Submit</span>
+            <div class="take">
+              <p>Submitted to The Ledger. Waiting.</p>
+              <button class="act" type="button">Withdraw</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">Choosing a title</div>
+  <div class="demo pp" style="max-width:36rem">
+    <div class="guest-bar">
+      <button class="act" type="button">Back</button>
+      <span class="fact">Submit</span>
+    </div>
+    <div class="sheet">
+      <p class="fld-h" style="margin-top:0;margin-bottom:14px">Titles taking submissions. Closed titles are not listed.</p>
+      <div class="menu">
+        <button type="button">
+          <span class="pmk" style="width:28px;height:28px;border-radius:7px;font-size:13px;box-shadow:none">L</span>
+          <span><span class="t">The Ledger</span><span class="m">permapress.xyz/the-ledger</span></span>
+        </button>
+        <button type="button">
+          <span class="pmk" style="width:28px;height:28px;border-radius:7px;font-size:13px;box-shadow:none;background:var(--pub-4)">S</span>
+          <span><span class="t">Salt Line</span><span class="m">permapress.xyz/salt-line</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <p class="caption">A title that is not taking submissions is omitted, not listed as
+  disabled. A control that cannot work is worse than an absent one.</p>
+
+  <div class="sub">Accepted — in the title, not on staff</div>
+  <div class="demo pp" style="max-width:36rem">
+    <div class="sheet">
+      <div class="fld">
+        <span class="fld-l">Submit</span>
+        <p class="in-fact">In The Ledger
+          <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+        </p>
+        <p class="fld-h">There is a record of this and you can check it. You are not on the masthead.</p>
+      </div>
+    </div>
+  </div>
+  <p class="caption">The seal sits against the title name because Inclusion is a record.
+  The author has no Remove — they do not control the title’s attestation. The owner
+  does, from the archive.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>The public page: Follow’s slot, for a title</h2></div>
+
+  <p class="sec-lede">0064 already designed the session-aware hole in a live index.
+  Submit uses that hole. It is ink. It is never blue. It is never a privilege. The
+  owner’s slot stays empty — they do not submit to themselves; they edit in the app.
+  Logged out, the slot is empty. Closed, the slot is empty. A Submit that cannot
+  submit is not drawn.</p>
+
+  <p class="law">Submit on a public title is an ink pill in the head action slot. It
+  opens a chooser of the visitor’s sealed posts. It is not a record, so it is not blue.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">Open · logged in · stranger</p>
+      <div class="demo pp">
+        <div class="mast">
+          <span class="wm"><i></i> PermaPress</span>
+          <span class="mast-right">Open PermaPress</span>
+        </div>
+        <div class="banner harbour"></div>
+        <div class="head">
+          <div class="head-top">
+            <span class="mkwrap"><span class="pmk">L</span></span>
+            <span class="head-act"><button class="act" type="button">Submit</button></span>
+          </div>
+          <div class="pname">The Ledger
+            <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          </div>
+          <p class="pdesc">Municipal finance in coastal towns.</p>
+          <div class="staffline">
+            <span class="who"><span class="av mara">MC</span> Mara Chen</span>
+          </div>
+          <div class="facts">
+            <span><b>4</b> posts</span>
+            <span class="sep">·</span>
+            <span>permapress.xyz/the-ledger</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="demo-lbl">Closed · logged in</p>
+      <div class="demo pp">
+        <div class="mast">
+          <span class="wm"><i></i> PermaPress</span>
+          <span class="mast-right">Open PermaPress</span>
+        </div>
+        <div class="banner harbour"></div>
+        <div class="head">
+          <div class="head-top">
+            <span class="mkwrap"><span class="pmk">L</span></span>
+          </div>
+          <div class="pname">The Ledger
+            <svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          </div>
+          <p class="pdesc">Municipal finance in coastal towns.</p>
+          <div class="staffline">
+            <span class="who"><span class="av mara">MC</span> Mara Chen</span>
+          </div>
+          <div class="facts">
+            <span><b>4</b> posts</span>
+            <span class="sep">·</span>
+            <span>permapress.xyz/the-ledger</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Staff is the masthead line under the deck. It is not a count of
+  writers, and it does not include Sam after his piece is accepted. Circles sign.</p>
+
+  <div class="sub">Chooser — which of yours</div>
+  <div class="demo pp" style="max-width:36rem">
+    <div class="guest-bar">
+      <button class="act" type="button">Back</button>
+      <span class="fact">Submit to The Ledger</span>
+    </div>
+    <div class="sheet">
+      <div class="menu">
+        <button type="button">
+          <span><span class="t">The assessment of Pier 9</span><span class="m">Published · 11 min</span></span>
+        </button>
+        <button type="button">
+          <span><span class="t">A pier by any other name</span><span class="m">Published · 8 min</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Drafts are omitted. If the visitor has no sealed post, the guest
+  states that fact and offers nothing. Do not open Sign in from this slot — the island
+  is already the connected wallet, same as Follow.</p>
+
+  <div class="sub">After accept — archive, not masthead</div>
+  <div class="demo pp">
+    <div class="page-pad">
+      <div class="sec-lab"><h3>Posts</h3><i></i></div>
+      <article class="pcard">
+        <div class="pc-k"><span class="av sam">SO</span> Sam Ortiz · 25 Sep 2026 · 11 min</div>
+        <h3 class="pc-t">The assessment of Pier 9</h3>
+        <p class="pc-x">What the bond counsel left out of the harbour assessment.</p>
+      </article>
+      <article class="pcard">
+        <div class="pc-k"><span class="av mara">MC</span> Mara Chen · 12 Sep 2026 · 9 min</div>
+        <h3 class="pc-t">The levy that named a ghost</h3>
+        <p class="pc-x">How an assessment line survived three councils.</p>
+      </article>
+    </div>
+  </div>
+  <p class="caption">Sam is the byline of his own card. He is not in the head. That is
+  a magazine, not a permissions table.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>Remove is Unpublish’s quieter cousin</h2></div>
+
+  <p class="sec-lede">0085 already said Unpublish takes the page off the host and does
+  not claim the bytes are gone. Remove from publication takes the piece out of the
+  title and does not claim the post is gone. 0101 already drew the leftover:
+  <code>/posts/{slug}-{trunc}</code>, host chrome. The confirm is a toast with Undo,
+  because resealing Inclusion walks it back. A dialog is reserved for the act that
+  cannot be walked back.</p>
+
+  <div class="demo pp">
+    <div class="page-pad">
+      <div class="sec-lab"><h3>Posts</h3><i></i></div>
+      <div class="srow">
+        <span class="srow-body">
+          <span class="srow-t">The assessment of Pier 9</span>
+          <span class="srow-m">Sam Ortiz · in The Ledger</span>
+        </span>
+        <button class="quiet" type="button">Remove from publication</button>
+      </div>
+    </div>
+    <div class="toast">
+      Removed from The Ledger. The post is still published.
+      <button type="button">Undo</button>
+    </div>
+  </div>
+  <p class="caption">The asterisk is in the toast once, same class as Unpublish’s
+  confirm: the title no longer claims it; a copy of the record remains on the network.
+  The owner is not offered Unpublish on Sam’s seed. That is an action they cannot
+  perform.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>What we refuse</h2></div>
+
+  <div class="grid2">
+    <div>
+      <h4>Staff as the people who may submit</h4>
+      <p>Then unsolicited work cannot arrive, and every post a listed name publishes
+      looks like it belongs here. Staff is who the head prints.</p>
+    </div>
+    <div>
+      <h4>The pointer as the mailbox</h4>
+      <p>Setting <code>Post.publication</code> on submit makes naive clients treat the
+      claim as membership, and leaves a sealed “I belong here” on a declined piece.</p>
+    </div>
+  </div>
+  <div class="grid2" style="border-top:none">
+    <div>
+      <h4>Approve / Pending / Rejected badges</h4>
+      <p class="badge-row" style="margin-top:12px">
+        <span class="fake-badge">Pending</span>
+        <span class="fake-green">Approved</span>
+      </p>
+      <p>No warning yellow, no publish green. State is a sentence in
+      <code>--ink-3</code>.</p>
+    </div>
+    <div>
+      <h4>A blue Submit</h4>
+      <p class="badge-row" style="margin-top:12px">
+        <span class="fake-blue">Submit</span>
+      </p>
+      <p>Blue means there is a record of this. A request is not a record. Follow
+      already paid for this refusal.</p>
+    </div>
+  </div>
+  <div class="grid2" style="border-top:none">
+    <div>
+      <h4>Accepting writes staff</h4>
+      <p>A freelance piece is not a hiring. If the owner wants the name in the head,
+      they add it, then Publish the title.</p>
+    </div>
+    <div>
+      <h4>A submissions route, or tabs</h4>
+      <p>The page is the form. The inbox is a section. Review is a guest. Chrome does
+      not grow a second Publications child.</p>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="yes"><h4>What the product can say</h4>
+      <p>This title takes offers. This name is printed in the head. This post is in
+      this title — here is the record. This post was offered, and the offer is gone.</p></div>
+    <div class="no"><h4>What it must not say</h4>
+      <p>This person may publish here. This person is a member. This post belongs here
+      because it said so. We declined you, forever, on your own page.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>The owner’s own posts, and RSS</h2></div>
+
+  <p class="sec-lede">If the wallet that attested the publication also attested the post
+  and pointed it here, Inclusion is implicit. The existing Publication picker stays.
+  Feed ingest stays. No inbox row. Remove from publication on those posts can still
+  be clearing the pointer and resealing, because the owner controls both seeds.</p>
+
+  <p class="sec-lede">A stranger sealing <code>publication: &lt;your uid&gt;</code> by
+  hand is not a submission. Honest clients ignore the pointer until Inclusion exists.
+  The public path and masthead key off Inclusion, not the claim. That is the amendment
+  0054 and 0101 will need when this is harvested.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">10</span><h2>Laws</h2></div>
+
+  <p class="law">A post is in a title only when the title says so.</p>
+  <p class="law">Staff is masthead copy. Inclusion is membership. Submit is a request
+  the host holds.</p>
+  <p class="law">Taking submissions is a fact plus a quiet action. Staff is a list of
+  names. Neither is a badge, a switch well, or a permission table.</p>
+  <p class="law">Accept is the guest’s one <code>--press</code>. It seals Inclusion.
+  It does not write staff.</p>
+  <p class="law">Submit does not write <code>Post.publication</code>. Until Inclusion
+  exists the post stays at <code>/posts/…</code>.</p>
+  <p class="law">Submit on a public title is an ink pill in the head action slot. It
+  is not a record, so it is not blue.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">also</span><span class="c2">from</span><span class="c3">applied here</span></div>
+    <div class="tr"><span class="c1">page is the form</span><span class="c2">S14 · 0073</span>
+      <span class="c3">Staff and the door live on the publication page. No
+      <code>/submissions</code> route.</span></div>
+    <div class="tr"><span class="c1">one press</span><span class="c2">S14 / 0090</span>
+      <span class="c3">Publish on the form. Accept on the guest. Submit is ink.</span></div>
+    <div class="tr"><span class="c1">Follow’s slot</span><span class="c2">S12 · 0064</span>
+      <span class="c3">Same island, same emptiness when the act cannot run.</span></div>
+    <div class="tr"><span class="c1">undo beats confirm</span><span class="c2">S08 · 0035</span>
+      <span class="c3">Decline, withdraw, remove. Accept is a run, not a dialog.</span></div>
+    <div class="tr"><span class="c1">no action you cannot perform</span><span class="c2">S10 · 0047</span>
+      <span class="c3">Owner cannot Unpublish Sam. Closed title has no Submit.
+      Logged out has no Submit.</span></div>
+    <div class="tr"><span class="c1">circles sign</span><span class="c2">S02 · 0004</span>
+      <span class="c3">Staff and bylines are circles. The title mark stays square.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">11</span><h2>What this does not decide</h2></div>
+
+  <div class="bug">
+    <h4>Whether “taking submissions” is ever sealed</h4>
+    <p>This study holds it on the host, like the feed URL. Seal it later only if a
+    stranger must be able to observe the door without us. The queue itself is never
+    sealed.</p>
+  </div>
+  <div class="bug">
+    <h4>What <code>admins</code> are for</h4>
+    <p>The schema has the list. No verb in this study needs it. Do not draw a second
+    people picker to look complete. When someone can Accept for the title, write that
+    down first.</p>
+  </div>
+  <div class="bug">
+    <h4>Permissions on staff</h4>
+    <p>Default none. A later record may grant queue access, or pull, or none forever.
+    The masthead does not imply a capability.</p>
+  </div>
+  <div class="bug">
+    <h4>The Inclusion schema</h4>
+    <p>Same class of gap as Follow (open question 4). This study is the surface
+    contract: one live Inclusion per publication/post pair, attested by the title’s
+    owner, removed by revoke.</p>
+  </div>
+
+  <p class="jump">Walk the flows → <a href="./permapress-imprint-inclusion-app.html">permapress-imprint-inclusion-app.html</a></p>
+</section>
+
+</div>
+</body>
+</html>

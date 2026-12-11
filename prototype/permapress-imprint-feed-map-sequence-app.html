@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Feed map sequence (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --danger:#B3261E;
+  --pub-1:#0D7E57; --pub-3:#5A45D6; --pub-4:#A8620E;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);position:relative;z-index:6;}
+.guide b{color:var(--ink);}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.guide .hint{margin-left:auto;color:var(--ink-3);max-width:42rem;}
+
+.app{height:calc(100% - 41px);display:flex;flex-direction:column;min-height:0;}
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;
+  border-bottom:1px solid var(--rule);flex:0 0 auto;}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--seal);}
+.crumbs{font-size:13px;color:var(--ink-2);}
+.crumbs button{border:none;background:none;padding:0;font-weight:600;color:var(--ink);}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;
+  border-radius:9999px;border:1px solid var(--line);font-size:12.5px;font-weight:700;}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+
+.shell{display:flex;flex:1;min-height:0;}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px 18px;
+  display:flex;flex-direction:column;gap:18px;overflow:auto;}
+.zone-label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--ink-3);padding:0 9px 6px;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;
+  border:none;border-radius:6px;background:none;color:var(--ink-2);text-align:left;}
+.navitem:hover{color:var(--ink);}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.navitem svg{flex:0 0 auto;}
+.main{flex:1;min-width:0;overflow:auto;}
+.page{max-width:56rem;padding:36px 40px 80px;}
+
+.h1{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0 0 8px;}
+.lede{margin:0 0 28px;font-size:13.5px;color:var(--ink-2);max-width:42rem;}
+.sec-lab{display:flex;align-items:center;gap:12px;margin:0 0 14px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.job{margin:0 0 28px;}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.5;}
+.fact b{color:var(--ink);}
+
+.fld-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:7px;}
+.fld-h{font-size:12.5px;color:var(--ink-3);margin-top:7px;line-height:1.45;}
+.inp{display:block;width:100%;border:none;border-radius:0;border-bottom:1px solid var(--field);
+  background:none;padding:0 0 6px;outline:none;}
+.inp:hover{border-bottom-color:var(--line);}
+.inp:focus{border-bottom-color:var(--ink);border-bottom-width:2px;padding-bottom:5px;}
+.inp::placeholder{color:var(--ink-3);}
+.inp.mono{font-family:var(--geist-mono);font-size:13px;letter-spacing:-0.01em;}
+button.inp{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;}
+.chev{color:var(--ink-3);}
+.row2{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;max-width:36rem;}
+.row2 .grow{flex:1;min-width:220px;}
+
+.act{display:inline-flex;align-items:center;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;}
+.act:hover{background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;}
+.btn:hover{background:var(--press-2);}
+.btn:disabled{background:var(--rule);color:var(--ink-3);cursor:not-allowed;}
+.linkish{border:none;background:none;padding:0;font-weight:700;text-decoration:underline;
+  text-decoration-color:var(--line);text-underline-offset:3px;}
+.linkish:hover{text-decoration-color:var(--ink);}
+
+.pmk{width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:800;font-size:11px;flex:0 0 auto;}
+.seal{width:15px;height:15px;flex:0 0 auto;color:var(--seal);}
+.done{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;max-width:36rem;}
+.done .url{font-family:var(--geist-mono);font-size:13px;letter-spacing:-0.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.done .name{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-0.015em;}
+.menu{border:1px solid var(--rule);margin-top:8px;}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  padding:9px 12px;border:none;border-bottom:1px solid var(--rule);background:var(--paper);}
+.menu button:last-child{border-bottom:none;}
+.menu button:hover{background:var(--wash);}
+.menu button.on{font-weight:700;}
+
+.sel{-webkit-appearance:none;appearance:none;min-width:12rem;max-width:100%;
+  padding:2px 22px 6px 0;border:none;border-bottom:1px solid var(--field);
+  background-color:transparent;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236a7783' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 0 center;background-size:16px 16px;
+  font-size:12.5px;cursor:pointer;}
+.sel.sm{min-width:7.5rem;}
+.sel:focus{outline:none;border-bottom-color:var(--ink);border-bottom-width:2px;padding-bottom:5px;}
+
+.map-row{padding:12px 0;border-bottom:1px solid var(--rule);}
+.map-main{display:grid;grid-template-columns:minmax(88px,120px) minmax(10rem,1fr) minmax(7rem,10rem) auto;
+  gap:8px 12px;align-items:center;}
+.row-prop{font-size:13.5px;font-weight:700;letter-spacing:-0.015em;line-height:16px;}
+.row-dtype{display:block;font-family:var(--geist-mono);font-size:11px;color:var(--ink-3);margin-top:2px;}
+.row-prev{margin-top:6px;color:var(--ink-3);font-family:var(--geist-mono);font-size:11.5px;
+  letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.row-flag{margin-top:4px;color:var(--ink-3);font-size:12.5px;}
+.prev-w{border:none;background:none;padding:0;color:var(--ink-3);font-size:12.5px;}
+.prev-w:hover{color:var(--ink);}
+.toolbar{display:flex;gap:10px;align-items:center;margin:0 0 8px;flex-wrap:wrap;}
+.toolbar .meta{margin-left:auto;font-size:12.5px;color:var(--ink-3);}
+.commit{display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--rule);}
+
+.list-row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0;
+  border-bottom:1px solid var(--rule);background:none;border-left:none;border-right:none;text-align:left;}
+.list-row:first-of-type{border-top:1px solid var(--rule);}
+.list-row:hover{background:var(--wash);}
+.list-body{min-width:0;flex:1;}
+.list-title{display:block;font-weight:700;letter-spacing:-0.015em;}
+.list-meta{display:block;font-family:var(--geist-mono);font-size:12.5px;color:var(--ink-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.list-state{font-size:12.5px;color:var(--ink-3);flex:0 0 auto;}
+.empty h3{font-size:17px;font-weight:700;letter-spacing:-0.02em;margin:28px 0 8px;}
+.empty p{margin:0 0 18px;max-width:46ch;color:var(--ink-2);font-size:14.5px;line-height:1.6;}
+
+.if-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px;max-width:44rem;
+  font-size:13.5px;}
+.if-head .sel{min-width:5.75rem;}
+.if-then{margin:14px 0 0;font-size:13.5px;letter-spacing:-0.015em;max-width:44rem;}
+.if-then b{font-weight:700;}
+.if-row{display:grid;grid-template-columns:28px minmax(8rem,11rem) minmax(8rem,11rem) minmax(7rem,1fr) auto;
+  gap:8px 10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--rule);max-width:44rem;}
+.if-row:last-of-type{border-bottom:none;}
+.if-if{font-size:13.5px;font-weight:700;}
+.if-join{font-size:12.5px;color:var(--ink-2);padding:8px 0 0 28px;max-width:44rem;}
+.if-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.sel.field{font-family:var(--geist-mono);font-size:12.5px;letter-spacing:-0.01em;}
+
+.guest{position:fixed;inset:0;background:var(--paper);z-index:4;overflow:auto;}
+.guest-bar{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--rule);}
+.guest-bar .sp{margin-left:auto;font-size:12.5px;color:var(--ink-3);}
+.guest-body{max-width:40rem;padding:32px 40px 80px;}
+.guest-body h2{font-size:22px;font-weight:800;letter-spacing:-0.025em;margin:0 0 10px;}
+.plan-list{margin:22px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.plan-list li{padding:12px 0;border-bottom:1px solid var(--rule);font-size:13.5px;}
+.plan-list .k{display:block;font-family:var(--geist-mono);font-size:12px;color:var(--ink-3);margin-top:3px;}
+
+.confirm{position:fixed;inset:0;background:rgba(15,20,25,.28);z-index:5;
+  display:flex;align-items:center;justify-content:center;padding:24px;}
+.confirm-card{width:min(28rem,100%);background:var(--paper);border:1px solid var(--rule);padding:22px 24px 20px;}
+.confirm-card h2{font-size:17px;font-weight:700;letter-spacing:-0.02em;margin:0 0 10px;}
+.confirm-card p{margin:0 0 14px;font-size:13.5px;color:var(--ink-2);line-height:1.55;}
+.confirm-card ul{margin:0 0 18px;padding-left:1.1rem;color:var(--ink-2);font-size:13.5px;}
+
+.run{padding:10px 0;border-bottom:1px solid var(--rule);}
+.run:first-of-type{border-top:1px solid var(--rule);}
+.run b{display:block;letter-spacing:-0.015em;}
+.run span{font-family:var(--geist-mono);font-size:12.5px;color:var(--ink-3);}
+
+@media (max-width:880px){
+  .side{display:none;}
+  .page,.guest-body{padding:24px 18px 64px;}
+  .map-main{grid-template-columns:1fr 1fr;}
+  .guide .hint{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="guide" id="guide">
+  <b>Start</b>
+  <button type="button" class="on" data-start="first">First visit</button>
+  <button type="button" data-start="empty">No publications</button>
+  <button type="button" data-start="return">Saved map</button>
+  <button type="button" data-start="when">Only some items</button>
+  <span class="hint" id="hint">Feeds list. Map a feed is the page’s verb. Nothing else is on the form yet.</span>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="wordmark"><span class="wm-dot"></span>PermaPress</div>
+    <div class="crumbs"><button type="button" id="crumb">Feeds</button></div>
+    <div class="tb-right"><span class="connect"><i></i>0x8f42…3a12</span></div>
+  </header>
+  <div class="shell">
+    <nav class="side">
+      <div>
+        <div class="zone-label">Your workspace</div>
+        <button type="button" class="navitem">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Publications
+        </button>
+        <button type="button" class="navitem">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          Posts
+        </button>
+        <button type="button" class="navitem">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          Identities
+        </button>
+        <button type="button" class="navitem on">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a8 8 0 0 1 8-8M12 3a8 8 0 0 1 8 8M4 11v6a2 2 0 0 0 2 2h3"/><path d="M12 3v18"/></svg>
+          Feeds
+        </button>
+      </div>
+    </nav>
+    <div class="main" id="main"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const SEAL = '<svg class="seal" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.2 13.2 4v8L8 14.8 2.8 12V4L8 1.2Z"/></svg>';
+  const SAMPLES = ['The case for paper', 'Winter dispatch', 'A ledger is not a feed', 'What the seal is for'];
+  const SAMPLE_META = [
+    { title: 'The case for paper', category: 'News', creator: 'Mara Chen', type: 'post' },
+    { title: 'Winter dispatch', category: 'Opinion', creator: 'Mara Chen', type: 'post' },
+    { title: 'A ledger is not a feed', category: 'News', creator: 'Mara Chen', type: 'post' },
+    { title: 'What the seal is for', category: 'Sponsored', creator: 'Desk', type: 'post' }
+  ];
+  const SOURCE_FIELDS = [
+    { id: 'category', label: 'category' },
+    { id: 'creator', label: 'dc:creator' },
+    { id: 'title', label: 'title' },
+    { id: 'type', label: 'dc:type' }
+  ];
+  const OPS = [
+    { id: 'is', label: 'is' },
+    { id: 'is-not', label: 'is not' },
+    { id: 'contains', label: 'contains' },
+    { id: 'not-contains', label: 'does not contain' },
+    { id: 'empty', label: 'is empty' },
+    { id: 'not-empty', label: 'is not empty' }
+  ];
+  const PUBS = [
+    { id: 'ledger', name: 'The Ledger', letter: 'L', accent: '#0D7E57', sealed: true },
+    { id: 'desk', name: 'The Desk', letter: 'D', accent: '#A8620E', sealed: false }
+  ];
+
+  function blankCondition() {
+    return { field: 'category', op: 'is', value: 'News' };
+  }
+
+  const state = {
+    start: 'first',
+    screen: 'list',
+    feedUrl: 'https://theledger.example/rss.xml',
+    feedLoaded: false,
+    feedOpen: true,
+    publication: null,
+    pubOpen: true,
+    naming: false,
+    newName: '',
+    pickerOpen: false,
+    sampleOpen: false,
+    sampleIndex: 0,
+    whenOn: false,
+    whenOpen: false,
+    join: 'all',
+    conditions: [],
+    saved: false,
+    enabled: false,
+    guest: false,
+    confirm: false,
+    createdOnPage: false
+  };
+
+  const main = document.getElementById('main');
+  const hint = document.getElementById('hint');
+  const crumb = document.getElementById('crumb');
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function mark(pub) {
+    return '<span class="pmk" style="background:' + pub.accent + '">' + esc(pub.letter) + '</span>';
+  }
+
+  function needsValue(op) {
+    return op !== 'empty' && op !== 'not-empty';
+  }
+
+  function condMatches(cond, item) {
+    const raw = String(item[cond.field] || '');
+    const val = String(cond.value || '');
+    const a = raw.toLowerCase();
+    const b = val.toLowerCase();
+    if (cond.op === 'is') return a === b;
+    if (cond.op === 'is-not') return a !== b;
+    if (cond.op === 'contains') return a.indexOf(b) !== -1;
+    if (cond.op === 'not-contains') return a.indexOf(b) === -1;
+    if (cond.op === 'empty') return raw.trim() === '';
+    return raw.trim() !== '';
+  }
+
+  function itemMatches() {
+    if (!state.whenOn || state.conditions.length === 0) return true;
+    const item = SAMPLE_META[state.sampleIndex];
+    const hits = state.conditions.map(function (c) { return condMatches(c, item); });
+    return state.join === 'all' ? hits.every(Boolean) : hits.some(Boolean);
+  }
+
+  function whenSentence() {
+    if (!state.whenOn || state.conditions.length === 0) return 'All items.';
+    const join = state.join === 'all' ? ' and ' : ' or ';
+    return state.conditions.map(function (c) {
+      const field = SOURCE_FIELDS.find(function (f) { return f.id === c.field; });
+      const op = OPS.find(function (o) { return o.id === c.op; });
+      const tail = needsValue(c.op) ? ' ' + c.value : '';
+      return (field ? field.label : c.field) + ' ' + (op ? op.label : c.op) + tail;
+    }).join(join);
+  }
+
+  function setHint() {
+    if (state.guest) {
+      hint.textContent = 'Run test opens the plan guest. Nothing is sealed. Close returns to the map.';
+      return;
+    }
+    if (state.confirm) {
+      hint.textContent = 'Turn on may publish the draft title on this page, then start the pipeline.';
+      return;
+    }
+    if (state.screen === 'list') {
+      if (state.start === 'return' || state.start === 'when' || state.saved) {
+        hint.textContent = 'A saved map is a row. Open it. Map a feed starts another.';
+      } else {
+        hint.textContent = 'Feeds list. Map a feed is the page’s verb. The form is not here yet.';
+      }
+      return;
+    }
+    if (!state.feedLoaded) {
+      hint.textContent = 'Only the feed. Paste is already there — Load sample unlocks the next job.';
+      return;
+    }
+    if (state.whenOpen || (state.whenOn && !state.publication)) {
+      hint.textContent = 'A sentence: If this source field, this comparison, this value. All or any. Then publish.';
+      return;
+    }
+    if (!state.publication) {
+      hint.textContent = state.start === 'empty'
+        ? 'No titles yet. The empty state is the name field — a fact, then a name.'
+        : 'Feed answered. Pick a title or name one. Map is still absent.';
+      return;
+    }
+    if (state.enabled) {
+      hint.textContent = 'Pipeline on. Runs are facts. Change still reopens a finished job.';
+      return;
+    }
+    hint.textContent = 'Map is the machine. Sample lives here. Save is quiet. Turn on is the one press.';
+  }
+
+  function listPage() {
+    const hasRow = state.start === 'return' || state.start === 'when' || state.saved;
+    const title = state.publication ? state.publication.name : 'The Ledger';
+    const pub = state.publication || PUBS[0];
+    const status = state.enabled ? 'On' : 'Paused';
+    const meta = state.whenOn
+      ? 'theledger.example/rss.xml · ' + whenSentence()
+      : 'theledger.example/rss.xml';
+
+    let rows = '';
+    if (hasRow) {
+      rows =
+        '<button type="button" class="list-row" data-act="open-saved">' +
+          mark(pub) +
+          '<span class="list-body"><span class="list-title">' + esc(title) + '</span>' +
+          '<span class="list-meta">' + esc(meta) + '</span></span>' +
+          '<span class="list-state">' + status + '</span>' +
+        '</button>';
+    }
+
+    return (
+      '<div class="page">' +
+        '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">' +
+          '<div><h1 class="h1">Feeds</h1>' +
+          '<p class="lede" style="margin-bottom:0">Map an RSS feed to a publication. Save paused, Run test, then Turn on.</p></div>' +
+          (hasRow ? '<button type="button" class="act" data-act="new-map">Map a feed</button>' : '') +
+        '</div>' +
+        (hasRow
+          ? '<div style="margin-top:36px">' + rows + '</div>'
+          : '<div class="empty">' +
+              '<h3>No feeds yet.</h3>' +
+              '<p>Point a publication at an RSS feed and map its fields to posts. Turn on starts the pipeline.</p>' +
+              '<button type="button" class="btn" data-act="new-map">Map a feed</button>' +
+            '</div>') +
+      '</div>'
+    );
+  }
+
+  function feedBlock() {
+    if (state.feedLoaded && !state.feedOpen) {
+      return (
+        '<div class="job">' +
+          '<div class="sec-lab"><h3>Feed</h3><i></i></div>' +
+          '<div class="done"><div>' +
+            '<div class="url">' + esc(state.feedUrl) + '</div>' +
+            '<p class="fact" style="margin:6px 0 0">The Ledger · 24 items</p>' +
+          '</div><button type="button" class="linkish" data-act="open-feed">Change</button></div>' +
+        '</div>'
+      );
+    }
+    const canLoad = state.feedUrl.trim().length > 8;
+    return (
+      '<div class="job">' +
+        '<div class="sec-lab"><h3>Feed</h3><i></i></div>' +
+        '<div class="row2"><div class="grow">' +
+          '<label class="fld-l" for="feed-url">Feed URL</label>' +
+          '<input id="feed-url" class="inp mono" type="url" placeholder="https://" value="' + esc(state.feedUrl) + '">' +
+        '</div>' +
+        '<button type="button" class="act" data-act="load"' + (canLoad ? '' : ' disabled') + '>Load sample</button></div>' +
+        '<p class="fld-h">' + (state.feedLoaded
+          ? 'Loaded sample from “The Ledger”. 24 items.'
+          : 'Paste the RSS or Atom URL. We fetch it before anything else appears.') + '</p>' +
+      '</div>'
+    );
+  }
+
+  function publicationBlock() {
+    if (!state.feedLoaded) return '';
+    if (state.publication && !state.pubOpen && !state.naming) {
+      return (
+        '<div class="job">' +
+          '<div class="sec-lab"><h3>Publication</h3><i></i></div>' +
+          '<div class="done"><div>' +
+            '<div class="name">' + mark(state.publication) + esc(state.publication.name) +
+              (state.publication.sealed ? SEAL : '') + '</div>' +
+            '<p class="fact" style="margin:6px 0 0">' +
+              (state.publication.sealed ? 'Posts publish here.' : 'Draft. A name is enough to map.') +
+            '</p></div>' +
+            '<button type="button" class="linkish" data-act="open-pub">Change</button></div>' +
+        '</div>'
+      );
+    }
+    if (state.start === 'empty' || state.naming) {
+      const empty = state.start === 'empty' && !state.publication;
+      return (
+        '<div class="job">' +
+          '<div class="sec-lab"><h3>Publication</h3><i></i></div>' +
+          (empty ? '<p class="fact" style="margin:0 0 12px">A feed publishes into a publication you own. A name is enough.</p>' : '') +
+          '<div class="grow" style="max-width:36rem">' +
+            '<label class="fld-l" for="pub-name">Name</label>' +
+            '<input id="pub-name" class="inp" placeholder="The Ledger" value="' + esc(state.newName) + '">' +
+            '<p class="fld-h">You can add a mark and a description later.</p></div>' +
+          '<div style="margin-top:14px;display:flex;gap:8px">' +
+            '<button type="button" class="act" data-act="create"' + (state.newName.trim() ? '' : ' disabled') + '>Create</button>' +
+            (empty ? '' : '<button type="button" class="act" data-act="cancel-name">Cancel</button>') +
+          '</div></div>'
+      );
+    }
+    const label = state.publication
+      ? mark(state.publication) + '<span>' + esc(state.publication.name) + '</span>' + (state.publication.sealed ? SEAL : '')
+      : '<span style="color:var(--ink-3)">Select a publication…</span>';
+    return (
+      '<div class="job">' +
+        '<div class="sec-lab"><h3>Publication</h3><i></i></div>' +
+        '<div class="row2"><div class="grow">' +
+          '<button type="button" class="inp" data-act="toggle-picker">' +
+            '<span style="display:flex;align-items:center;gap:8px">' + label + '</span><span class="chev">▾</span></button>' +
+          (state.pickerOpen ? '<div class="menu">' + PUBS.map((p) => (
+            '<button type="button" data-act="pick" data-id="' + p.id + '"' +
+              (state.publication && state.publication.id === p.id ? ' class="on"' : '') + '>' +
+              mark(p) + '<span>' + esc(p.name) + '</span>' +
+              (p.sealed ? SEAL : '<span class="fact" style="margin-left:auto">Draft</span>') +
+            '</button>'
+          )).join('') + '</div>' : '') +
+        '</div><button type="button" class="act" data-act="new-pub">New publication</button></div>' +
+      '</div>'
+    );
+  }
+
+  function optionList(items, selected) {
+    return items.map(function (item) {
+      return '<option value="' + item.id + '"' + (item.id === selected ? ' selected' : '') + '>' +
+        esc(item.label) + '</option>';
+    }).join('');
+  }
+
+  function whenBlock() {
+    if (!state.feedLoaded) return '';
+    if (!state.whenOn && !state.whenOpen) {
+      return (
+        '<div class="job">' +
+          '<div class="sec-lab"><h3>When</h3><i></i></div>' +
+          '<div class="done"><div>' +
+            '<p class="fact" style="margin:0">All items. Every sample would publish.</p>' +
+          '</div>' +
+          '<button type="button" class="linkish" data-act="only-some">Only some items</button></div>' +
+        '</div>'
+      );
+    }
+    if (state.whenOn && !state.whenOpen) {
+      return (
+        '<div class="job">' +
+          '<div class="sec-lab"><h3>When</h3><i></i></div>' +
+          '<div class="done"><div>' +
+            '<p style="margin:0;font-size:13.5px;letter-spacing:-0.015em">' + esc(whenSentence()) + '</p>' +
+            '<p class="fact" style="margin:6px 0 0">' + (itemMatches()
+              ? 'This sample matches. It would publish.'
+              : 'This sample does not match. It would be skipped.') + '</p>' +
+          '</div>' +
+          '<button type="button" class="linkish" data-act="open-when">Change</button></div>' +
+        '</div>'
+      );
+    }
+    const joinWord = state.join === 'all' ? 'and' : 'or';
+    const rows = state.conditions.map(function (cond, i) {
+      const valueCell = needsValue(cond.op)
+        ? '<input class="inp" data-cond="value" data-i="' + i + '" value="' + esc(cond.value) + '" placeholder="value" aria-label="Value">'
+        : '<span></span>';
+      return (
+        (i > 0 ? '<div class="if-join">' + joinWord + '</div>' : '') +
+        '<div class="if-row">' +
+          '<div class="if-if">If</div>' +
+          '<select class="sel field" data-cond="field" data-i="' + i + '" aria-label="Source field">' +
+            optionList(SOURCE_FIELDS, cond.field) + '</select>' +
+          '<select class="sel" data-cond="op" data-i="' + i + '" aria-label="Comparison">' +
+            optionList(OPS, cond.op) + '</select>' +
+          valueCell +
+          '<button type="button" class="linkish" data-act="remove-cond" data-i="' + i + '"' +
+            (state.conditions.length < 2 ? ' disabled style="color:var(--ink-3);cursor:not-allowed"' : '') +
+            '>Remove</button>' +
+        '</div>'
+      );
+    }).join('');
+    return (
+      '<div class="job">' +
+        '<div class="sec-lab"><h3>When</h3><i></i></div>' +
+        '<div class="if-head">' +
+          '<span>Publish when</span>' +
+          '<select class="sel" data-act="join">' +
+            '<option value="all"' + (state.join === 'all' ? ' selected' : '') + '>all</option>' +
+            '<option value="any"' + (state.join === 'any' ? ' selected' : '') + '>any</option>' +
+          '</select>' +
+          '<span>of these are true.</span>' +
+        '</div>' +
+        rows +
+        '<p class="if-then">then <b>publish</b>. Otherwise do not.</p>' +
+        '<div class="if-actions">' +
+          '<button type="button" class="act" data-act="add-cond">Add a condition</button>' +
+          '<button type="button" class="act" data-act="close-when">Done</button>' +
+          '<button type="button" class="linkish" data-act="clear-when">All items</button>' +
+        '</div>' +
+        '<p class="fld-h" id="when-fact">' + (itemMatches()
+          ? 'This sample matches. It would publish.'
+          : 'This sample does not match. It would be skipped.') + '</p>' +
+      '</div>'
+    );
+  }
+
+  function mapRow(prop, type, source, transform, preview, flag, previewWord) {
+    return (
+      '<div class="map-row"><div class="map-main">' +
+        '<div><span class="row-prop">' + prop + '</span><span class="row-dtype">' + type + '</span></div>' +
+        '<select class="sel"><option>' + source + '</option></select>' +
+        '<select class="sel sm"><option>' + transform + '</option></select>' +
+        (previewWord ? '<button type="button" class="prev-w" data-act="preview">Preview</button>' : '<span></span>') +
+      '</div><div class="row-prev">' + preview + '</div>' +
+      (flag ? '<div class="row-flag">' + flag + '</div>' : '') + '</div>'
+    );
+  }
+
+  function mapBlock() {
+    const ready = state.feedLoaded && state.publication;
+    if (!ready) return '';
+    const title = SAMPLES[state.sampleIndex];
+    const status = state.enabled
+      ? 'Pipeline on · 12 March 2026.'
+      : state.saved ? 'Saved · paused.' : '';
+    return (
+      '<div class="job">' +
+        '<div class="sec-lab"><h3>Map</h3><i></i></div>' +
+        '<p class="fact" style="margin:0 0 14px">Choose a source for each property. Extract, file, from title, and assemble are transforms on that row.</p>' +
+        '<div class="grow" style="max-width:36rem;margin-bottom:18px">' +
+          '<label class="fld-l">Sample</label>' +
+          '<button type="button" class="inp" data-act="toggle-sample"><span>' + esc(title) + '</span><span class="chev">▾</span></button>' +
+          (state.sampleOpen ? '<div class="menu">' + SAMPLES.map((t, i) => (
+            '<button type="button" data-act="sample" data-i="' + i + '"' +
+              (i === state.sampleIndex ? ' class="on"' : '') + '>' + esc(t) + '</button>'
+          )).join('') + '</div>' : '') +
+          '<p class="fld-h">' + (state.sampleIndex + 1) + ' of ' + SAMPLES.length + '</p>' +
+        '</div>' +
+        '<div class="toolbar"><button type="button" class="act">Auto-map</button>' +
+          '<span class="meta">4 mapped · 3 required</span></div>' +
+        mapRow('title', 'String', 'title', 'as text', title.toLowerCase() === 'the case for paper' ? 'The case for paper' : title, '', false) +
+        mapRow('slug', 'String', '—', 'from title', 'the-case-for-paper', 'From title. The feed has no slug.', false) +
+        mapRow('html', 'Html', 'content:encoded', 'assemble', '<article>…</article>', 'Headline, dek, byline, body.', true) +
+        mapRow('authors', 'Relation', 'dc:creator', 'lookup', 'Mara Chen', 'Bound to Mara Chen.', false) +
+        '<div class="commit">' +
+          '<button type="button" class="act" data-act="save">Save</button>' +
+          '<button type="button" class="act" data-act="test">Run test</button>' +
+          (state.enabled
+            ? '<button type="button" class="act" data-act="pause">Pause</button>'
+            : '<button type="button" class="btn" data-act="turn-on">Turn on</button>') +
+          (status ? '<p class="fact" style="margin:0">' + status + '</p>' : '') +
+          (state.whenOn ? '<p class="fact" style="margin:0">Items that fail When are skipped.</p>' : '') +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function runsBlock() {
+    if (!state.saved && !state.enabled && state.start !== 'return' && state.start !== 'when') return '';
+    const items = state.whenOn
+      ? [
+          ['The case for paper', 'Tested · would write · category is News · 12 March 2026'],
+          ['What the seal is for', 'Skipped · When did not match · 12 March 2026']
+        ]
+      : state.enabled
+        ? [['The case for paper', 'Sealed · 0x8f42… · 12 March 2026']]
+        : [['The case for paper', 'Tested · would write 1 post · 12 March 2026']];
+    return (
+      '<div class="job" style="margin-top:36px">' +
+        '<div class="sec-lab"><h3>Runs</h3><i></i></div>' +
+        items.map((r) => '<div class="run"><b>' + r[0] + '</b><span>' + r[1] + '</span></div>').join('') +
+      '</div>'
+    );
+  }
+
+  function mapPage() {
+    const heading = state.saved || state.start === 'return' || state.start === 'when' ? 'Feed map' : 'Map a feed';
+    return (
+      '<div class="page">' +
+        '<h1 class="h1">' + heading + '</h1>' +
+        '<p class="lede">Map an RSS feed to posts. Save paused, Run test, then Turn on.</p>' +
+        feedBlock() + whenBlock() + publicationBlock() + mapBlock() + runsBlock() +
+      '</div>'
+    );
+  }
+
+  function guestPage() {
+    const skip = state.whenOn;
+    return (
+      '<div class="guest">' +
+        '<div class="guest-bar">' +
+          '<button type="button" class="linkish" data-act="close-guest">Close</button>' +
+          '<span class="sp">Sample · ' + esc(SAMPLES[state.sampleIndex]) + '</span>' +
+        '</div>' +
+        '<div class="guest-body">' +
+          '<h2>Publish preview</h2>' +
+          '<p class="fact" style="margin:0 0 8px">' + (skip ? '2 would write · 1 skipped' : '1 would write') + '</p>' +
+          '<p class="lede">If you turn the pipeline on, each new item writes a bag like this.</p>' +
+          (skip ? '<p class="fact">When · ' + esc(whenSentence()) + ' · ' +
+            (state.join === 'all' ? 'all' : 'any') + ' of these.</p>' : '') +
+          '<p style="font-weight:700;margin:28px 0 0">Would write</p>' +
+          '<ul class="plan-list">' +
+            '<li>Post · The case for paper<span class="k">title, slug, html, authors · The Ledger</span></li>' +
+            (skip ? '<li>Post · A ledger is not a feed<span class="k">title, slug, html, authors · The Ledger</span></li>' : '') +
+          '</ul>' +
+          (skip ? '<p style="font-weight:700;margin:28px 0 0">Would skip</p><ul class="plan-list"><li>What the seal is for<span class="k">When did not match · category is Sponsored</span></li></ul>' : '') +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function confirmLayer() {
+    if (!state.confirm) return '';
+    const draft = state.publication && !state.publication.sealed;
+    return (
+      '<div class="confirm">' +
+        '<div class="confirm-card">' +
+          '<h2>' + (draft ? 'Publish 1 record and turn on' : 'Turn on this feed') + '</h2>' +
+          '<p>Existing items will not be sealed. New items after this will publish.</p>' +
+          (draft ? '<ul><li>' + esc(state.publication.name) + ' · publication · draft</li></ul>' : '') +
+          '<div style="display:flex;gap:8px">' +
+            '<button type="button" class="btn" data-act="confirm-on">Turn on</button>' +
+            '<button type="button" class="act" data-act="cancel-on">Cancel</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function render() {
+    crumb.textContent = state.screen === 'list' ? 'Feeds' : (state.saved || state.start === 'return' || state.start === 'when' ? 'Feed map' : 'Map a feed');
+    let html = state.screen === 'list' ? listPage() : mapPage();
+    if (state.guest) html += guestPage();
+    html += confirmLayer();
+    main.innerHTML = html;
+    setHint();
+
+    const url = main.querySelector('#feed-url');
+    if (url) {
+      url.addEventListener('input', () => {
+        state.feedUrl = url.value;
+        const load = main.querySelector('[data-act="load"]');
+        if (load) load.disabled = state.feedUrl.trim().length <= 8;
+      });
+    }
+    const name = main.querySelector('#pub-name');
+    if (name) {
+      name.addEventListener('input', () => {
+        state.newName = name.value;
+        const create = main.querySelector('[data-act="create"]');
+        if (create) create.disabled = !state.newName.trim();
+      });
+    }
+    main.querySelectorAll('input[data-cond="value"]').forEach(function (input) {
+      input.addEventListener('input', function () {
+        const i = Number(input.getAttribute('data-i'));
+        if (!state.conditions[i]) return;
+        state.conditions[i].value = input.value;
+        const fact = main.querySelector('#when-fact');
+        if (fact) {
+          fact.textContent = itemMatches()
+            ? 'This sample matches. It would publish.'
+            : 'This sample does not match. It would be skipped.';
+        }
+      });
+    });
+  }
+
+  function resetTo(start) {
+    state.start = start;
+    state.guest = false;
+    state.confirm = false;
+    state.pickerOpen = false;
+    state.sampleOpen = false;
+    state.newName = '';
+    state.feedUrl = 'https://theledger.example/rss.xml';
+    state.join = 'all';
+    state.sampleIndex = 0;
+    if (start === 'first') {
+      state.screen = 'list';
+      state.feedLoaded = false;
+      state.feedOpen = true;
+      state.publication = null;
+      state.pubOpen = true;
+      state.naming = false;
+      state.saved = false;
+      state.enabled = false;
+      state.createdOnPage = false;
+      state.whenOn = false;
+      state.whenOpen = false;
+      state.conditions = [];
+    } else if (start === 'empty') {
+      state.screen = 'list';
+      state.feedLoaded = false;
+      state.feedOpen = true;
+      state.publication = null;
+      state.pubOpen = true;
+      state.naming = true;
+      state.saved = false;
+      state.enabled = false;
+      state.createdOnPage = false;
+      state.whenOn = false;
+      state.whenOpen = false;
+      state.conditions = [];
+    } else if (start === 'return') {
+      state.screen = 'list';
+      state.feedLoaded = true;
+      state.feedOpen = false;
+      state.publication = PUBS[0];
+      state.pubOpen = false;
+      state.naming = false;
+      state.saved = true;
+      state.enabled = false;
+      state.whenOn = false;
+      state.whenOpen = false;
+      state.conditions = [];
+    } else {
+      state.screen = 'map';
+      state.feedLoaded = true;
+      state.feedOpen = false;
+      state.publication = PUBS[0];
+      state.pubOpen = false;
+      state.naming = false;
+      state.saved = true;
+      state.enabled = false;
+      state.whenOn = true;
+      state.whenOpen = true;
+      state.conditions = [
+        { field: 'category', op: 'is', value: 'News' },
+        { field: 'creator', op: 'is-not', value: 'Staff' }
+      ];
+    }
+    render();
+  }
+
+  document.getElementById('guide').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-start]');
+    if (!btn) return;
+    document.querySelectorAll('#guide button[data-start]').forEach((b) => b.classList.toggle('on', b === btn));
+    resetTo(btn.getAttribute('data-start'));
+  });
+
+  crumb.addEventListener('click', () => {
+    state.screen = 'list';
+    state.guest = false;
+    state.confirm = false;
+    render();
+  });
+
+  main.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const act = btn.getAttribute('data-act');
+    if (act === 'new-map') {
+      state.screen = 'map';
+      if (state.start === 'return' || state.start === 'when' || state.saved) {
+        state.start = 'first';
+        state.feedLoaded = false;
+        state.feedOpen = true;
+        state.publication = null;
+        state.pubOpen = true;
+        state.naming = false;
+        state.saved = false;
+        state.enabled = false;
+        state.whenOn = false;
+        state.whenOpen = false;
+        state.conditions = [];
+      }
+    } else if (act === 'open-saved') {
+      state.screen = 'map';
+      state.feedLoaded = true;
+      state.feedOpen = false;
+      state.pubOpen = false;
+    } else if (act === 'load') {
+      if (state.feedUrl.trim().length <= 8) return;
+      state.feedLoaded = true;
+      state.feedOpen = false;
+      state.pubOpen = true;
+      if (state.start === 'empty') state.naming = true;
+    } else if (act === 'open-feed') {
+      state.feedOpen = true;
+      state.pickerOpen = false;
+    } else if (act === 'open-pub') {
+      state.pubOpen = true;
+    } else if (act === 'toggle-picker') {
+      state.pickerOpen = !state.pickerOpen;
+    } else if (act === 'pick') {
+      state.publication = PUBS.find((p) => p.id === btn.getAttribute('data-id'));
+      state.pickerOpen = false;
+      state.pubOpen = false;
+      state.naming = false;
+    } else if (act === 'new-pub') {
+      state.naming = true;
+      state.newName = '';
+      state.pickerOpen = false;
+    } else if (act === 'cancel-name') {
+      state.naming = false;
+    } else if (act === 'create') {
+      const name = state.newName.trim();
+      if (!name) return;
+      state.publication = {
+        id: 'new', name, letter: name.slice(0, 1).toUpperCase(),
+        accent: '#5A45D6', sealed: false
+      };
+      state.naming = false;
+      state.pubOpen = false;
+      state.createdOnPage = true;
+      state.newName = '';
+    } else if (act === 'toggle-sample') {
+      state.sampleOpen = !state.sampleOpen;
+    } else if (act === 'sample') {
+      state.sampleIndex = Number(btn.getAttribute('data-i'));
+      state.sampleOpen = false;
+    } else if (act === 'only-some') {
+      state.whenOn = true;
+      state.whenOpen = true;
+      if (state.conditions.length === 0) state.conditions = [blankCondition()];
+    } else if (act === 'open-when') {
+      state.whenOpen = true;
+    } else if (act === 'close-when') {
+      state.whenOpen = false;
+    } else if (act === 'add-cond') {
+      state.conditions.push({ field: 'title', op: 'contains', value: '' });
+    } else if (act === 'remove-cond') {
+      if (state.conditions.length < 2) return;
+      state.conditions.splice(Number(btn.getAttribute('data-i')), 1);
+    } else if (act === 'clear-when') {
+      state.whenOn = false;
+      state.whenOpen = false;
+      state.conditions = [];
+    } else if (act === 'save') {
+      state.saved = true;
+    } else if (act === 'test') {
+      state.guest = true;
+      state.saved = true;
+    } else if (act === 'close-guest') {
+      state.guest = false;
+    } else if (act === 'turn-on') {
+      state.confirm = true;
+    } else if (act === 'cancel-on') {
+      state.confirm = false;
+    } else if (act === 'confirm-on') {
+      state.confirm = false;
+      state.saved = true;
+      state.enabled = true;
+      if (state.publication && !state.publication.sealed) {
+        state.publication = Object.assign({}, state.publication, { sealed: true });
+      }
+    } else if (act === 'pause') {
+      state.enabled = false;
+    }
+    render();
+  });
+
+  main.addEventListener('change', function (e) {
+    const join = e.target.closest('[data-act="join"]');
+    if (join) {
+      state.join = join.value;
+      render();
+      return;
+    }
+    const el = e.target.closest('[data-cond]');
+    if (!el) return;
+    const key = el.getAttribute('data-cond');
+    const i = Number(el.getAttribute('data-i'));
+    if (!state.conditions[i] || key === 'value') return;
+    state.conditions[i][key] = el.value;
+    render();
+  });
+
+  resetTo('first');
+})();
+</script>
+</body>
+</html>

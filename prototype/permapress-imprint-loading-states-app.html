@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Loading states (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --seal-soft:#E9F1FD; --press:#C026D3; --press-2:#A21CAF;
+  --pub-1:#0D7E57; --pub-3:#5A45D6; --pub-4:#A8620E; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button{font:inherit;color:inherit;cursor:pointer;}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.guide .sep{width:1px;height:18px;background:var(--field);margin:0 4px;}
+.seg{display:inline-flex;border:1px solid var(--field);border-radius:9999px;overflow:hidden;}
+.guide .seg button{border:none;border-radius:0;padding:4px 12px;}
+.guide .seg button.on{background:var(--ink);color:var(--paper);}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);
+  display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;}
+.hintbar .step{font-weight:700;color:var(--ink);white-space:nowrap;}
+.hintbar .txt{flex:1;min-width:16rem;}
+.ctl{display:flex;gap:6px;margin-left:auto;}
+.ctl button{padding:3px 11px;border-radius:9999px;border:1px solid var(--line);background:var(--paper);
+  font-size:12.5px;font-weight:700;}
+.ctl button:disabled{color:var(--ink-3);border-color:var(--rule);cursor:default;}
+.meter{font-family:var(--geist-mono);font-size:11.5px;color:var(--ink-3);white-space:nowrap;}
+.meter b{color:var(--ink);font-weight:500;}
+.meter .bad{text-decoration:underline;text-decoration-color:var(--ink);text-underline-offset:3px;}
+
+.app{display:flex;flex-direction:column;min-height:0;height:calc(100% - 84px);}
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;
+  border-bottom:1px solid var(--rule);flex:0 0 auto;}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--seal);}
+.crumbs{font-size:13px;color:var(--ink-2);}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;
+  border-radius:9999px;border:1px solid var(--line);font-size:12.5px;font-weight:700;}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+.shell{display:flex;flex:1;min-height:0;}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px 18px;
+  display:flex;flex-direction:column;gap:2px;}
+.navitem{display:flex;align-items:center;width:100%;padding:7px 9px;
+  border:none;border-radius:6px;background:none;color:var(--ink-2);text-align:left;}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.navitem.ring{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink);}
+.main{flex:1;min-width:0;overflow:auto;position:relative;}
+.page{max-width:56rem;padding:36px 40px 120px;}
+
+.head{display:flex;align-items:flex-start;gap:16px;}
+.head .txt{flex:1;min-width:0;}
+.h1{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0 0 8px;}
+.lede{margin:0;font-size:13.5px;color:var(--ink-2);max-width:42rem;}
+.act{display:inline-flex;align-items:center;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;}
+.fact{font-size:12.5px;color:var(--ink-3);}
+.mono{font-family:var(--geist-mono);font-size:12.5px;letter-spacing:-0.01em;}
+
+/* ---- the new status line (0164) ---- */
+.lstatus{height:40px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-3);}
+.lstatus.show-slot{outline:1px dashed var(--field);outline-offset:-1px;}
+/* ---- the shipped one: a spinner inside the list, in place of the rows ---- */
+.old-loading{margin-top:40px;display:flex;align-items:center;gap:8px;font-size:14px;color:#6B7280;}
+.spin{width:12px;height:12px;border:1.5px solid var(--field);border-top-color:var(--ink);border-radius:50%;
+  animation:sp .9s linear infinite;flex:0 0 auto;}
+.old-loading .spin{width:14px;height:14px;border-top-color:#6B7280;}
+@keyframes sp{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none;}}
+
+.list{border-top:1px solid var(--rule);}
+.list.old{margin-top:40px;}
+.row{display:flex;align-items:center;gap:14px;padding:14px 8px 14px 0;border-bottom:1px solid var(--rule);}
+.row.fresh{animation:fresh 1.6s ease-out;}
+@keyframes fresh{from{background:var(--wash);}to{background:var(--paper);}}
+.row.remount{animation:remount .45s ease-out;}
+@keyframes remount{from{opacity:0;}to{opacity:1;}}
+@media (prefers-reduced-motion:reduce){.row.fresh,.row.remount{animation:none;}}
+.mark{width:40px;height:40px;border-radius:16px;flex:0 0 auto;}
+.body{flex:1;min-width:0;}
+.r-title{font-weight:700;letter-spacing:-0.015em;line-height:1.3;}
+.r-meta{margin-top:3px;display:flex;gap:7px;font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;}
+.r-meta .sum{overflow:hidden;text-overflow:ellipsis;max-width:32ch;}
+.state{margin-left:auto;display:flex;align-items:center;gap:12px;flex:0 0 auto;}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:9999px;padding:3px 10px;
+  font-size:11.5px;font-weight:600;white-space:nowrap;background:var(--seal-soft);color:var(--ink);}
+.seal{width:15px;height:15px;color:var(--seal);flex:0 0 auto;}
+.kebab{color:var(--ink-3);width:20px;display:inline-flex;justify-content:center;}
+
+.empty{padding:28px 0 0;}
+.empty h2{font-size:17px;font-weight:700;letter-spacing:-0.015em;margin:0 0 6px;}
+.empty p{margin:0 0 16px;font-size:13.5px;color:var(--ink-2);max-width:34rem;}
+.empty .pair{display:flex;gap:10px;align-items:center;}
+
+.sec-lab{display:flex;align-items:center;gap:12px;margin:30px 0 8px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.run{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--rule);}
+.run .slot{width:15px;height:15px;margin-top:3px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;}
+.run .t{font-weight:600;letter-spacing:-0.01em;}
+
+.callout{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--ink-3);}
+
+/* ---- rows arriving (flow 6) ----
+   A new row gets a slot that opens from 0 to its height, pushing the rows below down; then its
+   content fades in. grid-template-rows 0fr → 1fr animates to the row's real height without
+   measuring it. */
+:root{ --open-ms:240ms; --fade-ms:200ms; }
+.slot{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--open-ms) cubic-bezier(.2,0,0,1);}
+.slot.open{grid-template-rows:1fr;}
+.slot > .clip{min-height:0;overflow:hidden;}
+.slot .row{opacity:0;transition:opacity var(--fade-ms) ease-out;}
+.slot.in .row{opacity:1;}
+.reduced .slot,.reduced .slot .row{transition:none;}
+@media (prefers-reduced-motion:reduce){.slot,.slot .row{transition:none;}}
+.opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--rule);
+  font-size:12.5px;color:var(--ink-2);}
+.opts .lab{font-weight:600;color:var(--ink-3);margin-right:2px;}
+.opts .seg button{border:none;padding:3px 10px;background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.opts .seg button.on{background:var(--ink);color:var(--paper);}
+.opts label{display:inline-flex;gap:6px;align-items:center;}
+.timeline{font-family:var(--geist-mono);font-size:11.5px;color:var(--ink-3);}
+
+/* ---- approach page ---- */
+.doc{max-width:46rem;padding:36px 40px 120px;}
+.doc h2{font-size:15px;font-weight:700;letter-spacing:-0.015em;margin:30px 0 8px;}
+.doc p,.doc li{font-size:13.5px;color:var(--ink-2);}
+.doc p b,.doc li b{color:var(--ink);}
+.doc ul{padding-left:18px;margin:6px 0;}
+.doc table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0;}
+.doc th{text-align:left;font-size:12px;color:var(--ink-3);font-weight:600;padding:6px 10px 6px 0;border-bottom:1px solid rgba(15,20,25,.18);}
+.doc td{padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);}
+.doc td:first-child{color:var(--ink);font-weight:600;}
+.doc .verdict{font-size:20px;font-weight:800;letter-spacing:-0.02em;line-height:1.3;color:var(--ink);margin:0 0 10px;}
+.doc code{font-family:var(--geist-mono);font-size:12px;background:var(--wash);padding:1px 4px;}
+.doc .demo{border:1px solid var(--rule);padding:0 14px;margin:10px 0;}
+
+@media (max-width:760px){
+  .side{display:none;}
+  .page,.doc{padding:24px 16px 120px;}
+  .ctl{margin-left:0;}
+  .r-meta .sum{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="guide" id="guide"></div>
+<div class="hintbar" id="hint"></div>
+<div class="app">
+  <div class="topbar">
+    <div class="wordmark"><span class="wm-dot"></span>PermaPress</div>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="tb-right"><span class="connect"><i></i>0x7a3f…c210</span></div>
+  </div>
+  <div class="shell">
+    <nav class="side" aria-label="Workspace" id="side"></nav>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+
+<script>
+const SEAL = '<svg class="seal" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.2 1h7.6L23 8.2v7.6L15.8 23H8.2L1 15.8V8.2Z"/><path d="m7.5 12.2 3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+const KEBAB = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>'
+
+const NEW = { id:'n', title:'Budget week, annotated', date:'Oct 6, 2026', sum:'Line by line through the county’s draft budget.', c:'var(--pub-1)' }
+const OLD = [
+  { id:'a', title:'The county’s quiet surplus', date:'Oct 2, 2026', sum:'Three years of underspend, and where it went.', c:'var(--pub-3)' },
+  { id:'b', title:'What the tide left', date:'Sep 28, 2026', sum:'Notes from the salt marsh after the storm.', c:'var(--pub-4)' },
+  { id:'c', title:'Low water, high ground', date:'Sep 21, 2026', sum:'Who decides where the new levee goes.', c:'var(--pub-6)' },
+]
+
+/*
+ Each frame is what the Posts page (or the feed page) draws at that moment.
+   rows      rows drawn under the rule
+   status    After: the ListStatus line (null keeps its 40px, empty)
+   oldSpin   Before: the shipped spinner, which takes the rows' place
+   empty     the empty state
+   remount   Before: every row re-mounts (keys had the index in them)
+*/
+const SCENARIOS = {
+  approach: { label:'Approach' },
+  lands: { label:'1 · Auto-publish lands', route:'posts',
+    before: [
+      { ms:2200, rows:OLD, cap:'You’re on Posts. On the server, Auto-publish seals <b>Budget week, annotated</b>.' },
+      { ms:2600, rows:OLD, cap:'The run sealed. Nothing happens here: the app only syncs from EAS when your wallet’s addresses change. You can wait as long as you like.' },
+      { ms:1600, rows:[], empty:true, cap:'So you reload. The first local read has no rows yet, so the empty state shows: <i>No posts yet</i>.' },
+      { ms:2400, rows:[], oldSpin:'Loading posts…', cap:'The sync lands four posts, but the new one has no title yet. One unready row hides <b>every</b> row behind the spinner.' },
+      { ms:0, rows:[NEW,...OLD], remount:true, cap:'Finally the list. Every row remounts, because the keys included the index.' },
+    ],
+    after: [
+      { ms:2200, rows:OLD, cap:'You’re on Posts. On the server, Auto-publish seals <b>Budget week, annotated</b>.' },
+      { ms:1800, rows:OLD, status:'Checking for new posts…', cap:'Coming back to the tab pulls from EAS (at most every 30 s). The line sits above the rule, in the old 40px gap, so nothing moves.' },
+      { ms:1800, rows:OLD, status:'Loading 1 post…', cap:'The sync found the post but its title hasn’t arrived. It is counted on the line, and the three rows stay where they are.' },
+      { ms:0, rows:[NEW,...OLD], fresh:'n', status:null, cap:'It draws at the top. The rows below move down by one row and nothing remounts. The line empties but keeps its height.' },
+    ] },
+  reload: { label:'2 · Reload', route:'posts',
+    before: [
+      { ms:1400, rows:[], empty:true, cap:'Cold load. The first local read is empty, so <i>No posts yet</i> flashes, even though you have posts.' },
+      { ms:2200, rows:[], oldSpin:'Loading posts…', cap:'The address-change sync lands the rows. Until every one has a title, the spinner replaces the list.' },
+      { ms:0, rows:OLD, remount:true, cap:'Then all three at once.' },
+    ],
+    after: [
+      { ms:1600, rows:[], status:'Checking for posts…', cap:'A sync is running, so there is no empty state yet. Empty is only a fact once nothing is still arriving.' },
+      { ms:1600, rows:[OLD[0]], status:'Loading 2 posts…', cap:'Rows draw as soon as they can. The ones still waiting are counted.' },
+      { ms:0, rows:OLD, status:null, cap:'All three. The rule hasn’t moved since the first frame.' },
+    ] },
+  late: { label:'3 · One late row', route:'posts',
+    before: [
+      { ms:1800, rows:OLD, cap:'Three posts on screen. A fourth arrives from a sync without its title yet.' },
+      { ms:3000, rows:[], oldSpin:'Loading posts…', cap:'All three disappear behind the spinner. The fallback is <b>12 seconds</b> if the title never comes.' },
+      { ms:0, rows:[NEW,...OLD], remount:true, cap:'Back, all remounted.' },
+    ],
+    after: [
+      { ms:1800, rows:OLD, cap:'Three posts on screen. A fourth arrives from a sync without its title yet.' },
+      { ms:2400, rows:OLD, status:'Loading 1 post…', cap:'The three stay. The late one is counted, for up to 12 seconds; after that it draws anyway.' },
+      { ms:0, rows:[NEW,...OLD], fresh:'n', status:null, cap:'It draws when it’s ready.' },
+    ] },
+  push: { label:'4 · From Auto-publish', route:'feed',
+    before: [
+      { ms:2000, route:'feed', run:'publishing', cap:'You’re watching Runs on the feed page. A post is publishing.' },
+      { ms:2200, route:'feed', run:'sealed', cap:'Published. The feed page knows, but the posts list has no way to hear about it.', ring:true },
+      { ms:0, route:'posts', rows:OLD, cap:'You go to Posts. The new post isn’t there until you reload (then flow 1’s flicker).' },
+    ],
+    after: [
+      { ms:2000, route:'feed', run:'publishing', cap:'You’re watching Runs on the feed page. A post is publishing.' },
+      { ms:2200, route:'feed', run:'sealed', cap:'Published. The feed page sees a run turn <i>sealed</i> and starts a sync at once. That’s the push, and it only makes the post arrive sooner.', ring:true },
+      { ms:0, route:'posts', rows:[NEW,...OLD], fresh:'n', status:null, cap:'By the time you reach Posts, it’s there. If the sync were still running you’d see <i>Checking for new posts…</i>, and opening the page pulls anyway.' },
+    ] },
+  empty: { label:'5 · Truly empty', route:'posts',
+    before: [
+      { ms:0, rows:[], empty:true, cap:'A new account. The empty state shows at once, which is correct here, but the page couldn’t tell this apart from flow 2.' },
+    ],
+    after: [
+      { ms:1800, rows:[], status:'Checking for posts…', cap:'First a sync, because the page can’t know there’s nothing until it has looked.' },
+      { ms:900, rows:[], status:null, cap:'The sync finished. The page waits 750 ms, which is how long the list takes to refetch.' },
+      { ms:0, rows:[], empty:true, status:null, cap:'Then the empty state, as a fact (principle 47).' },
+    ] },
+  arrive: { label:'6 · Rows arrive', live:true },
+}
+
+/* ---------- flow 6: rows arrive, animated ---------- */
+const POOL = [
+  ['Budget week, annotated','Line by line through the county’s draft budget.'],
+  ['The ferry that never ran','Twelve years of a contract nobody enforced.'],
+  ['Notes from the zoning board','Tuesday’s meeting, in order.'],
+  ['A map of empty storefronts','Main Street, block by block.'],
+  ['What the auditor found','The report, and what it leaves out.'],
+  ['School lunch, priced out','The district’s numbers against the grocer’s.'],
+  ['The harbour dredge, again','Why the channel silts in every spring.'],
+  ['Who owns the old mill','Five LLCs and one address.'],
+  ['Night shift at the clinic','A week with the only overnight nurse.'],
+  ['The bridge vote, explained','Three options, one deadline.'],
+  ['Rainfall, then the bills','What the storm cost households.'],
+  ['Letters to the editor, sorted','A year of them, by subject.'],
+]
+const COLORS = ['var(--pub-1)','var(--pub-3)','var(--pub-4)','var(--pub-6)']
+const MAX_STAGGERED = 6        // rows beyond this fade in with the last staggered one
+const STAGGER_MS = 70
+const OPEN_MS = 240, FADE_MS = 200
+
+let A = null, nextId = 0
+function arriveReset(keep){
+  const o = keep || {}
+  A = { count:o.count||3, variant:o.variant||'together', where:o.where||'mixed', reduced:!!o.reduced,
+        rows: OLD.slice(), status:null, busy:false, last:null }
+}
+function newRows(n){
+  return Array.from({length:n}, ()=>{ const k = nextId++; const [title,sum] = POOL[k % POOL.length]
+    return { id:'x'+k, title, sum, date:'Oct 6, 2026', c:COLORS[k % COLORS.length] } })
+}
+function addRows(){
+  if (A.busy) return
+  A.busy = true
+  const fresh = newRows(A.count)
+  A.status = A.count===1 ? 'Loading 1 post…' : `Loading ${A.count} posts…`
+  setStatus()
+  setTimeout(()=>{
+    // Where they land: all at the top (newest first), or interleaved by date.
+    const rows = A.rows.slice()
+    if (A.where==='top') rows.unshift(...fresh)
+    else fresh.forEach((r,i)=>rows.splice(Math.min(i*2, rows.length), 0, r))
+    A.status = null; setStatus()
+    const list = document.getElementById('rule')
+    list.innerHTML = rows.map(r=> fresh.includes(r) ? slotHTML(r) : rowHTML(r,{})).join('')
+    A.rows = rows
+    const els = fresh.map(r=>list.querySelector(`[data-slot="${r.id}"]`))
+    const total = arriveIn(els, A.variant, A.reduced)
+    A.last = total
+    setTimeout(()=>{ A.busy=false; render() }, total + 50)
+  }, 700)
+}
+function slotHTML(r){
+  return `<div class="slot" data-slot="${r.id}"><div class="clip">${rowHTML(r,{slotted:true})}</div></div>`
+}
+/*
+ together:   every slot opens at once (one move), then contents fade in top to bottom, 70ms apart.
+ one-by-one: each row opens and fades before the next starts opening, 70ms overlap.
+ Returns when the last fade ends. Rows past MAX_STAGGERED share the last step.
+*/
+function arriveIn(els, variant, reduced){
+  if (reduced) { els.forEach(el=>el.classList.add('open','in')); return 0 }
+  // Order by position on the page, so the eye travels down.
+  els = els.slice().sort((a,b)=>a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
+  void els[0]?.offsetHeight
+  let end = 0
+  els.forEach((el,i)=>{
+    const k = Math.min(i, MAX_STAGGERED-1)
+    const openAt = variant==='together' ? 0 : k*(OPEN_MS + FADE_MS - STAGGER_MS)
+    const fadeAt = variant==='together' ? OPEN_MS + k*STAGGER_MS : openAt + OPEN_MS
+    setTimeout(()=>el.classList.add('open'), openAt)
+    setTimeout(()=>el.classList.add('in'), fadeAt)
+    end = Math.max(end, fadeAt + FADE_MS)
+  })
+  return end
+}
+function setStatus(){
+  const st = document.querySelector('.lstatus')
+  if (st) st.innerHTML = A.status ? `<span class="spin"></span>${A.status}` : ''
+}
+function arriveTimeline(){
+  const n = A.count, k = Math.min(n, MAX_STAGGERED)
+  if (A.reduced) return 'reduced motion: rows appear, nothing moves'
+  const total = A.variant==='together'
+    ? OPEN_MS + (k-1)*STAGGER_MS + FADE_MS
+    : (k-1)*(OPEN_MS + FADE_MS - STAGGER_MS) + OPEN_MS + FADE_MS
+  return `${n} row${n>1?'s':''} · ${total} ms${n>MAX_STAGGERED?` · rows ${MAX_STAGGERED}–${n} share the last step`:''}`
+}
+function arriveView(){
+  return `<div class="page ${A.reduced?'reduced':''}">
+    <div class="head"><div class="txt"><h1 class="h1">Posts</h1><p class="lede">Create and manage your posts</p></div>
+      <div><button class="act" type="button">Create</button> <button class="btn" type="button" style="padding:5px 13px;font-size:12.5px">Import</button></div></div>
+    <div class="lstatus" role="status" aria-live="polite">${A.status?`<span class="spin"></span>${A.status}`:''}</div>
+    <div class="list" id="rule">${A.rows.map(r=>rowHTML(r,{})).join('')}</div>
+  </div>`
+}
+function segBtns(key, opts){
+  return `<span class="seg" role="group">${opts.map(([v,l])=>
+    `<button type="button" class="${A[key]===v?'on':''}" data-opt="${key}" data-val="${v}">${l}</button>`).join('')}</span>`
+}
+
+let S, playTimer = null
+function reset(key, mode){
+  clearTimeout(playTimer)
+  S = { scenario:key, mode: mode || (S && S.mode) || 'after', i:0, playing:false, prev:null, slots:false }
+  if (key==='arrive') arriveReset(A)
+  render()
+}
+function frames(){ const sc = SCENARIOS[S.scenario]; return sc[S.mode] || [] }
+function step(){
+  const f = frames(); if (S.i >= f.length-1) { S.playing=false; render(); return }
+  S.prev = f[S.i]; S.i++; render()
+  if (S.playing) schedule()
+}
+function schedule(){
+  clearTimeout(playTimer)
+  const f = frames()[S.i]
+  if (!f || !f.ms) { S.playing=false; render(); return }
+  playTimer = setTimeout(step, f.ms)
+}
+function play(){
+  if (S.i >= frames().length-1) { S.i=0; S.prev=null }
+  S.playing = true; render(); schedule()
+}
+
+/* ---------- views ---------- */
+function rowHTML(r, f){
+  if (f.fresh===r.id && S.mode==='after' && !f.slotted) return slotHTML(r)
+  const cls = f.fresh===r.id ? 'fresh' : f.remount ? 'remount' : ''
+  return `<div class="row ${cls}">
+    <span class="mark" style="background:${r.c}"></span>
+    <div class="body"><div class="r-title">${r.title}</div>
+      <div class="r-meta"><span>${r.date}</span><span aria-hidden="true">·</span><span class="sum">${r.sum}</span></div></div>
+    <div class="state"><span class="tag">Published</span><span class="kebab">${KEBAB}</span></div>
+  </div>`
+}
+function emptyHTML(){
+  return `<div class="empty"><h2>No posts yet</h2>
+    <p>A post is a draft on this device until you seal it. Sealing writes a permanent record.</p>
+    <div class="pair"><button class="btn" type="button">Bring one in</button><button class="act" type="button">New post</button></div></div>`
+}
+function postsView(f){
+  const after = S.mode==='after'
+  const hasRows = f.rows && f.rows.length
+  const head = `<div class="head"><div class="txt"><h1 class="h1">Posts</h1><p class="lede">Create and manage your posts</p></div>
+    ${hasRows ? '<div><button class="act" type="button">Create</button> <button class="btn" type="button" style="padding:5px 13px;font-size:12.5px">Import</button></div>' : ''}</div>`
+  if (after) {
+    return `<div class="page">${head}
+      <div class="lstatus ${S.slots?'show-slot':''}" role="status" aria-live="polite">${f.status ? `<span class="spin"></span>${f.status}` : ''}</div>
+      <div class="list" id="rule">${(f.rows||[]).map(r=>rowHTML(r,f)).join('')}${f.empty?emptyHTML():''}</div>
+    </div>`
+  }
+  return `<div class="page">${head}
+    <div class="list old" id="rule">
+      ${f.oldSpin ? `<div class="old-loading" role="status"><span class="spin"></span>${f.oldSpin}</div>` : ''}
+      ${(f.rows||[]).map(r=>rowHTML(r,f)).join('')}${f.empty?emptyHTML():''}
+    </div></div>`
+}
+function feedView(f){
+  const sealed = f.run==='sealed'
+  return `<div class="page">
+    <div class="head"><div class="txt"><h1 class="h1">From The Ledger</h1><p class="lede">New items become posts in The Ledger.</p></div></div>
+    <p class="fact" style="margin-top:20px">On since 2 Oct. Checks the feed every 10 minutes; last checked at 14:20.</p>
+    <div class="sec-lab"><h3>Runs</h3><i></i><button class="act" type="button" style="padding:3px 11px">Check now</button></div>
+    <div class="run"><span class="slot">${sealed?SEAL:'<span class="spin"></span>'}</span><div><div class="t">${NEW.title}</div>
+      <div class="fact">${sealed?'<i>Published</i> · <span class="mono">0x4c1e…a9</span>':'<i>Publishing…</i>'}</div></div></div>
+    <div class="run"><span class="slot">${SEAL}</span><div><div class="t">${OLD[0].title}</div><div class="fact"><i>Published</i> · <span class="mono">0x91ab…07</span></div></div></div>
+    ${sealed && S.mode==='after' ? '<p class="fact" style="margin-top:14px"><span class="callout">Behind the scenes</span> &nbsp;<span class="mono">requestEasSync()</span>, no UI on this page.</p>' : ''}
+  </div>`
+}
+function approachView(){
+  return `<div class="doc">
+  <p class="verdict">Loading never replaces what’s already on the page. A list says what it’s waiting for on its own line, and it is empty only once nothing is still arriving.</p>
+  <p>Recorded as <b>0164</b>; arrival is <b>0166</b>. The buttons above walk each case in <b>Before</b> (what shipped) and <b>After</b> (what ships now). <b>Play</b> runs it; <b>Step</b> goes one frame at a time.</p>
+
+  <h2>Why Auto-publish posts didn’t appear</h2>
+  <ul>
+    <li><b>Nothing asked.</b> The SDK syncs from EAS only when the wallet’s addresses change. A post sealed on the server stays invisible until a reload.</li>
+    <li><b>One late row hid all rows.</b> The list waited for every row to have a title and drew a spinner in place of the list until then.</li>
+    <li><b>Empty came before the sync.</b> The first local read is empty, so <i>No posts yet</i> flashed before the sync landed anything.</li>
+  </ul>
+
+  <h2>The status line</h2>
+  <p>It is always there and always 40px tall, in the gap the old <code>mt-10</code> already took between the header and the rule. 13px <code>--ink-3</code> with an ink spinner, static under reduced motion. Never press, never seal.</p>
+  <div class="demo"><div class="lstatus"><span class="spin"></span>Checking for new posts…</div></div>
+  <table>
+    <tr><th>State</th><th>Line</th></tr>
+    <tr><td>First load, no rows</td><td><i>Loading posts…</i></td></tr>
+    <tr><td>Rows not yet displayable</td><td><i>Loading 1 post…</i> / <i>Loading 3 posts…</i></td></tr>
+    <tr><td>Sync running, rows present</td><td><i>Checking for new posts…</i></td></tr>
+    <tr><td>Sync running, no rows</td><td><i>Checking for posts…</i></td></tr>
+    <tr><td>Nothing pending</td><td>Empty, keeping its height</td></tr>
+  </table>
+
+  <h2>When rows arrive <span class="callout">0166 · flow 6</span></h2>
+  <p>A new row first <b>makes room</b>: its slot opens from nothing to its full height in 240 ms, pushing the rows below it down. Then its content <b>fades in</b> over 200 ms. Nothing slides sideways, nothing scales, and there is no colour flash. The motion says <i>this is new</i>, not <i>look here</i>.</p>
+  <table>
+    <tr><th>Case</th><th>What happens</th></tr>
+    <tr><td>Several rows</td><td>Option A: every slot opens at once (one move), then contents fade in top to bottom, 70 ms apart. Option B: one row at a time. Flow 6 compares them.</td></tr>
+    <tr><td>Many rows</td><td>Only the first six are staggered; the rest fade in with the sixth. A large sync never takes more than about 0.8 s (option A).</td></tr>
+    <tr><td>Interleaved by date</td><td>Each slot opens where it belongs. The fade order follows the page, top to bottom.</td></tr>
+    <tr><td>Reduced motion</td><td>Rows appear in place. Nothing moves.</td></tr>
+    <tr><td>First load</td><td>No animation. Only rows that arrive while you’re looking are animated.</td></tr>
+  </table>
+
+  <h2>Pull and push</h2>
+  <ul>
+    <li><b>Pull (the guarantee):</b> Posts, Publications, Portfolios and Identities sync from EAS when the page opens and when the tab comes back into view, at most every 30 s. This catches anything sealed by any client.</li>
+    <li><b>Push (sooner):</b> the feed page syncs as soon as a run turns <i>sealed</i>.</li>
+    <li><b>No optimistic row.</b> A sealed run carries only a uid. Drawing a row before the record is read would print a post the product can’t show yet (principle 3).</li>
+  </ul>
+
+  <h2>Where it applies on this branch</h2>
+  <p>Posts, Publications, Portfolios, Identities, Auto-publish and Runs. Auto-publish also keeps its rows up while it reloads.</p>
+
+  <h2>Not on this branch (listed in 0164)</h2>
+  <ul>
+    <li>Post edit, Identity and Portfolio edit say <i>Loading…</i> forever for an item that doesn’t exist.</li>
+    <li>Trash flashes <i>Trash is empty</i>, and its rows say <i>no longer available</i> while loading.</li>
+    <li>Stray colours (<code>gray-600</code>, <code>zinc-500</code>, <code>muted-foreground</code>) and spinners without the reduced-motion guard.</li>
+  </ul>
+  </div>`
+}
+
+function render(){
+  const sc = SCENARIOS[S.scenario]
+  const g = document.getElementById('guide')
+  g.innerHTML = `<b>Loading states</b>` + Object.entries(SCENARIOS).map(([k,v])=>
+      `<button type="button" class="${S.scenario===k?'on':''}" data-scn="${k}">${v.label}</button>`).join('') +
+    (S.scenario==='approach' || sc.live ? '' : `<span class="sep"></span><span class="seg" role="group" aria-label="Version">
+      <button type="button" class="${S.mode==='before'?'on':''}" data-mode="before">Before</button>
+      <button type="button" class="${S.mode==='after'?'on':''}" data-mode="after">After</button></span>`)
+
+  const hint = document.getElementById('hint')
+  const m = document.getElementById('main'), c = document.getElementById('crumbs'), side = document.getElementById('side')
+  if (S.scenario==='approach') {
+    hint.innerHTML = `<span class="step">Approach</span><span class="txt">Read this, then walk the flows above.</span>`
+    c.innerHTML = 'Design · <b style="color:var(--ink)">Approach</b>'
+    side.innerHTML = nav('posts'); m.innerHTML = approachView(); return
+  }
+  if (sc.live) {
+    hint.innerHTML = `<span class="step">Rows arrive</span>
+      <span class="txt">Press <b>Add rows</b>. The rows below slide down to make room, then the new rows fade in. Curves and timings are tuned in study 23, <code>permapress-imprint-motion.html</code>.</span>
+      <span class="ctl"><button type="button" data-act="add" ${A.busy?'disabled':''}>Add rows</button>
+        <button type="button" data-act="arrive-reset" ${A.busy?'disabled':''}>Reset list</button></span>
+      <span style="flex-basis:100%;height:0"></span>
+      <span class="opts" style="padding:0;border:none">
+        <span><span class="lab">How many</span>${segBtns('count',[[1,'1'],[2,'2'],[3,'3'],[5,'5'],[12,'12']])}</span>
+        <span><span class="lab">Where</span>${segBtns('where',[['mixed','By date'],['top','All newest']])}</span>
+        <span><span class="lab">Sequence</span>${segBtns('variant',[['together','Make room, then fade'],['one','One at a time']])}</span>
+        <label><input type="checkbox" data-opt="reduced" ${A.reduced?'checked':''}> Reduced motion</label>
+        <span class="timeline">${arriveTimeline()}</span>
+      </span>`
+    c.innerHTML = 'Posts'; side.innerHTML = nav('posts')
+    if (!A.busy) m.innerHTML = arriveView()
+    return
+  }
+  const fs = frames(), f = fs[S.i], route = f.route || sc.route
+  const last = S.i >= fs.length-1
+  hint.innerHTML = `<span class="step">${S.mode==='after'?'After':'Before'} — ${S.i+1}/${fs.length}</span>
+    <span class="txt">${f.cap}</span>
+    <span class="meter" id="meter"></span>
+    <span class="ctl">
+      <button type="button" data-act="play" ${S.playing?'disabled':''}>${last?'Replay':'Play'}</button>
+      <button type="button" data-act="step" ${last||S.playing?'disabled':''}>Step</button>
+      ${S.mode==='after'?`<button type="button" data-act="slots">${S.slots?'Hide':'Show'} slot</button>`:''}
+    </span>`
+  c.innerHTML = route==='feed' ? 'Auto-publish / The Ledger' : 'Posts'
+  side.innerHTML = nav(route, f.ring)
+  m.innerHTML = route==='feed' ? feedView(f) : postsView(f)
+  const slots = [...m.querySelectorAll('.slot')]
+  if (slots.length) arriveIn(slots, 'together', false)
+  measure(route)
+}
+function nav(route, ring){
+  return ['Posts','Publications','Identities','Auto-publish','Runs','Trash','Settings'].map(n=>{
+    const on = (n==='Posts'&&route==='posts')||(n==='Auto-publish'&&route==='feed')
+    return `<button class="navitem ${on?'on':''} ${ring&&n==='Posts'?'ring':''}" type="button" ${ring&&n==='Posts'?'data-act="step"':''}>${n}</button>`
+  }).join('')
+}
+
+/* How far did the rule move, and how many rows that were on screen have gone? */
+let lastRuleY = null, lastRoute = null, lastScn = null
+function measure(route){
+  const meter = document.getElementById('meter'); const rule = document.getElementById('rule')
+  if (!meter) return
+  if (route!=='posts' || !rule) { meter.innerHTML=''; lastRuleY=null; lastRoute=route; return }
+  const y = Math.round(rule.getBoundingClientRect().top - document.getElementById('main').getBoundingClientRect().top)
+  const key = S.scenario+S.mode
+  const moved = (lastRuleY!=null && lastRoute==='posts' && lastScn===key && S.i>0) ? y-lastRuleY : 0
+  // Rows the author could already see that are gone from this frame.
+  const f = frames()[S.i]
+  const seen = new Set(frames().slice(0, S.i).flatMap(x=>(x.route||'posts')==='posts' ? (x.rows||[]).map(r=>r.id) : []))
+  const hidden = [...seen].filter(id=>!(f.rows||[]).some(r=>r.id===id)).length
+  meter.innerHTML = `rule moved <b class="${moved?'bad':''}">${moved}px</b> · rows hidden <b class="${hidden?'bad':''}">${hidden}</b>`
+  lastRuleY = y; lastRoute = route; lastScn = key
+}
+
+document.addEventListener('click', e=>{
+  const scn = e.target.closest('[data-scn]'); if (scn) { reset(scn.dataset.scn); return }
+  const md = e.target.closest('[data-mode]'); if (md) { reset(S.scenario, md.dataset.mode); return }
+  const o = e.target.closest('[data-opt]')
+  if (o && A) {
+    if (o.dataset.opt==='reduced') A.reduced = o.checked
+    else A[o.dataset.opt] = o.dataset.opt==='count' ? Number(o.dataset.val) : o.dataset.val
+    render(); return
+  }
+  const a = e.target.closest('[data-act]'); if (!a) return
+  if (a.dataset.act==='add') { addRows(); render(); return }
+  if (a.dataset.act==='arrive-reset') { arriveReset(A); render(); return }
+  if (a.dataset.act==='play') play()
+  else if (a.dataset.act==='step') { clearTimeout(playTimer); S.playing=false; step() }
+  else if (a.dataset.act==='slots') { S.slots=!S.slots; render() }
+})
+reset('approach')
+</script>
+</body>
+</html>

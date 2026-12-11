@@ -1,0 +1,238 @@
+import { useCallback, useRef, useState } from 'react'
+import {
+  buildResolvedSourceNodes,
+  rssXmlToSources,
+  type FieldMapping,
+  type SourceNode,
+} from '@seedprotocol/mapping'
+import { previewFeed, resolveFeedUrl } from '~/helpers/autoPublishApi'
+import {
+  enrichResolvedSources,
+  mappingGapFacts,
+  sampleItemMappings,
+  sampleItemTitle,
+  urlShapedBaseSources,
+  type ResolveFact,
+} from '~/helpers/feedMapResolve'
+import { sourceUrl } from '~/helpers/feedMapSources'
+import type { FeedMapStatus } from '~/hooks/useFeedMapStatus'
+
+/** The status note for a sample: which item it is, then what enrich and the map found. */
+function sampleNote(
+  items: SourceNode[][],
+  index: number,
+  result: { facts: ResolveFact[]; gaps: string[] },
+  channelNote?: string,
+): string {
+  const title = sampleItemTitle(items[index] ?? [])
+  return [
+    channelNote,
+    items.length > 1 ? `Sample · ${title} · ${index + 1} of ${items.length}.` : `Sample · ${title}.`,
+    ...result.facts.map((f) => f.message),
+    ...result.gaps,
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
+/**
+ * The feed and its sample: the feed URL field, the items, the chosen sample and its sources
+ * with their resolved wells (0116). Loading or switching the sample maps it: Auto-map for a new
+ * feed, the current map otherwise, handed to `onSampleMapped` with the guest to clear.
+ */
+export function useFeedSample({
+  getMappings,
+  onSampleMapped,
+  status: { setError, setStatusNote, withSession },
+}: {
+  /** The map as last written. */
+  getMappings: () => FieldMapping[]
+  /** The sample changed. `mappings` is the map to use with it; undefined keeps the current one. */
+  onSampleMapped: (mappings: FieldMapping[] | undefined) => void
+  status: Pick<FeedMapStatus, 'setError' | 'setStatusNote' | 'withSession'>
+}) {
+  const [feedUrl, setFeedUrl] = useState('')
+  const [feedItems, setFeedItems] = useState<SourceNode[][]>([])
+  const [feedXml, setFeedXml] = useState('')
+  const [channelTitle, setChannelTitle] = useState<string | null>(null)
+  const [sampleIndex, setSampleIndex] = useState(0)
+  const [samplePickerOpen, setSamplePickerOpen] = useState(false)
+  const [sources, setSources] = useState<SourceNode[]>([])
+  const sourcesRef = useRef(sources)
+  sourcesRef.current = sources
+  const [resolveFacts, setResolveFacts] = useState<ResolveFact[]>([])
+  const sampleUrlRef = useRef('')
+
+  /** loadPipeline starts from no sample. */
+  const reset = useCallback(() => {
+    setSources([])
+    setFeedItems([])
+    setFeedXml('')
+    setChannelTitle(null)
+    setSampleIndex(0)
+    setResolveFacts([])
+    sampleUrlRef.current = ''
+  }, [])
+
+  const enrichSampleItem = useCallback(
+    async (
+      token: string,
+      itemSources: SourceNode[],
+      opts?: { keepMappings?: boolean; existingMappings?: FieldMapping[] },
+    ) => {
+      let nextSources = buildResolvedSourceNodes(itemSources)
+      const facts: ResolveFact[] = []
+      for (const shaped of urlShapedBaseSources(nextSources)) {
+        const probeUrl = sourceUrl(shaped)
+        if (!probeUrl) continue
+        try {
+          const resolved = await resolveFeedUrl(token, probeUrl)
+          const originIds = [
+            ...new Set(
+              nextSources
+                .filter(
+                  (s) => s.kind !== 'resolved' && sourceUrl(s) === probeUrl,
+                )
+                .map((s) => s.id),
+            ),
+          ]
+          for (const originId of originIds) {
+            const enriched = enrichResolvedSources(nextSources, originId, resolved)
+            nextSources = enriched.sources
+            if (originId === shaped.id) facts.push(...enriched.facts)
+          }
+        } catch (err) {
+          facts.push({
+            kind: 'failed',
+            message: err instanceof Error ? err.message : 'Could not tell what this URL is.',
+            sourceId: shaped.id,
+          })
+        }
+      }
+
+      const origins = nextSources.filter((s) => s.kind !== 'resolved')
+      const nextMappings = sampleItemMappings(origins, opts)
+      const gaps = mappingGapFacts(nextMappings, nextSources)
+
+      return { facts, gaps, nextSources, nextMappings }
+    },
+    [],
+  )
+
+  const commitEnrichResult = useCallback(
+    (result: {
+      nextSources: SourceNode[]
+      nextMappings: FieldMapping[]
+      facts: ResolveFact[]
+    }) => {
+      setSources(result.nextSources)
+      setResolveFacts(result.facts)
+      onSampleMapped(result.nextMappings)
+    },
+    [onSampleMapped],
+  )
+
+  const loadSampleForUrl = useCallback(
+    async (
+      token: string,
+      url: string,
+      opts?: { keepMappings?: boolean; existingMappings?: FieldMapping[]; itemIndex?: number },
+    ) => {
+      const preview = await previewFeed(token, url)
+      const { items } = await rssXmlToSources(preview.xml)
+      const index = Math.min(
+        Math.max(opts?.itemIndex ?? 0, 0),
+        Math.max(items.length - 1, 0),
+      )
+      // Written with the result, not before enrich: until then the old sample stays whole.
+      const showFeed = () => {
+        setFeedItems(items)
+        setFeedXml(preview.xml)
+        setChannelTitle(preview.channelTitle)
+        setSampleIndex(index)
+        sampleUrlRef.current = url
+      }
+      // Enrich turns a failed URL into a fact, so this catches only a mapping helper's throw
+      // (G18-06). The feed still shows; the sample and, unless kept, the map go.
+      try {
+        const result = await enrichSampleItem(token, items[index] ?? [], opts)
+        showFeed()
+        commitEnrichResult(result)
+        const channelNote = preview.channelTitle
+          ? `Loaded sample from “${preview.channelTitle}”.`
+          : 'Loaded sample from feed.'
+        setStatusNote(sampleNote(items, index, result, channelNote))
+      } catch (err) {
+        showFeed()
+        setSources([])
+        setResolveFacts([])
+        onSampleMapped(opts?.keepMappings ? undefined : [])
+        throw err
+      }
+    },
+    [commitEnrichResult, enrichSampleItem, onSampleMapped, setStatusNote],
+  )
+
+  const selectSampleIndex = useCallback(
+    async (index: number) => {
+      if (index < 0 || index >= feedItems.length || index === sampleIndex) {
+        setSamplePickerOpen(false)
+        return
+      }
+      await withSession('Sign in to billing to change the sample item.', async (token) => {
+        setSampleIndex(index)
+        setSamplePickerOpen(false)
+        const result = await enrichSampleItem(token, feedItems[index] ?? [], {
+          keepMappings: true,
+          existingMappings: getMappings(),
+        })
+        commitEnrichResult(result)
+        setStatusNote(sampleNote(feedItems, index, result))
+      })
+    },
+    [
+      commitEnrichResult,
+      enrichSampleItem,
+      feedItems,
+      getMappings,
+      sampleIndex,
+      setStatusNote,
+      withSession,
+    ],
+  )
+
+  const handlePreview = useCallback(async () => {
+    setError(null)
+    setStatusNote(null)
+    await withSession('Sign in to billing to preview feeds.', async (token) => {
+      const typedUrl = feedUrl.trim()
+      if (!typedUrl) {
+        setError('Enter an RSS feed URL.')
+        return
+      }
+      const mappings = getMappings()
+      await loadSampleForUrl(token, typedUrl, {
+        keepMappings: mappings.length > 0 && sampleUrlRef.current === typedUrl,
+        existingMappings: mappings,
+      })
+    })
+  }, [feedUrl, getMappings, loadSampleForUrl, setError, setStatusNote, withSession])
+
+  return {
+    feedUrl,
+    setFeedUrl,
+    feedItems,
+    feedXml,
+    channelTitle,
+    sampleIndex,
+    samplePickerOpen,
+    setSamplePickerOpen,
+    sources,
+    sourcesRef,
+    resolveFacts,
+    loadSampleForUrl,
+    selectSampleIndex,
+    handlePreview,
+    reset,
+  }
+}

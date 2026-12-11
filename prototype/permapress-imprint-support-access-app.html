@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Support access (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF; --press-soft:#F9E9FB;
+  --pub-1:#0D7E57;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.45,0,.55,1);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide .who{margin-left:8px;color:var(--ink-3);font-weight:600;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);
+  display:flex;gap:10px;align-items:baseline;}
+.hintbar .step{font-weight:700;color:var(--ink);white-space:nowrap;}
+.hintbar code{font-family:var(--geist-mono);font-size:12px;}
+
+/* ---- app shell ---- */
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;border-bottom:1px solid var(--rule);}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--ink);}
+.crumbs{font-size:13px;color:var(--ink-2);}
+.crumbs b{color:var(--ink);}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9999px;
+  border:1px solid var(--line);font-size:12.5px;font-weight:700;background:var(--paper);}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+.shell{display:flex;min-height:calc(100vh - 48px - 82px);}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border:none;border-radius:6px;
+  background:none;color:var(--ink-2);text-align:left;}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.navitem .n{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:600;}
+.main{flex:1;min-width:0;}
+.page{max-width:56rem;padding:36px 40px 140px;}
+
+/* support line: wash is legal chrome in the SPA (principle 05) */
+.onbehalf{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:10px 16px;
+  border-bottom:1px solid var(--rule);background:var(--wash);font-size:13px;}
+.onbehalf b{font-weight:700;}
+.onbehalf .fact{margin-left:auto;}
+
+.h1{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0 0 8px;}
+.status{margin:0;font-size:13px;color:var(--ink-2);max-width:44rem;}
+.status b{color:var(--ink);}
+.sec-lab{display:flex;align-items:center;gap:12px;margin:34px 0 12px;min-height:30px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.sec-lab .r{display:flex;align-items:center;gap:10px;}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:0;}
+.fact b{color:var(--ink);font-weight:700;}
+.mono{font-family:var(--geist-mono);font-size:12.5px;letter-spacing:-0.01em;}
+.sentence{font-size:14px;margin:0;}
+.sentence .tok{border-bottom:1px solid var(--field);padding:0 2px;font-weight:600;}
+.prose{font-size:14px;color:var(--ink-2);margin:0 0 10px;max-width:40rem;}
+.prose b{color:var(--ink);}
+
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;white-space:nowrap;}
+.act:hover:not(:disabled){background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover{background:var(--press-2);}
+.linkish{border:none;background:none;padding:0;font-weight:700;color:var(--ink);text-decoration:underline;
+  text-decoration-color:var(--line);text-underline-offset:3px;font-size:inherit;}
+.linkish:hover{text-decoration-color:var(--ink);}
+.commit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;}
+
+.pubname{display:flex;align-items:center;gap:10px;}
+.sq{width:28px;height:28px;border-radius:7px;background:var(--pub-1);color:#fff;font-weight:800;
+  font-size:12px;display:inline-flex;align-items:center;justify-content:center;}
+.seal{display:inline-flex;width:15px;height:15px;flex:0 0 auto;}
+
+.runs{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.runs li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--rule);}
+.slot{width:15px;height:15px;margin-top:3px;flex:0 0 auto;display:inline-flex;}
+.rb{flex:1;min-width:0;}
+.runs .t{font-weight:700;letter-spacing:-0.015em;line-height:1.35;}
+.runs .m{font-size:12.5px;color:var(--ink-3);margin-top:1px;}
+.changes{margin:8px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule);max-width:40rem;}
+.changes li{padding:7px 0;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);display:flex;gap:10px;}
+.changes li span:first-child{font-weight:700;color:var(--ink);min-width:7rem;}
+
+/* ---- settings: switches (proposed component; on is ink, never seal/press/green) ---- */
+.subhead{margin:26px 0 6px;font-size:15px;font-weight:800;letter-spacing:-0.02em;}
+.switches{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule);max-width:40rem;}
+.switches li{display:flex;align-items:flex-start;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule);}
+.switches li.sub{padding-left:22px;}
+.switches .lab{flex:1;min-width:0;}
+.switches .lab b{display:block;font-size:14px;}
+.switches li[aria-disabled="true"] .lab{opacity:.55;}
+.sw{position:relative;width:34px;height:20px;flex:0 0 auto;border-radius:9999px;border:1px solid var(--line);
+  background:var(--paper);padding:0;margin-top:2px;transition:background .16s var(--ease),border-color .16s var(--ease);}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--line);
+  transition:transform .16s var(--ease),background .16s var(--ease);}
+.sw[aria-checked="true"]{background:var(--ink);border-color:var(--ink);}
+.sw[aria-checked="true"]::after{transform:translateX(14px);background:#fff;}
+.sw:disabled{border-color:var(--rule);cursor:not-allowed;}
+.sw:disabled::after{background:var(--field);}
+.sw[aria-checked="true"]:disabled{background:var(--field);border-color:var(--field);}
+@media (prefers-reduced-motion:reduce){.sw,.sw::after{transition:none;}}
+
+/* ---- Django admin (not Imprint: it is Django's own UI) ---- */
+.dj{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;font-size:13px;color:#333;background:#fff;min-height:calc(100vh - 82px);}
+.dj-head{background:#417690;color:#ffc;padding:10px 40px;display:flex;align-items:center;}
+.dj-head b{font-size:18px;font-weight:400;color:#f5dd5d;}
+.dj-head span{margin-left:auto;font-size:11px;color:#ffc;text-transform:uppercase;letter-spacing:.5px;}
+.dj-crumbs{background:#79aec8;color:#c4dce8;padding:10px 40px;font-size:13px;}
+.dj-crumbs b{color:#fff;font-weight:400;}
+.dj-body{padding:20px 40px 80px;max-width:60rem;}
+.dj-body h1{font-weight:300;font-size:20px;color:#666;margin:0 0 16px;}
+.dj-tools{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px;}
+.dj-tools button{background:#999;color:#fff;border:none;border-radius:15px;padding:4px 12px;font-size:11px;
+  text-transform:uppercase;letter-spacing:.5px;font-weight:400;}
+.dj-tools button.go{background:#417690;}
+.dj-tools button:disabled{background:#ddd;color:#999;cursor:not-allowed;}
+.dj fieldset{border:1px solid #eee;margin:0 0 18px;padding:0;}
+.dj legend,.dj h2{display:block;width:100%;background:#79aec8;color:#fff;font-size:13px;font-weight:400;margin:0;padding:8px;}
+.dj .frow{display:flex;gap:16px;padding:10px;border-bottom:1px solid #eee;}
+.dj .frow label{width:13rem;flex:0 0 auto;font-weight:700;color:#333;}
+.dj .frow div{min-width:0;flex:1;word-break:break-all;}
+.dj .help{color:#999;font-size:11px;margin-top:3px;}
+.dj pre{margin:0;font-size:11.5px;background:#f8f8f8;padding:8px;max-height:7rem;overflow:hidden;white-space:pre-wrap;}
+
+/* ---- live draft (auto-publish-flow Phase 3): --press-soft bar in the commit row ---- */
+.draftbar{margin-top:14px;padding:9px 12px;background:var(--press-soft);font-size:13px;max-width:40rem;}
+.quiet{border:none;background:none;padding:0 4px;font-size:12.5px;font-weight:600;color:var(--ink-3);}
+.quiet:hover{color:var(--ink);}
+.btn:disabled{background:var(--field);cursor:not-allowed;}
+.always{flex:0 0 auto;font-size:12.5px;color:var(--ink-3);margin-top:2px;}
+
+/* ---- email (prototype frame: a mail client, not Imprint) ---- */
+.mailwrap{background:var(--wash);min-height:calc(100vh - 82px);padding:28px 16px 120px;}
+.mail{max-width:40rem;margin:0 auto;background:var(--paper);border:1px solid var(--rule);}
+.mail-h{padding:14px 20px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);}
+.mail-h div{display:flex;gap:8px;padding:1px 0;}
+.mail-h span:first-child{width:5.5rem;flex:0 0 auto;color:var(--ink-3);}
+.mail-h .subj{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-0.02em;margin-bottom:6px;}
+.mail-b{padding:20px 20px 26px;font-size:14.5px;line-height:1.6;}
+.mail-b p{margin:0 0 12px;}
+.mail-b ul{margin:0 0 12px;padding-left:20px;}
+.mail-b .small{font-size:12.5px;color:var(--ink-3);border-top:1px solid var(--rule);padding-top:12px;margin-top:18px;}
+.mail-acts{max-width:40rem;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:8px;}
+
+/* ---- findings ---- */
+.find-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);max-width:46rem;}
+.find-list li{padding:14px 0;border-bottom:1px solid var(--rule);}
+.find-list .t{font-weight:700;letter-spacing:-0.015em;}
+.find-list p{margin:4px 0 0;font-size:13.5px;color:var(--ink-2);}
+.find-list .k{font-size:12px;color:var(--ink-3);margin-top:6px;}
+.find-list .k b{color:var(--ink);}
+
+/* ---- toast ---- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);border:1px solid var(--rule);background:var(--paper);
+  font-size:13.5px;z-index:8;min-width:22rem;max-width:38rem;box-shadow:0 8px 24px rgba(15,20,25,.06);
+  display:flex;align-items:center;gap:16px;padding:11px 14px;}
+.toast .grow{flex:1;}
+
+@media (max-width:760px){
+  .side{display:none;} .page{padding:24px 16px 120px;} .toast{min-width:0;width:calc(100vw - 32px);}
+  .dj-head,.dj-crumbs{padding-left:16px;padding-right:16px;} .dj-body{padding:16px 16px 80px;}
+  .dj .frow{flex-direction:column;gap:2px;} .dj .frow label{width:auto;}
+  .onbehalf .fact{margin-left:0;} .hintbar{flex-direction:column;gap:2px;}
+}
+</style>
+</head>
+<body>
+
+<div class="guide" id="guide"></div>
+<div class="hintbar"><span class="step" id="hstep"></span><span id="hnote"></span></div>
+<div id="root"></div>
+
+<script>
+/* ------------------------------------------------------------------ data */
+const SEAL = `<span class="seal" aria-label="Has a record"><svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>`
+const OWNER = '0x41a…c09'
+const STAFF = 'Ana Ruiz'
+const ADDRESS = 'editor@saltline.example'
+const RUNS = [
+  {t:'Tides, tolls and the new ferry', uid:'0x8c1e…a40f', when:'22 Oct, 14:20'},
+  {t:'What the council didn’t say', uid:'0x51d0…7e2b', when:'20 Oct, 09:02'},
+]
+const CHANGES = [
+  ['body', 'transform extract → assemble'],
+  ['When', 'added: category is not Letters'],
+]
+const LAPSED = [
+  'Saltline Press · saltline.press/rss',
+  'Harbour Notes · harbournotes.example/feed',
+  'The Ferry Line · ferryline.example/feed',
+]
+
+/* ------------------------------------------------------------------ state */
+let S
+function fresh(over={}){
+  return Object.assign({
+    who:'owner', view:'settings',
+    sub:'active', legacy:false,
+    acc:{enabled:true, create:true, turnon:true},
+    notify:true,
+    changed:'24 Oct, 09:12',          // when the owner last changed a switch
+    on:true, dirty:false, tested:false,
+    offBy:null,                        // 'premium' when 0222 turned it off
+    savedBy:null, showChanges:false,
+    grant:'active', revokeArmed:false, refused:false,
+    mail:null,                         // 'support' | 'off' | 'offdone' | 'premium'
+    toast:null, step:'1',
+  }, over)
+}
+const A = (enabled, create, turnon) => ({enabled, create, turnon})
+
+/* ------------------------------------------------------------------ steps (guide) */
+const STEPS = [
+  ['1','Before buying', ()=>fresh({sub:'none', acc:A(false,false,false)}),
+   '<b>The disclosure sits beside Subscribe, before Stripe.</b> Support access is on without the owner doing anything, so this line is the consent. Click <b>Subscribe</b>.'],
+  ['2','Subscribed', ()=>fresh({toast:{msg:'Subscription updated.'}}),
+   '<b>All three on at the first purchase.</b> The notice is plain text, not a callout: there is no warning yellow (principle 12). Switches are 0220: on is <code>--ink</code>, since blue, green and <code>--press</code> are taken.'],
+  ['3','Withhold Turn on', ()=>fresh({acc:A(true,true,false), toast:{msg:'Support can no longer turn Auto-publish on.'}}),
+   '<b>Each switch saves when flipped and reports with a toast</b>, with Undo when flipped by hand (0220, principle 20). No confirm, even for the main switch: the owner can always turn it back on.'],
+  ['4','Access off', ()=>fresh({acc:A(false,true,false)}),
+   '<b>The two under it are drawn disabled but keep their values</b>, so turning access back on restores what the owner chose. The off paragraph is the “ball in your court” message.'],
+  ['5','Earlier subscriber', ()=>fresh({legacy:true, acc:A(false,true,true)}),
+   '<b>Subscribed before support access shipped: off, with one sentence saying why.</b>'],
+  ['6','Notifications', ()=>fresh(),
+   '<b>Settings › Notifications (0221), under Premium.</b> The address is a fact from the Stripe customer; there is no email field. <i>Support changes</i> is a switch, on by default. <i>Premium ended</i> can’t be turned off, so it is a fact, not a disabled switch (0220).'],
+  ['7','Admin · pipeline', ()=>fresh({who:'staff', view:'admin', acc:A(true,true,false)}),
+   '<b>Django admin. The map and When are read-only</b>; the only way to edit is <b>Open in app</b>. The owner’s switches are shown read-only with when they last changed.'],
+  ['7b','Admin · access off', ()=>fresh({who:'staff', view:'admin', acc:A(false,true,false), changed:'24 Oct, 14:41'}),
+   '<b>With access off, both links are gone and the fact says who decides.</b> There is nothing support can click to ask for it back.'],
+  ['8','Support mode', ()=>fresh({who:'staff', view:'map', acc:A(true,true,false)}),
+   '<b>The owner’s page, with a line naming whose it is.</b> Here the owner has withheld Turn on. Click <b>Make an edit</b>.'],
+  ['9','Edit a running feed', ()=>fresh({who:'staff', view:'map', acc:A(true,true,false), dirty:true}),
+   '<b>The fix for the pause: the edit is a draft, and the live version keeps running</b> (0146, auto-publish-flow Phase 3). Update keeps it on, so it needs <b>Support access</b>, not <b>Turn on</b>. Click <b>Run test</b>, then <b>Update</b>.'],
+  ['10','Updated, still on', ()=>fresh({who:'staff', view:'map', acc:A(true,true,false), savedBy:'support', toast:{msg:'Updated. Auto-publish kept running.'}}),
+   '<b>Still on, and nothing was missed:</b> an Update keeps the baseline (0149). The owner gets one email for this, 15 minutes after support’s last change.'],
+  ['11','The email', ()=>fresh({view:'mail', mail:'support'}),
+   '<b>One email per feed per batch (0221).</b> Its footer link is unique to this owner and this email kind (0223). Replies go to the support inbox, so a question reaches a person. Click the link.'],
+  ['11b','Turn off by link', ()=>fresh({view:'mail', mail:'off'}),
+   '<b>The link opens a page; the button turns it off</b> (0223). A link that turned it off on its own would be set off by mail scanners, which open every link. The mail client’s own <b>Unsubscribe</b> is the one-click path. No sign-in, and the page names only the email kind.'],
+  ['12','Owner sees the change', ()=>fresh({view:'map', savedBy:'support', showChanges:true}),
+   '<b>The owner’s page names support as the actor</b>, under Map, with the change list. The staff member’s name stays internal.'],
+  ['13','Off, grant expired', ()=>fresh({who:'staff', view:'map', on:false, grant:'expired'}),
+   '<b>Turn on is allowed, but the owner’s grant ran out</b> (90 days). Support can’t enroll a new one, so Turn on isn’t drawn (principle 15). Still open in 0219.'],
+  ['14','Revoked mid-edit', ()=>fresh({who:'staff', view:'map', dirty:true, tested:true, revokeArmed:true}),
+   '<b>The owner turns access off while support has a tested draft.</b> Click <b>Update</b>: the server refuses, the page goes read-only, the live version is untouched.'],
+  ['15','Premium ended · email', ()=>fresh({view:'mail', mail:'premium'}),
+   '<b>0222. Fourteen feeds were on: three named, then “And 11 more”.</b> Five or fewer are all named. Always sent, so no stop line.'],
+  ['16','Premium ended · feed', ()=>fresh({view:'map', on:false, offBy:'premium', sub:'ended'}),
+   '<b>The feed says why it is off.</b> No verbs: every write needs Premium, so none is offered (principle 15). Subscribing again leaves it off.'],
+  ['17','Premium ended · Settings', ()=>fresh({sub:'ended', acc:A(true,true,false)}),
+   '<b>The support switches stay, kept for when Premium is back</b>, with one sentence saying support can’t act meanwhile. The checkout disclosure is dropped: this owner’s switches are already below it.'],
+  ['F','Findings', ()=>fresh({view:'findings'}),
+   '<b>What the click-through turned up, and where each landed.</b>'],
+]
+
+/* ------------------------------------------------------------------ render */
+function render(){
+  const step = STEPS.find(s=>s[0]===S.step)
+  const who = S.view==='findings' ? '—' : S.view==='mail' ? 'the owner, in their mail' : S.who==='staff' ? 'support' : 'the owner'
+  document.getElementById('guide').innerHTML = '<b>Support access</b>' +
+    STEPS.map(s=>`<button type="button" class="${s[0]===S.step?'on':''}" data-step="${s[0]}">${s[0]} · ${s[1]}</button>`).join('') +
+    `<span class="who">Viewing as ${who}</span>`
+  document.getElementById('hstep').textContent = step ? step[0]+' · '+step[1] : 'Exploring'
+  document.getElementById('hnote').innerHTML = step ? step[3] : 'Click through freely; the steps above jump to each state.'
+  const v = S.view==='admin' ? adminPage() : S.view==='findings' ? findingsPage() : S.view==='mail' ? mailPage()
+    : S.view==='map' ? mapPage() : settingsPage()
+  document.getElementById('root').innerHTML = v + (S.toast ? toast() : '')
+}
+
+function topbar(crumb){
+  const who = S.who==='staff'
+    ? `<span class="connect"><i></i>Support · ${STAFF}</span>`
+    : `<span class="connect"><i></i>${OWNER}</span>`
+  return `<div class="topbar"><span class="wordmark"><span class="wm-dot"></span>PermaPress</span>
+    <span class="crumbs">${crumb}</span><span class="tb-right">${who}</span></div>`
+}
+
+function side(on){
+  const items = S.who==='staff' ? ['Auto-publish'] : ['Posts','Publications','Identities','Auto-publish','Settings']
+  return `<nav class="side">${items.map(n=>`<button type="button" class="navitem ${n===on?'on':''}" ${n==='Settings'?'data-nav="settings"':n==='Auto-publish'?'data-nav="map"':''}>${n}</button>`).join('')}</nav>`
+}
+
+function switchRow(key, title, sentence, opts={}){
+  const dis = !!opts.disabled
+  return `<li class="${opts.sub?'sub':''}" aria-disabled="${dis}"><div class="lab"><b id="l-${key}">${title}</b><span class="fact">${sentence}</span></div>
+    <button type="button" class="sw" role="switch" aria-checked="${opts.checked}" aria-labelledby="l-${key}" data-sw="${key}" ${dis?'disabled':''}></button></li>`
+}
+
+/* ---- owner: Settings ---- */
+function settingsPage(){
+  const a = S.acc
+  let premium
+  if (S.sub==='none'){
+    premium = `<p class="fact" style="margin-bottom:10px">Not subscribed.</p>
+      <p class="prose">Premium adds Auto-publish: map your RSS feed once and PermaPress publishes each new item for you.</p>
+      <p class="prose">Premium includes setup help: PermaPress support can change and turn on your Auto-publish. You can limit or turn this off in Settings at any time.</p>
+      <div class="commit"><button type="button" class="btn" data-subscribe>Subscribe</button></div>`
+  } else {
+    const ended = S.sub==='ended'
+    premium = (ended
+      ? `<p class="fact">Premium ended on 24 Oct 2026. Your Auto-publish feeds were turned off.</p>
+         <div class="commit"><button type="button" class="btn" data-toast="Opens Stripe Checkout. Feeds stay off after you subscribe; turn each one on.">Subscribe</button></div>`
+      : `<p class="fact">Premium · renews 24 Nov 2026</p>
+         <div class="commit"><button type="button" class="act" data-toast="Opens the Stripe customer portal.">Manage subscription</button></div>`) + `
+
+      <h4 class="subhead">PermaPress support can work on your Auto-publish</h4>
+      ${S.legacy ? `<p class="prose">Premium now includes setup help. It’s off for you because you subscribed before it did.</p>` : ''}
+      ${ended ? `<p class="prose"><b>Support can’t work on your Auto-publish while Premium is off.</b> Your choices below are kept for when it’s back.</p>` : ''}
+      <p class="prose">Support can change a feed’s map and When, run tests and turn Auto-publish off. We email you when support changes something. Support can’t create publications or identities, delete an Auto-publish or see your billing.</p>
+      <ul class="switches">
+        ${switchRow('enabled','Support access','Support can change and test your Auto-publish.',{checked:a.enabled})}
+        ${switchRow('create','Create Auto-publish','Support can set up an Auto-publish for a publication you already have. It starts off.',{checked:a.create, sub:true, disabled:!a.enabled})}
+        ${switchRow('turnon','Turn on','Support can turn an Auto-publish on. It then publishes new items under your name.',{checked:a.turnon, sub:true, disabled:!a.enabled})}
+      </ul>
+      ${a.enabled ? '' : `<p class="prose" style="margin-top:14px">Support access is off. PermaPress support can’t change your Auto-publish, and can’t turn this back on. Only you can.</p>
+        <p class="prose">Anything already on keeps running. To stop PermaPress publishing for you, turn off Auto-publish. That removes its key from your account.</p>`}`
+  }
+
+  const notifications = S.sub==='none'
+    ? `<p class="fact">PermaPress emails you only once you have Premium, at the address you give at checkout.</p>`
+    : `<p class="fact">Emails go to <b>${ADDRESS}</b>, the address on your Premium subscription. Change it in Manage subscription.</p>
+      <ul class="switches">
+        ${switchRow('notify','Support changes','An email when PermaPress support changes, turns on or turns off one of your Auto-publish feeds.',{checked:S.notify})}
+        <li><div class="lab"><b>Premium ended</b><span class="fact">An email listing the Auto-publish feeds turned off when Premium ends.</span></div><span class="always">Always sent</span></li>
+      </ul>`
+
+  return topbar('<b>Settings</b>') + `<div class="shell">${side('Settings')}
+    <main class="main"><div class="page">
+      <h1 class="h1">Settings</h1>
+      <div class="sec-lab"><h3>Premium</h3><i></i></div>
+      ${premium}
+      <div class="sec-lab"><h3>Notifications</h3><i></i></div>
+      ${notifications}
+    </div></main></div>`
+}
+
+/* ---- staff: Django admin ---- */
+function adminPage(){
+  const a = S.acc, yn = b => b ? 'On' : 'Off'
+  return `<div class="dj">
+    <div class="dj-head"><b>PermaPress administration</b><span>Welcome, ${STAFF.split(' ')[0].toUpperCase()}</span></div>
+    <div class="dj-crumbs">Home › Auto publish › Feed pipelines › <b>12 Saltline Press (on)</b></div>
+    <div class="dj-body">
+      <h1>Change feed pipeline</h1>
+      <div class="dj-tools">
+        ${a.enabled && a.create ? `<button type="button" data-toast="Opens support mode on a new, empty feed map for ${OWNER}.">New Auto-publish for this wallet</button>` : ''}
+        ${a.enabled ? `<button type="button" class="go" data-go="8">Open in app</button>` : ''}
+      </div>
+      <fieldset><legend>Pipeline</legend>
+        <div class="frow"><label>Wallet address</label><div>${OWNER}</div></div>
+        <div class="frow"><label>Publication</label><div>Saltline Press <span class="help">0x2b7f…e1d4</span></div></div>
+        <div class="frow"><label>Feed url</label><div>https://saltline.press/rss</div></div>
+        <div class="frow"><label>Enabled</label><div>Yes</div></div>
+        <div class="frow"><label>Mapping document</label><div><pre>{ "version": 2, "target": "Post", "fields": [ { "property": "title", "source": "title" }, …</pre>
+          <div class="help">Read-only. Edit in the app: Open in app.</div></div></div>
+        <div class="frow"><label>Publish when</label><div><pre>{ "match": "all", "rules": [ … ] }</pre><div class="help">Read-only.</div></div></div>
+      </fieldset>
+      <fieldset><legend>Support access (set by the owner)</legend>
+        <div class="frow"><label>Support access</label><div>${yn(a.enabled)}</div></div>
+        <div class="frow"><label>Create Auto-publish</label><div>${yn(a.create)}${a.enabled?'':' <span class="help">(no effect while support access is off)</span>'}</div></div>
+        <div class="frow"><label>Turn on</label><div>${yn(a.turnon)}${a.enabled?'':' <span class="help">(no effect while support access is off)</span>'}</div></div>
+        <div class="frow"><label>Last changed by the owner</label><div>${S.changed} 2026</div></div>
+        ${a.enabled ? '' : `<div class="frow"><label></label><div>Support access is off. Only the owner can turn it back on, from Settings in PermaPress.</div></div>`}
+      </fieldset>
+      <fieldset><legend>Recent changes</legend>
+        <div class="frow"><label>24 Oct 2026, 14:38</label><div>Support (${STAFF}) · Update · body transform, When</div></div>
+      </fieldset>
+    </div></div>`
+}
+
+/* ---- the feed map page, owner or support ---- */
+function mapPage(){
+  const staff = S.who==='staff', a = S.acc
+  const readOnly = S.refused
+  let status
+  if (S.on) status = `<b>On</b> · since 3 Oct. Checks the feed every 10 minutes; last checked at 14:32.`
+  else if (S.offBy==='premium') status = `<b>Off</b> · turned off on 24 Oct: Premium ended. Items that arrive while off are not published.`
+  else status = `<b>Off</b> since 20 Oct. Items that arrive while off are not published.`
+
+  const onbehalf = !staff ? '' : readOnly
+    ? `<div class="onbehalf"><span>The owner turned off support access at 14:41. <b>Your changes weren’t saved.</b> The live version is unchanged.</span><span class="fact">Read-only</span></div>`
+    : `<div class="onbehalf"><span>Editing for <b>Saltline Press</b> (${OWNER}) as PermaPress support. Changes are recorded and emailed to the owner.</span>
+       <span class="fact">Owner allows: edit and test${a.create?' · create':''}${a.turnon?' · turn on':''}</span></div>`
+
+  const savedLine = S.savedBy==='support'
+    ? `Updated by PermaPress support · 24 Oct, 14:38 · <button type="button" class="linkish" data-changes>${S.showChanges?'Hide changes':'Show changes'}</button>`
+    : 'Saved 3 Oct, 14:02'
+  const mapFact = (S.dirty ? `<b>Changed</b> · the <i>body</i> transform. ` : '') + `9 properties mapped · ${savedLine}`
+
+  return topbar('Auto-publish › <b>Saltline Press</b>') + onbehalf + `<div class="shell">${side('Auto-publish')}
+    <main class="main"><div class="page">
+      <h1 class="h1">Saltline Press</h1>
+      <p class="status">${status}</p>
+
+      <div class="sec-lab"><h3>Feed</h3><i></i></div>
+      <p class="mono" style="margin:0">https://saltline.press/rss</p>
+
+      <div class="sec-lab"><h3>When</h3><i></i></div>
+      <p class="sentence">Publish when all of these are true: If <span class="tok">category</span> <span class="tok">is not</span> <span class="tok">Letters</span>.</p>
+
+      <div class="sec-lab"><h3>Publication</h3><i></i></div>
+      <div class="pubname"><span class="sq">SP</span><b>Saltline Press</b></div>
+      ${staff ? `<p class="fact" style="margin-top:6px">Read from the owner’s records. The owner creates publications and identities.</p>` : ''}
+
+      <div class="sec-lab"><h3>Map</h3><i></i></div>
+      <p class="fact">${mapFact}</p>
+      ${S.showChanges ? `<ul class="changes">${CHANGES.map(c=>`<li><span>${c[0]}</span><span>${c[1]}</span></li>`).join('')}</ul>` : ''}
+      ${staff && !S.dirty && !readOnly ? `<p class="fact" style="margin-top:6px"><button type="button" class="linkish" data-edit>Make an edit</button> <span>(stands in for FieldMapper)</span></p>` : ''}
+      ${readOnly ? '' : commitRow()}
+
+      <div class="sec-lab"><h3>Runs</h3><i></i></div>
+      <ul class="runs">${RUNS.map(r=>`<li><span class="slot">${SEAL}</span><div class="rb"><div class="t">${r.t}</div>
+        <div class="m">Published · <span class="mono">${r.uid}</span> · ${r.when}</div></div></li>`).join('')}</ul>
+    </div></main></div>`
+}
+
+function commitRow(){
+  const staff = S.who==='staff', a = S.acc
+  if (S.offBy==='premium')
+    return `<p class="fact" style="margin-top:10px">Turning this on needs Premium. <button type="button" class="linkish" data-nav="settings">Subscribe again in Settings</button>, then Turn on.</p>`
+  if (S.on){
+    if (S.dirty) return `<div class="draftbar">You have changes that aren’t live yet. The live version keeps running until you test and update.</div>
+      <div class="commit"><button type="button" class="quiet" data-discard>Discard changes</button>
+        <button type="button" class="act" data-test>Run test</button>
+        <button type="button" class="btn" data-update ${S.tested?'':'disabled aria-describedby="why"'}>Update</button></div>
+      <p class="fact" id="why" style="margin-top:10px">${S.tested ? 'Tested on 3 items: 3 would publish. Update keeps Auto-publish on.' : 'Run test first. Update uses the tested changes.'}</p>`
+    return `<div class="commit"><button type="button" class="act" data-turnoff>Turn off</button></div>
+      <p class="fact" style="margin-top:10px">Running the saved map. Changes stay a draft until you test and update.</p>`
+  }
+  const canTurnOn = !staff || a.turnon, grantOk = S.grant==='active'
+  const row = [`<button type="button" class="act" ${S.dirty?'':'disabled'} data-save>Save</button>`,
+    `<button type="button" class="act" ${S.dirty?'disabled':''} data-toast="Opens the plan guest (0123) for the saved map.">Run test</button>`]
+  if (canTurnOn && grantOk) row.push(`<button type="button" class="btn" ${S.dirty?'disabled':''} data-turnon>Turn on</button>`)
+  let why = ''
+  if (!canTurnOn) why = 'The owner turns this Auto-publish on. Support access doesn’t include Turn on.'
+  else if (!grantOk) why = staff
+    ? 'The owner’s Auto-publish grant expired on 20 Oct. Turn on waits until they sign again in PermaPress.'
+    : 'Your Auto-publish grant expired on 20 Oct. Turn on asks your wallet to sign again.'
+  else if (S.dirty) why = 'Save first. Run test and Turn on use the saved map.'
+  return `<div class="commit">${row.join('')}</div>${why?`<p class="fact" style="margin-top:10px">${why}</p>`:''}`
+}
+
+/* ---- email ---- */
+function mailPage(){
+  const head = (subj, extra='') => `<div class="mail-h"><div class="subj">${subj}</div>
+    <div><span>From</span><span>PermaPress &lt;noreply@mg.permapress.xyz&gt;</span></div>
+    ${extra}
+    <div><span>To</span><span>${ADDRESS}</span></div>
+    <div><span>Date</span><span>24 Oct 2026, 14:53</span></div></div>`
+  const replyTo = `<div><span>Reply-To</span><span>support@permapress.xyz</span></div>`
+  let mail, acts = ''
+  if (S.mail==='support'){
+    mail = head('PermaPress support changed Saltline Press', replyTo) + `<div class="mail-b">
+      <p>PermaPress support updated your Auto-publish for <b>Saltline Press</b> (saltline.press/rss) on 24 Oct 2026 at 14:38 UTC.</p>
+      <p>What changed:</p>
+      <ul>${CHANGES.map(c=>`<li><b>${c[0]}</b>: ${c[1]}</li>`).join('')}</ul>
+      <p>It’s still on. <u>See it in PermaPress</u>.</p>
+      <p>You can limit or turn off what support can do in Settings › Premium.</p>
+      <p class="small">Don’t want these emails? <button type="button" class="linkish" data-unsub style="font-size:inherit;color:inherit">Turn off Support changes emails</button>, or change it in Settings › Notifications.</p></div>`
+  } else if (S.mail==='off' || S.mail==='offdone'){
+    // The page the link opens, on the API host (0223). Not the app: no sign-in.
+    const done = S.mail==='offdone'
+    mail = `<div class="mail-h"><div><span>Address</span><span class="mono">api.permapress.xyz/notifications/off/Xq3v…k9</span></div></div>
+      <div class="mail-b">${done
+        ? `<p><b>You won’t get Support changes emails from PermaPress any more.</b></p>
+           <div class="commit"><button type="button" class="act" data-unsub-undo>Turn back on</button></div>
+           <p class="small">You can also change this in Settings › Notifications.</p>`
+        : `<p><b>Turn off Support changes emails?</b></p>
+           <p>You won’t get an email when PermaPress support changes one of your Auto-publish feeds.</p>
+           <div class="commit"><button type="button" class="btn" data-unsub-confirm>Turn off</button></div>`}</div>`
+  } else {
+    mail = head('Your Auto-publish feeds are off') + `<div class="mail-b">
+      <p>Your PermaPress Premium subscription ended on 24 Oct 2026, so we turned off 14 Auto-publish feeds:</p>
+      <ul>${LAPSED.map(l=>`<li>${l}</li>`).join('')}<li>And 11 more</li></ul>
+      <p>New items in these feeds won’t be published. Turning a feed back on doesn’t publish what arrived while it was off. Everything already published stays published.</p>
+      <p>To turn them back on, subscribe again, then turn each one on in PermaPress.</p></div>`
+  }
+  return `<div class="mailwrap"><div class="mail">${mail}</div>${acts?`<div class="mail-acts">${acts}</div>`:''}</div>`
+}
+
+/* ---- findings ---- */
+function findingsPage(){
+  const F = [
+    ['A support edit paused a running feed',
+     'Saving a map edit paused Auto-publish until Run test and Turn on (0153), so support with Turn on withheld would leave the feed off and items would be missed.',
+     'Resolved in 0219: a running feed is edited as a draft and Updated, which keeps it on (0146). Turn on means off → on only. Support access waits on 0146 and on Run test of a draft.'],
+    ['Nothing reached a hands-off owner',
+     'Support’s changes were only visible in the app.',
+     'Resolved in 0221: an email per feed, batched 15 minutes after support’s last change, on by default, with Settings › Notifications.'],
+    ['A reply is also a question',
+     'Owners will reply to the support email to ask about a change. A reply that unsubscribed them would lose them the emails by asking.',
+     'Resolved in 0223: replies go to the support inbox and never unsubscribe. Each email has its own link instead.'],
+    ['Scanners open every link',
+     'Mail security scanners and link previews fetch links before the owner sees the message. A link that unsubscribed on its own would turn emails off for owners who never clicked.',
+     'Resolved in 0223: the link opens a page whose Turn off button does it. The mail client’s Unsubscribe button is the one-click path.'],
+    ['Imprint had no switch',
+     'On can’t be seal blue, green or --press.',
+     'Resolved in 0220: on is ink; a setting nobody can change is a fact, not a disabled switch.'],
+    ['An ended subscription kept feeds “on”',
+     'Today the poll skips a lapsed owner’s feeds but leaves them on: the page says On, nothing is sent, and a return to Premium publishes the gap late.',
+     'Resolved in 0222: turned off at canceled, unpaid or incomplete_expired, with one email. past_due still skips without turning off; the page should say so.'],
+    ['Settings after Premium ends',
+     'The support switches still matter for when Premium returns, but the checkout disclosure would repeat what the switches below it say.',
+     'Drawn: switches kept with one sentence; disclosure dropped for owners who already have switches.'],
+    ['Update changes a running feed without Turn on',
+     'An owner who withheld Turn on may still expect to approve every change to what publishes under their name.',
+     'Open. 0219 treats Update as editing. An owner who wants to approve each change turns support access off.'],
+    ['Drafts are per device',
+     'An owner doesn’t see support’s unfinished draft, and two staff editing one feed don’t see each other’s.',
+     'Open, inherited from Phase 3. Its “the live version changed since you started editing” covers the collision.'],
+    ['The 90-day grant',
+     'A hands-off owner has to sign again every 90 days, and support can’t turn anything on until they do.',
+     'Open in 0219.'],
+  ]
+  return topbar('<b>Findings</b>') + `<div class="shell"><main class="main"><div class="page">
+    <h1 class="h1">What the click-through found</h1>
+    <p class="status" style="margin-bottom:22px">Against 0219–0223, 24 Oct 2026.</p>
+    <ul class="find-list">${F.map(f=>`<li><div class="t">${f[0]}</div><p>${f[1]}</p><div class="k"><b>${f[2]}</b></div></li>`).join('')}</ul>
+  </div></main></div>`
+}
+
+function toast(){
+  return `<div class="toast" role="status"><span class="grow">${S.toast.msg}</span>${S.toast.undo?`<button type="button" class="linkish" data-undo>Undo</button>`:''}</div>`
+}
+
+/* ------------------------------------------------------------------ behaviour */
+let toastTimer, undo = null
+function armToast(){ clearTimeout(toastTimer); toastTimer=setTimeout(()=>{S.toast=null;undo=null;render()},4000) }
+function say(msg, undoFn){ S.toast={msg, undo:!!undoFn}; undo=undoFn||null; render(); armToast() }
+function go(step){ const s=STEPS.find(x=>x[0]===step); S=s[2](); S.step=step; undo=null; render(); if (S.toast) armToast(); window.scrollTo(0,0) }
+
+const SW_MSG = {
+  enabled:[ 'Support access is on.', 'Support access is off.' ],
+  create:[ 'Support can create Auto-publish again.', 'Support can no longer create Auto-publish.' ],
+  turnon:[ 'Support can turn Auto-publish on again.', 'Support can no longer turn Auto-publish on.' ],
+  notify:[ 'You’ll get Support changes emails.', 'You won’t get Support changes emails.' ],
+}
+
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button'); if(!t || t.disabled) return
+  const d = t.dataset
+  if (d.step) return go(d.step)
+  if (d.go) return go(d.go)
+  if (d.toast) return say(d.toast)
+  if (d.nav){ S.view=d.nav; S.step=''; render(); return scrollTo(0,0) }
+  if ('subscribe' in d){ S.sub='active'; S.acc=A(true,true,true); S.step=''; return say('Subscription updated.') }
+  if (d.sw){
+    const k=d.sw; S.step=''
+    if (k==='notify'){ const was=S.notify; S.notify=!was; return say(SW_MSG.notify[S.notify?0:1], ()=>{S.notify=was}) }
+    const was={...S.acc}; S.acc={...S.acc, [k]:!S.acc[k]}; S.changed='24 Oct, 14:41'
+    return say(SW_MSG[k][S.acc[k]?0:1], ()=>{S.acc=was})
+  }
+  if ('undo' in d){ if (undo) undo(); undo=null; S.toast=null; return render() }
+  if ('edit' in d){ S.dirty=true; S.tested=false; S.step=''; return render() }
+  if ('discard' in d){ S.dirty=false; S.tested=false; S.step=''; return say('Changes discarded. The live version is unchanged.') }
+  if ('changes' in d){ S.showChanges=!S.showChanges; return render() }
+  if ('test' in d){
+    if (S.revokeArmed){ S.refused=true; S.revokeArmed=false; return say('Not tested. The owner turned off support access.') }
+    S.tested=true; S.step=''; return say('Tested the changes on 3 items: 3 would publish.')
+  }
+  if ('update' in d){
+    S.step=''
+    if (S.revokeArmed){ S.refused=true; S.revokeArmed=false; return say('Not updated. The owner turned off support access.') }
+    S.dirty=false; S.tested=false; S.savedBy = S.who==='staff' ? 'support' : null
+    return say('Updated. Auto-publish kept running.')
+  }
+  if ('save' in d){ S.dirty=false; S.step=''; S.savedBy = S.who==='staff' ? 'support' : null; return say('Saved.') }
+  if ('turnoff' in d){ S.on=false; S.step=''; return say('Auto-publish is off. Items that arrive while it’s off are not published.') }
+  if ('turnon' in d){ S.on=true; S.step=''; return say('Auto-publish is on. New items publish after the next check.') }
+  if ('unsub' in d){ S.mail='off'; S.step=''; render(); return scrollTo(0,0) }
+  if ('unsubConfirm' in d){ S.mail='offdone'; S.notify=false; S.step=''; return render() }
+  if ('unsubUndo' in d){ S.mail='off'; S.notify=true; S.step=''; return say('Support changes emails are on again.') }
+})
+
+go('1')
+</script>
+</body>
+</html>

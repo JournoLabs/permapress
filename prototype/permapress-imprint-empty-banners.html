@@ -1,0 +1,264 @@
+<title>Empty Banner Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;800&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; each option is a specimen of the real Imprint head, drawn at its real band heights. */
+:root {
+  --bg: #ffffff;
+  --fg: #0f1419;
+  --fg-2: #536471;
+  --fg-3: #6a7783;
+  --hair: #eff3f4;
+  --frame: #e3e8eb;
+  --press: #c026d3;
+  --no: #b3261e;
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Specimens are the Imprint light page and keep its values in both themes. */
+  --paper: #ffffff;
+  --rule: #eff3f4;
+  --ink: #0f1419;
+  --ink-2: #536471;
+  --ink-3: #6a7783;
+  --seal: #0f6fde;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101315; --fg: #e8ecee; --fg-2: #a3adb5; --fg-3: #8a959e;
+    --hair: #23292d; --frame: #2c3338; --press: #e879f9; --no: #f2867d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101315; --fg: #e8ecee; --fg-2: #a3adb5; --fg-3: #8a959e;
+  --hair: #23292d; --frame: #2c3338; --press: #e879f9; --no: #f2867d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.6; margin: 0; }
+.wrap { max-width: 920px; margin: 0 auto; padding-inline: 20px; padding-block: 48px 96px; }
+h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 14px; text-wrap: balance; }
+h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 8px; text-wrap: balance; }
+h3 { font-size: 16px; font-weight: 600; margin: 0; }
+p { margin: 0; max-width: 66ch; }
+.lede { color: var(--fg-2); font-size: 16.5px; }
+section { margin-top: 64px; display: grid; gap: 14px; }
+.muted { color: var(--fg-2); }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+
+.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; background: var(--bg); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px; padding: 12px; border: 1px solid var(--frame); border-radius: 10px; }
+.controls .uid { font-family: var(--mono); font-size: 12px; color: var(--fg-2); min-width: 0; overflow-wrap: anywhere; flex: 1 1 260px; }
+.seg { display: inline-flex; border: 1px solid var(--frame); border-radius: 8px; overflow: hidden; }
+.seg button, .btn { font: 500 13px var(--sans); color: var(--fg); background: transparent; border: 0; padding: 7px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.btn { border: 1px solid var(--frame); border-radius: 8px; }
+button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.grid { display: grid; gap: 40px; margin-top: 8px; }
+.option { display: grid; gap: 10px; min-width: 0; }
+.option header { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.tag { font: 500 11px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-3); }
+.tag.rec { color: var(--press); }
+.tag.no { color: var(--no); }
+.option p { color: var(--fg-2); font-size: 14px; }
+
+/* The specimen: Imprint's head, drawn with its own numbers (0037, 0072, 0095). */
+.spec { background: var(--paper); border: 1px solid var(--frame); border-radius: 10px; overflow: hidden; color: var(--ink); }
+.band { position: relative; height: 160px; overflow: hidden; }
+.band svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.band.hair { border-bottom: 1px solid var(--rule); }
+.head { padding: 0 32px 22px; }
+.markrow { margin-top: -28px; display: flex; align-items: flex-end; position: relative; }
+.mark { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 24px; letter-spacing: -0.02em; box-shadow: 0 0 0 4px var(--paper); }
+.spec.id .markrow { margin-top: -48px; }
+.spec.id .mark { width: 96px; height: 96px; border-radius: 50%; font-size: 36px; }
+.name { margin-top: 14px; font-size: 27px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; display: flex; align-items: center; gap: 8px; }
+.name svg { width: 22px; height: 22px; flex: none; }
+.desc { margin-top: 9px; font-size: 14.5px; color: var(--ink-2); max-width: 60ch; }
+.facts { margin-top: 12px; font-size: 12.5px; color: var(--ink-3); }
+.spec.collapse .head { padding-top: 36px; }
+.spec.collapse .markrow { margin-top: 0; }
+
+@media (max-width: 640px) {
+  .band { height: 100px; }
+  .head { padding-inline: 20px; }
+  .spec.id .markrow { margin-top: -36px; }
+  .spec.id .mark { width: 72px; height: 72px; font-size: 28px; }
+  .name { font-size: 22px; }
+  h1 { font-size: 28px; }
+}
+
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 560px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--hair); }
+th { font: 500 11px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-3); }
+td { color: var(--fg-2); }
+td:first-child { font-weight: 600; white-space: nowrap; color: var(--fg); }
+
+.picker { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--frame); border-radius: 10px; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+.sw { border: 1px solid var(--frame); border-radius: 8px; overflow: hidden; background: var(--paper); cursor: pointer; padding: 0; text-align: left; font: inherit; }
+.sw .thumb { height: 44px; position: relative; }
+.sw .thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sw span { display: block; padding: 6px 9px; font-size: 12.5px; font-weight: 500; color: var(--ink); }
+.sw[aria-pressed="true"] { outline: 2px solid var(--press); outline-offset: 1px; }
+.fieldlabel { font: 500 11px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-3); }
+</style>
+
+<div class="wrap">
+  <h1>Empty banners on public pages</h1>
+  <p class="lede">The band behind a publication or identity head when the seed has no <code>coverImage</code>. Today it is <code>--wash</code> (#f7f9f9) and one hairline. Readers have learned that a light-grey rectangle is a skeleton loader: an image that hasn't arrived.</p>
+
+  <div class="controls" role="group" aria-label="Specimen controls">
+    <div class="seg" role="group" aria-label="Kind">
+      <button id="k-pub" aria-pressed="true">Publication</button>
+      <button id="k-id" aria-pressed="false">Identity</button>
+    </div>
+    <button class="btn" id="reroll">New seed uid</button>
+    <div class="uid" id="uid"></div>
+  </div>
+
+  <section>
+    <h2>The options</h2>
+    <p class="muted">Each style draws from the seed uid, so a record always gets the same band. The colour is the title's existing accent (<code>pubAccentFromSeed</code>, one of the six <code>--pub-*</code>), or for an identity the portrait-ground hue, which already skips the seal and press bands. Here the identity hue is hashed from the uid; in the product today it is hashed from the name.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section>
+    <h2>The edit page</h2>
+    <p class="muted">Five styles under the banner upload, all in the owner's accent. Uploading a photograph replaces the style. Removing the photograph brings the style back. A new seed starts on <b>Tint</b>.</p>
+    <div class="picker">
+      <div class="fieldlabel">Banner · no photograph</div>
+      <div class="swatches" id="swatches"></div>
+      <div id="pickpreview"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How other products handle it</h2>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Product</th><th>Empty banner</th><th>What it tells us</th></tr></thead>
+      <tbody>
+        <tr><td>X / Twitter</td><td>Flat mid-grey block</td><td>The look PermaPress has now, a shade darker. Accepted only because everyone has seen it.</td></tr>
+        <tr><td>Bluesky</td><td>Solid brand-blue block</td><td>A single strong colour reads as intended. Blue is unavailable here.</td></tr>
+        <tr><td>Discord</td><td>Solid colour sampled from the avatar; paid users pick one</td><td>Closest precedent for deriving the band from something the profile already shows.</td></tr>
+        <tr><td>Telegram</td><td>Profile colour from a fixed palette, plus an optional icon pattern behind the header</td><td>Same shape as this proposal: a few fixed styles tinted by one accent.</td></tr>
+        <tr><td>Spotify, Apple Music</td><td>Gradient from the cover art's dominant colour</td><td>Derived from a real image, so it needs a portrait or logo to exist.</td></tr>
+        <tr><td>Notion</td><td>No band; "Add cover" appears on hover for the owner</td><td>Collapse for readers, a prompt for the owner.</td></tr>
+        <tr><td>Substack, Ghost, Medium, GitHub</td><td>No band. The head is logo, name, description</td><td>The layout never assumed a banner, so nothing looks missing.</td></tr>
+        <tr><td>LinkedIn</td><td>The same stock illustration on every profile</td><td>Looks like a default because it is one.</td></tr>
+        <tr><td>Zora, ENS apps</td><td>Gradient or blockie generated from the wallet address</td><td>Reads as crypto. Decision 0036 was written against this.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+</div>
+
+<script>
+const PUB = ['#0D7E57','#C81E5A','#5A45D6','#A8620E','#3F5414','#4E4B45'];
+const hueOf = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
+const reserved = h => (h >= 190 && h <= 225) || (h >= 275 && h <= 310);
+const skip = h => { h = ((h % 360) + 360) % 360; let g = 0; while (reserved(h) && g++ < 24) h = (h + 30) % 360; return h; };
+const rand = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const fnv = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const newUid = () => '0x' + Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
+
+const state = { kind: 'pub', uid: '0x6a3f1c90b2e44d7a8f05c3e19d2b7a6e40c8f1d3925e7b0a4c6d81f2e3b5a970', style: 'tint' };
+const people = {
+  pub: { name: 'Salt Line', initial: 'S', desc: 'Reporting on the working waterfront, from the Gulf to the Bay of Fundy.', facts: 'saltline.permapress.pub · 42 posts' },
+  id:  { name: 'Ines Okafor', initial: 'I', desc: 'Freelance. Fisheries, ports and the people who keep them running.', facts: '0x71c4…9e2a · 17 posts' },
+};
+
+const norm = u => u.trim().toLowerCase().replace(/^0x/, '');
+const accentOf = () => state.kind === 'pub'
+  ? PUB[hueOf(norm(state.uid)) % 6]
+  : `hsl(${skip(hueOf(norm(state.uid)))} 62% 40%)`;
+const tint = (c, p) => `color-mix(in srgb, ${c} ${p}%, #ffffff)`;
+
+const W = 1200, H = 160;
+const styles = {
+  wash: { label: 'Wash', hair: true, draw: () => `<rect width="${W}" height="${H}" fill="#f7f9f9"/>` },
+  tint: { label: 'Tint', draw: a => `<rect width="${W}" height="${H}" fill="${tint(a, 14)}"/>` },
+  solid: { label: 'Solid', draw: a => `<rect width="${W}" height="${H}" fill="${a}"/>` },
+  ruled: { label: 'Ruled', draw: a => {
+    const r = rand(fnv(state.uid)); const gap = 7 + Math.floor(r() * 5); const heavy = 3 + Math.floor(r() * 6);
+    let s = `<rect width="${W}" height="${H}" fill="${tint(a, 8)}"/>`;
+    for (let y = gap, i = 1; y < H; y += gap, i++) s += `<rect y="${y}" width="${W}" height="${i % heavy ? 1 : 2}" fill="${a}" opacity="${i % heavy ? 0.16 : 0.34}"/>`;
+    return s; } },
+  endpaper: { label: 'Endpaper', draw: a => {
+    const r = rand(fnv(state.uid)); const step = 34 + Math.floor(r() * 14); const rot = [-18, 0, 18, 30][Math.floor(r() * 4)];
+    const ch = people[state.kind].initial;
+    let s = `<rect width="${W}" height="${H}" fill="${tint(a, 10)}"/><g fill="${a}" opacity="0.2" font-family="Geist, sans-serif" font-weight="800" font-size="${Math.round(step * 0.55)}" text-anchor="middle">`;
+    for (let y = 0, row = 0; y < H + step; y += step * 0.75, row++)
+      for (let x = (row % 2) * step / 2; x < W + step; x += step)
+        s += `<text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})">${ch}</text>`;
+    return s + '</g>'; } },
+  fingerprint: { label: 'Fingerprint', draw: a => {
+    const hex = norm(state.uid); const n = hex.length; const bw = W / n;
+    let s = `<rect width="${W}" height="${H}" fill="${tint(a, 9)}"/>`;
+    for (let i = 0; i < n; i++) { const v = parseInt(hex[i], 16); const h = 18 + v / 15 * (H - 46);
+      s += `<rect x="${(i * bw + 1).toFixed(2)}" y="${(H - h).toFixed(2)}" width="${(bw - 2).toFixed(2)}" height="${h.toFixed(2)}" fill="${a}" opacity="${(0.14 + v / 15 * 0.3).toFixed(2)}"/>`; }
+    return s; },
+    overlay: () => `<text x="${W - 16}" y="22" text-anchor="end" font-family="Geist Mono, monospace" font-size="11" fill="#536471">${norm(state.uid).slice(0, 8)}</text>` },
+};
+
+const svg = key => {
+  const st = styles[key];
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMid slice" aria-hidden="true">${st.draw(accentOf())}${st.overlay ? st.overlay() : ''}</svg>`;
+};
+const seal = `<svg viewBox="0 0 22 22" role="img" aria-label="Sealed"><circle cx="11" cy="11" r="10" fill="var(--seal)"/><path d="M6.5 11.3l3 3 6-6.3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const spec = (key, collapse) => {
+  const p = people[state.kind];
+  const band = collapse ? '' : `<div class="band${styles[key].hair ? ' hair' : ''}">${svg(key)}</div>`;
+  return `<div class="spec${state.kind === 'id' ? ' id' : ''}${collapse ? ' collapse' : ''}">
+    ${band}
+    <div class="head">
+      <div class="markrow"><div class="mark" style="background:${accentOf()}">${p.initial}</div></div>
+      <div class="name">${p.name}${seal}</div>
+      <p class="desc">${p.desc}</p>
+      <div class="facts"><span class="mono">${p.facts}</span></div>
+    </div></div>`;
+};
+
+const OPTIONS = [
+  { key: 'wash', tag: 'Today', cls: 'no', title: 'Wash and hairline', body: 'Decision 0036. Near-white on white reads as an image that failed to load, and the hairline frames it like a placeholder.' },
+  { collapse: true, tag: 'Alternative', title: 'No band', body: 'The head becomes type, as on Substack and Ghost. The most honest option and the plainest. Text starts about 120px higher than on a page with a photograph, which breaks principle 02 (media may not move where the text starts), and the overlapping mark has nothing to overlap. This is the version that looked like it was floating.' },
+  { key: 'tint', tag: 'Recommended default', cls: 'rec', title: 'Tint', body: 'The accent at 14% on paper. One flat colour reads as a choice, and it matches the mark below it, so the two belong together. Nothing in it can be mistaken for a photograph.' },
+  { key: 'solid', tag: 'Style', title: 'Solid', body: 'The accent at full strength, the loudest of the set. The mark\'s 4px paper ring separates the two. On an identity, a portrait photograph holds up on a saturated band better than the initial does.' },
+  { key: 'ruled', tag: 'Style', title: 'Ruled', body: 'Ledger rules in the accent. Rule spacing and the heavier-rule interval come from the uid. Quiet enough to sit behind type.' },
+  { key: 'endpaper', tag: 'Style', title: 'Endpaper', body: 'The mark\'s initial repeated like a book\'s endpaper. Every element in it is already on the page. Angle and spacing come from the uid.' },
+  { key: 'fingerprint', tag: 'Style', title: 'Fingerprint', body: 'The identicon idea in banner form: one bar per hex digit of the seed uid, with the uid's eight-hex trunc from the URL printed in the corner. It draws the identifier itself, so a reader can match it against the address bar and the record panel.' },
+];
+
+function render() {
+  document.getElementById('uid').textContent = 'seed uid ' + state.uid;
+  document.getElementById('grid').innerHTML = OPTIONS.map(o => `
+    <article class="option">
+      <header><span class="tag ${o.cls || ''}">${o.tag}</span><h3>${o.title}</h3></header>
+      ${spec(o.key, o.collapse)}
+      <p>${o.body}</p>
+    </article>`).join('');
+  document.getElementById('swatches').innerHTML = ['tint', 'solid', 'ruled', 'endpaper', 'fingerprint'].map(k => `
+    <button class="sw" data-style="${k}" aria-pressed="${state.style === k}">
+      <div class="thumb">${svg(k)}</div><span>${styles[k].label}</span>
+    </button>`).join('');
+  document.getElementById('pickpreview').innerHTML = spec(state.style);
+}
+
+const setKind = k => {
+  state.kind = k;
+  document.getElementById('k-pub').setAttribute('aria-pressed', k === 'pub');
+  document.getElementById('k-id').setAttribute('aria-pressed', k === 'id');
+  render();
+};
+document.getElementById('k-pub').onclick = () => setKind('pub');
+document.getElementById('k-id').onclick = () => setKind('id');
+document.getElementById('reroll').onclick = () => { state.uid = newUid(); render(); };
+document.getElementById('swatches').addEventListener('click', e => {
+  const b = e.target.closest('.sw'); if (!b) return;
+  state.style = b.dataset.style; render();
+});
+render();
+</script>

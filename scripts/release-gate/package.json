@@ -1,0 +1,11 @@
+{
+  "name": "release-gate",
+  "private": true,
+  "version": "0.0.1",
+  "license": "MIT",
+  "type": "module",
+  "description": "Deploy gates from decisions 0171 and 0172. Runs on Node: Sigstore's TUF root check fails under Bun.",
+  "dependencies": {
+    "sigstore": "5.0.0"
+  }
+}

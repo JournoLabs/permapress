@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Publish an earlier feed item (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --pub-1:#0D7E57;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.45,0,.55,1);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);
+  display:flex;gap:10px;align-items:baseline;}
+.hintbar .step{font-weight:700;color:var(--ink);white-space:nowrap;}
+.hintbar code{font-family:var(--geist-mono);font-size:12px;}
+
+/* ---- app shell ---- */
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;border-bottom:1px solid var(--rule);}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--ink);}
+.crumbs{font-size:13px;color:var(--ink-2);}
+.crumbs b{color:var(--ink);}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9999px;
+  border:1px solid var(--line);font-size:12.5px;font-weight:700;background:var(--paper);}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+.shell{display:flex;min-height:calc(100vh - 48px - 82px);}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border:none;border-radius:6px;
+  background:none;color:var(--ink-2);text-align:left;}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.main{flex:1;min-width:0;}
+.page{max-width:56rem;padding:36px 40px 140px;}
+
+.h1{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0 0 8px;}
+.status{margin:0;font-size:13px;color:var(--ink-2);max-width:44rem;}
+.sec-lab{display:flex;align-items:center;gap:12px;margin:34px 0 12px;min-height:30px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.sec-lab .r{display:flex;align-items:center;gap:10px;}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:0;}
+.fact b{color:var(--ink);font-weight:700;}
+.mono{font-family:var(--geist-mono);font-size:12.5px;letter-spacing:-0.01em;}
+.sentence{font-size:14px;margin:0;}
+.sentence .tok{border-bottom:1px solid var(--field);padding:0 2px;font-weight:600;}
+
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;white-space:nowrap;}
+.act:hover:not(:disabled){background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover{background:var(--press-2);}
+.quiet{border:none;background:none;padding:0;font-size:12.5px;font-weight:600;color:var(--ink-3);}
+.quiet:hover{color:var(--ink);}
+.linkish{border:none;background:none;padding:0;font-weight:700;color:var(--ink);text-decoration:underline;
+  text-decoration-color:var(--line);text-underline-offset:3px;font-size:inherit;}
+.linkish:hover{text-decoration-color:var(--ink);}
+.commit{display:flex;gap:8px;align-items:center;margin-top:14px;}
+
+.pubname{display:flex;align-items:center;gap:10px;}
+.sq{width:28px;height:28px;border-radius:7px;background:var(--pub-1);color:#fff;font-weight:800;
+  font-size:12px;display:inline-flex;align-items:center;justify-content:center;}
+.seal{display:inline-flex;width:15px;height:15px;flex:0 0 auto;}
+
+/* ---- run rows ---- */
+.runs,.items{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.runs li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--rule);}
+.slot{width:15px;height:15px;margin-top:3px;flex:0 0 auto;display:inline-flex;}
+.rb{flex:1;min-width:0;}
+.runs .t,.items .t{font-weight:700;letter-spacing:-0.015em;line-height:1.35;}
+.runs .m{font-size:12.5px;color:var(--ink-3);margin-top:1px;}
+.runs .m b{color:var(--ink);}
+.spin{width:13px;height:13px;margin:1px;border:2px solid var(--rule);border-top-color:var(--ink);border-radius:50%;
+  animation:spin .9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none;border-top-color:var(--ink-3);}
+  .arrive,.leave{animation:none!important;}}
+.arrive{animation:arrive .32s var(--ease) both;}
+@keyframes arrive{from{opacity:0;}to{opacity:1;}}
+.leave{animation:leave .22s var(--ease) forwards;}
+@keyframes leave{to{opacity:0;}}
+
+/* ---- earlier items ---- */
+.items li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--rule);}
+.items li.sel{background:var(--wash);}
+.ck{width:16px;height:16px;flex:0 0 auto;border:1px solid var(--line);border-radius:3px;background:var(--paper);
+  display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:2px;}
+.ck[aria-checked="true"]{background:var(--ink);border-color:var(--ink);}
+.ck svg{display:none;}
+.ck[aria-checked="true"] svg{display:block;}
+.items .m{font-size:12.5px;color:var(--ink-3);margin-top:1px;display:flex;gap:7px;flex-wrap:wrap;}
+.items .m .mono{color:var(--ink-3);}
+.items .right{margin-left:auto;flex:0 0 auto;}
+.find{border:none;border-bottom:1px solid var(--field);padding:3px 2px;font-size:12.5px;width:10rem;background:none;}
+.find:focus{outline:none;border-bottom-color:var(--ink);}
+.fold{margin-top:10px;}
+
+/* ---- guest ---- */
+.guestbar{display:flex;align-items:center;gap:14px;height:56px;padding:0 20px;border-bottom:1px solid var(--rule);}
+.guestbar .back{display:inline-flex;align-items:center;gap:6px;border:none;background:none;padding:0;
+  font-size:13px;font-weight:600;color:var(--ink-2);}
+.guestbar .back:hover{color:var(--ink);}
+.views{display:flex;gap:2px;margin-left:8px;}
+.views button{border:none;background:none;padding:6px 10px;border-radius:6px;font-size:13px;color:var(--ink-2);font-weight:600;}
+.views button.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.gslot{margin-left:auto;display:flex;align-items:center;gap:12px;position:relative;}
+.usd{border:none;background:none;padding:0;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+.usd:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--field);}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:9999px;border:1px solid var(--rule);
+  font-size:13px;font-weight:600;min-width:9.5rem;}
+.chip .st{color:var(--ink-3);font-weight:500;font-size:12px;}
+.more{width:32px;height:32px;border-radius:50%;border:none;background:none;color:var(--ink-3);
+  display:inline-flex;align-items:center;justify-content:center;}
+.more:hover,.more[aria-expanded="true"]{background:var(--wash);color:var(--ink);}
+.panel{position:absolute;right:0;top:calc(100% + 8px);width:17rem;background:var(--paper);border:1px solid var(--rule);
+  box-shadow:0 8px 24px rgba(15,20,25,.08);z-index:9;padding:12px 14px;font-size:12.5px;}
+.panel .row2{display:flex;justify-content:space-between;padding:3px 0;color:var(--ink-2);}
+.panel .row2 b{color:var(--ink);}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:15rem;background:var(--paper);border:1px solid var(--rule);
+  box-shadow:0 8px 24px rgba(15,20,25,.08);z-index:9;padding:4px;}
+.menu button{display:block;width:100%;text-align:left;padding:8px 10px;border:none;background:none;font-size:13.5px;border-radius:4px;}
+.menu button:hover{background:var(--wash);}
+.menu .sub{display:block;font-size:12px;color:var(--ink-3);margin-top:2px;}
+.gpage{max-width:46rem;margin:0 auto;padding:36px 24px 140px;}
+.chooser{display:flex;align-items:center;gap:10px;margin-bottom:22px;}
+.chooser select{border:none;border-bottom:1px solid var(--field);padding:4px 22px 4px 2px;background:none;font-weight:700;
+  appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236a7783' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 2px center;}
+.chooser select:focus{outline:none;border-bottom-color:var(--ink);}
+.h2{font-size:22px;font-weight:800;letter-spacing:-0.025em;margin:0 0 6px;}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px;}
+.lists h4{margin:0 0 8px;font-size:12.5px;font-weight:700;}
+.lists ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.lists li{padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px;display:flex;justify-content:space-between;gap:10px;}
+.lists li span:last-child{color:var(--ink-3);font-family:var(--geist-mono);font-size:12px;}
+.facts{margin-top:24px;display:flex;flex-direction:column;gap:6px;}
+.article h1{font-size:34px;line-height:1.12;letter-spacing:-0.03em;font-weight:800;margin:0 0 10px;}
+.article .dek{font-size:18px;color:var(--ink-2);margin:0 0 16px;line-height:1.45;}
+.article .by{font-size:13px;color:var(--ink-3);margin-bottom:26px;}
+.article .feat{aspect-ratio:16/9;border-radius:16px;background:linear-gradient(160deg,#dfe6ea,#b9c4cb);margin-bottom:26px;}
+.article p{font-size:17px;line-height:1.65;margin:0 0 18px;}
+pre.src{font-family:var(--geist-mono);font-size:12.5px;line-height:1.6;background:var(--paper);border:1px solid var(--rule);
+  padding:16px;overflow:auto;white-space:pre-wrap;margin:0;}
+
+/* ---- dialog / toast ---- */
+.scrim{position:fixed;inset:0;background:rgba(15,20,25,.32);display:flex;align-items:center;justify-content:center;z-index:20;}
+.dialog{background:var(--paper);width:min(28rem,calc(100vw - 32px));padding:22px 22px 18px;}
+.dialog h2{margin:0 0 8px;font-size:17px;font-weight:800;letter-spacing:-0.02em;}
+.dialog p{margin:0 0 10px;font-size:13.5px;color:var(--ink-2);}
+.dialog ul{margin:0 0 12px;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.dialog li{padding:7px 0;border-bottom:1px solid var(--rule);font-size:13px;font-weight:600;}
+.dialog .row3{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);border:1px solid var(--rule);background:var(--paper);
+  font-size:13.5px;z-index:8;min-width:22rem;max-width:38rem;box-shadow:0 8px 24px rgba(15,20,25,.06);
+  display:flex;align-items:center;gap:16px;padding:11px 14px;}
+.toast .grow{flex:1;}
+
+@media (max-width:760px){
+  .side{display:none;} .page{padding:24px 16px 120px;} .lists{grid-template-columns:1fr;}
+  .views{display:none;} .find{width:7rem;} .toast{min-width:0;width:calc(100vw - 32px);}
+}
+</style>
+</head>
+<body>
+
+<div class="guide" id="guide"></div>
+<div class="hintbar"><span class="step" id="hstep"></span><span id="hnote"></span></div>
+<div id="root"></div>
+
+<script>
+/* ------------------------------------------------------------------ data */
+const SEAL = `<span class="seal" aria-label="Has a record"><svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>`
+const TICK = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>`
+const KEBAB = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>`
+const LEFT = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>`
+
+const MORE_TITLES = ['Rope, tar and the slipway rebuild','Who owns the foreshore?','The night ferry, reconsidered',
+  'A pilot’s logbook, 1962','Saltline readers’ map','Interview: the last net-maker','Six months of tide data',
+  'The lighthouse keeper’s daughter','Mussels, and what they tell us','Letters: on parking','Our first issue, annotated']
+const MORE_DATES = ['20 Nov','6 Nov','30 Oct','17 Oct','2 Oct','18 Sep','4 Sep','21 Aug','7 Aug','24 Jul','10 Jul']
+const ITEMS = [
+  {id:'i1', t:'The harbour that moved', d:'12 Mar 2024', key:'saltline.press/2024/03/harbour-moved', usd:0.04, min:7,
+    dek:'In 1911 the town picked up its harbour and set it down four hundred metres east. Nobody alive remembers why.'},
+  {id:'i2', t:'Eleven winters on the breakwater', d:'2 Feb 2024', key:'saltline.press/2024/02/eleven-winters', usd:0.06, min:11,
+    dek:'A photo essay from the end of the sea wall, one frame each January.'},
+  {id:'i3', t:'A short history of the tide tables', d:'19 Jan 2024', key:'saltline.press/2024/01/tide-tables', usd:0.03, min:5,
+    dek:'The almanac that every boat in the bay still carries, and the clerk who wrote the first one.'},
+  {id:'i4', t:'Letters: on the ferry fare', d:'8 Jan 2024', key:'saltline.press/2024/01/letters-ferry-fare', usd:0.01, min:3, skip:true,
+    dek:'Readers write in about the new fare.'},
+  {id:'i5', t:'The fishmonger’s ledger', d:'14 Dec 2023', key:'saltline.press/2023/12/fishmongers-ledger', usd:0.05, min:9,
+    dek:'Forty years of prices, written in pencil, kept behind the ice.'},
+  {id:'i6', t:'Saltline turns three', d:'1 Dec 2023', key:'saltline.press/2023/12/three', usd:0.02, min:4,
+    dek:'What we got wrong, and the three stories we’d write again.'},
+  ...MORE_TITLES.map((t,n)=>({id:'m'+n, t, d:MORE_DATES[n]+' 2023',
+    key:'saltline.press/2023/'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''), usd:0.03, min:6,
+    skip:t.startsWith('Letters'), dek:''}))
+]
+const MISSED = {id:'p1', t:'The pier inquiry, day two', d:'7 Oct 2026', key:'saltline.press/2026/10/pier-inquiry-2', usd:0.04, min:6, missed:true,
+  dek:'Evidence from the harbourmaster, and a question nobody has answered.'}
+const BASE_RUNS = [
+  {t:'Tides, tolls and the new ferry', s:'pub', uid:'0x8c1e…a40f', when:'6 Oct, 14:20', how:'auto'},
+  {t:'What the council didn’t say', s:'pub', uid:'0x51d0…7e2b', when:'4 Oct, 09:02', how:'auto'},
+  {t:'Letters: the slipway', s:'skip', why:'When: category is Letters', when:'3 Oct, 18:41'},
+]
+const UIDS = {i1:'0x3f2a…91bc', i2:'0xa7c4…0d13', i3:'0x6e19…f2a8', i5:'0xd03b…48e6'}
+const fmt = n => '$'+n.toFixed(2)
+const byId = id => [...ITEMS, MISSED].find(i=>i.id===id)
+
+/* ------------------------------------------------------------------ state */
+let S
+function fresh(over={}){
+  return Object.assign({
+    view:'map', on:true, dirty:false, sel:[], showAll:false, q:'',
+    published:[],           // ids published by hand
+    runs:[],                // by-hand runs, oldest first: {id, s:'prep'|'pubing'|'pub', fresh}
+    leaving:[],             // ids fading out of the list
+    guest:null,             // {ids, idx, tab, run:null|1..3|'done', usdOpen, moreOpen}
+    confirm:false, toast:null, step:'1',
+  }, over)
+}
+
+/* ------------------------------------------------------------------ steps (guide) */
+const STEPS = [
+  ['1','Map page · on', ()=>fresh(),
+   '<b>The list is “in the feed now, with no run”.</b> Auto-publish still never touches these (0149). This section is the by-hand door 0149 already promised: <i>“To publish a missed item, the author publishes it by hand.”</i> 17 rows, so Find shows (0138: past 12) and the list folds at six.'],
+  ['2','Review one item', ()=>fresh({view:'guest', guest:{ids:['i1'], idx:0, tab:'plan', run:null}}),
+   '<b>Review opens the plan guest the author already knows from Run test</b> (0123, 0124), but this time it carries <b>Publish</b>: a by-hand publish is a snapshot the author seals themselves, so principle 45 gives it the pill and 0129 gives it the estimate. Turn on is not on this screen, so Publish is its one <code>--press</code>.'],
+  ['3','Publishing', ()=>fresh({view:'guest', guest:{ids:['i1'], idx:0, tab:'plan', run:2}}),
+   '<b>The run takes the slot Publish left</b> (0077): Preparing, Uploading, Attesting. The wallet signs, as with any hand Publish; the automation grant is not used, so this works while paused too.'],
+  ['4','Published', ()=>fresh({view:'guest', published:['i1'], runs:[{id:'i1', s:'pub'}], guest:{ids:['i1'], idx:0, tab:'plan', run:'done'}}),
+   '<b>The seal arrives against the name, not as a banner.</b> No success colour; the fact is the record and its uid.'],
+  ['5','Back in Runs', ()=>fresh({published:['i1'], runs:[{id:'i1', s:'pub', fresh:true}], toast:{msg:'Published “The harbour that moved”. It’s in Runs.', act:'Open page'}}),
+   '<b>It is now a run like any other</b>, marked <i>by hand</i>, and its <code>item_key</code> has a run, so the pipeline can never publish it again. The row leaves the list in reverse (0168); the toast reports what you did (0159). No undo: it’s permanent.'],
+  ['6','Several at once', ()=>fresh({sel:['i2','i3','i5']}),
+   '<b>Select rows, then Review 3.</b> The checkbox is ink, never blue: selection is not a record. Bulk is for “publish my last few posts” — the feed only holds its newest items anyway.'],
+  ['6b','Several · guest', ()=>fresh({view:'guest', sel:['i2','i3','i5'], guest:{ids:['i2','i3','i5'], idx:0, tab:'plan', run:null}}),
+   '<b>One guest, a chooser for <i>n of N</i></b> (0120). Each item is still its own snapshot with its own plan. The estimate is the sum.'],
+  ['6c','Several · confirm', ()=>fresh({view:'guest', sel:['i2','i3','i5'], confirm:true, guest:{ids:['i2','i3','i5'], idx:0, tab:'plan', run:null}}),
+   '<b>Several permanent records at once earns a confirm</b> (principle 20), and 0129 lets a confirm that has to exist carry one dollars sentence. A single item gets no dialog. After confirm the runs go to Runs, not the guest.'],
+  ['7','Paused', ()=>fresh({on:false}),
+   '<b>Paused, the list also holds what arrived while paused</b> — 0149’s “missed, not late”. That row says so, a fact derived from the baseline (observable, principle 14). Publishing by hand still works while paused.'],
+  ['8','Unsaved map edit', ()=>fresh({dirty:true}),
+   '<b>By hand uses the saved map.</b> With an unsaved edit, Review is disabled and a sentence says why (0153’s pattern). It never publishes a map the author hasn’t saved.'],
+  ['9','When would skip', ()=>fresh({view:'guest', guest:{ids:['i4'], idx:0, tab:'plan', run:null}}),
+   '<b>When is a rule for Auto-publish, not for the author.</b> The plan says When would skip this one, then lists the writes anyway — unlike 0141, because here a person chose the item.'],
+]
+
+/* ------------------------------------------------------------------ render */
+function render(){
+  const step = STEPS.find(s=>s[0]===S.step)
+  document.getElementById('guide').innerHTML = '<b>Publish an earlier item</b>' +
+    STEPS.map(s=>`<button type="button" class="${s[0]===S.step?'on':''}" data-step="${s[0]}">${s[0]} · ${s[1]}</button>`).join('')
+  document.getElementById('hstep').textContent = step ? step[0]+' · '+step[1] : 'Exploring'
+  document.getElementById('hnote').innerHTML = step ? step[3] : 'Click through freely; the steps above jump to each state.'
+  document.getElementById('root').innerHTML = (S.view==='map' ? mapPage() : guestPage()) + (S.confirm ? confirmDialog() : '') + (S.toast ? toast() : '')
+}
+
+function topbar(){
+  return `<div class="topbar"><span class="wordmark"><span class="wm-dot"></span>PermaPress</span>
+    <span class="crumbs">Auto-publish › <b>Saltline weekly</b></span>
+    <span class="tb-right"><span class="connect"><i></i>0x41a…c09</span></span></div>`
+}
+
+function runRow(r){
+  if (r.s==='pub') return `<li class="${r.fresh?'arrive':''}"><span class="slot">${SEAL}</span><div class="rb"><div class="t">${r.t}</div>
+    <div class="m">Published · ${r.hand?'<b>by hand</b> · ':''}<span class="mono">${r.uid}</span> · ${r.when}</div></div></li>`
+  if (r.s==='prep' || r.s==='pubing') return `<li class="arrive"><span class="slot"><span class="spin"></span></span><div class="rb"><div class="t">${r.t}</div>
+    <div class="m">${r.s==='prep'?'Preparing…':'Publishing…'} · by hand</div></div></li>`
+  return `<li><span class="slot"></span><div class="rb"><div class="t">${r.t}</div><div class="m">Skipped — ${r.why} · ${r.when}</div></div></li>`
+}
+
+function allRuns(){
+  const extra = S.runs.map(r=>({t:byId(r.id).t, s:r.s, hand:true, fresh:r.fresh, uid:UIDS[r.id]||'0x9b2e…11c0', when:'just now'}))
+  return [...extra.reverse(), ...BASE_RUNS]
+}
+
+function mapPage(){
+  const items = (S.on ? ITEMS : [MISSED, ...ITEMS]).filter(i=>!S.published.includes(i.id) || S.leaving.includes(i.id))
+  const n = items.filter(i=>!S.leaving.includes(i.id)).length
+  const q = S.q.trim().toLowerCase()
+  const filtered = q ? items.filter(i=>i.t.toLowerCase().includes(q)) : items
+  const shown = (S.showAll || q) ? filtered : filtered.slice(0,6)
+  const selN = S.sel.length
+  const status = S.on
+    ? `Pipeline on · since 3 Oct. Checks the feed every 10 minutes; last checked at 14:32. A new item appears in Runs after the next check.`
+    : `Pipeline paused. Items that appear in the feed while paused will not be published. Automation grant is still active.`
+
+  return topbar() + `<div class="shell"><nav class="side">
+      <button class="navitem">Posts</button><button class="navitem">Publications</button>
+      <button class="navitem">Identities</button><button class="navitem on">Auto-publish</button></nav>
+    <main class="main"><div class="page">
+      <h1 class="h1">Saltline weekly</h1>
+      <p class="status">${status}</p>
+
+      <div class="sec-lab"><h3>Feed</h3><i></i></div>
+      <p class="mono" style="margin:0">https://saltline.press/rss</p>
+      <p class="fact" style="margin-top:4px">${S.on?20:21} items in the feed at the last check.</p>
+
+      <div class="sec-lab"><h3>When</h3><i></i></div>
+      <p class="sentence">Publish when all of these are true: If <span class="tok">category</span> <span class="tok">is not</span> <span class="tok">Letters</span>.</p>
+
+      <div class="sec-lab"><h3>Publication</h3><i></i></div>
+      <div class="pubname"><span class="sq">SP</span><b>Saltline Press</b></div>
+
+      <div class="sec-lab"><h3>Map</h3><i></i></div>
+      <p class="fact">${S.dirty?'<b>Edited</b> · the <i>body</i> transform changed since the last save. ':''}9 properties mapped · saved 3 Oct, 14:02 · <button class="linkish" type="button" data-toast="The full FieldMapper sits here (study 17). Abbreviated in this click-through.">Show map</button></p>
+      <div class="commit">
+        <button type="button" class="act" ${S.dirty?'':'disabled'} data-toast="Save would pause Auto-publish (0153). Not part of this flow.">Save</button>
+        <button type="button" class="act" disabled>Run test</button>
+        ${S.on ? `<button type="button" class="act" data-go="7">Pause</button>` : `<button type="button" class="btn" data-go="1">Turn on</button>`}
+      </div>
+      <p class="fact" id="dirtywhy" style="margin-top:10px">${S.dirty
+        ? 'Save first: <i>body</i> changed since the last save. Saving pauses Auto-publish until you Run test and Turn on again. Publishing by hand uses the saved map, so Review waits too.'
+        : (S.on ? 'Running the saved map. To change it, edit and Save: saving pauses Auto-publish until you Run test and Turn on again.' : 'Saved · paused.')}</p>
+
+      <div class="sec-lab"><h3>Runs</h3><i></i><span class="r">
+        ${S.on?`<button type="button" class="act" data-toast="Check now found no new items.">Check now</button>`:''}</span></div>
+      <ul class="runs">${allRuns().map(runRow).join('')}</ul>
+
+      <div class="sec-lab"><h3>Already in the feed</h3><i></i><span class="r">
+        ${selN ? `<span class="fact">${selN} selected</span><button type="button" class="quiet" data-clear>Clear</button>
+            <button type="button" class="act" data-review-sel ${S.dirty?'disabled':''}>Review ${selN}</button>`
+          : (n>12 ? `<input class="find" type="search" placeholder="Find" aria-label="Find an item" value="${S.q.replace(/"/g,'&quot;')}" data-find>` : '')}
+      </span></div>
+      <p class="fact" style="margin-bottom:12px">${S.on
+        ? `${n} items in the feed have no run. They were there when you turned Auto-publish on, so it leaves them alone. Publish any of them by hand with the saved map.`
+        : `${n} items in the feed have no run. Auto-publish is paused and won’t publish them. You can publish any of them by hand with the saved map.`}</p>
+      <ul class="items">${shown.map(itemRow).join('') || `<li><span class="fact">No item matches “${esc(S.q)}”.</span></li>`}</ul>
+      ${(!S.showAll && !q && filtered.length>6) ? `<div class="fold"><button type="button" class="linkish" data-showall style="font-size:12.5px">Show all ${filtered.length}</button></div>`:''}
+      <p class="fact" style="margin-top:18px">The feed lists its ${S.on?20:21} newest items. Anything older isn’t in it: <button type="button" class="linkish" data-toast="Opens Bring-in (0080): one URL → local draft → Publish.">bring a post in by its URL</button>.</p>
+    </div></main></div>`
+}
+
+function itemRow(i){
+  const on = S.sel.includes(i.id)
+  const meta = [i.d, i.missed ? 'Arrived while paused' : null, i.skip ? 'When would skip' : null].filter(Boolean)
+  return `<li class="${on?'sel':''} ${S.leaving.includes(i.id)?'leave':''}">
+    <button type="button" class="ck" role="checkbox" aria-checked="${on}" aria-label="Select ${i.t}" data-ck="${i.id}" ${S.dirty?'disabled':''}>${TICK}</button>
+    <div class="rb"><div class="t">${i.t}</div><div class="m">${meta.map(x=>`<span>${x}</span>`).join('<span>·</span>')}<span>·</span><span class="mono">${i.key}</span></div></div>
+    <span class="right"><button type="button" class="act" data-review="${i.id}" ${S.dirty?'disabled aria-describedby="dirtywhy"':''}>Review</button></span></li>`
+}
+
+/* ---- guest ---- */
+function guestPage(){
+  const g = S.guest, it = byId(g.ids[g.idx]), many = g.ids.length>1
+  const total = g.ids.reduce((a,id)=>a+byId(id).usd,0)
+  let slot
+  if (g.run==='done') slot = `<span class="chip">${SEAL}<span>Published</span><span class="st mono">${UIDS[it.id]}</span></span>`
+  else if (typeof g.run==='number') slot = `<span class="chip"><span class="spin"></span><span>${['','Preparing','Uploading','Attesting'][g.run]}…</span><span class="st">${g.run} of 3</span></span>`
+  else slot = `<button type="button" class="usd" data-usd aria-expanded="${!!g.usdOpen}">${fmt(many?total:it.usd)}</button>
+      <button type="button" class="btn" data-publish>${many?'Publish '+g.ids.length:'Publish'}</button>
+      <button type="button" class="more" data-more aria-expanded="${!!g.moreOpen}" aria-label="More">${KEBAB}</button>
+      ${g.usdOpen ? usdPanel(many?total:it.usd, g.ids.length) : ''}
+      ${g.moreOpen ? `<div class="menu"><button type="button" data-toast="Opens a local draft in the editor (0080): clean it up there, then Publish.">${many?'Open this one as a draft':'Open as draft'}<span class="sub">Clean it up in the editor, then Publish there.</span></button>
+        <button type="button" data-toast="Hidden on this device. Lives in More (0129).">Hide estimate</button></div>` : ''}`
+
+  const tabs = ['plan','page','html','sample'].map(t=>`<button type="button" class="${g.tab===t?'on':''}" data-tab="${t}">${t==='html'?'HTML':t[0].toUpperCase()+t.slice(1)}</button>`).join('')
+  const body = g.tab==='plan' ? planView(it, g) : g.tab==='page' ? pageView(it)
+    : `<pre class="src">${esc(g.tab==='html' ? htmlOf(it) : xmlOf(it))}</pre>`
+
+  return `<div class="guestbar">
+      <button type="button" class="back" data-back ${typeof g.run==='number'?'disabled':''}>${LEFT}Saltline weekly</button>
+      <nav class="views" aria-label="Views">${tabs}</nav>
+      <span class="gslot">${slot}</span></div>
+    <div class="gpage">
+      ${many ? `<div class="chooser"><label class="fact" for="ch">Item</label><select id="ch" data-choose>${g.ids.map((id,n)=>`<option value="${n}" ${n===g.idx?'selected':''}>${byId(id).t}</option>`).join('')}</select><span class="fact">${g.idx+1} of ${g.ids.length}</span></div>` : ''}
+      ${body}
+    </div>`
+}
+
+function usdPanel(v, count){
+  return `<div class="panel"><div class="row2"><b>About ${fmt(v)}</b><span>${count>1?count+' items':''}</span></div>
+    <div class="row2"><span>Storage · ${count>1?'3.6 MB':'430 KB'}</span><span>${fmt(v*0.75)}</span></div>
+    <div class="row2"><span>Record</span><span>${fmt(v*0.25)}</span></div>
+    <p class="fact" style="margin-top:8px">Estimate. Markets move.</p></div>`
+}
+
+function planView(it, g){
+  if (g.run==='done') return `<h2 class="h2">Published</h2>
+    <p class="fact">${SEAL.replace('class="seal"','class="seal" style="vertical-align:-3px;margin-right:6px"')}<b>${it.t}</b> · <span class="mono">${UIDS[it.id]}</span> · just now · by hand</p>
+    <div class="facts"><p class="fact">It’s in Runs on Saltline weekly, so Auto-publish will never publish this item.</p>
+    <p class="fact">The byline keeps <b>${it.d}</b> from the feed. The record names both dates.</p></div>
+    <div class="commit" style="margin-top:22px"><button type="button" class="act" data-back>Back to Saltline weekly</button>
+      <button type="button" class="act" data-toast="Opens saltline.press/posts/harbour-moved-3f2a91 on the host.">Open page</button></div>`
+  const photo = it.id==='i2'
+  return `<h2 class="h2">Publish preview</h2>
+    <p class="fact">${it.skip ? '<b>When would skip this item</b> (category is Letters). Publishing by hand doesn’t apply When, so it ' : 'This item '}would write <b>${photo?9:3} attestations</b> and <b>${photo?8:2} Arweave transactions</b>.</p>
+    <div class="lists">
+      <div><h4>Attestations</h4><ul><li><span>Post</span><span>seed</span></li><li><span>Post</span><span>version</span></li>
+        ${photo?'<li><span>Image × 7</span><span>versions</span></li>':'<li><span>Image</span><span>version</span></li>'}</ul></div>
+      <div><h4>Arweave</h4><ul><li><span>html</span><span>${(it.min*2.6)|0} KB</span></li>
+        ${photo?'<li><span>7 photographs</span><span>3.1 MB</span></li>':'<li><span>feature.jpg</span><span>412 KB</span></li>'}</ul></div>
+    </div>
+    <div class="facts">
+      <p class="fact">Uses the map saved 3 Oct, 14:02.</p>
+      <p class="fact">The byline will say <b>${it.d}</b>, the item’s <span class="mono">pubDate</span>.</p>
+      <p class="fact">Your wallet signs it, like any Publish. Auto-publish ${S.on?'keeps running':'stays paused'}.</p>
+    </div>`
+}
+
+function pageView(it){
+  return `<article class="article"><h1>${it.t}</h1>${it.dek?`<p class="dek">${it.dek}</p>`:''}
+    <div class="by">Mira Chen · ${it.d} · Preview · ${it.min} min read</div>
+    <div class="feat" aria-label="Feature image"></div>
+    <p>The old harbour wall is still there if you know where to look: a line of dressed stone under the car park, two iron rings that nobody has tied a boat to in a hundred years.</p>
+    <p>What moved was everything else. The fish market, the customs house, the chandlers and the pub that served them all went east along with the water, and the town followed.</p>
+    <p class="fact">Images still point at saltline.press until this is published.</p></article>`
+}
+
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+const htmlOf = it => `<article class="h-entry">
+  <h1 class="p-name">${it.t}</h1>
+  <p class="p-summary">${it.dek}</p>
+  <p class="p-author h-card">Mira Chen</p>
+  <time class="dt-published">${it.d}</time>
+  <div class="e-content">
+    <p>The old harbour wall is still there if you know where to look…</p>
+  </div>
+</article>`
+const xmlOf = it => `<item>
+  <title>${it.t}</title>
+  <link>https://${it.key}</link>
+  <guid isPermaLink="true">https://${it.key}</guid>
+  <pubDate>${it.d}</pubDate>
+  <category>${it.skip?'Letters':'Harbour'}</category>
+  <dc:creator>Mira Chen</dc:creator>
+  <description>${it.dek}</description>
+  <content:encoded><![CDATA[ … ]]></content:encoded>
+</item>`
+
+function confirmDialog(){
+  const ids = S.guest.ids, total = ids.reduce((a,id)=>a+byId(id).usd,0)
+  return `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dh">
+    <h2 id="dh">Publish ${ids.length} items?</h2>
+    <p>Each becomes its own permanent record on Saltline Press, dated from the feed.</p>
+    <ul>${ids.map(id=>`<li>${byId(id).t}</li>`).join('')}</ul>
+    <p>About ${fmt(total)} to publish these.</p>
+    <div class="row3"><button type="button" class="act" data-cancel>Cancel</button><button type="button" class="btn" data-confirm>Publish ${ids.length}</button></div>
+  </div></div>`
+}
+
+function toast(){
+  return `<div class="toast" role="status"><span class="grow">${S.toast.msg}</span>${S.toast.act?`<button type="button" class="linkish" data-toast="Opens the post on the host.">${S.toast.act}</button>`:''}</div>`
+}
+
+/* ------------------------------------------------------------------ behaviour */
+let toastTimer
+function armToast(){ clearTimeout(toastTimer); toastTimer=setTimeout(()=>{S.toast=null;render()},4000) }
+function say(msg, act){ S.toast={msg,act}; render(); armToast() }
+function go(step){ const s=STEPS.find(x=>x[0]===step); S=s[2](); S.step=step; render(); if (S.toast) armToast(); window.scrollTo(0,0) }
+
+function runSingle(){
+  const id = S.guest.ids[0]
+  S.guest.run=1; S.step=''; render()
+  const tick=()=>{ if (!S.guest) return
+    if (S.guest.run<3){ S.guest.run++; render(); setTimeout(tick,1100) }
+    else { S.guest.run='done'; S.published.push(id); S.runs.push({id, s:'pub', fresh:true}); render() } }
+  setTimeout(tick,1100)
+}
+
+function runMany(){
+  const ids = S.guest.ids.slice()
+  S.confirm=false; S.view='map'; S.guest=null; S.sel=[]; S.step=''
+  S.leaving = ids.slice(); render(); window.scrollTo(0,0)
+  setTimeout(()=>{ S.published.push(...ids); S.leaving=[]; ids.forEach(id=>S.runs.push({id, s:'prep'}))
+    say(`Publishing ${ids.length} items. Follow them in Runs.`) }, 240)
+  ids.forEach((id,n)=>{
+    setTimeout(()=>{ const r=S.runs.find(x=>x.id===id); if(r){r.s='pubing'; render()} }, 1300+n*900)
+    setTimeout(()=>{ const r=S.runs.find(x=>x.id===id); if(r){r.s='pub'; render()} }, 2700+n*900)
+  })
+}
+
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button'); if(!t || t.disabled) return
+  const d = t.dataset
+  if (d.step) return go(d.step)
+  if (d.go) return go(d.go)
+  if (d.toast) return say(d.toast)
+  if (d.ck){ const i=S.sel.indexOf(d.ck); i<0?S.sel.push(d.ck):S.sel.splice(i,1); S.step=''; return render() }
+  if ('clear' in d){ S.sel=[]; return render() }
+  if ('showall' in d){ S.showAll=true; return render() }
+  if (d.review){ S.view='guest'; S.guest={ids:[d.review], idx:0, tab:'plan', run:null}; S.step=''; render(); return scrollTo(0,0) }
+  if ('reviewSel' in d){ S.view='guest'; S.guest={ids:S.sel.slice(), idx:0, tab:'plan', run:null}; S.step=''; render(); return scrollTo(0,0) }
+  if (d.tab){ S.guest.tab=d.tab; return render() }
+  if ('usd' in d){ S.guest.usdOpen=!S.guest.usdOpen; S.guest.moreOpen=false; return render() }
+  if ('more' in d){ S.guest.moreOpen=!S.guest.moreOpen; S.guest.usdOpen=false; return render() }
+  if ('publish' in d){ S.guest.usdOpen=S.guest.moreOpen=false; if (S.guest.ids.length>1){ S.confirm=true; return render() } return runSingle() }
+  if ('cancel' in d){ S.confirm=false; return render() }
+  if ('confirm' in d) return runMany()
+  if ('back' in d){
+    const done = S.guest.run==='done', id = S.guest.ids[0]
+    S.view='map'; S.guest=null; S.step=''
+    if (done){ S.leaving=[id]; S.published=S.published.filter(x=>x!==id); render()
+      setTimeout(()=>{ S.leaving=[]; S.published.push(id); say(`Published “${byId(id).t}”. It’s in Runs.`,'Open page') },240) }
+    else render()
+    return scrollTo(0,0)
+  }
+})
+document.addEventListener('input', e=>{
+  if (e.target.matches('[data-find]')){ S.q=e.target.value; S.step=''; render()
+    const f=document.querySelector('[data-find]'); if(f){ f.focus(); f.setSelectionRange(S.q.length,S.q.length) } }
+})
+document.addEventListener('change', e=>{ if (e.target.matches('[data-choose]')){ S.guest.idx=+e.target.value; render() } })
+document.addEventListener('keydown', e=>{ if (e.key==='Escape' && S.confirm){ S.confirm=false; render() } })
+
+go('1')
+</script>
+</body>
+</html>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: getting it into the app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783; --line:#7F8D9A;
+  --seal:#0F6FDE; --seal-soft:#E9F1FD;
+  --pub-1:#0F8A5F; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#7A2E8F; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --geist:'Geist Variable','Geist',sans-serif;
+  --geist-mono:'Geist Mono Variable','Geist Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:64ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:64ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:54ch;}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+
+.answer{border:1px solid var(--ink);padding:0;margin-bottom:40px;}
+.answer > div{padding:22px 26px;border-bottom:1px solid var(--rule);}
+.answer > div:last-child{border-bottom:none;}
+.answer .q{font-size:14px;font-weight:800;letter-spacing:-0.02em;margin:0 0 8px;}
+.answer .a{margin:0;font-size:14.5px;line-height:1.6;color:var(--ink-2);}
+.answer .a b{color:var(--ink);}
+.tag-yes,.tag-no,.tag-part{display:inline-flex;align-items:center;padding:2px 9px;border-radius:9999px;
+  font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;margin-right:9px;
+  vertical-align:2px;}
+.tag-yes{background:#E4F4EC;color:#00573A;}
+.tag-no{background:#FBE9E7;color:#8E2018;}
+.tag-part{background:var(--seal-soft);color:#0A4E9E;}
+
+pre{background:var(--wash);border:1px solid var(--rule);padding:20px 22px;overflow-x:auto;
+  font-family:var(--mono);font-size:11.5px;line-height:1.75;letter-spacing:-0.01em;
+  margin:0;color:var(--ink);}
+pre .c{color:var(--ink-3);}
+pre .k{color:var(--seal);}
+pre .v{color:#8E2018;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;gap:16px;padding:11px 20px;border-bottom:1px solid var(--rule);
+  font-size:13px;align-items:baseline;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:210px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:150px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;
+  color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;
+  vertical-align:-1px;border:1px solid rgba(15,20,25,.12);}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:22px 24px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 10px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.steps{border:1px solid var(--rule);counter-reset:s;}
+.step{display:flex;gap:20px;padding:20px 24px;border-bottom:1px solid var(--rule);}
+.step:last-child{border-bottom:none;}
+.step .num{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--ink);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;font-weight:500;}
+.step .b{min-width:0;flex:1;}
+.step h4{margin:2px 0 6px;font-size:14px;font-weight:700;letter-spacing:-0.015em;}
+.step p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.step .files{margin-top:9px;font-family:var(--mono);font-size:11px;color:var(--ink-3);line-height:1.7;}
+
+.typecmp{display:flex;border:1px solid var(--rule);}
+.typecmp > div{flex:1;padding:26px 28px;border-right:1px solid var(--rule);}
+.typecmp > div:last-child{border-right:none;}
+.typecmp .lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin-bottom:18px;}
+.t-inter{font-family:var(--font);}
+.t-geist{font-family:var(--geist);}
+.spec-d{font-size:31px;font-weight:800;letter-spacing:-0.035em;line-height:1.1;margin:0 0 14px;}
+.t-geist .spec-d{letter-spacing:-0.028em;}
+.spec-t{font-size:15px;font-weight:700;letter-spacing:-0.012em;margin:0 0 4px;}
+.t-geist .spec-t{letter-spacing:-0.008em;}
+.spec-m{font-size:12.5px;color:var(--ink-3);margin:0 0 14px;}
+.spec-n{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);
+  font-variant-numeric:tabular-nums;}
+.t-geist .spec-n{font-family:var(--geist-mono);}
+
+.risk{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.risk:last-child{margin-bottom:0;}
+.risk h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.risk p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.risk.hot{border-left-color:#C3372F;}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.grid3,.typecmp{display:block;}
+  .grid2 > div,.grid3 > div,.typecmp > div{border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.grid3 > div:last-child,
+  .typecmp > div:last-child{border-bottom:none;}
+  .tr{flex-wrap:wrap;gap:6px;}
+  .tr .c1,.tr .c2{width:auto;}
+  pre{font-size:10.5px;}
+}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 07</div>
+  <h1>Getting it into the app</h1>
+  <p>Six studies of design with nothing to hand off to. This one answers the two practical questions:
+  what artifact does engineering actually receive, and does shadcn back it.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>The short answers</h2></div>
+
+  <p class="sec-lede">The audit of the running app changed both answers. The assumption going in was
+  that Imprint would need a design system built for it. It doesn't — most of the machinery is already
+  installed and pointed at the wrong values.</p>
+
+  <div class="answer">
+    <div>
+      <p class="q">Is it a CSS file?</p>
+      <p class="a"><span class="tag-yes">Yes</span><b>One file, and it's a file that already
+      exists.</b> The app runs Tailwind v4 in CSS-first mode with shadcn configured as
+      <code>cssVariables: true</code>, which means every colour in the product already resolves through
+      a custom property in <code>packages/app/src/index.css</code>. Imprint ships as a ~40-line block
+      that repoints those properties. No new dependency, no build step, no parallel stylesheet.</p>
+    </div>
+    <div>
+      <p class="q">Can shadcn back the visual styling with functionality?</p>
+      <p class="a"><span class="tag-part">Already is</span><b>Seven primitives are in the repo
+      today</b> — button, breadcrumb, tooltip, dropdown-menu, popover, sheet, command — over Base UI,
+      Radix and cmdk. Imprint should not build a single interaction primitive. Menus, focus traps,
+      keyboard handling, portalling and the mobile drawer are solved; the job is to restyle them
+      through tokens.</p>
+    </div>
+    <div>
+      <p class="q">So the whole thing is tokens?</p>
+      <p class="a"><span class="tag-no">No</span><b>Four things shadcn has no equivalent for.</b> The
+      Row, the Mark, the Seal and the state cell are what studies 01–04 were actually about, and none
+      of them is a generic UI primitive — they encode product rules. They become a small
+      <code>components/imprint/</code> set, and they're the only net-new code.</p>
+    </div>
+  </div>
+
+  <p class="law">The deliverable is a token block plus four components. Everything else in six studies
+  is either a deletion or a value change.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>What's already there</h2></div>
+  <p class="sec-lede">Worth being precise about, because it determines how much of Imprint is
+  configuration rather than construction.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">in the repo</span><span class="c2">state</span><span class="c3">what it means for Imprint</span></div>
+    <div class="tr"><span class="c1">tailwindcss 4.2</span><span class="c2">CSS-first</span>
+      <span class="c3">No <code>tailwind.config.js</code>. Tokens live in <code>@theme</code> and
+      <code>:root</code>, which is exactly the shape study 05 was already written in.</span></div>
+    <div class="tr"><span class="c1">components.json</span><span class="c2">base-nova, neutral</span>
+      <span class="c3"><code>cssVariables: true</code>. Every future <code>shadcn add</code> will pick
+      up Imprint automatically, with no patching.</span></div>
+    <div class="tr"><span class="c1">7 ui/ primitives</span><span class="c2">mixed quality</span>
+      <span class="c3">Behaviour is done. Three are token-based, four still hardcode
+      <code>gray-*</code>. Fixing those four is the bulk of step 2.</span></div>
+    <div class="tr"><span class="c1">cn() + tailwind-merge</span><span class="c2">present</span>
+      <span class="c3">Needed for variant components. Also a rival <code>classNames()</code> helper in
+      <code>helpers/index.ts</code> with no merge behaviour, used throughout the shell.</span></div>
+    <div class="tr"><span class="c1">Geist + Geist Mono</span><span class="c2">self-hosted</span>
+      <span class="c3">Not Inter and not IBM Plex Mono, which is what all six studies specify. See
+      section 05 — this one is a real decision, not a find-and-replace.</span></div>
+    <div class="tr"><span class="c1">.dark token block</span><span class="c2">never activated</span>
+      <span class="c3">A full dark palette is defined and nothing ever adds the class. Feature pages
+      carry <code>dark:</code> variants that can't fire.</span></div>
+    <div class="tr"><span class="c1">--font-audiowide</span><span class="c2">dead</span>
+      <span class="c3">Declared in <code>@theme</code>; the font is never loaded anywhere. Delete.</span></div>
+    <div class="tr"><span class="c1">App.css</span><span class="c2">dead</span>
+      <span class="c3">Vite scaffold leftovers, never imported. Delete.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>The mapping</h2></div>
+  <p class="sec-lede">Imprint's tokens don't line up one-to-one with shadcn's semantic set, and the
+  places they don't are where the interesting decisions are. Two mappings below carry the whole
+  accessibility result from study 05.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">shadcn token</span><span class="c2">imprint</span><span class="c3">note</span></div>
+    <div class="tr"><span class="c1">--background</span><span class="c2"><span class="sw" style="background:#FFFFFF"></span>--paper</span><span class="c3">#FFFFFF</span></div>
+    <div class="tr"><span class="c1">--foreground</span><span class="c2"><span class="sw" style="background:#0F1419"></span>--ink</span><span class="c3">#0F1419</span></div>
+    <div class="tr"><span class="c1">--muted</span><span class="c2"><span class="sw" style="background:#F7F9F9"></span>--wash</span><span class="c3">The only tinted surface in the product. Row hover, active nav, the network strip.</span></div>
+    <div class="tr"><span class="c1">--muted-foreground</span><span class="c2"><span class="sw" style="background:#6A7783"></span>--ink-3</span><span class="c3">The fixed value from study 05, at 4.6:1. Both the shipped <code>#8B98A5</code> (2.9:1) and shadcn's neutral default fall short of AA for normal text.</span></div>
+    <div class="tr"><span class="c1">--accent / --secondary</span><span class="c2"><span class="sw" style="background:#F7F9F9"></span>--wash</span><span class="c3">shadcn's <code>--accent</code> is menu-item hover ground, not a brand accent. Imprint has no brand accent to put here.</span></div>
+    <div class="tr"><span class="c1">--primary</span><span class="c2"><span class="sw" style="background:#0F1419"></span>--ink</span><span class="c3">Primary buttons are solid ink. Blue is never a button.</span></div>
+    <div class="tr"><span class="c1">--border</span><span class="c2"><span class="sw" style="background:#EFF3F4"></span>--rule</span><span class="c3"><b>Structure only.</b> Applied globally by shadcn's base layer, so it must be the hairline.</span></div>
+    <div class="tr"><span class="c1">--input</span><span class="c2"><span class="sw" style="background:#7F8D9A"></span>--line</span><span class="c3"><b>Interactive boundaries.</b> Buttons, inputs, the action pill. 3.4:1, per study 05.</span></div>
+    <div class="tr"><span class="c1">--ring</span><span class="c2"><span class="sw" style="background:#0F6FDE"></span>--seal</span><span class="c3">Focus is the one non-attestation use of blue, and it's justified: both mean "this is the thing that counts right now".</span></div>
+    <div class="tr"><span class="c1">--destructive</span><span class="c2" style="color:#C3372F">unassigned</span><span class="c3">Imprint has never specified a red. Currently shadcn's oklch default. Needs a value chosen against paper and audited.</span></div>
+    <div class="tr"><span class="c1">--sidebar*</span><span class="c2">paper / rule / wash</span><span class="c3">Eight tokens that collapse onto the main three, because study 06 makes the sidebar the same surface as the page.</span></div>
+    <div class="tr"><span class="c1">--chart-1…5</span><span class="c2">—</span><span class="c3">No charts in the product. Leave or delete; do not point them at <code>--pub-*</code>, which would let publication identity leak into data viz.</span></div>
+    <div class="tr"><span class="c1">--radius</span><span class="c2">8px</span><span class="c3">shadcn derives sm/md/lg/xl from it. 8px makes <code>rounded-lg</code> the slot radius and <code>rounded-md</code> the nav radius.</span></div>
+    <div class="tr"><span class="c1" style="color:#C3372F">none</span><span class="c2">--seal, --pub-1…6</span><span class="c3">No shadcn equivalent. Exposed through <code>@theme</code> so they generate <code>bg-seal</code>, <code>text-pub-3</code> and so on.</span></div>
+  </div>
+
+  <div class="sub">One consequence worth catching before it ships</div>
+  <p class="sec-lede" style="margin-bottom:0">shadcn's <code>outline</code> button variant is
+  <code>border-border bg-background</code> — it draws its edge with the <em>structural</em> token. Once
+  <code>--border</code> becomes the #EFF3F4 hairline, every outline button in the product drops to a
+  1.4:1 edge, which is precisely the failure study 05 spent a section fixing. The variant has to be
+  changed to <code>border-input</code>. It's a two-word edit and it's the single most consequential
+  line in this document.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>The block</h2></div>
+  <p class="sec-lede">Replaces the <code>:root</code> and adds to the <code>@theme</code> in
+  <code>packages/app/src/index.css</code>. Values are sRGB hex rather than oklch — mixing is fine in
+  Tailwind v4, and hex keeps them identical to the six studies with no conversion drift. Convert with a
+  tool later if consistency with shadcn's defaults matters; don't convert by hand.</p>
+
+<pre><span class="c">/* ---------- Imprint · raw palette (study 05) ---------- */</span>
+:root {
+  <span class="c">/* surfaces */</span>
+  <span class="k">--paper</span>: <span class="v">#FFFFFF</span>;   <span class="c">/* every reading surface */</span>
+  <span class="k">--wash</span>:  <span class="v">#F7F9F9</span>;   <span class="c">/* the only tint. hover, active, strips */</span>
+  <span class="k">--rule</span>:  <span class="v">#EFF3F4</span>;   <span class="c">/* structural hairline, 1px, never 2 */</span>
+
+  <span class="c">/* ink */</span>
+  <span class="k">--ink</span>:   <span class="v">#0F1419</span>;   <span class="c">/* 18.1:1  titles, current page, facts */</span>
+  <span class="k">--ink-2</span>: <span class="v">#536471</span>;   <span class="c">/*  7.2:1  body, secondary nav */</span>
+  <span class="k">--ink-3</span>: <span class="v">#6A7783</span>;   <span class="c">/*  4.6:1  metadata. was #8B98A5, failed AA */</span>
+  <span class="k">--line</span>:  <span class="v">#7F8D9A</span>;   <span class="c">/*  3.4:1  control edges. non-text 3:1 floor */</span>
+
+  <span class="c">/* attestation — reserved hue band 190–225, nothing else may enter it */</span>
+  <span class="k">--seal</span>:      <span class="v">#0F6FDE</span>;
+  <span class="k">--seal-soft</span>: <span class="v">#E9F1FD</span>;
+
+  <span class="c">/* publication accents — assigned, then locked for the life of the publication */</span>
+  <span class="k">--pub-1</span>: <span class="v">#0F8A5F</span>;  <span class="k">--pub-2</span>: <span class="v">#C81E5A</span>;  <span class="k">--pub-3</span>: <span class="v">#5A45D6</span>;
+  <span class="k">--pub-4</span>: <span class="v">#A8620E</span>;  <span class="k">--pub-5</span>: <span class="v">#7A2E8F</span>;  <span class="k">--pub-6</span>: <span class="v">#4E4B45</span>;
+}
+
+<span class="c">/* ---------- shadcn semantics, repointed ---------- */</span>
+:root {
+  <span class="k">--background</span>: var(--paper);        <span class="k">--foreground</span>: var(--ink);
+  <span class="k">--card</span>:       var(--paper);        <span class="k">--card-foreground</span>: var(--ink);
+  <span class="k">--popover</span>:    var(--paper);        <span class="k">--popover-foreground</span>: var(--ink);
+  <span class="k">--primary</span>:    var(--ink);          <span class="k">--primary-foreground</span>: var(--paper);
+  <span class="k">--secondary</span>:  var(--wash);         <span class="k">--secondary-foreground</span>: var(--ink);
+  <span class="k">--muted</span>:      var(--wash);         <span class="k">--muted-foreground</span>: var(--ink-3);
+  <span class="k">--accent</span>:     var(--wash);         <span class="k">--accent-foreground</span>: var(--ink);
+
+  <span class="k">--border</span>: var(--rule);   <span class="c">/* structure  — applied globally by shadcn's base layer */</span>
+  <span class="k">--input</span>:  var(--line);   <span class="c">/* controls   — buttons, fields, action pills   */</span>
+  <span class="k">--ring</span>:   var(--seal);   <span class="c">/* focus                                        */</span>
+
+  <span class="k">--destructive</span>: <span class="v">#B3261E</span>;  <span class="c">/* PROVISIONAL — see study 06 §09, not yet audited */</span>
+
+  <span class="c">/* sidebar collapses onto the page surface (study 06 §02) */</span>
+  <span class="k">--sidebar</span>: var(--paper);            <span class="k">--sidebar-foreground</span>: var(--ink);
+  <span class="k">--sidebar-accent</span>: var(--wash);      <span class="k">--sidebar-accent-foreground</span>: var(--ink);
+  <span class="k">--sidebar-primary</span>: var(--ink);      <span class="k">--sidebar-primary-foreground</span>: var(--paper);
+  <span class="k">--sidebar-border</span>: var(--rule);      <span class="k">--sidebar-ring</span>: var(--seal);
+
+  <span class="k">--radius</span>: <span class="v">0.5rem</span>;  <span class="c">/* slot = rounded-lg, nav item = rounded-md */</span>
+}
+
+<span class="c">/* ---------- Imprint-only tokens → utilities ---------- */</span>
+@theme inline {
+  <span class="k">--color-seal</span>:      var(--seal);       <span class="c">/* bg-seal, text-seal, ring-seal */</span>
+  <span class="k">--color-seal-soft</span>: var(--seal-soft);
+  <span class="k">--color-pub-1</span>: var(--pub-1);  <span class="k">--color-pub-2</span>: var(--pub-2);
+  <span class="k">--color-pub-3</span>: var(--pub-3);  <span class="k">--color-pub-4</span>: var(--pub-4);
+  <span class="k">--color-pub-5</span>: var(--pub-5);  <span class="k">--color-pub-6</span>: var(--pub-6);
+
+  <span class="k">--spacing-row</span>:  <span class="v">62px</span>;  <span class="c">/* h-row   — the list rhythm, study 01     */</span>
+  <span class="k">--spacing-slot</span>: <span class="v">40px</span>;  <span class="c">/* size-slot — mark and media, studies 01–04 */</span>
+  <span class="k">--spacing-seal</span>: <span class="v">15px</span>;  <span class="c">/* size-seal — hard floor, study 03        */</span>
+}</pre>
+
+  <p class="caption">A publication's resolved accent isn't one of the six — it's chosen per publication
+  at runtime. Set it once as a local property on the row (<code>style={{ '--pub': accent }}</code>) and
+  let the Mark read <code>var(--pub)</code>, so the accent reaches the mark, the breadcrumb and the
+  empty state without being threaded through props.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>Inter or Geist</h2></div>
+
+  <p class="sec-lede">Every study specifies Inter and IBM Plex Mono, loaded from Google Fonts. The app
+  self-hosts Geist Variable and Geist Mono and has done from the start. One of the two has to move, and
+  the argument isn't really about the letterforms.</p>
+
+  <div class="typecmp">
+    <div class="t-inter">
+      <div class="lbl">Inter — as specified in studies 01–06</div>
+      <p class="spec-d">The bond that built nothing</p>
+      <p class="spec-t">Records request log</p>
+      <p class="spec-m">Mara Ellison · 12 Mar 2026 · The Ledger</p>
+      <p class="spec-n">permapress.xyz/the-ledger · 0x8f42…3a12 · 1,204</p>
+    </div>
+    <div class="t-geist">
+      <div class="lbl">Geist — as shipped in the app</div>
+      <p class="spec-d">The bond that built nothing</p>
+      <p class="spec-t">Records request log</p>
+      <p class="spec-m">Mara Ellison · 12 Mar 2026 · The Ledger</p>
+      <p class="spec-n">permapress.xyz/the-ledger · 0x8f42…3a12 · 1,204</p>
+    </div>
+  </div>
+  <p class="caption">Same sizes and weights; the Geist column has its tracking relaxed as described
+  below. If the two columns look nearly identical to you, that's the finding.</p>
+
+  <div class="grid2" style="margin-top:34px">
+    <div>
+      <h4>Why Geist wins, and it isn't taste</h4>
+      <p>Inter comes from <code>fonts.googleapis.com</code>. PermaPress publishes to Arweave and sells
+      permanence: a published page that fetches its typeface from a third-party CDN is a permanent
+      record with an impermanent dependency, and in ten years it's the font that breaks first. Geist is
+      already in the bundle as a self-hosted woff2 with no network call.</p>
+      <p>It's also already the value of <code>--font-sans</code>, so this direction is zero work and the
+      other direction adds a dependency to remove one.</p>
+    </div>
+    <div>
+      <h4>What it costs</h4>
+      <p>A tracking pass. The negative tracking in the studies was tuned to Inter, which sets loose by
+      default; Geist is already tighter, so <code>-0.035em</code> on display and <code>-0.012em</code>
+      on row titles over-close it. Roughly <code>-0.028em</code> and <code>-0.008em</code>, but it has
+      to be judged by eye at each size rather than scaled.</p>
+      <p>And one thing to verify rather than assume: the metadata rows and every count rely on
+      <code>tabular-nums</code> so digits don't shift between rows. Confirm Geist Mono's variable build
+      honours it before committing.</p>
+    </div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px;margin-bottom:0"><b>Decision:</b> adopt Geist and Geist
+  Mono, drop the Google Fonts link from the studies, and re-tune tracking across all six. Study 05's
+  type scale is the file to change first, since the rest reference it.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>The four that aren't shadcn</h2></div>
+  <p class="sec-lede">These carry product rules, not interaction behaviour, which is exactly why no
+  component library has them. Each one exists so a rule can be enforced in a single place instead of
+  remembered at forty call sites.</p>
+
+  <div class="grid2">
+    <div>
+      <h4>&lt;Row&gt; <span class="mono" style="font-weight:400;color:var(--ink-3)">study 01</span></h4>
+      <p>62px, hairline-separated, four slots: mark, body, state, menu. Composes to
+      <code>Row.Mark</code> / <code>Row.Body</code> / <code>Row.State</code>. Owns the rhythm, the hover
+      ground, the truncation and the hit target, so no list can drift from another.</p>
+      <p><b>Why not a div.</b> Four lists already exist and three of them disagree about padding.</p>
+    </div>
+    <div>
+      <h4>&lt;Mark&gt; <span class="mono" style="font-weight:400;color:var(--ink-3)">studies 01, 02, 04</span></h4>
+      <p>The 40px slot. Square for publications, circle for identities, rounded for media — and that
+      isn't a prop you pass, it's derived from the object type. Squares contain, circles sign. Handles
+      the letterform fallback and the accent.</p>
+      <p><b>Why not an Avatar.</b> The shape carries the meaning, so it can't be optional.</p>
+    </div>
+    <div>
+      <h4>&lt;Seal&gt; <span class="mono" style="font-weight:400;color:var(--ink-3)">study 03</span></h4>
+      <p>The octagon. Refuses to render below 15px, refuses any colour but <code>--seal</code>, and
+      never appears without an accessible label. The whole point of study 03 was that an attestation
+      mark is worthless if it can be applied loosely.</p>
+      <p><b>Why not an icon.</b> An icon in a sprite sheet can be scaled to 11px by anyone in a hurry.</p>
+    </div>
+    <div>
+      <h4>&lt;State&gt; <span class="mono" style="font-weight:400;color:var(--ink-3)">studies 01, 04</span></h4>
+      <p>The right-hand column, and the only implementation of "state a fact when there's nothing to do,
+      offer an action when there is". Takes the object's publish state and returns either a fact or one
+      button — never a badge <em>and</em> a button, which is the failure mode it exists to prevent.</p>
+      <p><b>Why not conditionals.</b> Because the rule was broken three separate ways in the prototype.</p>
+    </div>
+  </div>
+
+  <div class="sub">Everything else maps onto something already installed</div>
+  <div class="tbl">
+    <div class="tr h"><span class="c1">imprint element</span><span class="c2">backed by</span><span class="c3">work</span></div>
+    <div class="tr"><span class="c1">action pill / buttons</span><span class="c2">ui/button</span><span class="c3">Add an Imprint variant set to cva. Change <code>outline</code> to <code>border-input</code>.</span></div>
+    <div class="tr"><span class="c1">row overflow menu</span><span class="c2">ui/dropdown-menu</span><span class="c3">Behaviour done. Swap the eight <code>gray-*</code> literals for tokens.</span></div>
+    <div class="tr"><span class="c1">breadcrumb trail</span><span class="c2">ui/breadcrumb</span><span class="c3">Delete fuchsia in both places. Add the sibling switcher over <code>ui/dropdown-menu</code>.</span></div>
+    <div class="tr"><span class="c1">mobile nav drawer</span><span class="c2">ui/sheet</span><span class="c3">Component exists, unused for nav. Wire the empty handler.</span></div>
+    <div class="tr"><span class="c1">publish side panel</span><span class="c2">ui/sheet</span><span class="c3">Already wired. Retokenise only.</span></div>
+    <div class="tr"><span class="c1">gateway status tip</span><span class="c2">ui/tooltip</span><span class="c3">Token-based already. No work.</span></div>
+    <div class="tr"><span class="c1">filters / search</span><span class="c2">ui/command</span><span class="c3">cmdk in place. Retokenise.</span></div>
+    <div class="tr"><span class="c1">toasts</span><span class="c2">sonner</span><span class="c3">Third-party surface. Reads <code>--popover</code> and <code>--border</code>, so tokens reach it.</span></div>
+    <div class="tr"><span class="c1">wallet connect</span><span class="c2">thirdweb</span><span class="c3">Not reachable. Either accept its styling or wrap it in a custom trigger.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>Order</h2></div>
+  <p class="sec-lede">Each step ships on its own and leaves the app in a coherent state. The point of
+  the sequence is that no step depends on a later one, so it can stall anywhere without leaving a
+  half-themed product.</p>
+
+  <div class="steps">
+    <div class="step"><span class="num">1</span><div class="b">
+      <h4>Land the tokens</h4>
+      <p>Paste the block from section 04. Nothing dramatic happens — neutrals shift a shade, metadata
+      gets darker and passes AA, focus rings turn blue. Everything already written against
+      <code>bg-muted</code> or <code>text-muted-foreground</code> becomes Imprint for free. Anything
+      still on <code>gray-500</code> doesn't move, which is a useful way to see how much is left.</p>
+      <p class="files">packages/app/src/index.css</p>
+    </div></div>
+    <div class="step"><span class="num">2</span><div class="b">
+      <h4>Fix the primitives that fight the tokens</h4>
+      <p>Four of the seven hardcode <code>gray-*</code> and can't respond to step 1. Convert them, make
+      the outline button use <code>border-input</code>, and delete the fuchsia breadcrumb colour from
+      both the primitive and the global override. Small, mechanical, and it's what makes step 1
+      actually take effect.</p>
+      <p class="files">ui/dropdown-menu.tsx · ui/sheet.tsx · ui/popover.tsx · ui/command.tsx · ui/button.tsx · ui/breadcrumb.tsx · index.css</p>
+    </div></div>
+    <div class="step"><span class="num">3</span><div class="b">
+      <h4>Build the four, convert one list</h4>
+      <p>Row, Mark, Seal, State — then move the Publications list onto them and nothing else. One list
+      proves the components against real data before three more depend on them, and Publications is the
+      right one because study 04 already specified every state it can be in.</p>
+      <p class="files">components/imprint/* · pages/PublicationsPage.tsx · components/Publication/PublicationListItem.tsx</p>
+    </div></div>
+    <div class="step"><span class="num">4</span><div class="b">
+      <h4>The chrome</h4>
+      <p>Study 06 end to end: paper sidebar at 240px, the <code>!important</code> override deleted, the
+      full-width top bar, zones, nested publications, the network strip, and the mobile drawer wired to
+      the Sheet that's been sitting there. Largest visual change in the sequence and the one users
+      notice.</p>
+      <p class="files">Layout/AppLayout.tsx · Layout/TopBar.tsx · Nav/LeftNav.tsx · Breadcrumbs/Breadcrumbs.tsx · helpers/constants.ts</p>
+    </div></div>
+    <div class="step"><span class="num">5</span><div class="b">
+      <h4>The rest, and the cleanup</h4>
+      <p>Posts, Identities and the three network lists onto Row. Then delete <code>classNames()</code>
+      in favour of <code>cn()</code>, drop <code>App.css</code> and <code>--font-audiowide</code>, and
+      decide the dark-mode question below rather than leaving it to be discovered.</p>
+      <p class="files">pages/Network*.tsx · pages/PostsPage.tsx · pages/IdentitiesPage.tsx · helpers/index.ts</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>What could go wrong</h2></div>
+
+  <div class="risk hot">
+    <h4>Dark mode is half-built and step 4 makes that visible</h4>
+    <p>A complete <code>.dark</code> palette is defined, no code ever applies the class, and feature
+    pages are already sprinkled with <code>dark:</code> variants that can never fire. Today the
+    gray-900 sidebar disguises this as a deliberate look. A paper sidebar removes the disguise. Decide
+    now: either finish dark mode as a seventh study — with its own contrast audit, since study 05 is
+    entirely against white — or strip the dead <code>dark:</code> classes. Leaving it is how you end up
+    with a theme that half-inverts.</p>
+  </div>
+
+  <div class="risk hot">
+    <h4>--destructive is a colour nobody chose</h4>
+    <p>The block above carries <code>#B3261E</code> marked provisional, and provisional values have a
+    way of shipping. It's the colour on the only irreversible action in a product about permanence, and
+    it deserves the treatment study 03 gave the seal — not a default inherited from a component
+    library.</p>
+  </div>
+
+  <div class="risk">
+    <h4>Two dialects, and step 1 doesn't end them</h4>
+    <p>Roughly half the app styles against semantic tokens and half against literal <code>gray-*</code>.
+    Landing tokens moves the first half only, so there's a window where the product is visibly two
+    themes. Steps 2 and 5 close it, but the window is real and worth expecting rather than reporting as
+    a regression.</p>
+  </div>
+
+  <div class="risk">
+    <h4>The publication palette isn't a token problem</h4>
+    <p>Six accents exist, publications are unbounded, and study 04's rule — hue band 190–225 reserved,
+    accent locked once assigned — lives in whatever function generates the colour, not in CSS. If that
+    function isn't updated alongside the tokens, a publication eventually gets an accent close enough
+    to the seal blue to read as attestation. That's the one failure mode in this system that misleads
+    rather than merely looking wrong.</p>
+  </div>
+
+  <div class="risk">
+    <h4>Two class-merge helpers</h4>
+    <p><code>cn()</code> resolves Tailwind conflicts; <code>classNames()</code> concatenates and hopes.
+    The shell uses the second, which is why it needs <code>text-white!</code> to win. Variant
+    components make the difference load-bearing rather than cosmetic.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>Where the identity stands</h2></div>
+  <p class="sec-lede">Seven studies. Four of them argued about a 62px row and produced a set of rules
+  that turned out to be enforceable in four components; one audited the colours and found two that
+  couldn't be used; one rebuilt the chrome by deleting most of it; this one found that the hard part was
+  already installed.</p>
+  <p class="sec-lede" style="margin-bottom:0">The <b>wordmark</b> is drawn — study 11 §12, type only, at
+  <code>packages/app/src/assets/img/wordmark.png</code>. What's still undrawn, in the order it will
+  hurt: the <b>destructive red</b> (settled later in study 08); <b>dark mode</b>; and the
+  <b>editor</b> — the one surface none of these studies has touched, and the one where a writer
+  spends the entire day.</p>
+</section>
+
+</div>
+</body>
+</html>

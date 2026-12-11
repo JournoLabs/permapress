@@ -1,0 +1,132 @@
+import type { FC, ReactNode } from 'react'
+import { Button } from '~/components/ui/button'
+import PublishRunChip from '~/components/PublishProcess/PublishRunChip'
+import type { FeedMapPersistIntent } from '~/helpers/feedMapFirstPublish'
+import { SUPPORT_GRANT_INACTIVE } from '~/support/supportCopy'
+
+type Props = {
+  /** Every write needs Premium, so a saved feed without it draws none (principle 15, 0222). */
+  needsPremium: boolean
+  premiumNeededFact: ReactNode
+  /** A publication with a name and a mapped field (canShowPersistActions). */
+  canPersist: boolean
+  /** Support on a running feed has only authors and Pause (0224). */
+  supportRunning: boolean
+  /** Support may not Turn on: not drawn when withheld, a fact when the key isn't active (0219). */
+  turnOnWithheld: 'hidden' | 'inactive' | null
+  /** Another feed is turning on, so this one's Turn on waits (0262). */
+  turnOnHold: string | null
+  busy: boolean
+  /** Nothing to save; Run test is for a saved map that isn't running (0153). */
+  pageSaved: boolean
+  canRunTest: boolean
+  hasPipeline: boolean
+  pipelineEnabled: boolean
+  persistWorking: FeedMapPersistIntent | null
+  chipLabel: string | null
+  /** Why Run test and Turn on wait for Save (0150). */
+  saveFirst: string | null
+  /** The 0184 sentence for names nobody assigned. */
+  unassignedFact: string | null
+  mapEmpty: boolean
+  onSave: () => void
+  onRunTest: () => void
+  onPause: () => void
+  onTurnOn: () => void
+}
+
+/** The map's verbs: Save, Run test, then Turn on or Pause, and the facts that gate them. */
+const CommitRow: FC<Props> = ({
+  needsPremium,
+  premiumNeededFact,
+  canPersist,
+  supportRunning,
+  turnOnWithheld,
+  turnOnHold,
+  busy,
+  pageSaved,
+  canRunTest,
+  hasPipeline,
+  pipelineEnabled,
+  persistWorking,
+  chipLabel,
+  saveFirst,
+  unassignedFact,
+  mapEmpty,
+  onSave,
+  onRunTest,
+  onPause,
+  onTurnOn,
+}) => {
+  if (needsPremium) {
+    return <div className="mt-4.5 border-t border-rule pt-3.5">{premiumNeededFact}</div>
+  }
+  return (
+    <div className="mt-4.5 flex flex-wrap items-center gap-2.5 border-t border-rule pt-3.5">
+      {canPersist && !supportRunning ? (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy || pageSaved}
+          onClick={onSave}
+          aria-busy={persistWorking === 'save'}
+          aria-describedby={saveFirst ? 'feed-map-save-first' : undefined}
+        >
+          {persistWorking === 'save' ? 'Saving…' : 'Save'}
+        </Button>
+      ) : null}
+      {supportRunning ? null : (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy || !canRunTest}
+          onClick={onRunTest}
+          aria-describedby={!canRunTest && saveFirst ? 'feed-map-save-first' : undefined}
+        >
+          Run test
+        </Button>
+      )}
+      {canPersist ? (
+        pipelineEnabled ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={onPause}
+          >
+            Pause
+          </Button>
+        ) : turnOnWithheld ? (
+          turnOnWithheld === 'inactive' ? (
+            <p className="text-[12.5px] text-ink-3">{SUPPORT_GRANT_INACTIVE}</p>
+          ) : null
+        ) : turnOnHold && persistWorking !== 'turnOn' ? (
+          <p className="text-[12.5px] text-ink-3">{turnOnHold}</p>
+        ) : (
+          <Button
+            type="button"
+            disabled={busy || Boolean(saveFirst)}
+            aria-describedby={saveFirst ? 'feed-map-save-first' : undefined}
+            onClick={onTurnOn}
+            size="verb"
+            aria-busy={persistWorking === 'turnOn'}
+          >
+            {persistWorking === 'turnOn' ? 'Turning on…' : 'Turn on'}
+          </Button>
+        )
+      ) : null}
+      {chipLabel ? <PublishRunChip label={chipLabel} live /> : null}
+      {saveFirst && (canPersist || hasPipeline) ? (
+        <p id="feed-map-save-first" className="text-[12.5px] text-ink-3">
+          {saveFirst}
+        </p>
+      ) : null}
+      {canPersist && unassignedFact && !pipelineEnabled ? (
+        <p className="text-[12.5px] text-ink-3">{unassignedFact}</p>
+      ) : null}
+      {mapEmpty ? <p className="text-[12.5px] text-ink-3">Map at least one field to save.</p> : null}
+    </div>
+  )
+}
+
+export default CommitRow

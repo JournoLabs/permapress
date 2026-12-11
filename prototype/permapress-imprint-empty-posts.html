@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: the empty posts list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --rule:#EFF3F4;
+  --wash:#F7F9F9;
+  --ink:#0F1419;
+  --ink-2:#536471;
+  --ink-3:#6A7783;
+  --line:#7F8D9A;
+  --seal:#0F6FDE;
+  --seal-soft:#E9F1FD;
+  --danger:#B3261E;
+  --danger-soft:#FBEDEB;
+  --pub-1:#0D7E57; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#7A2E8F; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono',var(--mono);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:64ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:64ch;line-height:1.55;}
+.law{border-left:3px solid var(--seal);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:54ch;}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.01em;}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:24px 26px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 12px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#007A52;}
+.verdict .no h4{color:#C3372F;}
+
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;align-items:baseline;gap:16px;padding:12px 22px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:196px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+.tr .c2{width:148px;flex:0 0 auto;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:-0.01em;color:var(--ink-2);}
+.tr .c3{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr.h .c1,.tr.h .c2,.tr.h .c3{color:var(--ink-3);}
+.cut{color:#C3372F;font-weight:700;}
+.keep{color:#007A52;font-weight:700;}
+
+.bug{border-left:3px solid var(--line);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug:last-child{margin-bottom:0;}
+.bug.hot{border-left-color:var(--danger);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.bug .where{display:block;margin-top:7px;font-family:var(--mono);font-size:11px;color:var(--ink-3);}
+
+.cand{border:1px solid var(--rule);margin-bottom:22px;}
+.cand:last-child{margin-bottom:0;}
+.cand-h{display:flex;align-items:baseline;gap:12px;padding:16px 20px 0;flex-wrap:wrap;}
+.cand-h h3{font-size:16px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.cand-h .k{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);}
+.cand > p{margin:8px 20px 16px;font-size:13.5px;line-height:1.6;color:var(--ink-2);max-width:70ch;}
+.cand-stage{border-top:1px solid var(--rule);background:var(--paper);padding:22px 24px;}
+.cand-note{border-top:1px solid var(--rule);margin:0;padding:14px 20px;
+  font-size:13px;line-height:1.6;color:var(--ink-2);}
+.cand-note b{color:var(--ink);}
+.cand.win{border-color:var(--ink);}
+.cand.lose{opacity:.94;}
+
+.twoup{display:flex;gap:26px;flex-wrap:wrap;}
+.twoup > div{flex:1;min-width:300px;}
+.demo{border:1px solid var(--rule);overflow:hidden;background:var(--paper);}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px;}
+
+/* =================================================================
+   PRODUCT ATOMS
+   ================================================================= */
+.pp{font-family:var(--geist);color:var(--ink);}
+.pp input,.pp textarea,.pp button{font:inherit;color:inherit;}
+.pp button{cursor:pointer;}
+
+.fld{margin:0 0 22px;max-width:36rem;}
+.fld:last-child{margin-bottom:0;}
+.fld-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:7px;}
+.fld-h{font-size:12.5px;color:var(--ink-3);margin-top:7px;line-height:1.45;}
+.fld-h.err{color:var(--danger);}
+.fld.invalid .inp{border-bottom-color:var(--danger);}
+.fld.invalid .inp:focus{border-bottom-color:var(--danger);}
+
+.inp{
+  display:block;width:100%;
+  border:none;border-radius:0;
+  border-bottom:1px solid var(--line);
+  background:none;font-family:inherit;color:var(--ink);
+  padding:0 0 6px;outline:none;
+}
+.inp:hover{border-bottom-color:var(--ink-3);}
+.inp:focus{border-bottom-color:var(--ink);}
+.inp:focus-visible{outline:2px solid var(--seal);outline-offset:3px;}
+.inp::placeholder{color:var(--ink-3);}
+.inp:disabled{color:var(--ink-3);border-bottom-color:var(--rule);cursor:not-allowed;}
+.inp.mono{font-family:var(--geist-mono);font-size:13px;letter-spacing:-0.01em;}
+
+.urlrow{display:flex;align-items:flex-end;gap:12px;max-width:36rem;}
+.urlrow .fld{flex:1;margin:0;max-width:none;}
+.urlrow .go{flex:0 0 auto;margin-bottom:1px;}
+
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;}
+.act:hover{background:var(--wash);}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;border:none;
+  cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn:hover{background:#272C30;}
+.btn:disabled,.btn.is-off{background:var(--rule);color:var(--ink-3);cursor:not-allowed;pointer-events:none;}
+.btn.quiet{background:var(--paper);color:var(--ink);border:1px solid var(--line);}
+.btn.quiet:hover{background:var(--wash);}
+.btn.sm{padding:6px 14px;font-size:12.5px;}
+.linkish{display:inline;border:none;background:none;padding:0;font:inherit;
+  color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--line);
+  text-underline-offset:3px;cursor:pointer;}
+.linkish:hover{text-decoration-color:var(--ink);}
+
+.fact{font-size:12.5px;color:var(--ink-3);}
+.fact b{color:var(--ink);font-weight:700;}
+.filefact{display:flex;align-items:baseline;gap:10px;margin-top:8px;flex-wrap:wrap;}
+.filefact .nm{font-family:var(--geist-mono);font-size:12px;letter-spacing:-0.01em;color:var(--ink);}
+
+/* shipped chooser — reconstructed in order to refuse it */
+.ship-card{display:flex;flex-direction:row;gap:16px;border:1px solid #E5E7EB;border-radius:8px;
+  padding:16px;margin:0 0 16px;cursor:pointer;background:#fff;}
+.ship-card:last-child{margin-bottom:0;}
+.ship-card.dead{opacity:.55;cursor:not-allowed;}
+.ship-ico{width:32px;height:32px;color:#6B7280;flex:0 0 auto;margin-top:2px;}
+.ship-card h2{margin:0 0 4px;font-size:18px;font-weight:500;color:#111827;}
+.ship-card p{margin:0;font-size:14px;color:#6B7280;}
+.ship-note{margin:0 0 16px;padding:12px 16px;border:1px solid #E5E7EB;border-radius:8px;
+  background:#F9FAFB;font-size:14px;color:#4B5563;}
+
+/* empty — winner */
+.empty{padding:28px 4px 8px;max-width:36rem;}
+.empty h3{margin:0 0 8px;font-size:17px;font-weight:700;letter-spacing:-0.02em;}
+.empty p{margin:0 0 20px;color:var(--ink-2);font-size:14.5px;line-height:1.6;max-width:46ch;}
+.empty .acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+
+.empty-dash{border:1px dashed var(--line);border-radius:16px;padding:34px 26px;
+  text-align:center;max-width:540px;}
+.empty-dash h3{margin:0 0 6px;font-size:15.5px;font-weight:700;letter-spacing:-0.015em;}
+.empty-dash p{margin:0 auto 18px;color:var(--ink-2);max-width:44ch;line-height:1.55;font-size:14px;}
+.empty-dash .acts{justify-content:center;}
+
+.chooser-row{display:flex;align-items:flex-start;gap:14px;padding:14px 0;
+  border-bottom:1px solid var(--rule);max-width:36rem;}
+.chooser-row:first-child{border-top:1px solid var(--rule);}
+.chooser-row h3{margin:0 0 3px;font-size:14.5px;font-weight:700;letter-spacing:-0.015em;}
+.chooser-row p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.5;}
+
+/* import page */
+.imp{padding:8px 4px 12px;max-width:36rem;}
+.imp h2{font-size:22px;font-weight:800;letter-spacing:-0.03em;margin:0 0 8px;}
+.imp .lede{margin:0 0 28px;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:46ch;}
+.orfile{margin-top:22px;font-size:13.5px;color:var(--ink-2);line-height:1.55;}
+.orfile .linkish{font-size:13.5px;}
+
+.rchip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 12px;
+  border-radius:9999px;border:1px solid var(--line);background:var(--paper);
+  font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;}
+.rchip .dot{width:6px;height:6px;border-radius:50%;background:var(--ink);flex:0 0 auto;
+  animation:pulse 1.4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.28}}
+
+.strip{display:flex;align-items:center;gap:9px;padding:9px 0 10px;margin:0 0 8px;
+  border-bottom:1px solid var(--rule);color:var(--ink-2);font-size:12.5px;line-height:1.45;}
+.strip b{color:var(--ink);font-weight:700;}
+
+/* chrome */
+.app{border:1px solid var(--rule);font-size:13px;color:var(--ink);
+  display:flex;flex-direction:column;height:520px;overflow:hidden;background:var(--paper);
+  font-family:var(--geist);}
+.app.mid{height:460px;}
+.topbar{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:14px;
+  padding:0 14px 0 18px;background:var(--paper);border-bottom:1px solid var(--rule);}
+.wordmark{font-weight:700;font-size:15px;letter-spacing:-0.03em;height:100%;
+  padding-right:16px;flex:0 0 auto;border-right:1px solid var(--rule);
+  display:flex;align-items:center;}
+.crumbs{display:flex;align-items:center;gap:2px;flex:1;min-width:0;overflow:hidden;
+  font-size:13px;color:var(--ink-2);}
+.crumb{padding:5px 8px;border-radius:6px;}
+.crumb.is-last{color:var(--ink);font-weight:700;}
+.crumb-sep{color:var(--ink-3);padding:0 2px;}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);}
+.shell{flex:1;display:flex;min-height:0;}
+.side{width:240px;flex:0 0 240px;background:var(--paper);
+  border-right:1px solid var(--rule);display:flex;flex-direction:column;}
+.side-zone{padding:14px 10px 4px;}
+.zone-label{padding:0 8px 8px;font-size:11px;font-weight:700;color:var(--ink-3);
+  letter-spacing:.02em;text-transform:uppercase;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border-radius:6px;
+  color:var(--ink-2);text-align:left;border:none;background:none;font:inherit;font-size:13.5px;}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.main{flex:1;min-width:0;background:var(--paper);overflow-y:auto;}
+.pane{padding:22px 24px 28px;}
+.phead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  margin-bottom:18px;}
+.phead h1{font-size:21px;font-weight:800;letter-spacing:-0.03em;margin:0;}
+.phead .psub{color:var(--ink-2);font-size:12.5px;margin:4px 0 0;}
+.pacts{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding-top:2px;}
+.list{border-top:1px solid var(--rule);}
+
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:11px 8px 11px 4px;border-bottom:1px solid var(--rule);
+  background:none;border-left:none;border-right:none;border-top:none;
+  font:inherit;color:inherit;cursor:pointer;}
+.row-slot{width:40px;height:40px;border-radius:10px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:17px;letter-spacing:-0.03em;overflow:hidden;}
+.row-body{min-width:0;flex:1;}
+.row-title{font-weight:700;letter-spacing:-0.012em;font-size:14.5px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.row-meta{color:var(--ink-3);font-size:12.5px;margin-top:2px;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.row-right{margin-left:auto;flex:0 0 auto;}
+.tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:9999px;
+  font-size:11.5px;font-weight:600;background:var(--rule);color:var(--ink);}
+.ph{background:#DDE3E6;position:relative;}
+.ph::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+
+.ship-btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:8px;
+  font-size:14px;font-weight:500;border:none;cursor:pointer;}
+.ship-btn.pri{background:#C026D3;color:#fff;}
+.ship-btn.out{background:#fff;color:#111827;border:1px solid #D1D5DB;}
+.ship-in{width:100%;border:none;border-bottom:1px solid var(--line);background:none;
+  padding:6px 0;font:inherit;font-size:14px;outline:none;}
+.ship-in:focus{border-bottom-color:var(--seal);}
+.ship-help{color:#9CA3AF;margin:0 0 20px;font-size:14px;}
+.warn{display:flex;gap:12px;align-items:flex-start;border:1px solid #F3F4F6;
+  border-radius:8px;padding:20px;box-shadow:0 10px 25px rgba(15,20,25,.08);}
+.warn .ico{width:40px;height:40px;border-radius:50%;background:var(--wash);flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;color:var(--ink);}
+.warn h3{margin:0 0 6px;font-size:15px;font-weight:600;}
+.warn p{margin:0 0 10px;font-size:13px;color:#6B7280;}
+.warn .url{font-family:var(--mono);font-size:12px;background:#F3F4F6;padding:12px;border-radius:6px;
+  color:#374151;margin:0 0 14px;}
+
+.play{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;background:var(--wash);
+  border-bottom:1px solid var(--rule);}
+.play button{padding:5px 11px;border-radius:9999px;border:1px solid var(--line);
+  background:var(--paper);font:inherit;font-size:12px;font-weight:700;color:var(--ink);
+  cursor:pointer;}
+.play button:hover{background:var(--wash);}
+.play button.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.play .hint{font-size:12px;color:var(--ink-3);align-self:center;margin-left:4px;}
+
+.phones{display:flex;gap:28px;flex-wrap:wrap;}
+.phone{width:260px;flex:0 0 auto;border:1px solid var(--rule);height:440px;
+  display:flex;flex-direction:column;overflow:hidden;background:var(--paper);
+  font-family:var(--geist);}
+.phone .topbar{height:48px;flex:0 0 48px;padding:0 12px;font-weight:700;font-size:13.5px;
+  letter-spacing:-0.02em;}
+.phone .pane{padding:16px 16px 20px;flex:1;overflow:auto;}
+.phone-cap{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin:10px 0 0;}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.grid3,.verdict{display:block;}
+  .grid2 > div,.grid3 > div,.verdict > div{
+    border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.grid3 > div:last-child,
+  .verdict > div:last-child{border-bottom:none;}
+  .tr{flex-wrap:wrap;gap:8px;}
+  .tr .c1,.tr .c2{width:auto;}
+  .app{height:auto;}
+  .shell{flex-direction:column;}
+  .side{width:auto;flex:none;border-right:none;border-bottom:1px solid var(--rule);}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;}
+}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 16</div>
+  <h1>The empty posts list</h1>
+  <p>Study 01 drew the row. Study 04 drew the empty publication. Neither is this page.
+  An empty posts list is the first time a writer is asked to make a document, and the
+  shipped UI answers with three equal cards — one of which does nothing.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>What ships</h2></div>
+
+  <p class="sec-lede">The Posts page has a list when it has posts, and a chooser when it
+  does not. The chooser is three bordered cards of identical weight: Import from URL,
+  Import from device, Start from scratch. The header still holds a filled
+  <em>Import</em>. <em>Create</em> is hidden, because the third card is supposed to be
+  it. The device card has no click handler. The URL card leaves the list for a page
+  whose entire job is one unlabelled field and a fuchsia button.</p>
+
+  <div class="demo pp" style="padding:22px 24px 26px;max-width:560px">
+    <div class="ship-note">Don't see your posts? Connect an account to download previously published items.</div>
+    <div class="ship-card">
+      <svg class="ship-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l1.92-1.92a5 5 0 0 0-7.07-7.07L10.5 6.5"/><path d="M14 11a5 5 0 0 0-7.54-.54L4.54 12.4a5 5 0 0 0 7.07 7.07L13.5 17.5"/></svg>
+      <div><h2>Import from URL</h2><p>Import a post from an existing URL.</p></div>
+    </div>
+    <div class="ship-card dead">
+      <svg class="ship-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg>
+      <div><h2>Import from device</h2><p>Import a post from your device.</p></div>
+    </div>
+    <div class="ship-card">
+      <svg class="ship-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg>
+      <div><h2>Start from scratch</h2><p>Create a new post from scratch.</p></div>
+    </div>
+  </div>
+  <p class="caption">Reconstructed from <code>PostCreateNewSelect</code>. The middle card
+  is drawn at reduced opacity here so the study does not pretend it works; the app draws
+  it the same as the other two.</p>
+
+  <div class="bug hot" style="margin-top:34px">
+    <h4>The primary action is Import</h4>
+    <p>On a populated list the header is outline <em>Create</em>, filled <em>Import</em>.
+    On an empty list Create is removed and Import stays filled. A publishing tool whose
+    most prominent control is a migrator has forgotten what it is for — or has not yet
+    decided, which is the same thing on screen.</p>
+    <span class="where">PostsPage · PageHeader actions</span>
+  </div>
+  <div class="bug hot">
+    <h4>A control that cannot work is worse than an absent one</h4>
+    <p>Principle 15, in so many words. Import from device is a Server icon — the wrong
+    metaphor — over a sentence that does not name a file type, wired to nothing. The
+    author is being asked to choose a path the product does not have.</p>
+    <span class="where">PostCreateNewSelect · second card, no onClick</span>
+  </div>
+  <div class="bug">
+    <h4>The URL page is a leftover wizard</h4>
+    <p>Unlabelled hairline, helper in <code>--gray-400</code>,
+    <code>focus:border-seal</code> (a second blue), fuchsia pill, and an interrupted
+    state drawn as a warning dialog with a triangle. Study 14 already refused the well
+    and the second blue. Study 08 already refused yellow, and this isn't even red's
+    job — nothing is being destroyed.</p>
+    <span class="where">PostImportPage</span>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>Three peers is the wrong question</h2></div>
+
+  <p class="sec-lede">The chooser asks the author to pick a <em>method</em> before it has
+  named the <em>object</em>. Study 04's empty publication does the opposite, and it is
+  why that empty works: it says what a publication is, names the consequence, and offers
+  the one action the page actually has. Posts are not that page. A post has two honest
+  ways in — write one, or bring one in — and bringing one in has two sources that are
+  the same machine. Treating those as three products is how you get three cards.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">action</span><span class="c2">what it is</span><span class="c3">what the card says</span></div>
+    <div class="tr"><span class="c1">write</span>
+      <span class="c2">the product</span>
+      <span class="c3">“Start from scratch” — a phrase that treats writing as the fallback,
+      and “from scratch” as if a blank draft were an unusual way to begin.</span></div>
+    <div class="tr"><span class="c1">URL</span>
+      <span class="c2">a fetch that produces a draft</span>
+      <span class="c3">“Import a post from an existing URL.” Restates the heading. Does not
+      say the result is a local draft, or that nothing is sealed.</span></div>
+    <div class="tr"><span class="c1">file</span>
+      <span class="c2">the same fetch, with the bytes already in hand</span>
+      <span class="c3">“Import a post from your device.” Does not name HTML. Implies Word,
+      PDF, a Ghost zip. The machine reads HTML. The card does not exist as a handler.</span></div>
+  </div>
+
+  <p class="law">Write is the product. Bring-in is the other way in. They are never
+  three equal cards.</p>
+
+  <p class="sec-lede">The URL path and the file path are not two features. The import
+  machine is HTML → metadata → local <code>Post</code>. A URL is how you get the HTML
+  when the page will serve it. A file is how you get the HTML when it will not — which,
+  from a browser, is often, because <code>fetch(url)</code> is subject to CORS. Hiding
+  the file behind a dead card while putting the fragile path first is the wrong
+  emphasis twice.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>Candidates for the empty</h2></div>
+
+  <p class="sec-lede">Four drawings. The list's top hairline is already there in the
+  shipped page; empty should keep that geometry rather than invent a second surface.
+  Principle 04: 16px is media. A dashed island at media radius is a drop zone wearing
+  an empty state's clothes — study 14 already refused that for pictures.</p>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>A. The chooser</h3><span class="k">as shipped</span></div>
+    <p>Three methods, equal weight, icons as meaning. The page has not said what a post
+    is. One of the methods is fiction.</p>
+    <div class="cand-stage">
+      <div class="pp" style="max-width:480px">
+        <div class="ship-card"><svg class="ship-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M10 13a5 5 0 0 0 7.54.54l1.92-1.92a5 5 0 0 0-7.07-7.07L10.5 6.5"/><path d="M14 11a5 5 0 0 0-7.54-.54L4.54 12.4a5 5 0 0 0 7.07 7.07L13.5 17.5"/></svg><div><h2>Import from URL</h2><p>Import a post from an existing URL.</p></div></div>
+        <div class="ship-card"><svg class="ship-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg><div><h2>Import from device</h2><p>Import a post from your device.</p></div></div>
+        <div class="ship-card"><svg class="ship-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/></svg><div><h2>Start from scratch</h2><p>Create a new post from scratch.</p></div></div>
+      </div>
+    </div>
+    <p class="cand-note"><b>Refused.</b> Equal cards ask a method question. This page
+    has an object question. Icons that do not add information are props, and the Server
+    glyph is a lie about what the file path is.</p>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>B. The publications island</h3><span class="k">study 04, copied</span></div>
+    <p>Dashed, centred, 16px radius. One sentence, then two pills. Consistent with
+    identities and publications — and the wrong shape for a list that already has a
+    hairline.</p>
+    <div class="cand-stage">
+      <div class="pp">
+        <div class="empty-dash">
+          <h3>No posts yet</h3>
+          <p>A post is a draft on this device until you seal it. Sealing writes a permanent record.</p>
+          <div class="acts" style="display:flex;gap:10px;justify-content:center">
+            <span class="btn sm">New post</span>
+            <span class="btn quiet sm">Bring one in</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="cand-note"><b>Refused.</b> The copy is right; the box is not. Radius 16 is
+    media. Two actions of unequal weight do not want to be centred in a dashed well, and
+    the posts page is already a list — empty is the list with nothing in it.</p>
+  </div>
+
+  <div class="cand lose">
+    <div class="cand-h"><h3>C. Import first</h3><span class="k">the empty <em>is</em> the form</span></div>
+    <p>A product for people who already wrote elsewhere. The URL field is the page.
+    New post is a sentence underneath. Honest about first-run migration; dishonest
+    about what the product is on day two.</p>
+    <div class="cand-stage">
+      <div class="pp imp" style="padding:0">
+        <p class="lede" style="margin-bottom:22px">Paste the address of a page you already published. We’ll make a local draft from it.</p>
+        <div class="urlrow">
+          <div class="fld">
+            <label class="fld-l">Page URL</label>
+            <input class="inp mono" placeholder="https://" value="">
+          </div>
+          <span class="btn sm go">Import</span>
+        </div>
+        <p class="orfile">Or <span class="linkish">choose an HTML file</span>, or <span class="linkish">start a new post</span>.</p>
+      </div>
+    </div>
+    <p class="cand-note"><b>Refused.</b> The empty list would teach that PermaPress is
+    an importer. Writing becomes the third <em>or</em>. First-run may be heavy with
+    migration; the default still has to be a press.</p>
+  </div>
+
+  <div class="cand win">
+    <div class="cand-h"><h3>D. A fact, then two actions of unequal weight</h3><span class="k">the pick</span> <span class="pick">pick</span></div>
+    <p>Name the object. Name the consequence. Offer writing as the ink pill, bring-in
+    as the quiet one. No icons. No cards. The list hairline is the only rule. Header
+    actions stay off this state so the empty owns the first decision — the same move
+    study 04 made, without the island.</p>
+    <div class="cand-stage">
+      <div class="pp">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px">
+          <h1 style="font-size:21px;font-weight:800;letter-spacing:-0.03em;margin:0">Posts</h1>
+        </div>
+        <div class="list">
+          <div class="empty">
+            <h3>No posts yet</h3>
+            <p>A post is a draft on this device until you seal it. Sealing writes a permanent record.</p>
+            <div class="acts">
+              <span class="btn">New post</span>
+              <span class="btn quiet">Bring one in</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="cand-note"><b>This is the empty.</b> <em>New post</em> creates a local
+    draft and opens the editor, which this study does not touch.
+    <em>Bring one in</em> goes to the import surface in §06 — one form, two sources.
+    The subtitle <em>Create and manage your posts</em> is gone; it was a label whose
+    only content was a job description.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>In the chrome</h2></div>
+
+  <p class="sec-lede">The empty is not a special route. It is the Posts page with no
+  rows. Study 06's shell, paper sidebar, title in the pane, list hairline. On empty the
+  head action slot is vacant so the empty body can hold the first decision. On a
+  populated list the slot returns: quiet Import, ink New post — never the other way
+  around.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">Empty · connected</p>
+      <div class="app mid">
+        <div class="topbar">
+          <div class="wordmark">PermaPress</div>
+          <div class="crumbs"><span class="crumb is-last">Posts</span></div>
+          <div class="tb-right"><span class="connect">Mara Ellison</span></div>
+        </div>
+        <div class="shell">
+          <div class="side">
+            <div class="side-zone">
+              <div class="zone-label">Your workspace</div>
+              <div class="navitem">Publications</div>
+              <div class="navitem on">Posts</div>
+              <div class="navitem">Identities</div>
+            </div>
+          </div>
+          <div class="main">
+            <div class="pane">
+              <div class="phead"><h1>Posts</h1></div>
+              <div class="list">
+                <div class="empty">
+                  <h3>No posts yet</h3>
+                  <p>A post is a draft on this device until you seal it. Sealing writes a permanent record.</p>
+                  <div class="acts">
+                    <span class="btn sm">New post</span>
+                    <span class="btn quiet sm">Bring one in</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="demo-lbl">Populated · Import demoted</p>
+      <div class="app mid">
+        <div class="topbar">
+          <div class="wordmark">PermaPress</div>
+          <div class="crumbs"><span class="crumb is-last">Posts</span></div>
+          <div class="tb-right"><span class="connect">Mara Ellison</span></div>
+        </div>
+        <div class="shell">
+          <div class="side">
+            <div class="side-zone">
+              <div class="zone-label">Your workspace</div>
+              <div class="navitem">Publications</div>
+              <div class="navitem on">Posts</div>
+              <div class="navitem">Identities</div>
+            </div>
+          </div>
+          <div class="main">
+            <div class="pane">
+              <div class="phead">
+                <h1>Posts</h1>
+                <div class="pacts">
+                  <span class="act">Import</span>
+                  <span class="btn sm">New post</span>
+                </div>
+              </div>
+              <div class="list">
+                <div class="row">
+                  <span class="row-slot ph"></span>
+                  <span class="row-body">
+                    <span class="row-title">The harbour that moved</span>
+                    <span class="row-meta">Salt Line · Rosa Bandini · 12 Mar 2026</span>
+                  </span>
+                  <span class="row-right"><span class="tag" style="background:var(--seal-soft);color:var(--ink)">Sealed</span></span>
+                </div>
+                <div class="row">
+                  <span class="row-slot" style="background:var(--pub-1)">L</span>
+                  <span class="row-body">
+                    <span class="row-title">The bond that built the seawall</span>
+                    <span class="row-meta">The Ledger · Mara Ellison · 4 hours ago</span>
+                  </span>
+                  <span class="row-right"><span class="tag">Draft</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">New post is always ink. Import is a quiet pill, and only once there
+  is a list to add to from working memory. The empty does not repeat the header; the
+  header does not steal the empty.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>Bring-in is one flow</h2></div>
+
+  <p class="sec-lede">A URL and a file are two ways to obtain the same HTML. Drawing them
+  as sibling products forces the author to understand a distinction the machine does not
+  make. The form has one field, and a sentence under it for the case where the field
+  cannot work.</p>
+
+  <p class="law">Bring-in is one flow with two sources. The URL field is the form. A
+  local HTML file is a sentence under it.</p>
+
+  <div class="grid2">
+    <div>
+      <h4>What the product can do</h4>
+      <p>Read an HTML document. Run Readability over it. Create a local draft with a
+      title, a summary, a feature image if one resolves, and a body. Open the editor.
+      Nothing is attested. The author can trash the draft.</p>
+    </div>
+    <div>
+      <h4>What it must not offer</h4>
+      <p>A Word document. A PDF. A Ghost or WordPress export zip. “From your device”
+      as a generic. Those are actions the machine cannot perform, and principle 15
+      is not optional because the card would look balanced.</p>
+    </div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:28px">The file path is not a third-class
+  citizen. Client-side <code>fetch</code> will fail on most publisher origins. The
+  honest order is still URL first — paste is faster when it works — and the file is
+  named at the moment of failure, not as a peer card on the empty list. If we cannot
+  ship the file reader, the sentence is omitted until we can. It is never drawn as a
+  working control in the meantime.</p>
+
+  <div class="verdict">
+    <div class="yes"><h4>URL</h4><p>Paste, Import, a run. Lands in the editor. The
+    source is stored on the draft as <code>importUrl</code>, which is a fact the
+    author may want later and not a field they are asked to admire.</p></div>
+    <div class="yes"><h4>HTML file</h4><p>Choosing the file <em>is</em> the action —
+    there is no second press. The run skips Fetching and starts at Extracting. A
+    <code>.docx</code> produces a sentence, not a toast: <em>This needs to be an HTML
+    file.</em></p></div>
+    <div class="no"><h4>Anything else</h4><p>Not drawn. A bulk Ghost import is a
+    different product and a different study. One post at a time is what the machine
+    is.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>The form</h2></div>
+
+  <p class="sec-lede">Study 14 already chose the atoms. This page does not get to
+  invent a well, a second blue, or a fuchsia commit because it is “just an import.”
+  The field is a page URL, not the publication address of 0075 — colliding those
+  names would teach the wrong lesson — so the label is <em>Page URL</em>, the type
+  is the URL, the line is <code>--line</code>, and the focus ring is the one
+  permitted blue.</p>
+
+  <p class="law">An import field is a hairline, like every other field. Import is
+  ink, never seal, never fuchsia. The helper states that the result is a local
+  draft.</p>
+
+  <div class="sub">As shipped, restated so the refusal is specific</div>
+  <div class="demo pp" style="padding:28px 24px;max-width:420px">
+    <p style="font-size:21px;font-weight:700;margin:0 0 6px;font-family:var(--font)">Import Post</p>
+    <p style="margin:0 0 18px;font-size:13px;color:#374151">Import a post from an existing URL</p>
+    <p class="ship-help">Enter the url of a post you wrote elsewhere and click Import</p>
+    <input class="ship-in" value="">
+    <div style="margin-top:20px"><span class="ship-btn pri">Import</span></div>
+  </div>
+  <p class="caption">Unlabelled control. Helper in a grey that fails a casual reading.
+  Focus paints the line seal-blue. The button is the old primary. The title is a
+  verb phrase with a capital P, which is how wizards talk.</p>
+
+  <div class="sub">The same job, in Imprint</div>
+  <div class="demo">
+    <div class="play" id="form-play">
+      <button type="button" data-st="idle" class="on">Idle</button>
+      <button type="button" data-st="invalid">Invalid</button>
+      <button type="button" data-st="fetching">Fetching</button>
+      <button type="button" data-st="extracting">Extracting</button>
+      <button type="button" data-st="creating">Creating</button>
+      <button type="button" data-st="failed">Failed</button>
+      <button type="button" data-st="file">File</button>
+      <button type="button" data-st="badfile">Wrong file</button>
+      <span class="hint">The editor is not drawn. Success leaves this page.</span>
+    </div>
+    <div class="pane pp" id="form-root" style="padding:28px 24px 32px"></div>
+  </div>
+  <p class="caption">Click the states. Fetching / Extracting / Creating occupy the
+  slot Import just left — the same chip move as study 15, with different verbs,
+  because this run does not attest. There is no success frame: a finished import
+  opens the editor.</p>
+
+  <div class="grid3" style="margin-top:28px">
+    <div>
+      <h4>Title</h4>
+      <p><em>Bring a post in.</em> Not Import Post. The empty already used the warmer
+      verb; the page should not switch register. Breadcrumb: Posts / Bring a post in.</p>
+    </div>
+    <div>
+      <h4>Helper</h4>
+      <p>Names the consequence the chooser never did: a local draft, not a seal. If
+      the fetch fails, a second sentence offers the file. That is when the fallback
+      earns its mention.</p>
+    </div>
+    <div>
+      <h4>The button</h4>
+      <p>Ink pill, same size as New post. Disabled until the field has a value.
+      Never a spinner inside a fuchsia label. The run chip replaces it for the
+      duration.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>The run, and the interruption</h2></div>
+
+  <p class="sec-lede">Study 15 is the machine for a seal. Import is a smaller machine
+  for a draft, and it should look like a cousin rather than a dialog. Three
+  author-facing steps, mapped onto the states the xstate machine already has:
+  <code>requestingHtml</code> → Fetching, <code>processingHtml</code> → Extracting,
+  <code>creatingPost</code> → Creating. Bundler, Readability, image materialisation
+  stay inside Extracting and Creating. The author does not need a fifth fuchsia
+  stepper to watch a draft being made.</p>
+
+  <p class="law">Import starts a run of a fetch. Fetching, Extracting, Creating.
+  The product is a local draft. Nothing is sealed.</p>
+
+  <div class="sub">Interrupted — as shipped</div>
+  <div class="demo pp" style="padding:24px;background:var(--wash)">
+    <div class="warn" style="background:#fff;max-width:460px">
+      <div class="ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+      </div>
+      <div>
+        <h3>Continue importing?</h3>
+        <p>It looks like this import was interrupted. Would you like to continue importing the post?</p>
+        <p class="url">https://saltline.press/harbour-that-moved</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <span class="ship-btn out">Start over</span>
+          <span class="ship-btn pri">Import</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">A warning triangle for a paused fetch. Shadow, rounded well,
+  question-as-title, fuchsia to resume. This is not danger — a copy of the page still
+  exists at the URL — so it is not red, and it is not a confirm. It is a fact with
+  two actions.</p>
+
+  <div class="sub">Interrupted — a fact</div>
+  <div class="demo pp" style="padding:28px 24px;max-width:440px">
+    <h2 style="font-size:22px;font-weight:800;letter-spacing:-0.03em;margin:0 0 8px">Bring a post in</h2>
+    <p style="margin:0 0 22px;color:var(--ink-2);font-size:14.5px;line-height:1.6">This import didn’t finish. Nothing was saved.</p>
+    <p class="fact" style="margin:0 0 18px;font-family:var(--geist-mono);font-size:12.5px;color:var(--ink);word-break:break-all">https://saltline.press/harbour-that-moved</p>
+    <div style="display:flex;gap:10px">
+      <span class="btn sm">Continue</span>
+      <span class="btn quiet sm">Discard</span>
+    </div>
+  </div>
+  <p class="caption"><em>Discard</em> throws away the paused run, not a post — there
+  isn’t one yet. <em>Start over</em> is vague about what gets thrown. No triangle.
+  No modal. The form page is already the right place to say this; a dialog would
+  be a second surface for a fact the page can hold.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>Disconnected is a different empty</h2></div>
+
+  <p class="sec-lede">The gray well — <em>Don't see your posts? Connect an account to
+  download previously published items.</em> — is a real case wearing the wrong clothes.
+  If the wallet is not connected, this device may be empty while the network is not.
+  That is a fact, and it belongs in a strip, the same way study 06 put “published by
+  someone else” in a strip: once, at the top, on <code>--wash</code>, gone when it
+  does not apply.</p>
+
+  <div class="twoup">
+    <div>
+      <p class="demo-lbl">Refused · a well on the chooser</p>
+      <div class="demo pp" style="padding:18px">
+        <div class="ship-note">Don't see your posts? Connect an account to download previously published items.</div>
+        <div class="empty" style="padding-top:8px">
+          <h3 style="color:#9CA3AF;font-weight:500">then the three cards…</h3>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="demo-lbl">Pick · a sentence on the list</p>
+      <div class="demo pp" style="padding:18px 20px 8px">
+        <div class="phead" style="margin-bottom:10px"><h1>Posts</h1></div>
+        <div class="strip">Connect an account to download posts you’ve already sealed.</div>
+        <div class="list">
+          <div class="empty" style="padding-top:22px">
+            <h3>No posts yet</h3>
+            <p>A post is a draft on this device until you seal it. Sealing writes a permanent record.</p>
+            <div class="acts">
+              <span class="btn sm">New post</span>
+              <span class="btn quiet sm">Bring one in</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">The strip states a fact the empty copy cannot: this list is local.
+  It does not become a Connect button — the wallet control already lives in the top bar,
+  and duplicating it would be a second blue if we painted it, or a second primary if
+  we didn’t. Ink in the sentence is enough; the control is where it always is.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>Narrow</h2></div>
+
+  <p class="sec-lede">Study 06 already chose the Sheet over a different mobile IA. The
+  empty and the form have to survive 260px without becoming a stack of cards again.
+  New post and Bring one in wrap. The URL row stacks: field full width, Import under
+  it, left-aligned, not stretched into a 44px bar. A full-width ink bar at this size
+  reads as an app store download, not a press.</p>
+
+  <div class="phones">
+    <div>
+      <div class="phone">
+        <div class="topbar"><span>PermaPress</span></div>
+        <div class="pane">
+          <h1 style="font-size:18px;font-weight:800;letter-spacing:-0.03em;margin:0 0 14px">Posts</h1>
+          <div class="list">
+            <div class="empty" style="padding:18px 0 0">
+              <h3>No posts yet</h3>
+              <p>A post is a draft on this device until you seal it. Sealing writes a permanent record.</p>
+              <div class="acts">
+                <span class="btn sm">New post</span>
+                <span class="btn quiet sm">Bring one in</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="phone-cap">empty · pills wrap, they do not stretch</p>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="topbar"><span>PermaPress</span></div>
+        <div class="pane">
+          <p class="fact" style="margin:0 0 16px">Posts</p>
+          <h2 style="font-size:18px;font-weight:800;letter-spacing:-0.03em;margin:0 0 8px">Bring a post in</h2>
+          <p style="margin:0 0 20px;color:var(--ink-2);font-size:13px;line-height:1.55">Paste the address of a page you already published. We’ll make a local draft from it.</p>
+          <div class="fld">
+            <label class="fld-l">Page URL</label>
+            <input class="inp mono" placeholder="https://" value="https://saltline.press/harbour">
+          </div>
+          <span class="btn sm">Import</span>
+          <p class="orfile" style="margin-top:18px;font-size:13px">Or <span class="linkish">choose an HTML file</span> on this device.</p>
+        </div>
+      </div>
+      <p class="phone-cap">form · Import stays a pill, under the field</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">10</span><h2>Light only</h2></div>
+
+  <p class="sec-lede">Open question 5 has been riding along as a live constraint:
+  every contrast choice has to imagine an invert we have not drawn, and study 06
+  already noted that a paper sidebar <em>removed</em> the partial dark mode the dark
+  rail gave for free. That is a tax on work that is not being asked to ship a dark
+  theme. This study does not draw one. The shipping product does not offer one.</p>
+
+  <p class="law">Imprint is specified against paper. Dark is a future study, not a
+  constraint on this one.</p>
+
+  <p class="sec-lede">This is not a claim that readers will never want a dark public
+  page. Study 10 still has that clock. It is a claim that the <em>app</em> is light,
+  the tokens are audited against <code>#FFFFFF</code>, and designers stop keeping a
+  second theme in their peripheral vision while drawing lists and forms. A dark study,
+  when it happens, inverts the whole surface at once against a new audit. It does not
+  get to be a filter, and it does not get to leak <code>dark:</code> utilities into
+  work that has no dark ground.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">11</span><h2>What this deletes</h2></div>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">in the app today</span><span class="c2">from</span><span class="c3">what happens to it</span></div>
+    <div class="tr"><span class="c1">three chooser cards</span><span class="c2">PostCreateNewSelect</span>
+      <span class="c3"><span class="cut">Deleted.</span> Empty is a fact and two
+      unequal actions.</span></div>
+    <div class="tr"><span class="c1">Import from device card</span><span class="c2">same</span>
+      <span class="c3"><span class="cut">Deleted</span> as a peer. Returns only as the
+      HTML-file sentence on the import form, and only once the reader works.</span></div>
+    <div class="tr"><span class="c1">Start from scratch</span><span class="c2">same</span>
+      <span class="c3">Becomes <span class="keep">New post</span>. Writing is not a
+      fallback.</span></div>
+    <div class="tr"><span class="c1">filled Import in the header</span><span class="c2">PostsPage</span>
+      <span class="c3">Quiet pill, populated list only. Ink is New post.</span></div>
+    <div class="tr"><span class="c1">Create and manage your posts</span><span class="c2">PageHeader</span>
+      <span class="c3"><span class="cut">Deleted.</span> The title is Posts.</span></div>
+    <div class="tr"><span class="c1">focus:border-seal</span><span class="c2">PostImportPage</span>
+      <span class="c3"><span class="cut">Deleted.</span> Line goes to ink on focus.
+      Ring is the one blue.</span></div>
+    <div class="tr"><span class="c1">fuchsia Import button</span><span class="c2">same</span>
+      <span class="c3">Ink pill. The run chip occupies its slot.</span></div>
+    <div class="tr"><span class="c1">warning-triangle dialog</span><span class="c2">interrupted import</span>
+      <span class="c3">A fact on the form page. Continue / Discard.</span></div>
+    <div class="tr"><span class="c1">gray connect well</span><span class="c2">empty, logged out</span>
+      <span class="c3">A strip on the list. The wallet control stays in the top bar.</span></div>
+    <div class="tr"><span class="c1">.dark as a live worry</span><span class="c2">everywhere</span>
+      <span class="c3">Not a constraint on app work until a dark study exists. Light
+      is the shipping theme.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">12</span><h2>Laws</h2></div>
+
+  <p class="law">Write is the product. Bring-in is the other way in. They are never
+  three equal cards.</p>
+  <p class="law">An empty workspace list is the list with nothing in it. It states a
+  fact, then offers the actions of unequal weight the page actually has.</p>
+  <p class="law">Bring-in is one flow with two sources. The URL field is the form. A
+  local HTML file is a sentence under it.</p>
+  <p class="law">An import field is a hairline. Import is ink. The helper states that
+  the result is a local draft.</p>
+  <p class="law">Import starts a run of a fetch. Fetching, Extracting, Creating.
+  The product is a local draft. Nothing is sealed.</p>
+  <p class="law">Imprint is specified against paper. Dark is a future study, not a
+  constraint on this one.</p>
+
+  <div class="tbl" style="margin-top:34px">
+    <div class="tr h"><span class="c1">also</span><span class="c2">from</span><span class="c3">applied here</span></div>
+    <div class="tr"><span class="c1">never offer what you cannot do</span><span class="c2">S10 · 15</span>
+      <span class="c3">The device card goes until HTML file import exists. Ghost zips
+      are not hinted at.</span></div>
+    <div class="tr"><span class="c1">state a fact</span><span class="c2">S04 · 13</span>
+      <span class="c3">Empty names the object. Interrupted names the pause. Disconnect
+      names the local list. None of them are badges.</span></div>
+    <div class="tr"><span class="c1">no second blue</span><span class="c2">S05 · 08</span>
+      <span class="c3">Focus ring only. <code>focus:border-seal</code> is a second
+      seal and comes off.</span></div>
+    <div class="tr"><span class="c1">hairline, not well</span><span class="c2">S14 · 43</span>
+      <span class="c3">The URL field is the same atom as a publication address, with
+      a different label so 0075 is not overloaded.</span></div>
+    <div class="tr"><span class="c1">the run occupies the slot</span><span class="c2">S15 · 46</span>
+      <span class="c3">Cousin verbs. No panel. No layout change. Success leaves for
+      the editor rather than painting a check.</span></div>
+    <div class="tr"><span class="c1">16px is media</span><span class="c2">S05 · 04</span>
+      <span class="c3">The dashed empty island is not reused. Structure is radius
+      zero.</span></div>
+    <div class="tr"><span class="c1">unpublish never appears</span><span class="c2">S08 · 19</span>
+      <span class="c3">The helper says <em>nothing is sealed</em>, not that you can
+      undo a publish that has not happened.</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">13</span><h2>Open items</h2></div>
+
+  <p class="sec-lede"><b>The fetch has to actually work.</b> <code>requestHtml</code>
+  is a bare <code>fetch(url)</code> from the renderer. Most origins will refuse it.
+  The form may not promise a paste path the client cannot complete; the failure
+  sentence is mandatory, and a proxy (or a “save as HTML” nudge) is engineering,
+  not a drawing. Do not paper over CORS with optimistic copy.</p>
+
+  <p class="sec-lede"><b>HTML file import is designed and not built.</b> The machine
+  can skip <code>requestingHtml</code> if <code>originalHtml</code> is supplied. Until
+  that actor exists, the sentence is omitted. Drawing it as a card in the meantime
+  is how we got here.</p>
+
+  <p class="sec-lede"><b>The editor is still undrawn.</b> Both actions land there.
+  This study does not restyle it, preview the imported body, or add a “looks good?”
+  step after the run. The draft <em>is</em> the review; trash is the undo.</p>
+
+  <p class="sec-lede"><b>A public dark page is still a different question.</b> Closing
+  dark as a constraint on the app does not close study 10’s clock on
+  <code>prefers-color-scheme</code> for a static article. That remains a public-tier
+  study, against a new contrast audit, not a <code>.dark</code> class in the SPA.</p>
+
+  <p class="sec-lede" style="margin-bottom:0"><b>Bulk import is not this page.</b> A
+  newsroom arriving with a Ghost export is a real job and a different object — many
+  drafts, not one. It does not get to sneak in as a smarter file picker on a form
+  that creates a single <code>Post</code>.</p>
+</section>
+
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById('form-root');
+  var play = document.getElementById('form-play');
+  if (!root || !play) return;
+
+  var html = {
+    idle: formIdle,
+    invalid: formInvalid,
+    fetching: formRun('Fetching', 'https://saltline.press/harbour-that-moved'),
+    extracting: formRun('Extracting', 'https://saltline.press/harbour-that-moved'),
+    creating: formRun('Creating', 'https://saltline.press/harbour-that-moved'),
+    failed: formFailed,
+    file: formFile,
+    badfile: formBadFile
+  };
+
+  function shell(inner) {
+    return (
+      '<h2 style="font-size:22px;font-weight:800;letter-spacing:-0.03em;margin:0 0 8px">Bring a post in</h2>' +
+      inner
+    );
+  }
+
+  function lede(t) {
+    return '<p class="lede">' + t + '</p>';
+  }
+
+  function field(opts) {
+    var inv = opts.invalid ? ' invalid' : '';
+    var val = opts.value != null ? opts.value : '';
+    var dis = opts.disabled ? ' disabled' : '';
+    var help = opts.help
+      ? '<p class="fld-h' + (opts.invalid ? ' err' : '') + '">' + opts.help + '</p>'
+      : '';
+    return (
+      '<div class="fld' + inv + '">' +
+        '<label class="fld-l" for="url-demo">Page URL</label>' +
+        '<input class="inp mono" id="url-demo" placeholder="https://" value="' + val + '"' + dis + '>' +
+        help +
+      '</div>'
+    );
+  }
+
+  function formIdle() {
+    return shell(
+      lede('Paste the address of a page you already published. We’ll make a local draft from it. Nothing is sealed until you say so.') +
+      '<div class="urlrow">' + field({ value: '' }) + '<span class="btn sm go is-off">Import</span></div>' +
+      '<p class="orfile">Or <span class="linkish">choose an HTML file</span> on this device.</p>'
+    );
+  }
+
+  function formInvalid() {
+    return shell(
+      lede('Paste the address of a page you already published. We’ll make a local draft from it. Nothing is sealed until you say so.') +
+      '<div class="urlrow">' + field({ value: 'saltline', invalid: true, help: 'That doesn’t look like a page address.' }) +
+      '<span class="btn sm go is-off">Import</span></div>' +
+      '<p class="orfile">Or <span class="linkish">choose an HTML file</span> on this device.</p>'
+    );
+  }
+
+  function formRun(step, url) {
+    return function () {
+      return shell(
+        lede('Paste the address of a page you already published. We’ll make a local draft from it. Nothing is sealed until you say so.') +
+        '<div class="urlrow">' + field({ value: url, disabled: true }) +
+        '<span class="rchip go"><span class="dot"></span>' + step + '</span></div>'
+      );
+    };
+  }
+
+  function formFailed() {
+    return shell(
+      lede('Paste the address of a page you already published. We’ll make a local draft from it. Nothing is sealed until you say so.') +
+      '<div class="urlrow">' + field({
+        value: 'https://saltline.press/harbour-that-moved',
+        invalid: true,
+        help: 'We couldn’t read that page. Nothing was saved. If the site refuses the fetch, save it as HTML and choose the file.'
+      }) + '<span class="btn sm go">Import</span></div>' +
+      '<p class="orfile">Or <span class="linkish">choose an HTML file</span> on this device.</p>'
+    );
+  }
+
+  function formFile() {
+    return shell(
+      lede('Paste the address of a page you already published. We’ll make a local draft from it. Nothing is sealed until you say so.') +
+      '<div class="urlrow">' + field({ value: '', disabled: true }) +
+      '<span class="rchip go"><span class="dot"></span>Extracting</span></div>' +
+      '<div class="filefact"><span class="fact">From file</span><span class="nm">harbour-that-moved.html</span></div>'
+    );
+  }
+
+  function formBadFile() {
+    return shell(
+      lede('Paste the address of a page you already published. We’ll make a local draft from it. Nothing is sealed until you say so.') +
+      '<div class="urlrow">' + field({ value: '' }) + '<span class="btn sm go is-off">Import</span></div>' +
+      '<p class="orfile">Or <span class="linkish">choose an HTML file</span> on this device.</p>' +
+      '<p class="fld-h err" style="margin-top:12px">This needs to be an HTML file.</p>'
+    );
+  }
+
+  function show(st) {
+    var fn = html[st] || html.idle;
+    root.innerHTML = fn();
+    play.querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-st') === st);
+    });
+  }
+
+  play.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    show(b.getAttribute('data-st'));
+  });
+
+  show('idle');
+})();
+</script>
+</body>
+</html>

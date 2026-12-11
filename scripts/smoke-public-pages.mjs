@@ -1,0 +1,108 @@
+/**
+ * Renders the public web tier on one deployment and fails if a page is broken, before readers
+ * see it (0218). Run by the staging deploy after the site is up, and by scripts/promote between
+ * deploying the site and promoting it.
+ *
+ *   node scripts/smoke-public-pages.mjs <origin>
+ *
+ * Vercel's deployment URLs are behind Deployment Protection, so set
+ * VERCEL_AUTOMATION_BYPASS_SECRET (the site project's Protection Bypass for Automation secret).
+ *
+ * A status code is not enough. Astro streams the page, so an error thrown while rendering lands
+ * in a 200 response as the text "Internal server error", and the document never closes. That is
+ * how Seed 0.7.9 took down /network on 2026-10-22. Each page must be a 200 that reaches </html>
+ * without that text.
+ *
+ * The indexes must also list at least one post, publication and identity, and one of each is
+ * rendered. A read that quietly returns nothing (an unconfigured Seed client falls back to its
+ * defaults without an error) shows as an empty index, not a crash. Staging and production attest
+ * on the same chain, so both always have records.
+ */
+
+const origin = process.argv[2]?.replace(/\/$/, '')
+if (!origin) {
+  console.error('Usage: node scripts/smoke-public-pages.mjs <origin>')
+  process.exit(1)
+}
+
+const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET?.trim()
+const headers = bypass ? { 'x-vercel-protection-bypass': bypass } : {}
+// A cold render reads EAS and Arweave; /posts takes a few seconds on a warm instance. Longer than
+// the site's maxDuration (apps/site/astro.config.mjs), so Vercel's timeout is the one we see.
+const TIMEOUT_MS = 120_000
+const MAX_DURATION = "the site's maxDuration in apps/site/astro.config.mjs"
+
+/** Same route shapes as scripts/probe-public-pages.ts. */
+const KINDS = [
+  { kind: 'post', index: '/posts', pattern: /^\/posts\/[^/]+$|^\/[a-z0-9-]+-[0-9a-f]{8}\/[^/]+$/ },
+  { kind: 'publication', index: '/publications', pattern: /^\/[a-z0-9-]+-[0-9a-f]{8}$/ },
+  { kind: 'identity', index: '/identities', pattern: /^\/identities\/[^/]+$/ },
+]
+
+const failures = []
+
+async function render(route) {
+  let res
+  const started = Date.now()
+  try {
+    res = await fetch(origin + route, { headers, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) })
+  } catch (error) {
+    const cause = error.cause?.code ? ` (${error.cause.code})` : ''
+    failures.push(`${route}: ${error.name === 'TimeoutError' ? `no response in ${TIMEOUT_MS / 1000}s` : error.message + cause}`)
+    return null
+  }
+  const html = await res.text().catch((error) => {
+    failures.push(`${route}: the body stopped mid-stream (${error.message})`)
+    return null
+  })
+  if (html === null) return null
+
+  if (res.status >= 300 && res.status < 400) {
+    const to = res.headers.get('location') ?? ''
+    failures.push(
+      to.includes('vercel.com/sso')
+        ? `${route}: redirected to Vercel's login. Set VERCEL_AUTOMATION_BYPASS_SECRET.`
+        : `${route}: ${res.status} redirect to ${to}`,
+    )
+    return null
+  }
+  const seconds = Math.round((Date.now() - started) / 1000)
+  // A function that runs past maxDuration gets a 504 if it hasn't sent anything yet. If Astro has
+  // already streamed the head, the 200 stands and the body stops short, with no header to say why.
+  if (res.headers.get('x-vercel-error') === 'FUNCTION_INVOCATION_TIMEOUT') {
+    failures.push(`${route}: ${res.status}, the render ran past ${MAX_DURATION} (${seconds}s)`)
+  } else if (res.status !== 200) failures.push(`${route}: ${res.status}`)
+  else if (html.includes('Internal server error')) failures.push(`${route}: 200, but rendering failed partway`)
+  else if (!html.trimEnd().endsWith('</html>')) {
+    failures.push(
+      `${route}: 200, but the document never closes after ${seconds}s. If that matches ${MAX_DURATION}, the render ran out of time`,
+    )
+  }
+  else {
+    console.log(`✓ ${route}`)
+    return html
+  }
+  return null
+}
+
+function firstHref(html, pattern) {
+  for (const [, href] of html.matchAll(/href="(\/[^"#?]+)"/g)) {
+    if (pattern.test(href)) return href
+  }
+  return null
+}
+
+await render('/network')
+for (const { kind, index, pattern } of KINDS) {
+  const html = await render(index)
+  if (html === null) continue
+  const href = firstHref(html, pattern)
+  if (href) await render(href)
+  else failures.push(`${index}: lists no ${kind}, so its reads returned nothing`)
+}
+
+if (failures.length > 0) {
+  console.error(`\n✗ ${origin}\n${failures.map((f) => `  ${f}`).join('\n')}`)
+  process.exit(1)
+}
+console.log(`✓ the public pages render on ${origin}`)

@@ -1,0 +1,690 @@
+<title>Portfolio Banner Styles</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;800&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout follows permapress-imprint-empty-banners-generative.html: one column, each style a full-width band at the real head, three more seeds below it, then its sources. Imprint is light-only, so this page commits to paper in both themes. */
+:root {
+  color-scheme: light;
+  --paper: #ffffff; --rule: #eff3f4; --wash: #f7f9f9; --field: #c5cdd3;
+  --ink: #0f1419; --ink-2: #536471; --ink-3: #6a7783;
+  --seal: #0f6fde; --press: #c026d3; --warn: #b3261e;
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --band: 160px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-inline: 20px; padding-block: 44px 96px; }
+h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+.group { display: grid; gap: 4px; padding-top: 20px; border-top: 2px solid var(--ink); margin-bottom: -28px; }
+.group .gh { font-size: 24px; }
+.group .gs { color: var(--ink-2); font-size: 14px; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--ink-2); font-size: 16px; }
+.lede + .lede { margin-top: 10px; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+
+.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; background: var(--paper); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 10px; }
+.seg { display: inline-flex; padding: 3px; border: 1px solid var(--rule); border-radius: 9999px; }
+.seg button { height: 28px; padding: 0 13px; border: none; border-radius: 9999px; background: none; color: var(--ink-3); font-size: 12.5px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.chip { height: 30px; padding: 0 13px; border-radius: 9999px; border: 1px solid var(--field); background: var(--paper); font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.chip[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+.uid { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+
+.opts { display: grid; gap: 64px; margin-top: 48px; }
+.opt { display: grid; gap: 12px; min-width: 0; }
+.opt header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.tag { font: 500 11px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+.tag.rec { color: var(--press); }
+.tag.warn { color: var(--warn); }
+.weight { margin-left: auto; font: 500 11.5px var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.spec { border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.band { position: relative; height: var(--band); overflow: hidden; }
+.band svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.head { padding: 0 32px 18px; display: flex; gap: 16px; align-items: flex-end; }
+/* The portfolio mark is the 64px circle PortfolioPage already draws, overlapping the band by half (0037). */
+.mark { width: 64px; height: 64px; border-radius: 50%; margin-top: -32px; flex: none; position: relative; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 24px; box-shadow: 0 0 0 4px var(--paper); }
+.name { font-size: 26px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; display: flex; align-items: center; gap: 8px; padding-bottom: 2px; }
+.name svg { width: 20px; height: 20px; flex: none; }
+.desc { padding: 0 32px 20px; margin-top: -6px; font-size: 14.5px; color: var(--ink-2); }
+.links { display: flex; gap: 2px; padding: 0 22px; border-top: 1px solid var(--rule); }
+.links span { padding: 10px 10px 9px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); border-bottom: 2px solid transparent; }
+.links span:first-child { color: var(--ink); border-color: var(--ink); }
+.seeds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.seed { height: 64px; position: relative; overflow: hidden; border-radius: 6px; border: 1px solid var(--rule); }
+.seed svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.body { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px 28px; }
+.body p { font-size: 14px; color: var(--ink-2); }
+.body .src { font-size: 13px; color: var(--ink-3); }
+.body .src b { color: var(--ink-2); font-weight: 600; }
+
+/* Three kinds, one uid */
+.kinds { display: grid; gap: 14px; margin-top: 18px; }
+.kinds .row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; align-items: center; }
+.kinds .row b { font-size: 13px; }
+.kinds .row small { display: block; color: var(--ink-3); font-size: 12px; }
+.kinds .k { position: relative; height: 84px; overflow: visible; }
+.kinds .k .kb { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; border: 1px solid var(--rule); }
+.kinds .k svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kinds .k i { position: absolute; left: 18px; bottom: -14px; width: 32px; height: 32px; box-shadow: 0 0 0 3px var(--paper); }
+
+/* The manage picker */
+.picker { margin-top: 18px; border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: grid; gap: 12px; }
+.picker .ph { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.picker .ph b { font-size: 14px; }
+.picker .ph span { font-size: 13px; color: var(--ink-3); }
+.upload { height: 32px; padding: 0 14px; border-radius: 9999px; border: 1px solid var(--field); background: var(--paper); font-size: 13px; font-weight: 600; }
+.thumbs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.thumb { display: grid; gap: 6px; padding: 0; border: none; background: none; text-align: left; }
+.thumb .tb { position: relative; height: 44px; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--rule); }
+.thumb .tb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.thumb[aria-pressed="true"] .tb { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.thumb span { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.thumb[aria-pressed="true"] span { color: var(--ink); }
+
+section.notes { margin-top: 72px; display: grid; gap: 12px; }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 72ch; color: var(--ink-2); font-size: 14px; }
+.notes li b { color: var(--ink); font-weight: 600; }
+.sub { color: var(--ink-3); font-size: 13px; }
+
+@media (max-width: 720px) {
+  :root { --band: 100px; }
+  .head { padding-inline: 20px; }
+  .desc { padding-inline: 20px; }
+  .mark { width: 56px; height: 56px; margin-top: -28px; font-size: 21px; }
+  .name { font-size: 22px; }
+  .body { grid-template-columns: 1fr; }
+  .seeds { grid-template-columns: 1fr 1fr; }
+  .seeds .seed:nth-child(3) { display: none; }
+  .weight { margin-left: 0; }
+  .thumbs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kinds { gap: 26px; }
+  .kinds .row { grid-template-columns: 1fr; gap: 6px; }
+  h1 { font-size: 27px; }
+}
+</style>
+
+<div class="wrap">
+  <h1>Portfolio banner styles</h1>
+  <p class="lede">A third set of six, alongside the six for publications and six for identities in 0204. A portfolio is a person's work, gathered: the owner is a person (it carries the circle mark), and what it holds is pieces. So the set is neither the publication's constructed geometry nor the identity's drawn, organic forms. It is paper that has been handled: cut, torn, pieced, combed, engraved and fanned. <i>Portfolio</i> is <i>portare folium</i>, to carry leaves.</p>
+  <p class="lede">Every rule in 0203 and 0204 holds. One accent, which for a portfolio is the colour its circle mark already draws (<code>identityColor</code> of the name, as <code>PortfolioPage</code> passes <code>kind="identity"</code> to <code>Mark</code>). Variation from the seed uid alone. Drawn on the 1200 × 160 frame, scaled to cover, anchored left. The lower half fades to the ground. Under 80 KB. Tint stays the default.</p>
+
+  <div class="controls" role="group" aria-label="Controls">
+    <button class="chip" id="reroll">New seed uid</button>
+    <span class="seg" role="group" aria-label="Portfolio name" id="names"></span>
+    <span class="seg" role="group" aria-label="Band height" id="heights"></span>
+    <button class="chip" id="calm" aria-pressed="true">Calm lower edge</button>
+    <span class="uid" id="uid"></span>
+  </div>
+
+  <div class="opts" id="opts"></div>
+
+  <section class="notes">
+    <h2>Three kinds, one uid</h2>
+    <p class="sub">The same seed uid drawn as each kind's first style. The mark's shape, the URL and the head already say which kind of page this is; the band is a second cue, as 0204 argues for the first two sets.</p>
+    <div class="kinds" id="kinds"></div>
+  </section>
+
+  <section class="notes">
+    <h2>On manage</h2>
+    <p class="sub">0203's picker, in the empty banner slot of <code>PortfolioEditPage</code>: the upload control and seven thumbnails (Tint and the six styles) drawn from this portfolio's uid and colour. Picking one changes the slot; like any field it is public at the next Publish. Not shown until <code>bannerStyle</code> can be sealed.</p>
+    <div class="picker">
+      <div class="ph"><b>Banner</b><span>No image. The band is drawn from this portfolio's record.</span><button class="upload" style="margin-left:auto">Upload image</button></div>
+      <div class="thumbs" id="thumbs" role="group" aria-label="Banner style"></div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>Notes</h2>
+    <p class="sub">Everything considered and not proposed is drawn under Set aside, with the reason. Weights are the size of the SVG this page generated for the band above, before compression. Times are this browser's, for one draw.</p>
+  </section>
+</div>
+
+<script>
+/* ---- seed, colour and noise (as in the generative page and @permapress/imprint) ---- */
+const PUB = ['#0D7E57','#C81E5A','#5A45D6','#A8620E','#3F5414','#4E4B45'];
+const hueOf = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
+const reserved = h => (h >= 190 && h <= 225) || (h >= 275 && h <= 310);
+const skip = h => { h = ((h % 360) + 360) % 360; let g = 0; while (reserved(h) && g++ < 24) h = (h + 30) % 360; return h; };
+const identityColor = name => `hsl(${skip(hueOf(name || '?'))} 62% 40%)`;
+const fnv = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const mulberry = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const norm = u => u.trim().toLowerCase().replace(/^0x/, '');
+const newUid = () => '0x' + Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
+const mix = (c, p) => `color-mix(in srgb, ${c} ${p}%, #ffffff)`;
+const f1 = n => Math.round(n * 10) / 10;
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+
+function makeNoise(seed) {
+  const hash = (ix, iy) => { let h = seed ^ Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  const sm = t => t * t * (3 - 2 * t);
+  const noise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = sm(x - ix), fy = sm(y - iy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
+  return (x, y, oct = 4) => { let s = 0, amp = 0.5, f = 1, n = 0; for (let o = 0; o < oct; o++) { s += amp * noise(x * f + o * 17.3, y * f - o * 9.1); n += amp; amp *= 0.5; f *= 2.03; } return s / n; };
+}
+
+const W = 1200, H = 160;
+const P = p => f1(p[0]) + ' ' + f1(p[1]);
+const path = (pts, close) => 'M' + pts.map(P).join('L') + (close ? 'Z' : '');
+const rot = ([x, y], cx, cy, t) => { const c = Math.cos(t), s = Math.sin(t), dx = x - cx, dy = y - cy; return [cx + dx * c - dy * s, cy + dx * s + dy * c]; };
+// Keep the side of a convex polygon where a*x + b*y <= c (Sutherland–Hodgman, one edge).
+const clipHalf = (poly, a, b, c) => { const out = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length];
+  const fp = a * p[0] + b * p[1] - c, fq = a * q[0] + b * q[1] - c;
+  if (fp <= 0) out.push(p); if (fp * fq < 0) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); } } return out; };
+const area = poly => { let s = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; s += p[0] * q[1] - q[0] * p[1]; } return Math.abs(s) / 2; };
+const centroid = poly => poly.reduce((m, p) => [m[0] + p[0] / poly.length, m[1] + p[1] / poly.length], [0, 0]);
+// The part of segment p0→p1 inside a convex polygon (Cyrus–Beck), or null.
+const clipSeg = (p0, p1, poly) => { let t0 = 0, t1 = 1; const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+  let sgn = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; sgn += p[0] * q[1] - q[0] * p[1]; }
+  for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length];
+    let nx = q[1] - p[1], ny = p[0] - q[0]; if (sgn < 0) { nx = -nx; ny = -ny; } // outward normal
+    const num = nx * (p0[0] - p[0]) + ny * (p0[1] - p[1]), den = nx * dx + ny * dy;
+    if (Math.abs(den) < 1e-9) { if (num > 0) return null; continue; }
+    const t = -num / den; if (den < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); if (t0 > t1) return null; }
+  return [[p0[0] + dx * t0, p0[1] + dy * t0], [p0[0] + dx * t1, p0[1] + dy * t1]]; };
+const FRAME = [[-12, -12], [W + 12, -12], [W + 12, H + 12], [-12, H + 12]];
+
+/* ---- the portfolio styles: paper, handled ---- */
+
+function clippings({ a, r, n }, opt = {}) {
+  // Cuttings pasted down in no order: each piece has two scissor-cut edges and two torn ones, sits
+  // a few degrees off square and covers what was pasted before it. Size follows noise, so the band
+  // has a few large cuttings and runs of small ones.
+  const tear = (p, q, rough) => { const pts = [p]; const steps = Math.max(2, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3.5));
+    const nx = -(q[1] - p[1]), ny = q[0] - p[0], L = Math.hypot(nx, ny) || 1; let off = 0;
+    for (let i = 1; i < steps; i++) { off = off * 0.55 + (r() - 0.5) * rough; const t = i / steps; pts.push([p[0] + (q[0] - p[0]) * t + nx / L * off, p[1] + (q[1] - p[1]) * t + ny / L * off]); }
+    return pts; };
+  let out = '';
+  const count = opt.count ?? 34 + Math.floor(r() * 12);
+  for (let k = 0; k < count; k++) {
+    const cx = -40 + r() * (W + 80), cy = -10 + r() * (H + 20);
+    const s = (opt.scale ?? 1) * (0.35 + Math.pow(n(cx / 300, cy / 300 + 7), 1.6) * 2.2);
+    const w = (50 + r() * 90) * s, h = (34 + r() * 50) * s;
+    const t = (r() - 0.5) * 0.28;
+    const c = [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2]].map(p => rot(p, cx, cy, t));
+    const torn = Math.floor(r() * 4); // which pair of adjacent edges is torn
+    let pts = [], tornPts = [];
+    for (let e = 0; e < 4; e++) {
+      const p = c[e], q = c[(e + 1) % 4], isTorn = e === torn || e === (torn + 1) % 4;
+      const seg = isTorn ? tear(p, q, 3.2) : [p];
+      pts.push(...seg); if (isTorn) tornPts.push(seg.concat([q]));
+    }
+    const o = [10, 16, 24, 33][Math.floor(r() * 4)];
+    out += `<path d="${path(pts, true)}" style="fill:${mix(a, o)}"/>`;
+    out += `<path d="${tornPts.map(s => path(s)).join('')}" fill="none" stroke="${a}" stroke-width=".8" opacity=".55"/>`;
+  }
+  return `<rect width="${W}" height="${H}" fill="${a}" opacity=".05"/>` + out;
+}
+
+function patchwork({ a, r, n }) {
+  // Pieced: the band is cut and cut again at uid-chosen angles, finer where noise says, and each
+  // piece gets one of five treatments. Seams are stitched, drawn once per cut.
+  const leaves = [], seams = [];
+  const split = (poly, depth) => {
+    const [cx, cy] = centroid(poly), A = area(poly);
+    const want = 900 + Math.pow(n(cx / 320, cy / 320 + 3), 2) * 9000;
+    if (depth > 9 || A < want) { leaves.push(poly); return; }
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9; for (const p of poly) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+    // Cut across the longer extent, up to 28 degrees off square.
+    const across = maxX - minX > (maxY - minY) * 1.1 ? 0 : Math.PI / 2;
+    const th = across + (r() - 0.5) * 0.98;
+    const px = cx + (r() - 0.5) * (maxX - minX) * 0.3, py = cy + (r() - 0.5) * (maxY - minY) * 0.3;
+    const na = Math.cos(th), nb = Math.sin(th), nc = na * px + nb * py;
+    const L = clipHalf(poly, na, nb, nc), R = clipHalf(poly, -na, -nb, -nc);
+    if (L.length < 3 || R.length < 3) { leaves.push(poly); return; }
+    const d = 3000, seg = clipSeg([px - nb * d, py + na * d], [px + nb * d, py - na * d], poly);
+    if (seg) seams.push(seg);
+    split(L, depth + 1); split(R, depth + 1);
+  };
+  split(FRAME, 0);
+  let fills = ['', '', ''], hatch = '', dotsD = '';
+  const hatchAng = r() * Math.PI;
+  for (const poly of leaves) {
+    const kind = Math.floor(r() * 5);
+    if (kind < 3) { fills[kind] += path(poly, true); continue; }
+    if (kind === 3) { // hatched, at the portfolio's one hatch angle or square to it
+      const th = hatchAng + (r() < 0.5 ? 0 : Math.PI / 2), ux = Math.cos(th), uy = Math.sin(th), [cx, cy] = centroid(poly);
+      for (let o = -160; o <= 160; o += 4.5) { const s = clipSeg([cx - uy * o - ux * 400, cy + ux * o - uy * 400], [cx - uy * o + ux * 400, cy + ux * o + uy * 400], poly); if (s) hatch += path(s); }
+    } else { // dotted, on a square grid
+      let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9; for (const p of poly) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+      for (let y = Math.ceil(minY / 6) * 6; y < maxY; y += 6) for (let x = Math.ceil(minX / 6) * 6; x < maxX; x += 6) {
+        let inside = true; for (let i = 0; i < poly.length && inside; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; if ((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]) < 0) inside = false; }
+        if (!inside) { inside = true; for (let i = 0; i < poly.length && inside; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; if ((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]) > 0) inside = false; } }
+        if (inside) dotsD += `M${x} ${y}h0`;
+      }
+    }
+  }
+  return `<path d="${fills[0]}" fill="${a}" opacity=".06"/><path d="${fills[1]}" fill="${a}" opacity=".15"/><path d="${fills[2]}" fill="${a}" opacity=".26"/>`
+    + `<path d="${hatch}" stroke="${a}" stroke-width=".8" opacity=".4"/>`
+    + `<path d="${dotsD}" stroke="${a}" stroke-width="2" stroke-linecap="round" opacity=".38"/>`
+    + `<path d="${seams.map(s => path(s)).join('')}" fill="none" stroke="${a}" stroke-width=".9" stroke-dasharray="3 2.2" opacity=".6"/>`;
+}
+
+function creased({ a, r }) {
+  // A leaf folded and opened again. Every crease runs edge to edge and throws a shadow of uid-chosen
+  // width on one side, so where creases cross, the paper breaks into facets of different tone, as
+  // in an unfolded sheet under a raking light. Most creases are steep, so facets cover the width.
+  const k = 16 + Math.floor(r() * 7);
+  let shade = '', lines = '';
+  for (let i = 0; i < k; i++) {
+    const steep = r() < 0.72;
+    const th = steep ? Math.PI / 2 + (r() - 0.5) * 1.3 : (r() - 0.5) * 0.36;
+    const x0 = steep ? (i + r()) / k * W : r() * W, y0 = r() * H;
+    const ux = Math.cos(th), uy = Math.sin(th), na = -uy, nb = ux, nc = na * x0 + nb * y0;
+    const side = r() < 0.5 ? 1 : -1;
+    const w = 30 + r() * 150;
+    const strip = clipHalf(clipHalf(FRAME, side * na, side * nb, side * nc), -side * na, -side * nb, -side * nc + w);
+    if (strip.length >= 3) shade += `<path d="${path(strip, true)}" fill="${a}" opacity="${(0.05 + r() * 0.06).toFixed(3)}"/>`;
+    const seg = clipSeg([x0 - ux * 3000, y0 - uy * 3000], [x0 + ux * 3000, y0 + uy * 3000], FRAME);
+    if (seg) lines += path(seg);
+  }
+  return shade + `<path d="${lines}" fill="none" stroke="${a}" stroke-width=".7" opacity=".38"/>`;
+}
+
+function strata({ a, r, n }) {
+  // Layers laid down one on another, then folded together and broken by a few faults, as in a
+  // geological section. Each layer's thickness and tone come from the uid.
+  const count = 18 + Math.floor(r() * 8);
+  const thick = Array.from({ length: count }, () => 4 + Math.pow(r(), 1.8) * 16);
+  const total = thick.reduce((s, t) => s + t, 0);
+  const k1 = (Math.PI * 2) / (700 + r() * 900), p1 = r() * 6.28, amp = 14 + r() * 26;
+  const nf = 2 + Math.floor(r() * 2);
+  const faults = Array.from({ length: nf }, (_, i) => ({ x: ((i + 0.3 + r() * 0.4) / nf) * W, tilt: (r() - 0.5) * 0.9, thr: (r() < 0.5 ? -1 : 1) * (6 + r() * 14) }));
+  const fold = x => amp * Math.sin(k1 * x + p1) + (n(x / 380, 11, 3) - 0.5) * 40;
+  const shift = (x, y) => { let s = 0; for (const f of faults) if (x > f.x + (y - H / 2) * f.tilt) s += f.thr; return s; };
+  const bounds = [];
+  let base = H / 2 - total / 2;
+  for (let i = 0; i <= count; i++) {
+    const line = [];
+    for (let x = -12; x <= W + 12; x += 8) { const y0 = base + fold(x) + (n(x / 110, i * 0.7, 2) - 0.5) * 5; line.push([x, y0 + shift(x, y0)]); }
+    bounds.push(line);
+    if (i < count) base += thick[i];
+  }
+  // Each layer is painted as everything below its top boundary, opaque, in order, so each
+  // boundary is written once and its stroke is the layer's edge.
+  const tones = [8, 14, 21, 29];
+  let out = '';
+  for (let i = 0; i < count; i++) {
+    const tone = tones[Math.floor(n(i * 0.9, 3, 2) * 4.4) % 4];
+    out += `<path d="${path(bounds[i].concat([[W + 12, H + 40], [-12, H + 40]]), true)}" style="fill:${mix(a, tone)}"/>`;
+  }
+  const faultLines = faults.map(f => path([[f.x + (-20 - H / 2) * f.tilt, -20], [f.x + (H + 20 - H / 2) * f.tilt, H + 20]])).join('');
+  return `<g stroke="${a}" stroke-width=".6" stroke-opacity=".35">${out}</g>`
+    + `<path d="${faultLines}" fill="none" stroke="${a}" stroke-width="1.1" opacity=".5"/>`;
+}
+
+function hatching({ a, n, r }) {
+  // Copperplate tone, by line alone: one family of parallel lines where the noise is light, a
+  // second across it where it is darker, a third on the diagonal in the deepest shade.
+  const th = (25 + r() * 40) * Math.PI / 180;
+  const tone = (x, y) => Math.min(1, Math.max(0, (n(x / 250, y / 250, 4) - 0.25) / 0.5));
+  const layer = (ang, thr, gap) => {
+    const ux = Math.cos(ang), uy = Math.sin(ang), vx = -uy, vy = ux;
+    // Only the offsets and lengths that reach the band.
+    const oMax = (W * Math.abs(vx) + H * Math.abs(vy)) / 2 + 6, tMax = (W * Math.abs(ux) + H * Math.abs(uy)) / 2 + 6;
+    let d = '';
+    for (let o = -oMax; o <= oMax; o += gap) {
+      let run = null;
+      for (let t = -tMax; t <= tMax; t += 4) {
+        const x = W / 2 + vx * o + ux * t, y = H / 2 + vy * o + uy * t;
+        const inside = x > -6 && x < W + 6 && y > -6 && y < H + 6;
+        const on = inside && tone(x, y) > thr;
+        if (on && !run) run = [x, y];
+        if (!on && run) { d += `M${f1(run[0])} ${f1(run[1])}L${f1(x)} ${f1(y)}`; run = null; }
+      }
+      if (run) d += `M${f1(run[0])} ${f1(run[1])}L${f1(run[0] + ux * 4)} ${f1(run[1] + uy * 4)}`;
+    }
+    return d;
+  };
+  return `<path d="${layer(th, 0.18, 5)}" stroke="${a}" stroke-width=".75" opacity=".45"/>`
+    + `<path d="${layer(th + Math.PI / 2, 0.45, 5)}" stroke="${a}" stroke-width=".75" opacity=".45"/>`
+    + `<path d="${layer(th + Math.PI / 4, 0.7, 5)}" stroke="${a}" stroke-width=".75" opacity=".5"/>`;
+}
+
+function folio({ a, r }) {
+  // Leaves fanned from a bolt below the band, as a swatch book or a hand of proofs is spread. Each
+  // fan is turned a different way, and each leaf covers the one under it.
+  let out = '';
+  const fans = 5 + Math.floor(r() * 3);
+  for (let f = 0; f < fans; f++) {
+    const px = ((f + 0.15 + r() * 0.7) / fans) * W, py = H + 30 + r() * 70;
+    const lw = 70 + r() * 70, lh = 190 + r() * 90;
+    const leaves = 7 + Math.floor(r() * 8), step = (2.5 + r() * 4) * Math.PI / 180;
+    const start = (r() - 0.5) * 1.1 - (leaves * step) / 2;
+    for (let i = 0; i < leaves; i++) {
+      const t = start + i * step;
+      const c = [[px, py], [px + lw, py], [px + lw, py - lh], [px, py - lh]].map(p => rot(p, px, py, t));
+      out += `<path d="${path(c, true)}" style="fill:${mix(a, 6 + ((i * 3 + f) % 4) * 4)}" stroke="${a}" stroke-width=".7" stroke-opacity=".4"/>`;
+    }
+  }
+  return `<rect width="${W}" height="${H}" fill="${a}" opacity=".05"/>` + out;
+}
+
+/* ---- round two: built on what worked (layered pieces, assembly, engraved line) ---- */
+
+function pastePaper({ a, r, n, ground }) {
+  // Bookbinder's paste paper: pigment in paste brushed over the sheet, then combed. Each sweep pushes
+  // paste into a darker band and the comb's teeth scrape light lines through it. Most sweeps are
+  // arcs turned about a pivot; some are waves dragged across. Later sweeps cut through earlier ones.
+  let out = `<rect width="${W}" height="${H}" fill="${a}" opacity=".16"/>`;
+  const sweeps = 14 + Math.floor(r() * 9);
+  for (let k = 0; k < sweeps; k++) {
+    const teeth = 5 + Math.floor(r() * 8), sp = 3.5 + r() * 2.5, sw = f1(1.2 + r() * 0.8);
+    let band = '', lines = '';
+    if (r() < 0.7) {
+      const cx = -40 + r() * (W + 80), cy = -30 + r() * (H + 60);
+      const r0 = 14 + Math.pow(n(cx / 300, cy / 300 + 2), 1.5) * 150, r1 = r0 + teeth * sp;
+      const t0 = r() * Math.PI * 2, dt = 0.9 + r() * 2.2, t1 = t0 + dt, big = dt > Math.PI ? 1 : 0;
+      const pt = (rad, t) => P([cx + rad * Math.cos(t), cy + rad * Math.sin(t)]);
+      band = `M${pt(r1, t0)}A${f1(r1)} ${f1(r1)} 0 ${big} 1 ${pt(r1, t1)}L${pt(r0, t1)}A${f1(r0)} ${f1(r0)} 0 ${big} 0 ${pt(r0, t0)}Z`;
+      for (let i = 0; i <= teeth; i++) { const rad = r0 + i * sp; lines += `M${pt(rad, t0)}A${f1(rad)} ${f1(rad)} 0 ${big} 1 ${pt(rad, t1)}`; }
+    } else {
+      const x0 = -20 + r() * W * 0.8, len = 260 + r() * 700, y0 = -10 + r() * (H - 20);
+      const k1 = (Math.PI * 2) / (60 + r() * 110), ph = r() * 6.28, amp = 6 + r() * 16;
+      const row = off => { const pts = []; for (let x = x0; x <= x0 + len; x += 12) pts.push([x, y0 + off + amp * Math.sin(k1 * x + ph)]); return pts; };
+      band = path(row(0).concat(row(teeth * sp).reverse()), true);
+      for (let i = 0; i <= teeth; i++) lines += path(row(i * sp));
+    }
+    out += `<path d="${band}" fill="${a}" opacity=".14"/><path d="${lines}" fill="none" style="stroke:${ground}" stroke-width="${sw}" stroke-linecap="round" opacity=".95"/>`;
+  }
+  return out;
+}
+
+function cutouts({ a, r, n }) {
+  // Shapes cut from painted sheets with scissors and laid flat, after Matisse's late cut-outs:
+  // lobed leaf and seaweed forms with curved cuts, and straight-cut offcuts between them. Each is
+  // opaque and covers what lies under it.
+  const smooth = pts => { // closed Catmull–Rom through the points, as cubic Béziers
+    let d = 'M' + P(pts[0]);
+    for (let i = 0; i < pts.length; i++) {
+      const p0 = pts[(i - 1 + pts.length) % pts.length], p1 = pts[i], p2 = pts[(i + 1) % pts.length], p3 = pts[(i + 2) % pts.length];
+      d += 'C' + P([p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6]) + ' ' + P([p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]) + ' ' + P(p2);
+    }
+    return d + 'Z';
+  };
+  let out = '';
+  const count = 24 + Math.floor(r() * 10);
+  for (let k = 0; k < count; k++) {
+    const cx = -30 + r() * (W + 60), cy = -10 + r() * (H + 20);
+    const R = 12 + Math.pow(n(cx / 260, cy / 260 + 5), 1.4) * 70;
+    const rotT = r() * Math.PI * 2, o = [12, 19, 27, 36][Math.floor(r() * 4)];
+    if (r() < 0.7) {
+      // Each lobe is two shoulders at the full radius and a notch cut in toward the centre, so the
+      // lobes come out round, like leaves, not pointed.
+      const lobes = 2 + Math.floor(r() * 4), pts = [], step = (Math.PI * 2) / lobes;
+      for (let i = 0; i < lobes; i++) {
+        const t = rotT + i * step, out = R * (0.7 + r() * 0.45), notch = R * (0.2 + r() * 0.3);
+        for (const [dt, rad] of [[step * 0.2, out], [step * 0.62, out * (0.85 + r() * 0.2)], [step * 0.97, notch]])
+          pts.push([cx + rad * Math.cos(t + dt) * 1.2, cy + rad * Math.sin(t + dt) * 0.9]);
+      }
+      out += `<path d="${smooth(pts)}" style="fill:${mix(a, o)}"/>`;
+    } else {
+      const m = 3 + Math.floor(r() * 2), pts = [];
+      for (let i = 0; i < m; i++) { const t = rotT + (i / m) * Math.PI * 2 + (r() - 0.5) * 0.8; pts.push([cx + R * 0.7 * Math.cos(t), cy + R * 0.7 * Math.sin(t)]); }
+      out += `<path d="${path(pts, true)}" style="fill:${mix(a, o)}"/>`;
+    }
+  }
+  return `<rect width="${W}" height="${H}" fill="${a}" opacity=".04"/>` + out;
+}
+
+function woodcut({ a, n, r }) {
+  // Tone cut from a block: short gouge marks that swell in the middle and taper at each end, laid in
+  // rows that bend slowly across the band, as a cutter follows the grain. Where it is light the marks
+  // are hairlines; where it is dark they fatten until they nearly touch.
+  const h = (x, y) => n(x / 240, y / 240, 4);
+  const tone = (x, y) => Math.min(1, Math.max(0, (h(x, y) - 0.22) / 0.5));
+  const gap = 13, base = (r() - 0.5) * 0.8;
+  const q = v => f1(v);
+  let d = '';
+  for (let y = -4; y < H + 8; y += gap * 0.8) for (let x = -4; x < W + 8; x += gap) {
+    const px = x + (r() - 0.5) * gap * 0.3, py = y + (r() - 0.5) * gap * 0.2, t = tone(px, py);
+    if (t < 0.1) continue;
+    const th = base + (n(px / 700 + 30, py / 700, 2) - 0.5) * 1.4;
+    const ux = Math.cos(th), uy = Math.sin(th), len = 11 + r() * 5, w = 0.35 + t * 2.3;
+    const x0 = px - ux * len / 2, y0 = py - uy * len / 2, dx = ux * len, dy = uy * len;
+    // Two quadratic sides; each control point sits 2w off the axis, so the mark is w wide at its middle.
+    d += `M${q(x0)} ${q(y0)}q${q(dx / 2 - uy * w * 2)} ${q(dy / 2 + ux * w * 2)} ${q(dx)} ${q(dy)}q${q(-dx / 2 + uy * w * 2)} ${q(-dy / 2 - ux * w * 2)} ${q(-dx)} ${q(-dy)}Z`;
+  }
+  return `<path d="${d}" fill="${a}" opacity=".5"/>`;
+}
+
+function chineColle(ctx) {
+  // Printmaking's chine-collé: thin sheets laid on the plate and bonded to the paper as it is
+  // printed, so the engraving runs across them. Fewer, larger cuttings than Clippings, with
+  // Hatching printed over the top.
+  return clippings(ctx, { count: 12 + Math.floor(ctx.r() * 6), scale: 1.7 }) + hatching(ctx);
+}
+
+/* ---- set aside ---- */
+
+function contact({ a, r }) {
+  // A contact sheet: frames along a strip, sprocket holes above and below.
+  let frames = '', holes = '';
+  const fw = 72, fh = 48, y = 46;
+  for (let x = 8; x < W; x += fw + 8) { frames += `M${x} ${y}h${fw}v${fh}h${-fw}Z`; }
+  for (let x = 4; x < W; x += 12) { holes += `M${x} ${y - 14}h6v6h-6ZM${x} ${y + fh + 8}h6v6h-6Z`; }
+  return `<rect y="${y - 22}" width="${W}" height="${fh + 44}" fill="${a}" opacity=".3"/><path d="${frames}" fill="${a}" opacity=".18"/><path d="${holes}" fill="#fff" opacity=".8"/>`;
+}
+
+function spines({ a, r, n }) {
+  // Spines on a shelf: one bar per volume, height and width from the uid.
+  let d = '';
+  for (let x = 0; x < W;) { const w = 8 + r() * 16, h = 50 + n(x / 90, 2) * 100; d += `M${f1(x)} ${H}v${f1(-h)}h${f1(w - 1.5)}v${f1(h)}Z`; x += w; }
+  return `<path d="${d}" fill="${a}" opacity=".28"/>`;
+}
+
+function treeRings({ a, r, n }) {
+  // A cross-section of a trunk: rings around an off-centre pith, wide and narrow by noise, each a
+  // little out of round.
+  const px = W * (0.2 + r() * 0.6), py = H * (0.2 + r() * 0.6);
+  const far = Math.hypot(Math.max(px, W - px), Math.max(py, H - py)) + 10;
+  let d = '', rad = 6 + r() * 6, k = 0;
+  while (rad < far) {
+    let run = [];
+    const flush = () => { if (run.length > 1) d += path(run); run = []; };
+    const step = Math.min(0.3, 10 / rad);
+    for (let t = 0; t <= Math.PI * 2 + step; t += step) {
+      const q = rad * (1 + 0.035 * (n(Math.cos(t) * 2 + 9, Math.sin(t) * 2 + k * 0.05, 2) - 0.5) * 2);
+      const x = px + q * Math.cos(t), y = py + q * Math.sin(t);
+      if (x > -10 && x < W + 10 && y > -10 && y < H + 10) run.push([x, y]); else flush();
+    }
+    flush();
+    rad += 3 + Math.pow(n(k * 0.13, 4, 2), 2) * 16;
+    k++;
+  }
+  return `<path d="${d}" fill="none" stroke="${a}" stroke-width=".8" opacity=".5"/>`;
+}
+
+function moire({ a, r }) {
+  // Two screens of straight lines a few degrees apart. The interference bands are not drawn; the
+  // eye makes them, at a scale set by the line pitch and the device's pixels.
+  const fam = (th, gap) => { const ux = Math.cos(th), uy = Math.sin(th), vx = -uy, vy = ux; let d = '';
+    for (let o = -800; o <= 800; o += gap) { const s = clipSeg([W / 2 + vx * o - ux * 2000, H / 2 + vy * o - uy * 2000], [W / 2 + vx * o + ux * 2000, H / 2 + vy * o + uy * 2000], FRAME); if (s) d += path(s); }
+    return d; };
+  const th = (r() - 0.5) * 0.6 + Math.PI / 2, dt = (2 + r() * 3) * Math.PI / 180;
+  return `<path d="${fam(th, 4)}" stroke="${a}" stroke-width="1.1" opacity=".38"/><path d="${fam(th + dt, 4)}" stroke="${a}" stroke-width="1.1" opacity=".38"/>`;
+}
+
+function weave({ a, n }) {
+  // Plain weave: warp and weft strips crossing over and under on a 16-unit cell.
+  const c = 16, s = 14;
+  let warp = '', weft = '';
+  for (let j = -1; j * c < H; j++) for (let i = 0; i * c < W; i++) {
+    const x = i * c, y = j * c;
+    if ((i + j) % 2) warp += `M${x + 1} ${y}h${s}v${c}h${-s}Z`; else weft += `M${x} ${y + 1}h${c}v${s}h${-c}Z`;
+  }
+  return `<path d="${warp}" style="fill:${mix(a, 18)}"/><path d="${weft}" style="fill:${mix(a, 28)}"/>`;
+}
+
+/* ---- for the side-by-side only: one style from each of the other two sets, as in bandStyles.ts ---- */
+
+function truchet({ a, r }) {
+  const leaves = [];
+  const split = (x, y, s, depth) => { const p = [0.75, 0.55, 0.4, 0][depth];
+    if (s > 20 && r() < p) { const h = s / 2; split(x, y, h, depth + 1); split(x + h, y, h, depth + 1); split(x, y + h, h, depth + 1); split(x + h, y + h, h, depth + 1); } else leaves.push([x, y, s, depth]); };
+  for (let x = 0; x < W; x += 160) split(x, 0, 160, 0);
+  let fills = '', arcs = '';
+  for (const [x, y, s, depth] of leaves) { const h = s / 2, flip = r() < 0.5;
+    if ((Math.round(x / s) + Math.round(y / s) + depth) % 2) fills += `M${x} ${y}h${s}v${s}h${-s}Z`;
+    const sw = f1(Math.max(1.2, s * 0.09));
+    arcs += flip ? `<path d="M${x + h} ${y}A${h} ${h} 0 0 1 ${x} ${y + h}M${x + s} ${y + h}A${h} ${h} 0 0 0 ${x + h} ${y + s}" stroke-width="${sw}"/>`
+                 : `<path d="M${x + h} ${y}A${h} ${h} 0 0 0 ${x + s} ${y + h}M${x} ${y + h}A${h} ${h} 0 0 1 ${x + h} ${y + s}" stroke-width="${sw}"/>`; }
+  return `<path d="${fills}" fill="${a}" opacity=".07"/><g fill="none" stroke="${a}" opacity=".5">${arcs}</g>`;
+}
+
+function swirl({ a, r }) {
+  const vortex = (pts, cx, cy, z, lam) => { for (const p of pts) { const dx = p[0] - cx, dy = p[1] - cy, t = z * Math.exp(-((Math.hypot(dx, dy) / lam) ** 2)), c = Math.cos(t), s = Math.sin(t); p[0] = cx + dx * c - dy * s; p[1] = cy + dx * s + dy * c; } };
+  const lines = []; for (let i = 0; i < 26; i++) { const y = -40 + i * 10, L = []; for (let x = -60; x <= W + 60; x += 5) L.push([x, y]); lines.push(L); }
+  const pts = lines.flat();
+  for (let q = 0, k = 4 + Math.floor(r() * 3); q < k; q++) vortex(pts, (q + 0.3 + r() * 0.4) / k * W, 30 + r() * (H - 60), (r() < 0.5 ? -1 : 1) * (2.2 + r() * 2), 45 + r() * 40);
+  let out = ''; for (let i = 0; i < lines.length - 1; i += 2) out += `<path d="${path(lines[i].concat(lines[i + 1].slice().reverse()), true)}" fill="${a}" opacity="${[0.22, 0.12, 0.32][(i / 2) % 3]}"/>`;
+  return out;
+}
+
+const STYLES = [
+  { key: 'clippings', kind: 'pf', name: 'Clippings', tag: 'Proposed', cls: 'rec', fn: clippings,
+    what: 'Cuttings pasted down in no order, each a few degrees off square, two edges cut with scissors and two torn. Later pieces cover earlier ones. Piece sizes follow noise, so a few large cuttings sit among runs of small ones.',
+    why: 'The most direct reading of a portfolio: clips, kept. It is the one style here that a journalist recognises at a glance. The pieces are blank paper on purpose; ruled "text" inside them would read as a loading skeleton and as content we made up.',
+    src: '<b>Press-cuttings books</b> and scrapbooks; <b>papier collé</b> (Braque and Picasso, 1912). Torn edges by damped random displacement.' },
+  { key: 'patchwork', kind: 'pf', name: 'Patchwork', tag: 'Proposed', cls: 'rec', fn: patchwork,
+    what: 'The band is cut, then each piece is cut again, at angles up to 28° off square, finer where noise says. Every piece gets one of five treatments: three tints, hatching, or a dot grid. The seams are stitched, one dashed line per cut.',
+    why: 'Pieces of different kinds in one arrangement, which is what 0198 asks of a portfolio\'s cards. Of the six it varies most between seeds. Hatched and dotted pieces are the busiest marks in the set, so it is the one to check behind a mark at phone width.',
+    src: '<b>Crazy quilts</b> (America, 1880s); recursive convex partition (a binary space partition with oblique cuts).' },
+  { key: 'hatching', kind: 'pf', name: 'Hatching', tag: 'Proposed', cls: 'rec', fn: hatching,
+    what: 'Tone by line alone. One family of parallel lines where the noise is light, a second across it where it is darker, a third on the diagonal in the deepest shade. The angle comes from the uid.',
+    why: 'The third engraving technique, beside the publication set\'s Halftone (dots on a screen) and the identity set\'s Stipple (dots by hand). The three read as one family across kinds while staying distinct. Every line is straight, so it stays light.',
+    src: '<b>Copperplate engraving</b>, <b>Albrecht Dürer</b>; cross-hatched banknote portraits.' },
+  { key: 'folio', kind: 'pf', name: 'Folio', tag: 'Proposed', cls: 'rec', fn: folio,
+    what: 'Five to seven fans of leaves, each spread from a bolt below the band, turned its own way. Each leaf covers the one beneath it, in a slightly different strength of the accent.',
+    why: 'The name of the thing: leaves, carried. The fans rise from below, so the lower edge where the mark sits is the busiest part before the fade, the same trade 0204 accepted for L-system plants. Leaves are long and turned, so they never read as image slots.',
+    src: '<b>Swatch books</b> and printers\' proof fans; <i>portare folium</i>.' },
+  { key: 'pastepaper', kind: 'pf', name: 'Paste paper', tag: 'Proposed', cls: 'rec', fn: pastePaper,
+    what: 'Fourteen to twenty-two comb sweeps through a tinted paste. Each pushes paste into a darker band and scrapes light lines through it; most are arcs turned about a pivot, some are waves dragged across. Later sweeps cut through earlier ones.',
+    why: 'Built on Clippings and Folio: a handled sheet, layered by the order things happened to it. It is a bookbinder\'s technique, so it sits beside marbled endpapers without being marbling: the marks are a tool\'s, not floating ink. Arcs are written as SVG arcs, so it stays light.',
+    src: '<b>Paste papers</b>, German and Dutch bookbinding (17th–18th c.); Cockerell and Kalthoff\'s revivals (20th c.).' },
+  { key: 'cutouts', kind: 'pf', name: 'Cut-outs', tag: 'Proposed', cls: 'rec', fn: cutouts,
+    what: 'Lobed leaf and seaweed forms cut with scissors, and straight-cut offcuts between them, laid flat. Each covers what is under it, in one of four strengths of the colour; sizes follow noise.',
+    why: 'Clippings\' opaque layering with a freer cut. It is the one candidate that leans organic, which is the identity set\'s territory; the flat, overlapping paper and the straight offcuts keep it from reading as Stone or Circle packing. Check it beside Swirl before choosing it.',
+    src: '<b>Henri Matisse</b>, <i>papiers découpés</i> (1943–54), <i>Jazz</i> (1947).' },
+  { key: 'woodcut', kind: 'none', name: 'Woodcut', tag: 'Kept for later', cls: 'warn', fn: woodcut,
+    what: 'Short gouge marks that swell in the middle and taper at each end, laid in rows that bend slowly across the band. Hairlines where it is light; where it is dark they fatten until they nearly touch.',
+    why: 'Set aside in review, kept for later. Hatching\'s idea, tone by mark alone, with a cutter\'s mark instead of a burin\'s line. The rows bend across the band, so it has more movement than Hatching; that is also its risk, since streamed marks can drift toward the flow-field look 0204 refused. Here they are short and laid in near-parallel rows that bend only slowly, so they read as cut.',
+    src: '<b>Thomas Bewick</b>, white-line wood engraving (1790s); <b>Félix Vallotton</b>, woodcuts (1890s).' },
+  { key: 'chinecolle', kind: 'none', name: 'Chine-collé', tag: 'Kept for later', cls: 'warn', fn: chineColle,
+    what: 'Twelve to seventeen large cuttings, torn and cut as in Clippings, with Hatching printed across them as if the sheets were laid on the plate.',
+    why: 'Set aside in review, kept for later. Combines the two strongest styles here. It is the richest band in the set and the heaviest, so check its weight across seeds against the 80 KB budget; if it goes over, it loses the third hatch layer. If both Clippings and Hatching ship, it may be one style too many.',
+    src: '<b>Chine-collé</b>, intaglio printmaking (19th c.); <b>Louise Bourgeois</b> and others used it with drypoint.' },
+  { key: 'creased', kind: 'none', name: 'Creased', tag: 'Dropped in review', cls: 'warn', fn: creased,
+    what: 'Sixteen to twenty-two folds run edge to edge. Each throws a shadow of uid-chosen width on one side, so where folds cross, the sheet breaks into facets of different tone, as an unfolded leaf does under a raking light.',
+    why: 'Dropped in review. The quietest generative style in any of the three sets, and at about 4 KB the lightest. It is the one to offer a portfolio owner who wants texture without pattern. At some seeds a single shallow fold lands near the mark; the calm edge softens it.',
+    src: '<b>Josef Albers</b>, paper-folding exercises in the Bauhaus Vorkurs (1927); a line arrangement, shaded by half-planes.' },
+  { key: 'strata', kind: 'none', name: 'Strata', tag: 'Dropped in review', cls: 'warn', fn: strata,
+    what: 'Eighteen to twenty-five layers of uid-chosen thickness, laid flat, then folded together by one slow wave and broken by two or three slanted faults, each throwing the layers beyond it up or down.',
+    why: 'Dropped in review. A body of work laid down over years, which is how a portfolio grows: dated clips, newest on top. Faults keep it from reading as Ridgelines, which it otherwise resembles; Ridgelines stays with identities.',
+    src: '<b>William Smith</b>, geological sections (1815); fold and fault as in any structural geology text.' },
+  { key: 'contact', kind: 'none', name: 'Contact sheet', tag: 'Set aside', cls: 'warn', fn: contact,
+    what: 'A strip of film frames with sprocket holes, along the band.',
+    why: 'Set aside. Empty frames are the shape of images that have not loaded, the failure 0203 was written to end, and they suggest photographs the record does not hold (0198: the slot is never invented). It also repeats every 80 units.',
+    src: 'Darkroom contact prints.' },
+  { key: 'spines', kind: 'none', name: 'Spines', tag: 'Set aside', cls: 'warn', fn: spines,
+    what: 'Book spines on a shelf, one bar per volume.',
+    why: 'Set aside. It reads as a bar chart, which says the band is data. A reader looks for the axis and counts the bars as pieces of work, a number the band does not know (principle 14). 0204 retired Fingerprint for the same shape.',
+    src: 'A bookshelf.' },
+  { key: 'rings', kind: 'none', name: 'Tree rings', tag: 'Set aside', cls: 'warn', fn: treeRings,
+    what: 'Growth rings around an off-centre pith, wide and narrow by noise, each slightly out of round.',
+    why: 'Set aside. A body of work built up year by year, but rings are made to be counted, and a reader counts them as years: a number the product does not observe (principle 14). It is also close to the identity set\'s Contour and Stone.',
+    src: '<b>Dendrochronology</b>; A. E. Douglass (1920s).' },
+  { key: 'moire', kind: 'none', name: 'Moiré', tag: 'Set aside', cls: 'warn', fn: moire,
+    what: 'Two screens of straight lines, 2–5° apart. The broad bands are not drawn; they come from the interference.',
+    why: 'Set aside. Light and striking in a still, but the bands crawl as the page scrolls and change with zoom and device pixel ratio, so two readers do not see one band. Try the height buttons above to watch it shift.',
+    src: '<b>Moiré</b> silk; interference of line screens.' },
+  { key: 'weave', kind: 'none', name: 'Weave', tag: 'Set aside', cls: 'warn', fn: weave,
+    what: 'Plain weave: warp and weft strips crossing over and under.',
+    why: 'Set aside. It repeats every 32 units, the fault 0204 found in Ruled and Endpaper, and nothing in it comes from the uid except the colour. Guilloche already weaves for publications.',
+    src: 'Plain (tabby) weave.' },
+  { key: 'marbling', kind: 'none', name: 'Marbling', tag: 'Set aside', cls: 'warn', fn: swirl,
+    what: 'Bookbinder\'s marbled endpaper: stripes turned by vortices. This is the identity set\'s Swirl, drawn in the portfolio\'s colour.',
+    why: 'Set aside. It is already the identity set, so a portfolio would draw the same kind of band as its owner\'s identity page, losing the second cue 0204 relies on.',
+    src: 'Ebru; marbled endpapers.' },
+];
+const SIDE = [
+  ['Publication', 'Square mark, publication accent', truchet, 'pub', 'Truchet'],
+  ['Identity', 'Circle portrait, identity colour', swirl, 'id', 'Swirl'],
+  ['Portfolio', 'Circle mark, the same colour', clippings, 'pf', 'Clippings'],
+];
+
+/* ---- page ---- */
+const NAMES = ['Ines Okafor', 'Dev Raman', 'Marta Kowalczyk'];
+const HEIGHTS = [['Desktop', 160], ['Tablet', 120], ['Phone', 100]];
+const state = { uid: '0x6a3f1c90b2e44d7a8f05c3e19d2b7a6e40c8f1d3925e7b0a4c6d81f2e3b5a902', name: NAMES[0], calm: true, picked: 'tint' };
+const OTHER = ['0x1f9e0c27a4b35d6e8f7012c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d', '0xc0ffee5eed00d1ab2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f6a7b8c9d', '0x8b7a6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b'];
+let idN = 0;
+
+function draw(key, fn, uid, a) {
+  const u = norm(uid);
+  const seed = fnv(u + ':' + key);
+  const ground = mix(a, 7);
+  const t0 = performance.now();
+  const body = fn ? fn({ a, r: mulberry(seed), n: makeNoise(seed), ground }) : '';
+  const ms = performance.now() - t0;
+  const id = 'f' + (idN++);
+  if (!fn) return { svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><rect width="${W}" height="${H}" style="fill:${mix(a, 14)}"/></svg>`, ms };
+  const calm = state.calm ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" style="stop-color:${ground};stop-opacity:0"/><stop offset="1" style="stop-color:${ground};stop-opacity:.92"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>` : '';
+  return { svg: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" style="fill:${ground}"/>${body}${calm}</svg>`, ms };
+}
+const seal = `<svg viewBox="0 0 22 22" role="img" aria-label="Sealed"><circle cx="11" cy="11" r="10" fill="var(--seal)"/><path d="M6.5 11.3l3 3 6-6.3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const kb = s => (new Blob([s]).size / 1024).toFixed(0) + ' KB';
+
+function segs() {
+  document.getElementById('names').innerHTML = NAMES.map(nm => `<button aria-pressed="${nm === state.name}" data-name="${nm}">${nm.split(' ')[0]}</button>`).join('');
+  const h = getComputedStyle(document.documentElement).getPropertyValue('--band').trim();
+  document.getElementById('heights').innerHTML = HEIGHTS.map(([l, px]) => `<button aria-pressed="${h === px + 'px'}" data-h="${px}">${l} ${px}</button>`).join('');
+}
+
+function render() {
+  const a = identityColor(state.name), ini = initials(state.name);
+  document.getElementById('uid').textContent = 'seed uid ' + state.uid;
+  const groups = [
+    ['pf', 'Portfolios: paper, handled', 'Shown with the 64px circle mark, in the colour that mark already draws. Cut, torn, pieced, combed, engraved, fanned.'],
+    ['none', 'Set aside', 'Drawn so the reasons can be seen.'],
+  ];
+  document.getElementById('opts').innerHTML = groups.map(([g, title, sub]) => `<div class="group"><h2 class="gh">${title}</h2><p class="gs">${sub}</p></div>` + STYLES.filter(st => st.kind === g).map(st => {
+    const main = draw(st.key, st.fn, state.uid, a);
+    const others = OTHER.map(u => `<div class="seed">${draw(st.key, st.fn, u, a).svg}</div>`).join('');
+    return `<article class="opt">
+      <header><span class="tag ${st.cls}">${st.tag}</span><h3>${st.name}</h3><span class="mono" style="color:var(--ink-3);font-size:12px">${st.key}</span><span class="weight">${kb(main.svg)} SVG · ${main.ms.toFixed(1)} ms</span></header>
+      <div class="spec"><div class="band">${main.svg}</div>
+        <div class="head"><div class="mark" style="background:${a}">${ini}</div><div class="name">${state.name}${seal}</div></div>
+        <p class="desc">Reporter. Housing, courts and the city budget.</p>
+        <div class="links"><span>Featured</span><span>Reporting</span><span>Photographs</span><span>Radio</span></div></div>
+      <div class="seeds" aria-label="Three other seeds">${others}</div>
+      <div class="body"><p>${st.what}</p><p>${st.why}</p><p class="src">${st.src}</p></div>
+    </article>`;
+  }).join('')).join('');
+
+  document.getElementById('kinds').innerHTML = SIDE.map(([label, sub, fn, kind, style]) => {
+    const u = norm(state.uid);
+    const c = kind === 'pub' ? PUB[hueOf(u) % 6] : a;
+    const shape = kind === 'pub' ? 'border-radius:8px' : 'border-radius:50%';
+    return `<div class="row"><div><b>${label}</b><small>${sub}. ${style}.</small></div><div class="k"><div class="kb">${draw(style.toLowerCase(), fn, state.uid, c).svg}</div><i style="background:${c};${shape}"></i></div></div>`;
+  }).join('');
+
+  const pick = [{ key: 'tint', name: 'Tint', fn: null }, ...STYLES.filter(s => s.kind === 'pf')];
+  document.getElementById('thumbs').innerHTML = pick.map(st => `<button class="thumb" aria-pressed="${st.key === state.picked}" data-k="${st.key}"><span class="tb">${draw(st.key, st.fn, state.uid, a).svg}</span><span>${st.name}${st.key === 'tint' ? ' (default)' : ''}</span></button>`).join('');
+  segs();
+}
+document.getElementById('reroll').onclick = () => { state.uid = newUid(); render(); };
+document.getElementById('calm').onclick = e => { state.calm = !state.calm; e.currentTarget.setAttribute('aria-pressed', state.calm); render(); };
+document.getElementById('names').onclick = e => { const b = e.target.closest('button'); if (b) { state.name = b.dataset.name; render(); } };
+document.getElementById('heights').onclick = e => { const b = e.target.closest('button'); if (b) { document.documentElement.style.setProperty('--band', b.dataset.h + 'px'); segs(); } };
+document.getElementById('thumbs').onclick = e => { const b = e.target.closest('button'); if (b) { state.picked = b.dataset.k; render(); } };
+render();
+</script>

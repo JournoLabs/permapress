@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Publication page with Auto-publish</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#0f1419}a:hover{color:#536471}
+.ap{font-family:'Geist',system-ui,sans-serif;color:#0f1419;background:#fff;min-height:900px;display:flex;flex-direction:column}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.grow{flex:1}
+.tb{height:56px;display:flex;align-items:center;gap:10px;padding:0 14px 0 18px;border-bottom:1px solid #dfe5e9;box-sizing:border-box}
+.wm{font-size:15px;font-weight:700;letter-spacing:-.02em;color:#0f1419;text-decoration:none;height:100%;display:flex;align-items:center;padding-right:16px;border-right:1px solid #eff3f4}
+.crumbs{font-size:13px;color:#536471;padding-left:4px}
+.crumbs a{color:#536471;text-decoration:none}
+.crumbs a:hover{color:#0f1419;text-decoration:underline}
+.wallet{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:#536471;border:1px solid #c5cdd3;border-radius:999px;padding:7px 12px}
+.bell{position:relative;width:40px;height:40px;border-radius:20px;color:#536471;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.bell:hover{background:#f7f9f9;color:#0f1419}
+.bell .badge{position:absolute;top:4px;right:3px}
+.badge{min-width:17px;height:17px;border-radius:9px;background:#0f1419;color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box}
+.shell{flex:1;display:flex;flex-wrap:wrap;min-height:0}
+.nav{flex:0 0 206px;padding:22px 12px 16px;box-sizing:border-box;display:flex;flex-direction:column;border-right:1px solid #eff3f4}
+.ni{display:flex;align-items:center;gap:12px;padding:8px;border-radius:6px;font-size:15px;color:#536471;text-decoration:none;margin-bottom:2px}
+.ni:hover{background:#f7f9f9;color:#0f1419}
+.ni.on{background:#f9e9fb;color:#0f1419;font-weight:700}
+.ni.on svg{color:#c026d3}
+.ni .badge{margin-left:auto}
+.main{flex:999 1 600px;min-width:0;padding:40px 40px}
+.wrap{max-width:1000px;margin:0 auto}
+.hd{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mk{width:52px;height:52px;border-radius:12px;background:#3f5414;color:#fff;font-size:24px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0}
+.sub{font-size:13px;color:#536471;margin-top:4px}
+.btn{font:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:9px 17px;border:1px solid #c5cdd3;background:#fff;color:#0f1419;cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:#0f1419;color:#0f1419}
+.cols{display:flex;flex-wrap:wrap;gap:40px;margin-top:32px}
+.posts{flex:999 1 480px;min-width:0}
+.side{flex:1 1 280px;min-width:0;max-width:340px}
+.sh{font-size:13px;font-weight:700;margin:0 0 10px;display:flex;gap:12px;align-items:center}
+.sh i{flex:1;height:1px;background:#eff3f4}
+.pr{display:flex;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid #eff3f4;font-size:13.5px}
+.pr .t{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .m{font-size:12px;color:#536471;white-space:nowrap}
+.via{font-size:11.5px;color:#536471;border:1px solid #eff3f4;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.card{border:1px solid #dfe5e9;border-radius:14px;padding:16px;background:#fff}
+.feed{display:block;text-decoration:none;color:#0f1419;padding:10px 0;border-bottom:1px solid #eff3f4}
+.feed:hover .u{text-decoration:underline}
+.feed .u{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed .s{font-size:12px;color:#536471;display:block;margin-top:3px}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:#eff3f4;color:#536471;margin-right:6px}
+.tbtn{display:inline-block;font-size:12.5px;font-weight:700;padding:10px 0 2px;color:#0f1419;text-decoration:underline;text-decoration-color:#7f8d9a;text-underline-offset:3px}
+.tbtn:hover{text-decoration-color:#0f1419;color:#0f1419}
+.fact{font-size:12.5px;color:#536471;line-height:1.5;margin:8px 0 0}
+.dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px 12px;font-size:12.5px;margin-top:4px}
+.dl dt{color:#536471}
+.dl dd{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+</style>
+</helmet>
+<div class="ap">
+  <header class="tb">
+    <a class="wm" href="#app">PermaPress</a>
+    <span class="crumbs"><a href="#app">Publications</a> / The Quay Weekly</span>
+    <span class="grow"></span>
+    <a class="bell" href="R2Arrive.dc.html" aria-label="Needs you, 3"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span class="badge">3</span></a>
+    <span class="wallet">0x7a3f…91c2</span>
+  </header>
+  <div class="shell">
+    <nav class="nav" aria-label="Main">
+      <a class="ni on" href="#app" aria-current="page"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg>Publications</a>
+      <a class="ni" href="#app"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>Portfolios</a>
+      <a class="ni" href="#app"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"></path></svg>Posts<span class="badge">1</span></a>
+      <a class="ni" href="#app"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Identities</a>
+      <a class="ni" href="R2Arrive.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg>Auto-publish<span class="badge">2</span></a>
+    </nav>
+    <main class="main">
+      <div class="wrap">
+        <div class="hd">
+          <span class="mk">Q</span>
+          <div class="grow"><h1 class="h1">The Quay Weekly</h1><div class="sub mono">quayweekly.permapress.xyz</div></div>
+          <a class="btn" href="#app">Edit details</a>
+          <a class="btn" href="#app">New post</a>
+        </div>
+        <div class="cols">
+          <section class="posts" aria-label="Posts">
+            <h2 class="sh">Posts<i></i></h2>
+            <div class="pr"><span class="t">Dredging the inner basin: what it will cost</span><span class="via">Auto-publish</span><span class="m">12 Oct</span></div>
+            <div class="pr"><span class="t">Ferry timetable changes for winter</span><span class="via">Auto-publish</span><span class="m">10 Oct</span></div>
+            <div class="pr"><span class="t">A note on our corrections policy</span><span class="m">8 Oct</span></div>
+            <div class="pr"><span class="t">Three boats, one slipway</span><span class="via">Auto-publish</span><span class="m">5 Oct</span></div>
+            <div class="pr"><span class="t">Welcome to The Quay Weekly</span><span class="m">1 Oct</span></div>
+          </section>
+          <aside class="side">
+            <section class="card" aria-label="Auto-publish">
+              <h2 class="sh" style="margin-bottom:2px">Auto-publish<i></i></h2>
+              <a class="feed" href="R2Setup.dc.html"><span class="u">quayweekly.ghost.io/rss</span><span class="s"><span class="tag">Paused</span>since 12 Oct · 9 posts</span></a>
+              <a class="tbtn" href="R2FirstRun.dc.html">Auto-publish another feed here</a>
+              <p class="fact">New items from a feed publish into The Quay Weekly on their own. Setup starts with this publication already chosen.</p>
+            </section>
+            <section style="margin-top:28px" aria-label="Details">
+              <h2 class="sh">Details<i></i></h2>
+              <dl class="dl"><dt>Posts</dt><dd>12</dd><dt>Published</dt><dd>1 Oct 2026</dd><dt>Accent</dt><dd>Moss</dd></dl>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: First run (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF; --press-soft:#F9E9FB;
+  --pub-1:#0D7E57;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.65,0,.35,1);
+  --motion-enter:320ms; --motion-fade:260ms;
+  --float:0 8px 24px rgb(15 20 25 / .06);
+}
+@media (prefers-reduced-motion: reduce){ :root{--motion-enter:0ms;--motion-fade:0ms;} }
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+a{color:inherit;}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+code{font-family:var(--geist-mono);font-size:.92em;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide .sep{width:1px;height:16px;background:var(--field);margin:0 8px;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);
+  display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;}
+.hintbar .step{font-weight:700;color:var(--ink);white-space:nowrap;}
+
+/* ---- app shell ---- */
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;border-bottom:1px solid var(--rule);}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-0.02em;font-size:15px;}
+.crumbs{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.crumbs b{color:var(--ink);}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9999px;
+  border:1px solid var(--line);font-size:12.5px;font-weight:700;background:var(--paper);color:var(--ink);white-space:nowrap;}
+.connect.on{font-weight:600;color:var(--ink-2);}
+.connect i{width:6px;height:6px;border-radius:50%;background:var(--pub-1);}
+.shell{display:flex;min-height:calc(100vh - 48px - 82px);}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.side .grow{flex:1;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border:none;border-radius:6px;
+  background:none;color:var(--ink-2);text-align:left;font-size:14px;}
+.navitem:hover{color:var(--ink);}
+.navitem.on{background:var(--press-soft);color:var(--ink);font-weight:700;}
+.navitem .count{margin-left:auto;font-size:12.5px;color:var(--ink-3);font-weight:600;font-variant-numeric:tabular-nums;}
+.navitem[hidden]{display:none;}
+.main{flex:1;min-width:0;position:relative;}
+.page{max-width:56rem;padding:36px 40px 140px;}
+.screen[hidden]{display:none;}
+
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+.head h1{font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0;}
+.head .fact{margin-top:8px;}
+.slot{display:flex;align-items:center;gap:14px;flex:0 0 auto;min-height:36px;position:relative;}
+.slot[hidden]{display:none;}
+.quiet{display:inline-flex;align-items:center;gap:6px;border:none;background:none;padding:4px 2px;
+  font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap;text-decoration:none;}
+.quiet:hover{color:var(--ink);}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover{background:var(--press-2);}
+.btn.ink{background:var(--ink);}
+.btn.ink:hover{background:#000;}
+.pill{display:inline-flex;align-items:center;padding:6px 13px;border-radius:9999px;border:1px solid var(--line);
+  background:var(--paper);font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;}
+.pill:hover{background:var(--wash);}
+.more{width:32px;height:32px;border-radius:50%;border:none;background:none;color:var(--ink-3);
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.more:hover,.more[aria-expanded="true"]{background:var(--wash);color:var(--ink);}
+.menu{position:absolute;top:calc(100% + 6px);right:0;z-index:20;min-width:200px;background:var(--paper);
+  border:1px solid var(--rule);box-shadow:var(--float);padding:6px 0;}
+.menu[hidden]{display:none;}
+.menu button{display:block;width:100%;text-align:left;border:none;background:none;padding:7px 14px;font-size:13.5px;}
+.menu button:hover{background:var(--wash);}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:9999px;
+  border:1px solid var(--line);font-size:12.5px;font-weight:700;white-space:nowrap;background:var(--paper);}
+.chip .of{font-weight:600;color:var(--ink-3);}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--rule);border-top-color:var(--ink);border-radius:50%;
+  animation:spin .9s linear infinite;}
+.spin.press{border-top-color:var(--press);width:16px;height:16px;}
+.spin.white{border-color:rgba(255,255,255,.35);border-top-color:#fff;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:0;}
+.cost{border:none;background:none;padding:4px 2px;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+.cost:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px;}
+.mono{font-family:var(--geist-mono);font-size:12px;letter-spacing:-0.01em;}
+.addr{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--field);
+  text-underline-offset:3px;overflow-wrap:anywhere;}
+.addr:hover{color:var(--ink);text-decoration-color:var(--ink);}
+.u{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;border:none;background:none;padding:0;font-size:inherit;}
+
+.sectionlabel{display:flex;align-items:center;gap:12px;margin:34px 0 4px;}
+.sectionlabel h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap;}
+.sectionlabel .rule{flex:1;height:1px;background:var(--rule);}
+
+/* ---- Start ---- */
+.lede{font-size:15.5px;color:var(--ink-2);max-width:52ch;margin:10px 0 0;line-height:1.55;}
+.facts{list-style:none;margin:0;padding:0;}
+.facts li{display:grid;grid-template-columns:22px 1fr;gap:0 10px;padding:12px 0;border-bottom:1px solid var(--rule);}
+.facts .n{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;padding-top:1px;}
+.facts b{display:block;font-size:14.5px;letter-spacing:-0.01em;}
+.facts span{display:block;font-size:13.5px;color:var(--ink-2);max-width:60ch;margin-top:2px;}
+
+.fork{margin:0;padding:0;border:none;min-width:0;}
+.fork label{display:grid;grid-template-columns:22px 1fr;gap:0 10px;padding:12px 0;border-bottom:1px solid var(--rule);cursor:pointer;}
+.fork label:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--field);}
+.fork input{margin:3px 0 0;accent-color:var(--ink);width:15px;height:15px;}
+.fork b{display:block;font-size:14.5px;letter-spacing:-0.01em;}
+.fork span{display:block;font-size:13px;color:var(--ink-3);}
+.chosen{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14.5px;font-weight:600;}
+
+.steps{list-style:none;margin:0;padding:0;}
+.steps li{display:grid;grid-template-columns:22px 1fr auto;gap:0 10px;align-items:center;padding:13px 0;border-bottom:1px solid var(--rule);}
+/* Rows fade in once, when the answer first makes them possible (0166). Re-renders are still. */
+.steps.arriving li{animation:fadein var(--motion-fade) ease-in;}
+.steps .n{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;align-self:start;padding-top:2px;}
+.steps .t{font-size:14.5px;font-weight:700;letter-spacing:-0.01em;}
+.steps .d{font-size:13px;color:var(--ink-2);max-width:56ch;}
+.steps li.done .t{color:var(--ink-2);font-weight:600;}
+.steps li.done .d{display:none;}
+.steps .r{justify-self:end;text-align:right;}
+.steps .r .fact{white-space:nowrap;}
+.steps .opt{font-weight:600;color:var(--ink-3);font-size:12.5px;margin-left:6px;}
+@keyframes fadein{from{opacity:0;}to{opacity:1;}}
+
+/* ---- first-time note: the 0159 floating layer, pinned to a consequence ---- */
+.note{position:absolute;top:calc(100% + 12px);right:0;z-index:15;width:min(320px,calc(100vw - 32px));
+  background:var(--paper);border:1px solid var(--rule);box-shadow:var(--float);padding:14px 16px 12px;text-align:left;
+  animation:fadein var(--motion-fade) ease-in;white-space:normal;}
+.note::before{content:"";position:absolute;top:-6px;right:var(--caret,28px);width:10px;height:10px;background:var(--paper);
+  border-left:1px solid var(--rule);border-top:1px solid var(--rule);transform:rotate(45deg);}
+.note p{margin:0 0 8px;font-size:13.5px;line-height:1.5;color:var(--ink);}
+.note p.s{color:var(--ink-2);font-size:13px;}
+.note .acts{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13.5px;}
+.note .acts .fact{font-size:12px;}
+
+/* ---- editor ---- */
+.editor{max-width:40rem;margin-top:28px;}
+.editor p{font-size:19px;line-height:1.65;margin:0 0 1.1em;}
+.editor h2{font-size:25px;letter-spacing:-0.02em;margin:1.4em 0 .5em;}
+
+/* ---- import ---- */
+.field{display:block;margin-top:24px;max-width:36rem;}
+.field .l{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:4px;}
+.field input{width:100%;border:none;border-bottom:1px solid var(--field);padding:8px 0;font-size:15px;background:transparent;}
+.field input:focus{outline:none;border-bottom:2px solid var(--ink);}
+.field .h{display:block;font-size:12.5px;color:var(--ink-3);margin-top:6px;}
+
+/* ---- empty and rows ---- */
+.empty{padding:28px 4px 8px;max-width:36rem;}
+.empty h3{margin:0 0 8px;font-size:17px;font-weight:700;letter-spacing:-0.02em;}
+.empty p{margin:0 0 20px;color:var(--ink-2);font-size:14.5px;line-height:1.6;max-width:46ch;}
+.empty .acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.strip{background:var(--wash);padding:8px 12px;font-size:12.5px;color:var(--ink-2);margin-top:20px;}
+.rows{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--rule);}
+.rows li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule);}
+.rows .t{font-weight:700;font-size:14.5px;}
+.rows .m{font-size:12.5px;color:var(--ink-3);}
+.rows .r{margin-left:auto;display:flex;align-items:center;gap:8px;}
+
+/* ---- door ---- */
+.door{min-height:calc(100vh - 82px);display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(60% 50% at 20% 10%, rgb(192 38 211 / .12), transparent 70%),
+             radial-gradient(50% 40% at 85% 90%, rgb(192 38 211 / .06), transparent 70%), var(--paper);}
+.door[hidden]{display:none;}
+.door-in{width:min(380px,calc(100vw - 32px));}
+.door .wm{font-size:32px;font-weight:700;letter-spacing:-0.03em;margin:0 0 24px;}
+.door h1{font-size:22px;letter-spacing:-0.02em;margin:0 0 8px;}
+.door p{color:var(--ink-2);font-size:14px;margin:0 0 20px;}
+.door .full{width:100%;justify-content:center;margin-top:20px;}
+.door .wait{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:14px;}
+
+/* ---- overlays: sign-in modal, slides, tour, host tab ---- */
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(15,20,25,.28);display:flex;align-items:center;justify-content:center;padding:16px;}
+.overlay[hidden]{display:none;}
+.modal{width:min(380px,100%);background:var(--paper);border-radius:16px;padding:24px;box-shadow:0 20px 60px rgba(15,20,25,.25);}
+.modal h2{font-size:18px;letter-spacing:-0.02em;margin:0 0 6px;}
+.modal p{font-size:13.5px;color:var(--ink-2);margin:0 0 16px;}
+.modal .full{width:100%;justify-content:center;margin-top:16px;}
+.modal .or{display:flex;justify-content:center;gap:16px;margin-top:12px;flex-wrap:wrap;}
+/* How it works, as cards: one idea at a time, with an animation of the mechanism. */
+.howcard{border:1px solid var(--rule);margin-top:12px;animation:fadein var(--motion-fade) ease-in;}
+.howcard .stage{position:relative;background:var(--wash);border-bottom:1px solid var(--rule);}
+.howcard .stage svg{display:block;width:100%;height:auto;max-height:220px;}
+.howcard .replay{position:absolute;right:10px;bottom:8px;border:none;background:none;font-size:12px;font-weight:600;color:var(--ink-3);padding:4px;}
+.howcard .replay:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px;}
+.howcard .cbody{padding:16px 18px 4px;}
+.howcard h3{margin:4px 0 6px;font-size:17px;letter-spacing:-0.02em;}
+.howcard .cbody p.t{margin:0;font-size:14px;color:var(--ink-2);max-width:56ch;line-height:1.55;min-height:44px;}
+.howcard .cfoot{display:flex;align-items:center;gap:14px;padding:12px 18px 16px;}
+.howcard .cfoot .sp{flex:1;}
+.howread{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px;color:var(--ink-2);}
+
+/* The animations. Ink and grey on wash: no seal, no blue (principle 08), no scale or bounce (77).
+   Each plays once when its card arrives. Under reduced motion every one shows its last frame. */
+.stage text{font-family:var(--geist);fill:var(--ink-3);font-size:12px;}
+.stage text.k{fill:var(--ink);font-weight:700;}
+.stage .mono{font-family:var(--geist-mono);font-size:11px;}
+.a-fade{animation:aFade 420ms ease-in both;}
+.a-out{animation:aOut 420ms ease-in both;}
+.a-dim{animation:aDim 520ms ease-in both;}
+.a-draw{stroke-dasharray:var(--len,300);animation:aDraw 700ms cubic-bezier(.65,0,.35,1) both;}
+.a-move{animation:aMove 900ms cubic-bezier(.65,0,.35,1) both;}
+@keyframes aFade{from{opacity:0;}to{opacity:1;}}
+@keyframes aOut{from{opacity:1;}to{opacity:0;}}
+@keyframes aDim{from{opacity:1;}to{opacity:.22;}}
+@keyframes aDraw{from{stroke-dashoffset:var(--len,300);}to{stroke-dashoffset:0;}}
+@keyframes aMove{from{transform:translate(var(--dx,0),var(--dy,0));opacity:0;}25%{opacity:1;}to{transform:none;opacity:1;}}
+@media (prefers-reduced-motion: reduce){
+  .stage *{animation-duration:0s !important;animation-delay:0s !important;}
+}
+
+/* Getting started: the temporary block at the foot of the sidebar. Not a nav item; it says when it leaves. */
+.gs{margin:8px 0 10px;padding:11px 12px 10px;background:var(--wash);}
+.gs[hidden]{display:none;}
+.gs.on{background:var(--press-soft);}
+.gs .top{display:flex;align-items:baseline;gap:8px;}
+.gs .open{border:none;background:none;padding:0;font-size:13.5px;font-weight:700;color:var(--ink);text-align:left;}
+.gs .open:hover{text-decoration:underline;text-underline-offset:3px;}
+.gs .left{margin-left:auto;font-size:12.5px;color:var(--ink-3);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.gs .fact{margin-top:3px;}
+.gs .acts{display:flex;gap:14px;margin-top:8px;font-size:12.5px;}
+
+/* Start as a modal: the same content, over the app, dimmed. */
+.startmodal{position:relative;width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--paper);
+  border-radius:16px;padding:28px 32px 22px;box-shadow:0 20px 60px rgba(15,20,25,.25);animation:fadein var(--motion-fade) ease-in;}
+.startmodal .x{position:absolute;top:14px;right:16px;border:none;background:none;color:var(--ink-3);font-size:22px;line-height:1;padding:4px 8px;}
+.startmodal .x:hover{color:var(--ink);}
+.startmodal .head h1{font-size:24px;padding-right:28px;}
+.startmodal .sectionlabel{margin-top:26px;}
+.startmodal .smfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-top:20px;padding-top:14px;border-top:1px solid var(--rule);}
+#startModal{background:rgba(15,20,25,.32);}
+@media (max-width:760px){ .startmodal{padding:22px 18px 18px;} }
+
+.modal .x{float:right;border:none;background:none;color:var(--ink-3);font-size:20px;line-height:1;}
+
+.slides{width:min(520px,100%);background:var(--paper);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(15,20,25,.25);}
+.slides .art{height:200px;background:var(--press-soft);display:flex;align-items:center;justify-content:center;}
+.slides .art svg{width:72px;height:72px;}
+.slides .body{padding:22px 26px 20px;}
+.slides h2{font-size:21px;letter-spacing:-0.02em;margin:0 0 8px;}
+.slides p{font-size:14px;color:var(--ink-2);margin:0;min-height:44px;}
+.slides .foot{display:flex;align-items:center;gap:12px;margin-top:18px;}
+.slides .dots{display:flex;gap:6px;}
+.slides .dots i{width:7px;height:7px;border-radius:50%;background:var(--field);}
+.slides .dots i.on{background:var(--ink);}
+.slides .foot .sp{flex:1;}
+
+.spot{position:fixed;z-index:41;border-radius:8px;box-shadow:0 0 0 9999px rgba(15,20,25,.45);pointer-events:none;
+  transition:all var(--motion-enter) var(--ease);}
+.tourpop{position:fixed;z-index:42;width:min(300px,calc(100vw - 32px));background:var(--paper);padding:14px 16px;box-shadow:var(--float);border:1px solid var(--rule);}
+.tourpop b{display:block;font-size:14px;margin-bottom:4px;}
+.tourpop p{font-size:13px;color:var(--ink-2);margin:0;}
+.tourpop .foot{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink-3);}
+.tourpop .foot .sp{flex:1;}
+#tour[hidden]{display:none;}
+
+.browser{width:min(1040px,100%);height:min(760px,100%);background:var(--paper);border-radius:12px;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(15,20,25,.3);}
+.bchrome{flex:0 0 auto;display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;background:#E9EDEF;}
+.urlbar{flex:1;min-width:0;height:28px;border-radius:9999px;background:var(--paper);display:flex;align-items:center;
+  padding:0 12px;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bclose{border:none;background:none;font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;}
+.host{flex:1;overflow:auto;}
+.hbar{display:flex;align-items:center;gap:10px;height:56px;padding:0 24px;border-bottom:1px solid var(--rule);font-weight:700;letter-spacing:-0.02em;}
+.article{max-width:40rem;margin:0 auto;padding:48px 24px 80px;}
+.article h1{font-size:38px;line-height:1.1;letter-spacing:-0.035em;font-weight:800;margin:0 0 16px;}
+.article .byline{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);padding-bottom:20px;border-bottom:1px solid var(--rule);margin-bottom:28px;}
+.article p{font-size:17px;line-height:1.65;margin:0 0 1.1em;}
+
+/* ---- notes ---- */
+.notes{max-width:46rem;}
+.notes h2{font-size:20px;letter-spacing:-0.02em;margin:36px 0 8px;}
+.notes p,.notes li{font-size:14px;color:var(--ink);}
+.notes li{margin-bottom:6px;}
+.notes ul ul{margin-top:6px;}
+.notes .q{background:var(--wash);padding:12px 14px;}
+.tablewrap{overflow-x:auto;}
+.notes table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px;margin:8px 0 4px;}
+.notes th,.notes td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);}
+.notes th{font-size:12px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em;}
+.notes code{background:var(--wash);padding:1px 4px;}
+.notes .src{font-size:12.5px;color:var(--ink-3);}
+
+@media (max-width:760px){
+  .side{display:none;}
+  .page{padding:24px 16px 120px;}
+  .head{flex-direction:column;}
+  .slot{flex-wrap:wrap;}
+  .steps li{grid-template-columns:22px 1fr;}
+  .steps .r{grid-column:2;justify-self:start;text-align:left;margin-top:8px;}
+  .note{right:auto;left:0;}
+  .note::before{right:auto;left:28px;}
+}
+</style>
+</head>
+<body>
+
+<div class="guide" role="toolbar" aria-label="Prototype controls">
+  <b>Approach</b>
+  <button data-approach="rec" class="on">Recommended · Start + two notes</button>
+  <button data-approach="slides">A · Intro slides (refused)</button>
+  <button data-approach="tour">B · Tooltip tour (refused)</button>
+  <span class="sep"></span>
+  <b>Jump</b>
+  <button data-jump="door">Door</button>
+  <button data-jump="start">Start</button>
+  <button data-jump="editor">Editor</button>
+  <button data-jump="notes">Notes</button>
+  <span class="sep"></span>
+  <b>Start as</b>
+  <button data-startas="page" class="on">Page</button>
+  <button data-startas="modal">Modal</button>
+  <span class="sep"></span>
+  <b>How it works</b>
+  <button data-howas="cards" class="on">Cards</button>
+  <button data-howas="list">List</button>
+  <span class="sep"></span>
+  <button id="returning">Returning author</button>
+  <button id="reset">Reset</button>
+</div>
+<div class="hintbar" id="hint"></div>
+
+<!-- ============ Door: invite + initializing (shipped, 0104 / 0107) ============ -->
+<section class="door" id="s-door">
+  <div class="door-in" id="doorIn"></div>
+</section>
+
+<div id="app" hidden>
+<header class="topbar">
+  <span class="wordmark">PermaPress</span>
+  <span class="crumbs" id="crumbs"></span>
+  <span class="tb-right"><button class="connect" id="connect" data-tour="connect">Connect</button></span>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Main">
+    <button class="navitem" data-nav="publications" data-tour="pubs">Publications</button>
+    <button class="navitem" data-nav="portfolios">Portfolios</button>
+    <button class="navitem" data-nav="posts" data-tour="posts">Posts</button>
+    <button class="navitem" data-nav="identities">Identities</button>
+    <span class="grow"></span>
+    <div class="gs" id="gs" role="region" aria-label="Getting started"></div>
+    <button class="navitem" data-nav="files">Files</button>
+    <button class="navitem" data-nav="runs" data-tour="runs">Runs</button>
+    <button class="navitem" data-nav="trash">Trash</button>
+    <button class="navitem" data-nav="settings">Settings</button>
+  </nav>
+  <main class="main"><div class="page">
+
+    <!-- ============ Start ============ -->
+    <section class="screen" id="s-start" hidden><div id="startInner">
+      <div class="head">
+        <div style="min-width:0;flex:1">
+          <h1 id="startTitle">Welcome to PermaPress</h1>
+          <p class="lede" id="startLede"></p>
+        </div>
+        <div class="slot">
+          <button class="more" id="startMore" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+          <div class="menu" id="startMenu" role="menu" hidden><button role="menuitem" id="hideStart">Hide Start</button></div>
+        </div>
+      </div>
+
+      <div id="howWrap">
+        <div class="sectionlabel"><h2>How publishing works here</h2><span class="rule"></span></div>
+        <div id="howCards"></div>
+        <ul class="facts" id="howList">
+          <li><span class="n">1</span><div><b>Drafts stay on this device until you publish.</b>
+            <span>Nothing you write or bring in leaves this browser before you press Publish.</span></div></li>
+          <li><span class="n">2</span><div><b>Publishing makes that version permanent.</b>
+            <span>It’s stored on Arweave, a network that keeps files for good. Unpublish can take the page down later; the words stay on the network.</span></div></li>
+          <li><span class="n">3</span><div><b>It’s signed, so anyone can check it.</b>
+            <span>Each version is attested under your account. Readers don’t have to trust us, or you, about what was published and when. Each publish costs a few cents, shown beside the button before you press it.</span></div></li>
+        </ul>
+      </div>
+
+      <div id="forkSection">
+        <div class="sectionlabel"><h2>Where are your posts now?</h2><span class="rule"></span></div>
+        <div id="forkWrap"></div>
+      </div>
+
+      <div id="stepsWrap" hidden>
+        <div class="sectionlabel"><h2 id="stepsLabel">Getting started</h2><span class="rule"></span></div>
+        <ol class="steps" id="steps"></ol>
+      </div>
+
+      <div id="laterWrap" hidden>
+        <div class="sectionlabel"><h2>When you’re ready</h2><span class="rule"></span></div>
+        <ol class="steps" id="later"></ol>
+      </div>
+    </div></section>
+
+    <!-- ============ Bring a post in (0080) ============ -->
+    <section class="screen" id="s-import" hidden>
+      <div class="head"><div style="min-width:0;flex:1"><h1>Bring a post in.</h1></div></div>
+      <label class="field"><span class="l">Page URL</span>
+        <input id="importUrl" value="https://theledger.example.com/p/the-bond-that-built-nothing">
+        <span class="h">The result is a draft on this device. Nothing is published.</span></label>
+      <div style="margin-top:20px;min-height:36px" id="importSlot"></div>
+    </section>
+
+    <!-- ============ Editor ============ -->
+    <section class="screen" id="s-editor" hidden>
+      <div class="head">
+        <div style="min-width:0;flex:1">
+          <h1>The bond that built nothing</h1>
+          <p class="fact" id="edFact"></p>
+        </div>
+        <div class="slot" id="edSlot"></div>
+      </div>
+      <div class="editor">
+        <p>Every winter the county publishes a capital projects register, and every winter since 2020 the Kessler Avenue transit center has appeared in it with the same three words in the status column: <strong>in development</strong>. The bond that funds it closed in October 2019. The money has been drawn down in full.</p>
+        <p>What exists on the site is a retaining wall, a graded surface, and a chain-link fence with a printed notice zip-tied to it. The notice is dated 2021 and gives a completion date of the third quarter of 2023.</p>
+        <h2>What the register says</h2>
+        <p>The register is a single spreadsheet, published as a PDF, and it is the only document in which the project’s spending and its status appear side by side.</p>
+      </div>
+    </section>
+
+    <!-- ============ Posts ============ -->
+    <section class="screen" id="s-posts" hidden>
+      <div class="head">
+        <div style="min-width:0;flex:1"><h1>Posts</h1></div>
+        <div class="slot" id="postsSlot"></div>
+      </div>
+      <div id="postsBody"></div>
+    </section>
+
+    <!-- ============ Routes the prototype doesn't draw ============ -->
+    <section class="screen" id="s-elsewhere" hidden>
+      <div class="head"><div><h1 id="elseTitle"></h1><p class="fact" id="elseFact"></p></div></div>
+    </section>
+
+    <!-- ============ Notes ============ -->
+    <section class="screen notes" id="s-notes" hidden>
+      <p class="q" style="margin:0 0 24px"><b>Proposed, not decided.</b> There are no decision records for any of
+        this yet. If it holds up in review, the records it would need are listed at the end.</p>
+
+      <h2 style="margin-top:0">The short answer</h2>
+      <p><b>Neither slides nor a tooltip tour, but a little of each, in a different form.</b></p>
+      <ul>
+        <li><b>One Start page</b> does the job of slides. It is the welcome, but it is a page in the tool that you
+          can come back to, not a carousel you click past. It states the three things that work differently, asks
+          one question (where are your posts now?) and turns the answer into the two or three steps to a live
+          page.</li>
+        <li><b>Two first-time notes</b> do the job of a tour. Each is pinned to a <i>consequence</i>, not to a piece
+          of chrome: the first time a draft can be published, and the first time a seal appears. Those are the two
+          moments where PermaPress works differently from Ghost or Substack, and the only two where a wrong guess
+          costs the author something.</li>
+      </ul>
+      <p>The rest is already taught where the author first meets it: by the empty states (0079), which name the
+        object and its consequence, and by the run (0077). Onboarding shouldn’t say it all again in a second voice.</p>
+
+      <h2>What the comps do</h2>
+      <div class="tablewrap"><table>
+        <tr><th style="width:18%">Product</th><th>First run</th><th style="width:38%">What we take, what we refuse</th></tr>
+        <tr><td><b>Ghost</b></td><td>A full-screen checklist, <i>Let’s get started!</i>, takes the place of the
+          dashboard: Customize your design, Explore the editor, Build your audience, Share your publication. Row
+          zero, <i>Start a new Ghost publication</i>, is already ticked. A step counts as done when you
+          <i>click</i> it. <i>Skip onboarding</i> dismisses the checklist. Ghost also seeds a published <i>Coming
+          soon</i> post and an <i>About this site</i> page.</td>
+          <td><b>Take:</b> a short list of real steps, done in the real tool. <b>Refuse:</b> done-on-click, which
+          reports progress that didn’t happen (principle 14). Also the pre-ticked row, the redirect that blocks the
+          rest of admin, and the seeded content, a published post nobody wrote (principles 02 and 22).</td></tr>
+        <tr><td><b>Substack</b></td><td>A linear wizard: name, bio, publication name, URL, description, import a
+          list, add subscribers, pick interests, recommend other writers. It ends on a dashboard with a <i>Coming
+          soon</i> draft already waiting.</td>
+          <td><b>Take:</b> getting the author to a named thing quickly. <b>Refuse:</b> the growth screens. That’s
+          where the trust complaints are, and PermaPress has no subscribers or email capture to grow
+          (principle 15). A wizard also asks for a publication before the author has any reason to want one. Here a
+          publication is optional.</td></tr>
+        <tr><td><b>Buttondown</b></td><td>Three steps: who are you, what kind of writer (Casual skips the
+          follow-up), then getting-started steps tailored to the answers. Everything can be skipped. <i>“Ask, don’t
+          guess.”</i></td>
+          <td><b>Take:</b> the one question that changes the path. In PermaPress the path really does fork: a feed
+          leads to Auto-publish, a single URL to Bring in, and nothing yet to New post.</td></tr>
+        <tr><td><b>Paragraph, Mirror</b></td><td>Mirror made connecting a wallet the account, and assumed you had
+          ETH. Paragraph moved to email, passkey and Farcaster sign-in (Privy), and fills in the publication name
+          from what you already have.</td>
+          <td><b>Take:</b> sign-in is an account, not a lesson about wallets. The shipped Connect is already an in-app
+          wallet (email, passkey, phone or Farcaster), so the copy never needs the word <i>wallet</i>.</td></tr>
+      </table></div>
+      <p class="src">Sources: Ghost source (<code>apps/admin/src/onboarding/</code>, <code>fixtures.json</code>);
+        Substack FAQ (2022) and 2025 creator guides; buttondown.com/blog/onboarding (2025); paragraph.com/@blog (2025).
+        Substack’s current screen order was not checked against a live signup.</p>
+
+      <h2>Why not slides, and why not a tour</h2>
+      <ul>
+        <li><b>Slides.</b> In NN/g’s 2020 study of 70 participants, people who read deck-of-cards tutorials did no
+          better on tasks than people who skipped them (91% against 94%), and they rated the tasks <i>harder</i>.
+          Slides are a tab strip with extra clicks (principle 07). In this product they also force a lie: to explain
+          the seal, slide 3 has to draw one, and that seal has no record behind it (principle 08). Try
+          <b>Approach → A</b>.</li>
+        <li><b>A tooltip tour.</b> Chameleon’s benchmarks find that about a third of tours are finished. Tours of five
+          steps or fewer that the user starts themselves do about twice as well. A tour on first entry is neither. It
+          points at chrome before the author has a reason to care, and it can’t point at the one control that
+          matters, because Publish doesn’t exist until there is a draft. Its spotlight dims the page, and principle 05
+          rules out shadows on structure. Its step numbers count nothing the author is waiting on (principle 14). Try
+          <b>Approach → B</b>.</li>
+        <li><b>What both get wrong.</b> They explain the product before the author has done anything. The hard ideas
+          here (permanent, signed, costs cents) are consequences, and a consequence is best explained at the moment
+          it happens.</li>
+      </ul>
+
+      <h2>1 · Start</h2>
+      <ul>
+        <li><b>A page or a modal, with the same content either way.</b> See <i>Page or modal</i> below. As a page,
+          the route is <code>/start</code> and it is the landing route until the first Publish. As a modal, it opens
+          once over the real tool on the first visit.</li>
+        <li><b>It is not a nav item.</b> A row in the nav list reads as a place that will always be there. Start
+          lives in a <b>Getting started</b> block at the foot of the sidebar, apart from the nav. The block is on
+          <code>--wash</code> and says when it leaves: <i>Goes away after your first publish.</i> It carries its own
+          <b>Hide</b>. After the first Publish it reads <i>You’re set up</i>, and it is gone the next time the app
+          opens.</li>
+        <li><b>How publishing works here</b> is three numbered facts and no illustrations. Nothing on this page has a
+          record yet, so no seal is drawn (principle 08). The seal is introduced the first time a real one
+          appears.</li>
+        <li><b>Where are your posts now?</b> is one question with three answers, in the order principle 48 ranks them:
+          a feed (Auto-publish), a page at a URL (Bring in), and nowhere yet (New post). It is a radio list of
+          sentences, not three equal cards (0079). Once answered, it shrinks to one line with <b>Change</b>.</li>
+        <li><b>Getting started</b> stays hidden until the question is answered (the 0139 sequence rule: <i>omitted
+          until it can work</i>). Then it shows the minimum path for that answer, never more than three rows:
+          <ul>
+            <li>A URL: Bring a post in → Sign in → Publish it.</li>
+            <li>Nowhere yet: Write a post → Sign in → Publish it.</li>
+            <li>A feed: Sign in → Auto-publish is Premium → Map your feed. The feed map is already a sequence of its
+              own (study 20).</li>
+          </ul></li>
+        <li><b>A row’s right column is a fact or an action</b> (principle 13). The next step the author can take gets
+          the page’s one <code>--press</code> fill (principle 12). Other steps that can already be done are quiet
+          pills. A step that can’t be done yet says where it happens (<i>In the editor</i>); it is never a disabled
+          button. A finished row becomes a fact: <i>Draft · title</i>, <i>Signed in · 0x7a3…e91c</i>,
+          <i>Published · View page ↗</i>.</li>
+        <li><b>No check marks, no progress bar, no percentage.</b> A check is the shape the seal exists to avoid
+          (principle 16), and the rows already say how far the author has got. The only number is <i>2 to go</i> in
+          the sidebar block, the steps still waiting on the author, in <code>--ink-3</code> (principle 76).</li>
+        <li><b>Done means done.</b> A step’s state is worked out from what the product can see: a local draft exists,
+          an account is connected, a published version exists. It is never recorded from a click. So a returning
+          author who connects on a new device finds their steps already done, from the EAS sync. Try <b>Returning
+          author</b>.</li>
+        <li><b>When you’re ready</b> lists what is optional, and appears only once a first page is live: an identity
+          (a byline), a publication (a masthead and an address; without one, posts live at <code>/posts/…</code>),
+          and the feed map if the author didn’t pick it. These are quiet pills, because nothing is waiting.</li>
+        <li><b>It steps aside by itself.</b> After the first Publish, <code>/posts</code> is the landing route again.
+          The sidebar block says <i>You’re set up</i> for the rest of that session, then leaves. <b>Hide</b> in the
+          block (or More → Hide Start on the page) removes it sooner. Settings can bring it back.</li>
+      </ul>
+
+      <h2>Page or modal</h2>
+      <p>Toggle <b>Start as → Modal</b> in the guide bar. The content is identical; only the container changes.</p>
+      <ul>
+        <li><b>What the modal does better.</b> It looks temporary, because it is drawn over the tool rather than as part
+          of it. The dimmed app behind it shows the author where they will work. It is the familiar shape for a
+          welcome.</li>
+        <li><b>What it costs.</b> Each step leaves the modal: choosing <i>Bring one in</i> closes it and opens the import
+          page, so the list of steps is out of sight while the author works. The sidebar block is the way back. A modal
+          is also easy to close before reading, and Esc or a click on the backdrop does exactly that.</li>
+        <li><b>Rules if it ships.</b> It opens once, on the first visit, and never on its own again. Closing it keeps the
+          author’s answer and their place. Its one <code>--press</code> fill is the next step, as on the page. It holds
+          no seal, for the same reason as the page. After sign-in started from the modal, the modal comes back, so the
+          author sees the step turn into a fact.</li>
+        <li><b>My read.</b> Either works, and the sidebar block fixes the “this looks permanent” problem for both.
+          The modal makes the better first impression. The page is better company once the author is mid-way, because
+          the steps don’t disappear when they start one. A sensible combination: the modal on the first visit, and
+          <b>Getting started</b> reopens the same modal afterwards. That is the version this toggle draws.</li>
+      </ul>
+
+      <h2>How it works, as cards</h2>
+      <p>Toggle <b>How it works → Cards</b> (the default) or <b>List</b>. The cards take the three facts one at a
+        time, each with a short animation of the mechanism.</p>
+      <ul>
+        <li><b>How this differs from the refused slides (Approach → A).</b> The research above is about decks that
+          tour the interface (<i>here are Posts, here is Connect</i>), shown before the product. These cards explain three
+          <i>ideas</i> no tooltip can point at: where a draft lives, what permanence means, and what signing gives a
+          reader. They sit inside Start, not over a blank app. They draw no seal and no blue, and nothing in them
+          is marketing copy. My view is that this is the case where a short explanation has the best chance. That’s
+          a judgement, not a finding, so it’s worth watching: how many authors press Skip, and how many reach the
+          question.</li>
+        <li><b>Three cards, no more.</b> Each card is one idea, a headline and at most three sentences.</li>
+        <li><b>The author sets the pace.</b> Next and Back; nothing advances by itself. Skip is on every card and goes
+          straight to the question. Continue on the last card does the same.</li>
+        <li><b>The question waits.</b> Until the cards are read or skipped, <i>Where are your posts now?</i> and the
+          steps are omitted, so the page has one <code>--press</code> fill (Next). Afterwards the cards collapse to one
+          line with <b>Read again</b>.</li>
+        <li><b>Animations explain, then stop.</b> Each plays once, two to four seconds, when its card arrives, and
+          ends on a still frame that makes sense by itself. <b>Replay</b> is a quiet word on the stage. They are ink
+          and grey on <code>--wash</code>: drawing, fading and moving into place, eased in and out. No scaling, bouncing
+          or flashing, and no loop (principle 77). Under reduced motion they show the last frame. Each SVG has a text
+          description.</li>
+        <li><b>What each animation shows.</b>
+          <ul>
+            <li>1. A draft types itself into a browser, a boundary closes round it, and the network beside it stays
+              empty.</li>
+            <li>2. The draft is copied to three places on Arweave and a page goes live. Then the page dims and reads
+              <i>Unpublished</i>, while the copies stay. That shows the Unpublish asterisk (principle 19) instead of
+              leaving it to a footnote.</li>
+            <li>3. A signature is drawn under the page, then the page’s fingerprint and its record’s appear and line up:
+              <i>Same</i>. The seal is not borrowed for this; the seal note introduces it at the first real one.</li>
+          </ul></li>
+        <li><b>In production</b> these would be small SVG or Lottie files, about 2 s each, using the motion tokens
+          (<code>--motion-enter</code>, <code>--motion-fade</code>, <code>--motion-stagger</code>), with a still
+          fallback.</li>
+      </ul>
+
+      <h2>2 · Two first-time notes</h2>
+      <ul>
+        <li><b>The publish note</b> opens under Publish the first time a draft is open and can be published. It
+          explains permanence, the three run steps, where the price is, and what Unpublish can and can’t do. It
+          blocks nothing and confirms nothing: ordinary Publish doesn’t grow a dialog (0129). Pressing Publish
+          dismisses the note.</li>
+        <li><b>The seal note</b> opens beside the first seal, when the first run finishes. It says what the mark
+          means at the moment the mark is true.</li>
+        <li><b>Anatomy.</b> The notes use the floating layer the toast already uses (0159): <code>--paper</code>,
+          1px <code>--rule</code>, radius zero, the floating shadow, 13.5px ink, and one bold underlined action,
+          <b>Got it</b>. No icon, no fill, no blue. No pulsing beacon either, because nothing flashes (principle 77).
+          A note fades in over <code>--motion-fade</code>.</li>
+        <li><b>Rules.</b> One note at a time, each shown once per device. A note never takes focus: its anchor gets
+          <code>aria-describedby</code>, and Esc dismisses it. No note appears during a run. A note is never the only
+          place a fact lives; the estimate, the run and the record panel say the same things without it.</li>
+        <li><b>Sign-in gets no note.</b> The Start row already says what an account is for, and Connect stays quiet
+          chrome (0092). Pressing Publish while signed out opens sign-in, rather than failing with <i>Connect a
+          wallet to publish.</i></li>
+      </ul>
+
+      <h2>Found on the way (shipped drift)</h2>
+      <ul>
+        <li>The sign-in modal is branded <b>Seed Protocol</b> and shows <code>/branches.png</code> (the thirdweb config
+          in <code>@seedprotocol/publish</code>). An author signing in to PermaPress meets another product’s name at
+          the moment we ask for their trust. The fix belongs in an ask to the SDK developer for an
+          <code>appMetadata</code> override, not in an edit here.</li>
+        <li>The top-bar wordmark links to <code>/publications</code>, but the landing route is <code>/posts</code>
+          (<code>TopBar.tsx:24</code>, <code>main.tsx:198</code>).</li>
+        <li>The Posts header still says <i>Create and manage your posts</i>, and on a populated list it still shows a
+          filled Import (0079). The import page is still <i>Import Post</i>, with a warning-triangle dialog (0080).
+          <code>DeployModal</code> (<i>Deploy Smart Wallet</i>) is gray and uses pre-Imprint copy, and it could be a
+          new author’s first dialog.</li>
+        <li>Publishing while signed out fails with a message instead of offering sign-in
+          (<code>usePublishHandler.ts:153</code>).</li>
+      </ul>
+
+      <h2>Implementation sketch</h2>
+      <ul>
+        <li>A <code>/start</code> route and a <code>StartPage</code> built from existing pieces: section labels,
+          <code>EmptyList</code>-style facts, pills and <code>ImprintConnectButton</code>.</li>
+        <li><code>useGettingStarted(path)</code> builds the rows from live queries: whether a local post exists,
+          whether a wallet is connected, whether a published post version exists, plus premium and pipeline state for
+          the feed path. Step state is never stored. The only stored values are the answer to the question
+          (<code>permapress_start_path</code>) and <code>permapress_start_hidden</code>.</li>
+        <li>Landing: <code>/</code> goes to <code>/start</code> while no published post exists and Start isn’t hidden,
+          and to <code>/posts</code> otherwise.</li>
+        <li><code>FirstTimeNote</code> is the existing Radix Popover, open by default and with no trigger, in the 0159
+          floating style. <code>useFirstTimeNote(key)</code> keeps its keys in localStorage, inside try/catch. There
+          are two keys: <code>note.publish</code> and <code>note.seal</code>.</li>
+        <li>Desktop gets the same. The beta gate doesn’t change: Start is what an author sees after unlocking.</li>
+      </ul>
+
+      <h2>Open questions</h2>
+      <ul>
+        <li><b>The price line.</b> Is publishing <i>Covered</i> during the beta? If it is, the third fact and the
+          publish note should say so (0130: <i>Covered still names the dollars</i>).</li>
+        <li><b>Who holds the key.</b> Can we honestly tell authors that PermaPress never holds the key to their
+          thirdweb in-app wallet? This draft doesn’t claim it until someone confirms.</li>
+        <li><b>The feed path for authors without Premium.</b> This draft shows it and says plainly that it’s Premium,
+          rather than hiding the most important way in. Is that the pitch we want on the first day of a beta?</li>
+        <li><b>Per device or per account.</b> The note keys are per device. Should they follow the account? There’s no
+          server profile today.</li>
+      </ul>
+
+      <h2>Records this would need</h2>
+      <ul>
+        <li><b>0191</b>: The first run is a Start page in the tool, not slides. It states three facts, asks one
+          question, lists the minimum path, and steps aside after the first Publish.</li>
+        <li><b>0192</b>: A step is done when the product can see that it is, never when it is clicked. A finished row
+          is a fact, with no check mark and no progress meter.</li>
+        <li><b>0193</b>: A first-time note is pinned to a consequence, not to chrome. There are two, for publish and
+          for the seal. Each is shown once, in the 0159 floating style, and neither blocks anything.</li>
+        <li><b>0194</b>: Publish while signed out opens sign-in.</li>
+      </ul>
+    </section>
+
+  </div></main>
+</div>
+</div>
+
+<!-- sign-in modal (the shipped thirdweb in-app wallet, with PermaPress's name on it) -->
+<div class="overlay" id="signin" hidden role="dialog" aria-modal="true" aria-labelledby="siTitle">
+  <div class="modal" id="siBody"></div>
+</div>
+<!-- Start as a modal -->
+<div class="overlay" id="startModal" hidden role="dialog" aria-modal="true" aria-labelledby="startTitle">
+  <div class="startmodal">
+    <button class="x" id="smX" aria-label="Close">×</button>
+    <div id="smSlot"></div>
+    <div class="smfoot"><span class="fact">Closing this keeps your place. Reopen it from <b>Getting started</b> in the sidebar.</span>
+      <button class="u" id="smLater">Not now</button></div>
+  </div>
+</div>
+<!-- refused A: slides -->
+<div class="overlay" id="slides" hidden role="dialog" aria-modal="true" aria-label="Welcome slides"><div class="slides" id="slideBody"></div></div>
+<!-- refused B: tour -->
+<div id="tour" hidden><div class="spot" id="spot"></div><div class="tourpop" id="tourpop" role="dialog" aria-label="Tour"></div></div>
+<!-- the public page, in a new tab -->
+<div class="overlay" id="tab" hidden>
+  <div class="browser">
+    <div class="bchrome"><span class="urlbar" id="tabUrl"></span><button class="bclose" id="tabClose">Close tab</button></div>
+    <div class="host">
+      <div class="hbar">PermaPress</div>
+      <div class="article">
+        <h1>The bond that built nothing</h1>
+        <div class="byline">13 October 2026 · 3 min read <span id="tabSeal"></span></div>
+        <p>Every winter the county publishes a capital projects register, and every winter since 2020 the Kessler Avenue transit center has appeared in it with the same three words in the status column: <strong>in development</strong>.</p>
+        <p>What exists on the site is a retaining wall, a graded surface, and a chain-link fence with a printed notice zip-tied to it.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var ADDR = '0x7a3…e91c';
+  var URL = 'permapress.xyz/posts/the-bond-that-built-nothing-3f9a2c';
+  var SEAL = '<svg width="15" height="15" viewBox="0 0 15 15" role="img" aria-label="Attested on network"><path fill="#0F6FDE" d="M7.5 1L13.5 4.2V10.8L7.5 14L1.5 10.8V4.2L7.5 1Z"/><circle cx="7.5" cy="7.5" r="1.65" fill="#fff"/></svg>';
+  var MORE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+  var OUT = ' ↗';
+
+  function fresh(approach, startAs){
+    return {approach:approach || 'rec', startAs:startAs || (st ? st.startAs : 'page'), howAs:st ? st.howAs : 'cards', card:0, howDone:false, replay:0, modal:false, backToStart:false, screen:'door', door:'gate', path:null, changing:false,
+      connected:false, draft:false, published:false, run:null, importing:null, hidden:false,
+      seen:{publish:false, seal:false}, note:null, slide:0, tourStep:0, after:null};
+  }
+  var st;
+  st = fresh();
+
+  function hint(step, text){ $('hint').innerHTML = '<span class="step">' + step + '</span><span>' + text + '</span>'; }
+
+  // ---------------- routing ----------------
+  function go(screen){ st.screen = screen; st.note = null; closeMenu(); render(); }
+  function startOn(){ return st.approach === 'rec' && !st.hidden; }
+  function landing(){
+    if (!startOn() || st.published) return 'posts';
+    if (st.startAs === 'modal'){ st.modal = true; return 'posts'; }
+    return 'start';
+  }
+  function openStart(){
+    if (st.startAs === 'modal'){ st.modal = true; if (st.screen === 'start' || st.screen === 'door') st.screen = 'posts'; closeMenu(); render(); }
+    else go('start');
+  }
+  function closeStart(){ st.modal = false; render(); }
+  function elsewhere(title, fact){
+    $('elseTitle').textContent = title;
+    $('elseFact').textContent = fact;
+    go('elsewhere');
+    hint(title + '.', 'Not drawn here. ' + (st.approach === 'rec' && !st.hidden ? 'Use <b>Start</b> in the sidebar to go back.' : ''));
+  }
+
+  // ---------------- door ----------------
+  function renderDoor(){
+    var el = $('doorIn');
+    if (st.door === 'gate'){
+      el.innerHTML = '<p class="wm">PermaPress</p><h1>Private beta</h1>' +
+        '<p>PermaPress is invite-only while we work with a small first group. Enter the code from your approval email.</p>' +
+        '<label class="field" style="margin-top:0"><span class="l">Invite code</span><input value="PRESS-4Q7M-K2"></label>' +
+        '<button class="btn ink full" id="enter">Enter the beta</button>';
+      $('enter').onclick = function(){
+        st.door = 'init'; render();
+        setTimeout(function(){ st.door = 'gate'; st.screen = landing(); render(); }, 1300);
+      };
+      hint('Door.', 'Shipped (0104, 0107), unchanged. Onboarding starts on the other side of it. Enter the code.' +
+        (st.approach === 'rec' ? '' : ' You are viewing a <b>refused</b> approach.'));
+    } else {
+      el.innerHTML = '<p class="wm">PermaPress</p><div class="wait"><span class="spin press"></span>Initializing workspace</div>';
+      hint('Door.', 'Initializing. The shell mounts when Seed is ready.');
+    }
+  }
+
+  // ---------------- steps ----------------
+  function stepsFor(){
+    var signin = {key:'signin', t:'Sign in', d:'Your account is what signs what you publish. Email, a passkey or Farcaster. No wallet app needed.', act:'Sign in', fn:function(){ openSignin(); }};
+    if (st.path === 'feed') return [
+      signin,
+      {key:'premium', t:'Auto-publish is Premium', d:'PermaPress checks your feed and publishes each new item, signed, as it appears.', act:'See plans', fn:function(){ elsewhere('Settings', 'Billing lives here. The prototype stops at the door to the feed map.'); }},
+      {key:'map', t:'Map your feed', d:'Load a sample item, choose which items to publish, and map its fields. Nothing is published until you turn it on.', wait:'After Premium'}
+    ];
+    var post = st.path === 'url'
+      ? {key:'post', t:'Bring a post in', d:'Paste the address of something you’ve published elsewhere. It becomes a draft here.', act:'Bring one in', fn:function(){ go('import'); }}
+      : {key:'post', t:'Write a post', d:'Start a draft on this device. Write here, or paste from wherever you draft.', act:'New post', fn:function(){ st.draft = true; go('editor'); }};
+    return [post, signin,
+      {key:'publish', t:'Publish it', d:'Read it over, then press Publish. The price shows beside the button first.', act:'Open draft', fn:function(){ go('editor'); }, wait:'In the editor'}];
+  }
+  function isDone(k){
+    return k === 'post' ? st.draft : k === 'signin' ? st.connected : k === 'publish' ? st.published : false;
+  }
+  function canDo(r){
+    if (r.key === 'publish') return st.draft;
+    return !!r.fn;
+  }
+  function doneFact(k){
+    if (k === 'post') return '<span class="fact">Draft · <a href="#" class="addr" data-open-draft>The bond that built nothing</a></span>';
+    if (k === 'signin') return '<span class="fact">Signed in · <span class="mono">' + ADDR + '</span></span>';
+    return '<span class="fact">Published · <a href="#" class="addr" data-view>View page' + OUT + '</a></span>';
+  }
+  function remaining(){
+    return st.path ? stepsFor().filter(function(r){ return !isDone(r.key); }).length : 0;
+  }
+
+  // ---------------- how it works, as cards ----------------
+  // Each SVG is 480 x 190. Timings are in ms after the card arrives.
+  function d(ms){ return 'animation-delay:' + ms + 'ms;'; }
+  var DOC = function(x, y, w, h){
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#fff" stroke="#C5CDD3"/>';
+  };
+  var CARDS = [
+    { t:'Drafts stay on this device until you publish.',
+      p:'Nothing you write or bring in leaves this browser before you press Publish. You can work on a draft for as long as you like.',
+      label:'A draft being written inside a browser window. A boundary closes around the window, and the network outside it stays empty.',
+      hint:'Card 1. The draft types itself into the browser, a boundary closes around it, and the network stays empty. It is about where things are, not about the UI.',
+      svg:function(){
+        return '<svg viewBox="0 0 480 190" role="img" aria-label="' + this.label + '">' +
+          // browser
+          '<rect x="40" y="28" width="220" height="132" rx="8" fill="#fff" stroke="#C5CDD3"/>' +
+          '<line x1="40" y1="48" x2="260" y2="48" stroke="#EFF3F4"/>' +
+          '<circle cx="54" cy="38" r="3" fill="#C5CDD3"/><circle cx="64" cy="38" r="3" fill="#C5CDD3"/><circle cx="74" cy="38" r="3" fill="#C5CDD3"/>' +
+          // typing lines
+          '<line class="a-draw" style="--len:150;' + d(150) + '" x1="62" y1="72" x2="212" y2="72" stroke="#0F1419" stroke-width="5" stroke-linecap="round"/>' +
+          [0,1,2,3].map(function(i){ var w = [176,164,170,96][i];
+            return '<line class="a-draw" style="--len:' + w + ';' + d(500 + i * 260) + '" x1="62" y1="' + (94 + i * 16) + '" x2="' + (62 + w) + '" y2="' + (94 + i * 16) + '" stroke="#C5CDD3" stroke-width="4" stroke-linecap="round"/>';
+          }).join('') +
+          // boundary
+          '<rect class="a-draw" style="--len:760;' + d(1750) + '" x="30" y="18" width="240" height="152" rx="12" fill="none" stroke="#0F1419" stroke-width="1.5" stroke-dasharray="760"/>' +
+          '<text class="k a-fade" style="' + d(2350) + '" x="40" y="186">This browser</text>' +
+          // network, empty
+          '<g opacity=".55">' + [[330,46],[400,46],[365,104]].map(function(n){ return '<rect x="' + n[0] + '" y="' + n[1] + '" width="44" height="44" rx="11" fill="none" stroke="#C5CDD3" stroke-dasharray="4 4"/>'; }).join('') + '</g>' +
+          '<text x="330" y="176">The network: nothing yet</text>' +
+          '</svg>';
+      }},
+    { t:'Publishing makes that version permanent.',
+      p:'It’s copied to Arweave, a network that keeps files for good, and your page goes live. Unpublish can take the page down later; the words stay on the network.',
+      label:'A draft is copied to three places on the network and a public page appears. Then the page fades out, labelled Unpublished, while the three copies remain.',
+      hint:'Card 2. The draft is copied out to the network and a page goes live. Then the page comes down and the copies stay. That is the Unpublish asterisk (principle 19), shown rather than footnoted.',
+      svg:function(){
+        var nodes = [[380,14],[380,64],[380,114]];
+        return '<svg viewBox="0 0 480 190" role="img" aria-label="' + this.label + '">' +
+          // the draft
+          '<g>' + DOC(36, 62, 52, 66) + '<line x1="46" y1="78" x2="78" y2="78" stroke="#0F1419" stroke-width="4" stroke-linecap="round"/><line x1="46" y1="92" x2="78" y2="92" stroke="#C5CDD3" stroke-width="3" stroke-linecap="round"/><line x1="46" y1="102" x2="72" y2="102" stroke="#C5CDD3" stroke-width="3" stroke-linecap="round"/></g>' +
+          '<text x="30" y="150">Your draft</text>' +
+          // network nodes and their copies
+          nodes.map(function(n){ return '<rect x="' + n[0] + '" y="' + n[1] + '" width="56" height="40" rx="10" fill="#fff" stroke="#C5CDD3"/>'; }).join('') +
+          nodes.map(function(n, i){
+            return '<g class="a-move" style="--dx:' + (36 - n[0]) + 'px;--dy:' + (66 - n[1]) + 'px;' + d(300 + i * 160) + '">' +
+              '<rect x="' + (n[0] + 18) + '" y="' + (n[1] + 7) + '" width="20" height="26" fill="#fff" stroke="#0F1419"/>' +
+              '<line x1="' + (n[0] + 22) + '" y1="' + (n[1] + 14) + '" x2="' + (n[0] + 34) + '" y2="' + (n[1] + 14) + '" stroke="#0F1419" stroke-width="2"/></g>';
+          }).join('') +
+          '<text class="k a-fade" style="' + d(1300) + '" x="380" y="176" text-anchor="start">Arweave</text>' +
+          // the page (shifted left so its labels clear the network's)
+          '<g transform="translate(-24 0)">' +
+          '<g class="a-fade" style="' + d(1700) + '"><g class="a-dim" style="' + d(3300) + '">' +
+            '<rect x="160" y="44" width="150" height="102" rx="8" fill="#fff" stroke="#0F1419"/>' +
+            '<line x1="160" y1="62" x2="310" y2="62" stroke="#EFF3F4"/>' +
+            '<text class="mono" x="170" y="57" style="font-size:9px">permapress.xyz/posts/…</text>' +
+            '<line x1="174" y1="82" x2="276" y2="82" stroke="#0F1419" stroke-width="6" stroke-linecap="round"/>' +
+            '<line x1="174" y1="102" x2="294" y2="102" stroke="#C5CDD3" stroke-width="4" stroke-linecap="round"/>' +
+            '<line x1="174" y1="116" x2="290" y2="116" stroke="#C5CDD3" stroke-width="4" stroke-linecap="round"/>' +
+            '<line x1="174" y1="130" x2="240" y2="130" stroke="#C5CDD3" stroke-width="4" stroke-linecap="round"/>' +
+          '</g></g>' +
+          '<g class="a-fade" style="' + d(1700) + '"><text class="k a-out" style="' + d(3300) + '" x="160" y="168">Your page is live</text></g>' +
+          '<text class="k a-fade" style="' + d(3500) + '" x="160" y="168">Unpublished: the page comes down</text>' +
+          '<text class="a-fade" style="' + d(3900) + '" x="160" y="184">The copies stay on Arweave</text></g>' +
+          '</svg>';
+      }},
+    { t:'It’s signed, so anyone can check it.',
+      p:'Each version is signed under your account and recorded. Anyone can compare a page with its record, without trusting us or you. Each publish costs a few cents, shown beside the button before you press it.',
+      label:'A signature is drawn under a page. Then the page’s fingerprint and the record’s fingerprint appear side by side, and they match.',
+      hint:'Card 3. A signature, then the page’s fingerprint against the record’s. No seal is drawn and nothing is blue: this card has no real record behind it, so it shows the idea without borrowing the mark.',
+      svg:function(){
+        return '<svg viewBox="0 0 480 190" role="img" aria-label="' + this.label + '">' +
+          '<g>' + DOC(40, 20, 150, 150) +
+          '<line x1="58" y1="44" x2="160" y2="44" stroke="#0F1419" stroke-width="6" stroke-linecap="round"/>' +
+          [62,76,90,104].map(function(y, i){ return '<line x1="58" y1="' + y + '" x2="' + [172,168,170,120][i] + '" y2="' + y + '" stroke="#C5CDD3" stroke-width="4" stroke-linecap="round"/>'; }).join('') +
+          '<line x1="58" y1="146" x2="172" y2="146" stroke="#EFF3F4"/>' +
+          '<path class="a-draw" style="--len:190;' + d(300) + '" d="M60 136 C 68 118, 76 118, 78 132 S 90 146, 96 126 S 108 118, 112 134 S 126 140, 132 128 L 150 130" fill="none" stroke="#0F1419" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<text class="mono a-fade" style="' + d(1000) + '" x="58" y="160">0x7a3…e91c · 13 Oct</text></g>' +
+          // fingerprints
+          '<text class="a-fade" style="' + d(1500) + '" x="230" y="46">This page</text>' +
+          '<text class="mono a-fade" style="' + d(1500) + ';fill:#0F1419;font-size:13px" x="230" y="66">3f9a 2c11 b4e0 77d2</text>' +
+          '<text class="a-fade" style="' + d(2000) + '" x="230" y="134">Its record</text>' +
+          '<text class="mono a-fade" style="' + d(2000) + ';fill:#0F1419;font-size:13px" x="230" y="154">3f9a 2c11 b4e0 77d2</text>' +
+          '<line class="a-draw" style="--len:64;' + d(2600) + '" x1="224" y1="78" x2="224" y2="142" stroke="#0F1419" stroke-width="1.5"/>' +
+          '<text class="k a-fade" style="' + d(2900) + '" x="232" y="104">Same</text>' +
+          '</svg>';
+      }}
+  ];
+
+  function renderHow(){
+    var cards = st.howAs === 'cards' && st.approach === 'rec';
+    var live = st.published;
+    $('howList').hidden = cards;
+    var hc = $('howCards');
+    if (!cards || live){ hc.innerHTML = ''; hc.dataset.k = ''; $('forkSection').hidden = false; return false; }
+    if (st.howDone){
+      if (hc.dataset.k !== 'done'){
+        hc.innerHTML = '<div class="howread"><span>Local drafts, permanent versions, signed records.</span><button class="u" id="readAgain">Read again</button></div>';
+        hc.dataset.k = 'done';
+        $('readAgain').onclick = function(){ st.howDone = false; st.card = 0; st.replay++; render(); };
+      }
+      $('forkSection').hidden = false;
+      return false;
+    }
+    // Before the cards are read or skipped, they are the page: the question and steps wait.
+    $('forkSection').hidden = true;
+    $('stepsWrap').hidden = true;
+    var key = st.card + ':' + st.replay;
+    if (hc.dataset.k !== key){
+      var c = CARDS[st.card], last = st.card === CARDS.length - 1;
+      hc.innerHTML = '<div class="howcard" aria-roledescription="card" aria-label="' + (st.card + 1) + ' of 3">' +
+        '<div class="stage">' + c.svg() + '<button class="replay" id="cReplay">Replay</button></div>' +
+        '<div class="cbody"><p class="fact">' + (st.card + 1) + ' of 3</p><h3>' + c.t + '</h3><p class="t">' + c.p + '</p></div>' +
+        '<div class="cfoot">' + (st.card ? '<button class="quiet" id="cBack">Back</button>' : '') +
+        '<span class="sp"></span><button class="u" style="font-weight:600;color:var(--ink-2)" id="cSkip">Skip</button>' +
+        '<button class="btn" id="cNext">' + (last ? 'Continue' : 'Next') + '</button></div></div>';
+      hc.dataset.k = key;
+      $('cReplay').onclick = function(){ st.replay++; render(); };
+      if ($('cBack')) $('cBack').onclick = function(){ st.card--; render(); };
+      $('cSkip').onclick = function(){ st.howDone = true; render(); };
+      $('cNext').onclick = function(){ if (last) st.howDone = true; else st.card++; render(); };
+    }
+    hint('Start · card ' + (st.card + 1) + ' of 3.', CARDS[st.card].hint + ' The author moves on with Next; nothing advances by itself. Skip goes straight to the question.');
+    return true;
+  }
+
+  function renderStart(){
+    var live = st.published;
+    $('startTitle').textContent = live ? 'Your first page is live' : 'Welcome to PermaPress';
+    $('startLede').innerHTML = live
+      ? 'Readers can open it now at <a href="#" class="addr" data-view>' + URL + OUT + '</a>. Everything below is optional.'
+      : (st.howAs === 'cards' && !st.howDone ? 'Three things work differently here. One at a time, then a few steps to a live page.' : 'Three things work differently here. After that, a few steps to a live page.');
+    $('howWrap').hidden = live;
+    $('forkSection').hidden = false;
+
+    var opts = [
+      ['feed','A newsletter or blog with a feed','Substack, Ghost, WordPress, Medium. PermaPress republishes each new item. Premium.'],
+      ['url','A post at a web address','Bring it in as a draft, then publish it here.'],
+      ['write','Nowhere yet','Write here, or paste from wherever you draft.']
+    ];
+    var fw = $('forkWrap');
+    if (!st.path || st.changing){
+      fw.innerHTML = '<fieldset class="fork"><legend class="fact" style="padding:8px 0 4px">Pick one. You can change it later.</legend>' +
+        opts.map(function(o){
+          return '<label><input type="radio" name="path" value="' + o[0] + '"' + (st.path === o[0] ? ' checked' : '') + '><div><b>' + o[1] + '</b><span>' + o[2] + '</span></div></label>';
+        }).join('') + '</fieldset>';
+      fw.querySelectorAll('input').forEach(function(i){ i.onchange = function(){ st.arriving = true; st.path = i.value; st.changing = false; render(); }; });
+    } else {
+      var o = opts.filter(function(x){ return x[0] === st.path; })[0];
+      fw.innerHTML = '<div class="chosen"><span>' + o[1] + '</span><button class="u" id="change">Change</button></div>';
+      $('change').onclick = function(){ st.changing = true; render(); };
+    }
+
+    $('stepsWrap').hidden = !st.path;
+    if (st.path){
+      var rows = stepsFor(), pressed = false;
+      $('stepsLabel').textContent = live ? 'Done' : 'Getting started';
+      $('steps').innerHTML = rows.map(function(r, i){
+        var done = isDone(r.key), right;
+        if (done) right = doneFact(r.key);
+        else if (!canDo(r)) right = '<span class="fact">' + r.wait + '</span>';
+        else if (!pressed){ pressed = true; right = '<button class="btn" data-step="' + i + '">' + r.act + '</button>'; }
+        else right = '<button class="pill" data-step="' + i + '">' + r.act + '</button>';
+        return '<li class="' + (done ? 'done' : '') + '"><span class="n">' + (i + 1) + '</span><div><div class="t">' + r.t + '</div><div class="d">' + r.d + '</div></div><div class="r">' + right + '</div></li>';
+      }).join('');
+      $('steps').classList.toggle('arriving', !!st.arriving);
+      st.arriving = false;
+      $('steps').querySelectorAll('[data-step]').forEach(function(b){ b.onclick = function(){
+        var r = rows[+b.dataset.step];
+        if (st.modal){ st.modal = false; if (r.key === 'signin'){ st.backToStart = true; render(); } }
+        r.fn();
+      }; });
+    }
+
+    $('laterWrap').hidden = !live;
+    if (live){
+      var later = [
+        ['Name yourself','An identity is the byline readers see and can follow. Posts can go out without one.','Create identity','Identities'],
+        ['Start a publication','A masthead and its own address. Without one, posts live at permapress.xyz/posts/….','Create publication','Publications']
+      ];
+      if (st.path !== 'feed') later.push(['Map your feed','If you also publish somewhere with a feed, PermaPress can republish each new item. Premium.','Map a feed','Auto-publish']);
+      $('later').innerHTML = later.map(function(r, i){
+        return '<li><span class="n"></span><div><div class="t">' + r[0] + '<span class="opt">Optional</span></div><div class="d">' + r[1] + '</div></div><div class="r"><button class="pill" data-later="' + i + '">' + r[2] + '</button></div></li>';
+      }).join('');
+      $('later').querySelectorAll('[data-later]').forEach(function(b){ b.onclick = function(){ st.modal = false; elsewhere(later[+b.dataset.later][3], 'The existing create flow.'); }; });
+    }
+
+    if (!st.path) hint('Start.', 'The welcome is a page in the tool, not a carousel: three facts, then one question. Pick an answer, because the steps depend on it.');
+    else if (live) hint('Start, after the first Publish.', 'The steps are facts now. The optional next steps are quiet pills, because nothing is waiting. The sidebar count is gone and <b>Posts</b> is the landing route again. More → Hide Start removes the page.');
+    else if (st.path === 'feed') hint('Start · a feed.', 'The most important way in is offered openly, labelled Premium, not hidden. From here the feed map’s own sequence (study 20) takes over.');
+    else hint('Start · ' + (st.path === 'url' ? 'a web address' : 'nowhere yet') + '.', 'The next step the author can take carries the page’s one <code>--press</code> fill. A step that can’t be done yet says where it happens; it is never a disabled button. Done is worked out from what exists, not from clicks.');
+    renderHow();
+  }
+
+  // ---------------- import (0080) ----------------
+  function runSteps(names, key, ms, done){
+    var i = 0;
+    st[key] = names[0]; render();
+    var t = setInterval(function(){
+      i++;
+      if (i < names.length){ st[key] = names[i]; render(); }
+      else { clearInterval(t); st[key] = null; done(); }
+    }, ms);
+  }
+  function chip(names, current){
+    return '<span class="chip"><span class="spin"></span>' + current + ' <span class="of">' + (names.indexOf(current) + 1) + ' of ' + names.length + '</span></span>';
+  }
+  var IMPORT = ['Fetching','Extracting','Creating'];
+  var RUN = ['Preparing','Uploading','Attesting'];
+  function renderImport(){
+    var s = $('importSlot');
+    if (st.importing){ s.innerHTML = chip(IMPORT, st.importing); return; }
+    s.innerHTML = '<button class="btn ink" id="doImport">Import</button>';
+    $('doImport').onclick = function(){ runSteps(IMPORT, 'importing', 700, function(){ st.draft = true; go('editor'); }); };
+    hint('Bring in (0080).', 'The shipped flow, as decided, with nothing added. The helper text already says the result is a local draft.');
+  }
+
+  // ---------------- editor ----------------
+  function renderEditor(){
+    var slot = $('edSlot'), fact = $('edFact'), note = '';
+    if (st.run){
+      fact.textContent = 'Draft · on this device';
+      slot.innerHTML = chip(RUN, st.run);
+      hint('The run (0077).', 'Progress sits in the slot Publish left. No note appears during a run.');
+      return;
+    }
+    if (st.published){
+      fact.innerHTML = 'Published 13 October 2026 · <a href="#" class="addr" data-view>' + URL + OUT + '</a>';
+      if (st.approach === 'rec' && !st.seen.seal) st.note = 'seal';
+      if (st.note === 'seal'){
+        note = '<div class="note" role="note" id="noteSeal" style="--caret:118px">' +
+          '<p><b>This is the seal.</b> It appears only where there is a record anyone can check for themselves, without trusting PermaPress.</p>' +
+          '<p class="s">Click it to see the record. <b>View page</b> opens what readers see.</p>' +
+          '<div class="acts"><span class="fact">First publish</span><button class="u" data-gotit="seal">Got it</button></div></div>';
+      }
+      slot.innerHTML = '<button class="quiet" data-seal aria-label="Attested on network. Open the record"' + (note ? ' aria-describedby="noteSeal"' : '') + '>' + SEAL + '</button>' +
+        '<a href="#" class="quiet" data-view>View page' + OUT + '</a>' +
+        '<button class="more" aria-label="More">' + MORE + '</button>' + note;
+      hint('Published.', st.note === 'seal'
+        ? 'The second note, at the moment the mark becomes true. The seal is named once, here, not on a welcome slide where no record exists.'
+        : 'Done. Go back to <b>Start</b> in the sidebar to see the steps turn into facts.');
+      return;
+    }
+    fact.textContent = 'Draft · on this device';
+    if (st.approach === 'rec' && !st.seen.publish) st.note = 'publish';
+    if (st.note === 'publish'){
+      note = '<div class="note" role="note" id="notePublish" style="--caret:66px">' +
+        '<p><b>Publishing makes this version permanent.</b> It’s stored on Arweave and signed under your account, in three steps: Preparing, Uploading, Attesting.</p>' +
+        '<p class="s"><b>$0.12</b> is what this one costs; click it for the breakdown. Edits you make after publishing become the next version. Unpublish can take the page down later, but not the words.</p>' +
+        '<div class="acts"><span class="fact">First publish</span><button class="u" data-gotit="publish">Got it</button></div></div>';
+    }
+    slot.innerHTML = '<button class="quiet">Details</button><button class="quiet">Preview</button>' +
+      '<button class="cost">$0.12</button>' +
+      '<button class="btn" id="publish"' + (note ? ' aria-describedby="notePublish"' : '') + '>Publish</button>' +
+      '<button class="more" aria-label="More">' + MORE + '</button>' + note;
+    $('publish').onclick = function(){
+      st.seen.publish = true; st.note = null;
+      if (!st.connected){ st.after = 'publish'; render(); openSignin(); return; }
+      runSteps(RUN, 'run', 1100, function(){ st.published = true; render(); });
+    };
+    if (st.note === 'publish') hint('The editor.', 'The first note, under the one control that has a consequence. It explains and blocks nothing: Publish works with the note open, and pressing it dismisses the note.' + (st.connected ? '' : ' You’re signed out, so Publish opens sign-in instead of failing.'));
+    else hint('The editor.', st.connected ? 'Press Publish.' : 'Signed out. Publish opens sign-in; after that you press Publish again.');
+  }
+
+  // ---------------- posts ----------------
+  function renderPosts(){
+    var b = $('postsBody');
+    if (st.draft || st.published){
+      $('postsSlot').innerHTML = '<button class="pill">Import</button><button class="btn">New post</button>';
+      b.innerHTML = '<ul class="rows"><li><div><div class="t">The bond that built nothing</div><div class="m">' + (st.published ? 'Published 13 Oct 2026' : 'Draft · on this device') + '</div></div><div class="r">' + (st.published ? SEAL : '') + '</div></li></ul>';
+    } else {
+      $('postsSlot').innerHTML = '';
+      b.innerHTML = '<div class="empty"><h3>No posts yet</h3><p>A post is a draft on this device until you publish it. Publishing writes a permanent record.</p>' +
+        '<div class="acts"><button class="btn" data-tour="bring" id="bring">Bring one in</button><button class="pill" id="newpost">New post</button></div>' +
+        (st.connected ? '' : '<div class="strip">Connect an account to download posts you’ve already published.</div>') + '</div>';
+      $('bring').onclick = function(){ go('import'); };
+      $('newpost').onclick = function(){ st.draft = true; go('editor'); };
+    }
+    if (st.approach === 'slides') hint('A · Slides (refused).', st.slide < 4
+      ? 'Four slides before the tool. Watch slide 3: it has to draw a seal with no record behind it (principle 08). In NN/g’s study, people who read slides like these did no better than people who skipped them.'
+      : 'Dismissed. The author is on the empty Posts list and has already forgotten the slides. Everything they said will have to be said again in context.');
+    else if (st.approach === 'tour') hint('B · Tour (refused).', st.tourStep < 5
+      ? 'Five coachmarks pointing at chrome. None of them can point at Publish, because it doesn’t exist until there is a draft. The spotlight darkens the page, and “2 of 5” counts nothing the author is waiting on.'
+      : 'Tour over, and nothing has happened yet. The one moment that matters, the first Publish, is still to come, and there will be no help when it does.');
+    else hint('Posts.', st.published ? 'The landing route again after the first Publish.' : 'The shipped empty list (0079). With Start on, a first visit doesn’t land here.');
+  }
+
+  // ---------------- sign-in ----------------
+  function openSignin(){
+    $('siBody').innerHTML = '<button class="x" id="siX" aria-label="Close">×</button><h2 id="siTitle">Sign in to PermaPress</h2>' +
+      '<p>' + (st.after === 'publish' ? 'Sign in to publish. ' : '') + 'Your account is what signs what you publish. No wallet app needed.</p>' +
+      '<label class="field" style="margin-top:0"><span class="l">Email</span><input value="writer@example.com"></label>' +
+      '<button class="btn full" id="siGo">Continue</button>' +
+      '<div class="or"><button class="quiet">Use a passkey</button><button class="quiet">Farcaster</button><button class="quiet">Phone</button></div>';
+    $('signin').hidden = false;
+    $('siX').onclick = closeSignin;
+    $('siGo').onclick = function(){
+      $('siGo').innerHTML = '<span class="spin white"></span>';
+      setTimeout(function(){ st.connected = true; closeSignin(); }, 800);
+    };
+    hint('Sign-in.', 'The shipped thirdweb in-app wallet, with PermaPress’s name on it. Today this modal says <b>Seed Protocol</b>. It may use <code>--press</code>, because it is a screen with one verb (0092).');
+  }
+  function closeSignin(){
+    $('signin').hidden = true; st.after = null;
+    if (st.backToStart){ st.backToStart = false; st.modal = true; }
+    render();
+  }
+
+  // ---------------- refused A: slides ----------------
+  var SLIDES = [
+    ['Welcome to PermaPress','Publish journalism that lasts. Let’s take a quick look around.','<svg viewBox="0 0 24 24" fill="none" stroke="#0F1419" stroke-width="1.4"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>'],
+    ['Your words, permanent','Everything you publish is stored on Arweave, forever.','<svg viewBox="0 0 24 24" fill="none" stroke="#0F1419" stroke-width="1.4"><circle cx="12" cy="12" r="8"/><path d="M12 3v18M3 12h18"/></svg>'],
+    ['Signed and verifiable','Look for the seal. It means your post is attested on Ethereum.', SEAL.replace('width="15" height="15" ', '')],
+    ['Publish for cents','Each publish costs a few cents. Ready? Let’s get started!','<svg viewBox="0 0 24 24" fill="none" stroke="#0F1419" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M14.5 9.5c0-1-1-1.6-2.5-1.6s-2.5.7-2.5 1.7c0 2.6 5 1.4 5 4 0 1.1-1 1.8-2.5 1.8s-2.5-.6-2.5-1.6"/></svg>']
+  ];
+  function renderSlides(){
+    var on = st.approach === 'slides' && st.screen === 'posts' && st.slide < 4;
+    $('slides').hidden = !on;
+    if (!on) return;
+    var s = SLIDES[st.slide];
+    $('slideBody').innerHTML = '<div class="art">' + s[2] + '</div><div class="body"><h2>' + s[0] + '</h2><p>' + s[1] + '</p>' +
+      '<div class="foot"><span class="dots">' + SLIDES.map(function(_, i){ return '<i class="' + (i === st.slide ? 'on' : '') + '"></i>'; }).join('') + '</span><span class="sp"></span>' +
+      '<button class="quiet" id="slSkip">Skip</button><button class="btn" id="slNext">' + (st.slide === 3 ? 'Get started' : 'Next') + '</button></div></div>';
+    $('slSkip').onclick = function(){ st.slide = 4; render(); };
+    $('slNext').onclick = function(){ st.slide++; render(); };
+    if (st.slide === 2) hint('A · Slide 3.', 'A seal, drawn where no record exists. Principle 08 is broken on the slide meant to teach it.');
+  }
+
+  // ---------------- refused B: tour ----------------
+  var TOUR = [
+    ['posts','Posts','Your drafts and published posts live here.'],
+    ['bring','Bring one in','Import a post you wrote somewhere else.'],
+    ['connect','Connect','Connect your wallet to publish.'],
+    ['pubs','Publications','Group posts under a masthead.'],
+    ['runs','Runs','See the history of everything you’ve published.']
+  ];
+  function renderTour(){
+    var on = st.approach === 'tour' && st.screen === 'posts' && st.tourStep < 5;
+    $('tour').hidden = !on;
+    if (!on) return;
+    var s = TOUR[st.tourStep];
+    var target = document.querySelector('[data-tour="' + s[0] + '"]');
+    if (!target) return;
+    var r = target.getBoundingClientRect();
+    var sp = $('spot');
+    sp.style.left = (r.left - 4) + 'px'; sp.style.top = (r.top - 4) + 'px';
+    sp.style.width = (r.width + 8) + 'px'; sp.style.height = (r.height + 8) + 'px';
+    var pop = $('tourpop');
+    pop.innerHTML = '<b>' + s[1] + '</b><p>' + s[2] + '</p><div class="foot">' + (st.tourStep + 1) + ' of 5<span class="sp"></span>' +
+      '<button class="quiet" id="tSkip">Skip tour</button><button class="btn" id="tNext">' + (st.tourStep === 4 ? 'Done' : 'Next') + '</button></div>';
+    var left = Math.min(Math.max(16, r.left), window.innerWidth - pop.offsetWidth - 16);
+    var top = r.bottom + 14;
+    if (top + pop.offsetHeight > window.innerHeight - 16) top = r.top - pop.offsetHeight - 14;
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    $('tSkip').onclick = function(){ st.tourStep = 5; render(); };
+    $('tNext').onclick = function(){ st.tourStep++; render(); };
+  }
+  window.addEventListener('resize', renderTour);
+
+  // ---------------- menu ----------------
+  function closeMenu(){ $('startMenu').hidden = true; $('startMore').setAttribute('aria-expanded', 'false'); }
+  $('startMore').onclick = function(e){
+    e.stopPropagation();
+    var open = $('startMenu').hidden;
+    $('startMenu').hidden = !open;
+    $('startMore').setAttribute('aria-expanded', String(open));
+  };
+  function hideStart(){
+    st.hidden = true; st.modal = false;
+    if (st.screen === 'start') st.screen = 'posts';
+    go(st.screen);
+    hint('Getting started hidden.', 'Gone from the sidebar. Settings can bring it back. Step state was never stored, so nothing is lost.');
+  }
+  $('hideStart').onclick = hideStart;
+  $('smX').onclick = closeStart;
+  $('smLater').onclick = closeStart;
+  $('startModal').addEventListener('click', function(e){ if (e.target === $('startModal')) closeStart(); });
+
+  function renderGs(){
+    var g = $('gs');
+    g.hidden = !startOn();
+    if (g.hidden) return;
+    g.classList.toggle('on', st.screen === 'start' || st.modal);
+    if (st.published){
+      g.innerHTML = '<div class="top"><button class="open" id="gsOpen">You’re set up</button></div>' +
+        '<p class="fact">Your first page is live. This leaves the sidebar the next time you open PermaPress.</p>' +
+        '<div class="acts"><button class="u" id="gsHide">Dismiss now</button></div>';
+    } else {
+      var rem = remaining();
+      g.innerHTML = '<div class="top"><button class="open" id="gsOpen">Getting started</button>' +
+        (rem ? '<span class="left">' + rem + ' to go</span>' : '') + '</div>' +
+        '<p class="fact">Goes away after your first publish.</p>' +
+        '<div class="acts"><button class="u" id="gsGo">' + (st.startAs === 'modal' ? 'Open' : 'Show steps') + '</button><button class="u" style="font-weight:600;color:var(--ink-2)" id="gsHide">Hide</button></div>';
+      $('gsGo').onclick = openStart;
+    }
+    $('gsOpen').onclick = openStart;
+    $('gsHide').onclick = hideStart;
+  }
+
+  // ---------------- delegated ----------------
+  document.addEventListener('click', function(e){
+    if (!e.target.closest('#startMenu') && !e.target.closest('#startMore')) closeMenu();
+    var g = e.target.closest('[data-gotit]');
+    if (g){ st.seen[g.dataset.gotit] = true; st.note = null; render(); return; }
+    if (e.target.closest('[data-view]')){
+      e.preventDefault();
+      if (st.note === 'seal'){ st.seen.seal = true; st.note = null; render(); }
+      $('tabUrl').textContent = 'https://' + URL;
+      $('tabSeal').innerHTML = SEAL;
+      $('tab').hidden = false;
+      return;
+    }
+    if (e.target.closest('[data-seal]')){
+      st.seen.seal = true; st.note = null; render();
+      hint('The record panel.', 'Opens the paper record panel (0094): Published, Sealed, the version, the Arweave transaction. Not drawn here.');
+      return;
+    }
+    if (e.target.closest('[data-open-draft]')){ e.preventDefault(); go('editor'); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    if (!$('signin').hidden){ closeSignin(); return; }
+    if (!$('tab').hidden){ $('tab').hidden = true; return; }
+    if (!$('startMenu').hidden){ closeMenu(); return; }
+    if (st.modal){ closeStart(); return; }
+    if (st.note){ st.seen[st.note] = true; st.note = null; render(); }
+  });
+  $('tabClose').onclick = function(){ $('tab').hidden = true; };
+  $('connect').onclick = function(){ if (!st.connected) openSignin(); };
+  document.querySelectorAll('[data-nav]').forEach(function(n){
+    n.onclick = function(){
+      var k = n.dataset.nav;
+      if (k === 'start' || k === 'posts') go(k);
+      else elsewhere(n.firstChild.textContent, 'Not drawn in this click-through.');
+    };
+  });
+
+  // ---------------- guide ----------------
+  document.querySelectorAll('[data-approach]').forEach(function(b){
+    b.onclick = function(){ st = fresh(b.dataset.approach); render(); };
+  });
+  document.querySelectorAll('[data-howas]').forEach(function(b){
+    b.onclick = function(){
+      if (st.approach !== 'rec') st = fresh('rec');
+      st.howAs = b.dataset.howas; st.card = 0; st.howDone = false; st.replay++;
+      st.hidden = false; openStart();
+    };
+  });
+  document.querySelectorAll('[data-startas]').forEach(function(b){
+    b.onclick = function(){ st = fresh('rec', b.dataset.startas); render(); };
+  });
+  document.querySelectorAll('[data-jump]').forEach(function(b){
+    b.onclick = function(){
+      var k = b.dataset.jump;
+      if (k === 'door'){ st.door = 'gate'; }
+      if (k === 'start'){ if (st.approach !== 'rec') st = fresh('rec'); st.hidden = false; openStart(); return; }
+      st.modal = false;
+      if (k === 'editor'){ st.draft = true; if (!st.path) st.path = 'url'; }
+      go(k);
+    };
+  });
+  $('reset').onclick = function(){ st = fresh(st.approach); render(); };
+  $('returning').onclick = function(){
+    st = fresh('rec');
+    st.path = 'url'; st.connected = true; st.draft = true; st.published = true;
+    st.seen = {publish:true, seal:true}; st.howDone = true;
+    st.screen = 'posts';
+    openStart();
+    hint('Returning author, new device.', 'Signed in, and the EAS sync brought back an earlier post. Every step is already a fact, because steps are worked out from what exists. Ghost would show them unticked, because it records clicks.');
+  };
+
+  // ---------------- render ----------------
+  var CRUMB = {start:'<b>Start</b>', posts:'<b>Posts</b>', import:'Posts / <b>Bring a post in</b>', editor:'Posts / <b>The bond that built nothing</b>', notes:'<b>Notes</b>', elsewhere:''};
+  function render(){
+    document.querySelectorAll('[data-approach]').forEach(function(b){ b.classList.toggle('on', b.dataset.approach === st.approach); });
+    document.querySelectorAll('[data-jump]').forEach(function(b){ b.classList.toggle('on', b.dataset.jump === (st.modal ? 'start' : st.screen)); });
+    document.querySelectorAll('[data-howas]').forEach(function(b){ b.classList.toggle('on', st.approach === 'rec' && b.dataset.howas === st.howAs); });
+    document.querySelectorAll('[data-startas]').forEach(function(b){ b.classList.toggle('on', st.approach === 'rec' && b.dataset.startas === st.startAs); });
+    var door = st.screen === 'door';
+    $('s-door').hidden = !door;
+    $('app').hidden = door;
+    if (door){ renderDoor(); $('slides').hidden = true; $('tour').hidden = true; $('startModal').hidden = true; return; }
+
+    ['start','import','editor','posts','elsewhere','notes'].forEach(function(k){ $('s-' + k).hidden = st.screen !== k; });
+    $('crumbs').innerHTML = CRUMB[st.screen] || '';
+    var c = $('connect');
+    c.classList.toggle('on', st.connected);
+    c.innerHTML = st.connected ? '<i></i>' + ADDR : 'Connect';
+
+    renderGs();
+    var navKey = (st.screen === 'editor' || st.screen === 'import') ? 'posts' : st.screen;
+    document.querySelectorAll('[data-nav]').forEach(function(n){ n.classList.toggle('on', n.dataset.nav === navKey); });
+
+    if (st.screen === 'start') renderStart();
+    if (st.screen === 'import') renderImport();
+    if (st.screen === 'editor') renderEditor();
+    if (st.screen === 'posts') renderPosts();
+    if (st.screen === 'notes') hint('Notes.', 'The plan, the comps, the evidence, and the records this would need.');
+
+    // One copy of the Start content: it lives in the page, or moves into the modal.
+    var inner = $('startInner'), modalOn = st.modal && startOn();
+    var home = modalOn ? $('smSlot') : $('s-start');
+    if (inner.parentNode !== home) home.appendChild(inner);
+    $('startModal').hidden = !modalOn;
+    document.querySelector('#startInner .slot').hidden = modalOn;
+    if (modalOn){
+      renderStart();
+      if (!st.path && (st.howDone || st.howAs !== 'cards')) hint('Start · modal.', 'The same content, over the app, opened once on the first visit. The dimmed page behind it is the real tool. Closing keeps your place; <b>Getting started</b> in the sidebar reopens it. Choosing a step closes the modal and takes you there.');
+    }
+    renderSlides();
+    requestAnimationFrame(renderTour);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

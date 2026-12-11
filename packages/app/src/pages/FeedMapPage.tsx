@@ -1,0 +1,755 @@
+import { type FC, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router'
+import { type FieldMapping } from '@seedprotocol/mapping'
+import PageContainer from '~/components/Page/PageContainer'
+import { shortenHex } from '@permapress/imprint'
+import PageHeader from '~/components/Page/PageHeader'
+import FeedMapMore from '~/components/Feed/FeedMapMore'
+import CommitRow from '~/components/Feed/CommitRow'
+import FeedMapPublishConfirm from '~/components/Feed/FeedMapPublishConfirm'
+import HeldReleaseDialog from '~/components/Feed/HeldReleaseDialog'
+import FeedSection from '~/components/Feed/FeedSection'
+import { useOwnedIdentityRows } from '~/components/Feed/IdentityLookup'
+import MapSection from '~/components/Feed/MapSection'
+import PremiumNeededFact from '~/components/Feed/PremiumNeededFact'
+import PublicationSection from '~/components/Feed/PublicationSection'
+import ResolvePreviewPanel from '~/components/Feed/ResolvePreviewPanel'
+import RunsSection from '~/components/Feed/RunsSection'
+import SamplePageGuest from '~/components/Feed/SamplePageGuest'
+import PostPreview from '~/components/Feed/setup/PostPreview'
+import WhichItemsStep from '~/components/Feed/setup/WhichItemsStep'
+import SetupLayout, { type FeedMapTab } from '~/components/Feed/setup/SetupLayout'
+import SupportBanner from '~/components/Feed/SupportBanner'
+import WhenSection from '~/components/Feed/WhenSection'
+import { useBillingSession } from '~/billing/BillingSessionContext'
+import { useSupportSession } from '~/support/SupportSessionContext'
+import {
+  SUPPORT_CREATE_WITHHELD,
+  SUPPORT_NEEDS_PREMIUM,
+  supportErrorSentence,
+  supportRefusalLine,
+} from '~/support/supportCopy'
+import './feedMap.css'
+import { parseFeedPipelineId } from '~/helpers/autoPublishApi'
+import { startDeleteDraft, startDeletePipeline } from '~/helpers/autoPublishDelete'
+import {
+  feedMapDraftHasWork,
+  readFeedMapDraft,
+  saveFirstFact,
+  type FeedMapDraft,
+} from '~/helpers/feedMapDraft'
+import { canShowPersistActions } from '~/helpers/feedMapFirstPublish'
+import {
+  DELETE_BUSY_FACT,
+  feedMapDescription,
+  feedMapTitle,
+  pipelineStatusLine,
+  supportChangedFact,
+} from '~/helpers/feedPipelineFacts'
+import { isRunInFlight } from '~/helpers/feedRunRows'
+import { isWhenActive } from '~/helpers/feedMapWhen'
+import { sampleItemTitle } from '~/helpers/feedMapResolve'
+import { composeSamplePreview } from '~/helpers/feedMapSamplePreview'
+import { feedMapSteps, firstFeedMapStep, type FeedMapStepId } from '~/helpers/feedMapSteps'
+import { useFeature } from '~/helpers/features'
+import { RUN_KINDS } from '~/helpers/runKinds'
+import { useTrashItems } from '~/helpers/trash'
+import { useFeedAuthors } from '~/hooks/useFeedAuthors'
+import { useFeedMapDraft } from '~/hooks/useFeedMapDraft'
+import { useFeedMapPersist } from '~/hooks/useFeedMapPersist'
+import { useFeedMapRoute } from '~/hooks/useFeedMapRoute'
+import { errorMessage, useFeedMapStatus } from '~/hooks/useFeedMapStatus'
+import { useFeedSample } from '~/hooks/useFeedSample'
+import { useLatestCallback } from '~/hooks/useLatestCallback'
+import { useLocalFeedMapDraft, type DraftWrite } from '~/hooks/useLocalFeedMapDraft'
+import { usePipeline } from '~/hooks/usePipeline'
+import { usePipelineRuns } from '~/hooks/usePipelineRuns'
+import { usePremiumEntitlement } from '~/hooks/usePremiumEntitlement'
+import { usePublicationChoice } from '~/hooks/usePublicationChoice'
+import { useSampleGuest } from '~/hooks/useSampleGuest'
+import { useAutomationHold } from '~/hooks/useRunHold'
+import { settingsPath } from '~/pages/settingsTabs'
+
+/**
+ * Premium RSS → Post field map (0089 / 0114 / 0116–0118 / 0120–0123 / 0139–0141).
+ * Sequence: Feed → When → Publication → Map, then Runs. Save commits paused; Run test
+ * opens the plan guest and does not seal; Turn on starts the pipeline.
+ * Draft publication + identities publish on this page at Save or Turn on.
+ *
+ * Each section's state is a hook in `src/hooks/` and its markup a component in
+ * `src/components/Feed/`: Feed is useFeedSample and FeedSection, When is useFeedMapDraft and
+ * WhenSection, Publication is usePublicationChoice and PublicationSection, Map is
+ * useFeedMapDraft, useSampleGuest (row Preview, the guest), useFeedAuthors (the authors row)
+ * and MapSection with CommitRow (useFeedMapPersist), Runs is usePipelineRuns and RunsSection.
+ * usePipeline holds the saved pipeline, useFeedMapStatus the shared status, and
+ * useLocalFeedMapDraft the draft in localStorage. This page reads the route, loads a saved
+ * pipeline into every section, and lays them out.
+ */
+const FeedMapPage: FC = () => {
+  const { pipelineId: pipelineIdParam, draftId: draftIdParam } = useParams<{
+    pipelineId?: string
+    draftId?: string
+  }>()
+  const routePipelineId = parseFeedPipelineId(pipelineIdParam)
+  const navigate = useNavigate()
+  // Support mode (0219, 0224): staff act for the owner with a support token. Requests carry it
+  // in place of the owner's billing session, and the owner's records come from the network.
+  const support = useSupportSession()
+  const supportSession = support.active ? support.session : null
+  const entitlement = usePremiumEntitlement()
+  const billing = useBillingSession()
+  const billingEnabled = support.active || entitlement.billingEnabled
+  const isPremium = support.active ? Boolean(supportSession?.premium) : entitlement.isPremium
+  const entitlementLoading = support.active ? !supportSession : entitlement.loading
+  const token = support.active ? support.token : billing.token
+  const billingEnsureSession = billing.ensureSession
+  const supportToken = support.active ? support.token : null
+  // Turn on and Try again both publish under the owner's name (0250).
+  const supportMayPublish = Boolean(supportSession?.canTurnOn && supportSession.grantActive)
+  const mayPublish = !support.active || supportMayPublish
+  const ensureSession = useCallback(
+    async () => supportToken ?? billingEnsureSession(),
+    [supportToken, billingEnsureSession],
+  )
+  // null until the subscription status settles.
+  const isPremiumRef = useRef<boolean | null>(null)
+  isPremiumRef.current = entitlementLoading ? null : isPremium
+  const trash = useTrashItems()
+  const walletLower = supportToken
+    ? supportSession?.ownerAddress.toLowerCase() ?? ''
+    : billing.sessionAddress ?? ''
+
+  // One read of the owned identities: the items publish, the picker reads `owned` (G14-12).
+  const identities = useOwnedIdentityRows()
+  const status = useFeedMapStatus({
+    ensureSession,
+    noteSupportRefusal: support.active ? support.noteRefusal : null,
+  })
+  const { busy, setBusy, setError, setStatusNote } = status
+
+  // Hooks further down own these; a section calls them at event time, after every hook ran.
+  const persistDraft = useLatestCallback((next?: DraftWrite) => localDraft.persistDraft(next))
+  const restartDraft = useLatestCallback((hydrated: boolean) => localDraft.restart(hydrated))
+  const clearGuest = useLatestCallback(() => guest.clear())
+  // A new sample writes the map and clears the guest in the same tick.
+  const onSampleMapped = useLatestCallback((next: FieldMapping[] | undefined) => {
+    if (next) map.replaceMappings(next)
+    clearGuest()
+  })
+  const getMappings = useLatestCallback(() => map.mappingsRef.current)
+
+  const publication = usePublicationChoice({ support, trash, status, persistDraft })
+  const { setPublicationSeedUid, setPublicationLocalId } = publication
+  const pipe = usePipeline({ supportToken, supportGrantActive: supportSession?.grantActive, status })
+  const { pipeline, setPipeline } = pipe
+  const runs = usePipelineRuns({ pipeline, setPipeline, token, status })
+  const { setRuns } = runs
+  const sample = useFeedSample({ getMappings, onSampleMapped, status })
+  const { setFeedUrl, loadSampleForUrl } = sample
+  const map = useFeedMapDraft({
+    sources: sample.sources,
+    identityRows: identities.rows,
+    persistDraft,
+    setStatusNote,
+  })
+  const { mappingsRef, setMappings, setPublishWhen, setUnassignedAuthor } = map
+  const { pipelineChecked, keepAcrossRoute } = useFeedMapRoute({
+    draftIdParam,
+    routePipelineId,
+    isPremiumRef,
+    status,
+    publication,
+    pipe,
+    runs,
+    sample,
+    map,
+    clearGuest,
+    restartDraft,
+  })
+
+  const onRestoreDraft = useLatestCallback((draft: FeedMapDraft) => {
+    if (draft.publicationSeedUid) setPublicationSeedUid(draft.publicationSeedUid)
+    if (draft.publicationLocalId) setPublicationLocalId(draft.publicationLocalId)
+    if (draft.feedUrl) setFeedUrl(draft.feedUrl)
+    if (draft.mappings?.length) setMappings(draft.mappings)
+    if (draft.publishWhen) setPublishWhen(draft.publishWhen)
+    if (draft.unassignedAuthor) setUnassignedAuthor(draft.unassignedAuthor)
+  })
+  const resumeSample = useLatestCallback(async (url: string) => {
+    const token = await ensureSession()
+    if (!token) return
+    setBusy(true)
+    setError(null)
+    try {
+      await loadSampleForUrl(token, url, {
+        keepMappings: mappingsRef.current.length > 0,
+        existingMappings: mappingsRef.current,
+      })
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  })
+  // After the route effect above, which restarts it before it restores a draft.
+  const localDraft = useLocalFeedMapDraft({
+    route: { draftIdParam, pipelineIdParam, routePipelineId, navigate },
+    walletLower,
+    pipeline,
+    pipelineChecked,
+    ensureSession,
+    refs: {
+      publicationIdsRef: publication.idsRef,
+      mappingsRef,
+      publishWhenRef: map.publishWhenRef,
+      unassignedAuthorRef: map.unassignedAuthorRef,
+    },
+    onRestore: onRestoreDraft,
+    canResumeSample: !entitlementLoading && isPremium && Boolean(walletLower),
+    resumeSample,
+  })
+  const { clearDraft } = localDraft
+
+  const automationHold = useAutomationHold()
+  const guest = useSampleGuest({
+    sources: sample.sources,
+    mappings: map.mappings,
+    mappingsRef,
+    deriveBag: map.deriveBag,
+    busy,
+    ensureSession,
+    onToggleAssembleBlock: map.handleToggleAssembleBlock,
+  })
+
+  // After Save or Turn on: the draft is a pipeline now, and the URL says which.
+  const onSaved = useCallback(
+    (savedId: number | undefined, previousId: number | undefined) => {
+      clearDraft()
+      if (savedId && savedId !== previousId) {
+        keepAcrossRoute()
+        navigate(`/auto-publish/${savedId}`, { replace: true })
+      }
+    },
+    [clearDraft, keepAcrossRoute, navigate],
+  )
+  const persist = useFeedMapPersist({
+    ensureSession,
+    status,
+    sample,
+    map,
+    publication,
+    identityRows: identities.rows,
+    pipeline: pipe,
+    setRuns,
+    openTestPlan: guest.openTestPlan,
+    supportToken,
+    draftId: localDraft.draftId,
+    walletLower,
+    onSaved,
+  })
+  const authors = useFeedAuthors({
+    ensureSession,
+    mayPublish,
+    status,
+    map,
+    sample,
+    pipeline,
+    setPipeline,
+    runs: runs.runs,
+    setRuns,
+    identityRows: identities.rows,
+    ownedIdentities: identities.owned,
+  })
+
+  // Behind its flag, Setup is steps, one step's settings and the post (0298).
+  const redesign = useFeature('auto-publish-redesign')
+  const [tab, setTab] = useState<FeedMapTab>('setup')
+  const [chosenStep, setChosenStep] = useState<FeedMapStepId | null>(null)
+  // The post the map makes from the sample item, as the guest composes it; it follows the map.
+  const previewModel = useMemo(
+    () => (redesign && sample.sources.length > 0 ? composeSamplePreview(sample.sources, map.mappings) : null),
+    [map.mappings, redesign, sample.sources],
+  )
+  // Setup loads the sample once a typed address looks like one and typing pauses (0298).
+  const autoLoad = useRef<number | undefined>(undefined)
+  const loadSampleNow = useLatestCallback(() => {
+    if (busy) {
+      autoLoad.current = window.setTimeout(loadSampleNow, 500)
+      return
+    }
+    void sample.handlePreview()
+  })
+  useEffect(() => () => window.clearTimeout(autoLoad.current), [])
+  const loadSampleSoon = (url: string) => {
+    window.clearTimeout(autoLoad.current)
+    if (/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(url.trim())) autoLoad.current = window.setTimeout(loadSampleNow, 800)
+  }
+
+  if (support.active && !supportSession) {
+    return (
+      <PageContainer>
+        <PageHeader
+          title="Auto-publish"
+          description={
+            support.refusal ? supportRefusalLine(support.refusal) : 'Opening the owner’s Auto-publish…'
+          }
+        />
+      </PageContainer>
+    )
+  }
+  if (supportSession && !routePipelineId && (!supportSession.canCreate || !supportSession.premium)) {
+    return (
+      <PageContainer>
+        <PageHeader
+          title="Auto-publish"
+          description={supportSession.canCreate ? SUPPORT_NEEDS_PREMIUM : SUPPORT_CREATE_WITHHELD}
+        />
+      </PageContainer>
+    )
+  }
+
+  // A saved feed stays readable without Premium, so it can say why it is off (0222).
+  if (!billingEnabled || (!entitlementLoading && !isPremium && !routePipelineId)) {
+    return <Navigate to={settingsPath('premium')} replace />
+  }
+
+  if (entitlementLoading) {
+    return (
+      <PageContainer>
+        <PageHeader title="Auto-publish" description="Checking subscription…" />
+      </PageContainer>
+    )
+  }
+
+  const { sources, feedItems, feedUrl } = sample
+  const { mappings } = map
+  const { publicationSeedUid, hasPublication } = publication
+  const canPersistPipeline = canShowPersistActions({
+    publicationNamed: publication.named,
+    hasMappings: mappings.length > 0,
+  })
+  // Run test and Turn on read the saved pipeline, so they wait for Save (0150).
+  const unsavedParts = pipeline ? map.unsavedAgainst(pipeline, { feedUrl, publicationSeedUid }) : null
+  const saveFirst = saveFirstFact(unsavedParts, { enabled: Boolean(pipeline?.enabled) })
+  // Nothing to save; Run test is for a saved map that isn't running (0153).
+  const pageSaved = Boolean(pipeline) && unsavedParts?.length === 0
+  const canRunTest = mappings.length > 0 && sources.length > 0 && pageSaved && !pipeline?.enabled
+  const feedAnswered = feedItems.length > 0 || sources.length > 0 || Boolean(pipeline)
+  // Every write needs Premium, so a saved feed without it draws none (principle 15, 0222).
+  const needsPremium = Boolean(pipeline) && !isPremium
+  const premiumNeededFact = (
+    <PremiumNeededFact supportActive={support.active} pipelineEnabled={Boolean(pipeline?.enabled)} />
+  )
+
+  // Support mode: a running feed is read-only apart from authors and Turn off (0224), and a
+  // refusal makes the whole page read-only with the unsaved edit still on screen (0219).
+  const supportRefusal = support.active ? support.refusal : null
+  const supportRunning = support.active && Boolean(pipeline?.enabled)
+
+  // An empty map has nothing to delete (0158).
+  const hasDraftWork = feedMapDraftHasWork(readFeedMapDraft(walletLower, localDraft.draftId))
+  const handleDelete = () => {
+    if (pipeline) {
+      startDeletePipeline({
+        ensureSession,
+        walletLower,
+        pipeline,
+        title: publication.displayName.trim() || shortenHex(pipeline.publicationSeedUid),
+      })
+    } else {
+      startDeleteDraft({ walletLower, draftId: localDraft.draftId })
+    }
+    // The page closes onto the list at once and the window runs there, unsaved edits and all.
+    navigate('/auto-publish')
+  }
+
+  // The dialogs both layouts share: Run test's guest, the confirms and the held-items ask.
+  const dialogs = (
+    <>
+      <SamplePageGuest
+        {...guest.guest}
+        publicationName={publication.displayName || 'Untitled'}
+        publicationAccent={publication.accent}
+        publication={publication.selectedPublication}
+      />
+      <FeedMapPublishConfirm
+        open={Boolean(authors.authorPublish)}
+        copy={authors.authorPublish?.copy ?? null}
+        items={authors.authorPublishItems}
+        busy={busy}
+        run={authors.authorRun}
+        needs={RUN_KINDS['feed-map-authors']!.needs}
+        liveStepIndex={authors.publishStepIndex}
+        onCancel={authors.cancelAuthorPublish}
+        onConfirm={() => void authors.confirmAuthorPublish()}
+        onHide={authors.hideAuthorPublish}
+        onDone={authors.doneAuthorPublish}
+        onRetry={authors.retryAuthorPublish}
+      />
+      <HeldReleaseDialog
+        ask={authors.releaseAsk}
+        busy={authors.releasing}
+        onPublishOne={(runId) => void authors.releaseHeld({ runId })}
+        onPublishAll={(names) => void authors.releaseHeld({ names })}
+        onNotNow={authors.dismissRelease}
+      />
+      <FeedMapPublishConfirm
+        open={Boolean(persist.confirmCopyState?.needsConfirm && persist.confirmIntent)}
+        copy={persist.confirmCopyState}
+        items={persist.confirmEstimateItems}
+        busy={busy}
+        run={persist.confirmRun}
+        needs={RUN_KINDS['feed-map-close']!.needs}
+        liveStepIndex={persist.publishStepIndex}
+        onHide={persist.hideConfirm}
+        onDone={persist.cancelConfirm}
+        onRetry={persist.retryConfirm}
+        onCancel={() => {
+          if (busy) return
+          persist.cancelConfirm()
+        }}
+        onConfirm={() => {
+          if (!persist.confirmIntent) return
+          void persist.finishPersist(
+            persist.confirmIntent,
+            persist.confirmCopyState?.records ?? persist.unsealedRecords,
+            true,
+          )
+        }}
+      />
+    </>
+  )
+
+  const more =
+    // Deleting is the owner's alone (0219).
+    support.active || !(pipeline || hasDraftWork) ? undefined : (
+      <FeedMapMore
+        verb={pipeline ? 'Delete' : 'Delete draft'}
+        busyFact={runs.runs.some((run) => isRunInFlight(run)) ? DELETE_BUSY_FACT : null}
+        disabled={busy}
+        onDelete={handleDelete}
+      />
+    )
+
+  const commitRow = (
+    <CommitRow
+      needsPremium={needsPremium}
+      premiumNeededFact={premiumNeededFact}
+      canPersist={canPersistPipeline}
+      supportRunning={supportRunning}
+      turnOnWithheld={
+        support.active && !supportMayPublish ? (supportSession?.canTurnOn ? 'inactive' : 'hidden') : null
+      }
+      turnOnHold={automationHold?.turnOn ?? null}
+      busy={busy}
+      pageSaved={pageSaved}
+      canRunTest={canRunTest}
+      hasPipeline={Boolean(pipeline)}
+      pipelineEnabled={Boolean(pipeline?.enabled)}
+      persistWorking={persist.persistWorking}
+      chipLabel={persist.publishChipLabel ?? authors.publishChipLabel}
+      saveFirst={saveFirst}
+      unassignedFact={authors.unassignedFact}
+      mapEmpty={mappings.length === 0}
+      onSave={() => persist.requestPersist('save', authors.unassignedFact)}
+      onRunTest={() => void persist.handleRunTest()}
+      onPause={() => void pipe.handlePausePipeline(publication.nameForWrite)}
+      onTurnOn={() => persist.requestPersist('turnOn', authors.unassignedFact)}
+    />
+  )
+
+  const runsSection = (
+    <RunsSection
+      runs={runs.runs}
+      pipeline={pipeline}
+      revokedRuns={runs.revokedRuns}
+      runArrived={runs.runArrived}
+      checking={runs.checking}
+      retryingRunId={runs.retryingRunId}
+      cancellingRunId={runs.cancellingRunId}
+      onCheckNow={() => void runs.handleCheckNow()}
+      onRetry={(runId) => void runs.handleRetryRun(runId)}
+      mayRetry={mayPublish}
+      onCancel={(runId) => void runs.handleCancelRun(runId)}
+      isAuthorAssigned={authors.isAuthorAssigned}
+      busy={busy}
+      needsPremium={needsPremium}
+      supportActive={support.active}
+      hasPublication={hasPublication}
+      publicationSeedUid={publicationSeedUid}
+      automationActive={pipe.automationActive}
+      onDisconnect={() => void pipe.handleDisconnectAutomation()}
+      disconnectHold={automationHold?.disconnect ?? null}
+      assigningRunId={authors.assigningRunId}
+      onAssigningRunIdChange={authors.setAssigningRunId}
+      authorsSourceId={authors.authorsMapping?.sourceId}
+      identities={identities.owned}
+      onAssign={(name, ref) => void authors.assignHeldAuthor(name, ref)}
+    />
+  )
+
+  const errorLine = status.error ? (
+    <p className="mt-4 text-[12.5px] text-danger" role="alert">
+      {supportErrorSentence(status.error) ?? status.error}
+    </p>
+  ) : null
+
+  if (redesign) {
+    const steps = feedMapSteps({
+      feedUrl,
+      feedItemCount: feedItems.length,
+      hasSources: sources.length > 0,
+      feedAnswered,
+      whenActive: isWhenActive(map.publishWhen),
+      hasPublication,
+      publicationName: publication.displayName,
+      mappingCount: mappings.length,
+      hasAuthorsLookup: Boolean(authors.authorsMapping),
+      authorNameCount: authors.authorNameCount,
+      unassignedNameCount: authors.unassignedNameCount,
+      heldAuthorItems: authors.heldItemCount,
+      pipelineSaved: Boolean(pipeline),
+      pipelineEnabled: Boolean(pipeline?.enabled),
+    })
+    const chosen = chosenStep && steps.find((s) => s.id === chosenStep)?.open ? chosenStep : null
+    const step = chosen ?? firstFeedMapStep(steps)
+    const itemCount = feedItems.length || (sources.length > 0 ? 1 : 0)
+    const statusLine =
+      pipeline || status.statusNote ? (
+        <p className="mt-4 text-[12.5px] text-ink-3" aria-live="polite">
+          {pipelineStatusLine({ pipeline, statusNote: status.statusNote, needsPremium })}
+        </p>
+      ) : null
+
+    const settings =
+      step === 'feed' ? (
+        <FeedSection
+          feedUrl={feedUrl}
+          onFeedUrlChange={(value) => {
+            setFeedUrl(value)
+            persistDraft({ feedUrl: value })
+            loadSampleSoon(value)
+          }}
+          busy={busy}
+          needsPremium={needsPremium}
+          onLoadSample={() => void sample.handlePreview()}
+          feedItems={feedItems}
+          sampleIndex={sample.sampleIndex}
+          samplePickerOpen={sample.samplePickerOpen}
+          onSamplePickerOpenChange={sample.setSamplePickerOpen}
+          onSelectSample={(index) => void sample.selectSampleIndex(index)}
+          resolveFacts={sample.resolveFacts}
+          inStep
+        >
+          {sources.length === 0 && pipeline ? (
+            <p className="mt-2 text-[12.5px] text-ink-3">
+              {needsPremium ? premiumNeededFact : 'Reload the feed to restore the map.'}
+            </p>
+          ) : null}
+        </FeedSection>
+      ) : step === 'when' ? (
+        <WhichItemsStep
+          when={map.publishWhen}
+          sources={map.mapperSources}
+          feedItems={feedItems}
+          disabled={busy}
+          onChange={map.handleWhenChange}
+        />
+      ) : step === 'shape' ? (
+        <MapSection
+          sources={map.mapperSources}
+          mappings={mappings}
+          onChange={map.handleMappingsChange}
+          onAutoMap={map.handleHostAutoMap}
+          renderRowExpansion={guest.renderRowExpansion}
+          renderLookup={authors.lookupPointer(() => setChosenStep('authors'))}
+          inStep
+        />
+      ) : step === 'authors' ? (
+        authors.renderAuthorsStep()
+      ) : step === 'publication' ? (
+        <PublicationSection
+          choice={publication}
+          busy={busy}
+          supportActive={support.active}
+          recordsError={support.active ? support.recordsError : null}
+          inStep
+        />
+      ) : (
+        // What publishing does is behind the step's ⓘ; the step shows where it stands.
+        <div className="max-w-xl [&>p]:mt-0">
+          {statusLine ?? (
+            <p className="text-[12.5px] text-ink-3">
+              Choose <b className="text-ink">Save</b> to keep these settings, then <b className="text-ink">Turn on</b> to
+              start publishing.
+            </p>
+          )}
+        </div>
+      )
+
+    return (
+      <>
+        <SetupLayout
+          banner={
+            supportSession ? (
+              <SupportBanner ownerAddress={supportSession.ownerAddress} running={supportRunning} refusal={supportRefusal} />
+            ) : undefined
+          }
+          title={feedMapTitle({ channelTitle: sample.channelTitle, feedUrl })}
+          description={supportChangedFact(pipeline?.supportChangedAt) || undefined}
+          verbs={hasPublication && sources.length > 0 ? <div className="[&>div]:mt-0 [&>div]:border-0 [&>div]:pt-0">{commitRow}</div> : null}
+          more={more}
+          tab={tab}
+          onTab={setTab}
+          itemsWaiting={authors.heldItemCount}
+          steps={steps}
+          current={step}
+          onStep={setChosenStep}
+          settings={
+            <fieldset disabled={Boolean(supportRefusal)} className="m-0 min-w-0 border-0 p-0">
+              {settings}
+              {errorLine}
+            </fieldset>
+          }
+          preview={
+            <PostPreview
+              model={previewModel}
+              itemTitle={sources.length > 0 ? sampleItemTitle(feedItems[sample.sampleIndex] ?? sources) : ''}
+              itemIndex={sample.sampleIndex}
+              itemCount={itemCount}
+              busy={busy}
+              onPrev={feedItems.length > 1 ? () => void sample.selectSampleIndex((sample.sampleIndex - 1 + feedItems.length) % feedItems.length) : undefined}
+              onNext={feedItems.length > 1 ? () => void sample.selectSampleIndex((sample.sampleIndex + 1) % feedItems.length) : undefined}
+              publicationName={publication.displayName || 'Untitled'}
+              publicationAccent={publication.accent}
+              publication={publication.selectedPublication}
+            />
+          }
+          items={
+            <fieldset disabled={Boolean(supportRefusal)} className="m-0 min-w-0 border-0 p-0">
+              {pipeline || runs.runs.length > 0 || pipe.automationActive ? (
+                runsSection
+              ) : (
+                <p className="text-[13px] text-ink-3">Nothing has come through yet. Items appear here once Auto-publish is on.</p>
+              )}
+              {errorLine}
+            </fieldset>
+          }
+        />
+        {dialogs}
+      </>
+    )
+  }
+
+  return (
+    <PageContainer className="max-w-4xl">
+      {supportSession ? (
+        <SupportBanner
+          ownerAddress={supportSession.ownerAddress}
+          running={supportRunning}
+          refusal={supportRefusal}
+        />
+      ) : null}
+      <PageHeader
+        title={feedMapTitle({ channelTitle: sample.channelTitle, feedUrl })}
+        description={feedMapDescription({
+          publicationName: publication.displayName,
+          whenActive: isWhenActive(map.publishWhen),
+          enabled: Boolean(pipeline?.enabled),
+        })}
+        actions={more}
+      />
+      {supportChangedFact(pipeline?.supportChangedAt) ? (
+        <p className="mt-1.75 text-[12.5px] text-ink-3">{supportChangedFact(pipeline?.supportChangedAt)}</p>
+      ) : null}
+
+      <fieldset disabled={Boolean(supportRefusal)} className="m-0 min-w-0 border-0 p-0">
+      <div className="mt-9 space-y-8">
+        <FeedSection
+          feedUrl={feedUrl}
+          onFeedUrlChange={(value) => {
+            setFeedUrl(value)
+            persistDraft({ feedUrl: value })
+          }}
+          busy={busy}
+          needsPremium={needsPremium}
+          onLoadSample={() => void sample.handlePreview()}
+          feedItems={feedItems}
+          sampleIndex={sample.sampleIndex}
+          samplePickerOpen={sample.samplePickerOpen}
+          onSamplePickerOpenChange={sample.setSamplePickerOpen}
+          onSelectSample={(index) => void sample.selectSampleIndex(index)}
+          resolveFacts={sample.resolveFacts}
+        >
+          {sources.length === 0 && pipeline ? (
+            <>
+              <p className="mt-2 text-[12.5px] text-ink-3">
+                {pipelineStatusLine({ pipeline, statusNote: null, needsPremium })}
+                {needsPremium ? '' : ' Load sample to restore the map.'}
+              </p>
+              {needsPremium ? <div className="mt-2">{premiumNeededFact}</div> : null}
+            </>
+          ) : null}
+        </FeedSection>
+
+        {sources.length > 0 ? (
+          <WhenSection
+            when={map.publishWhen}
+            sources={map.mapperSources}
+            disabled={busy}
+            onChange={map.handleWhenChange}
+          />
+        ) : null}
+
+        {feedAnswered ? (
+          <PublicationSection
+            choice={publication}
+            busy={busy}
+            supportActive={support.active}
+            recordsError={support.active ? support.recordsError : null}
+          />
+        ) : null}
+
+        {hasPublication && sources.length > 0 ? (
+          <MapSection
+            sources={map.mapperSources}
+            mappings={mappings}
+            onChange={map.handleMappingsChange}
+            onAutoMap={map.handleHostAutoMap}
+            renderRowAccessory={guest.renderRowAccessory}
+            renderRowExpansion={guest.renderRowExpansion}
+            renderLookup={authors.renderLookup}
+          >
+            {guest.resolvePreview ? (
+              <ResolvePreviewPanel
+                preview={guest.resolvePreview}
+                onMediaError={guest.onFilePreviewMediaError}
+              />
+            ) : null}
+            {commitRow}
+            {pipeline || status.statusNote ? (
+              <p className="mt-2 text-[12.5px] text-ink-3" aria-live="polite">
+                {pipelineStatusLine({ pipeline, statusNote: status.statusNote, needsPremium })}
+              </p>
+            ) : null}
+          </MapSection>
+        ) : null}
+
+        {status.error ? (
+          <p className="text-[12.5px] text-danger" role="alert">
+            {supportErrorSentence(status.error) ?? status.error}
+          </p>
+        ) : null}
+
+        {pipeline || runs.runs.length > 0 || pipe.automationActive ? (
+          runsSection
+        ) : null}
+      </div>
+      </fieldset>
+
+      {dialogs}
+    </PageContainer>
+  )
+}
+
+export default FeedMapPage

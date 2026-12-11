@@ -1,0 +1,183 @@
+import { publicPostUrl } from '@permapress/imprint'
+
+export function runsEmptyCopy(input: {
+  pipelineEnabled: boolean
+  hasPublication: boolean
+  hasPublicationUid: boolean
+  /** False without Premium: Run test and Turn on aren't drawn, so the copy doesn't name them (0222). */
+  canWrite?: boolean
+}): string {
+  // On without Premium is skipped, not waiting (NOT_CHECKED_FACT).
+  if (input.pipelineEnabled && input.canWrite === false) return 'No runs yet.'
+  if (input.pipelineEnabled) {
+    return 'Waiting for a new item. Items already in the feed when you turned this on are not published.'
+  }
+  if (!input.hasPublicationUid) {
+    return input.hasPublication
+      ? 'Runs appear after this map is saved.'
+      : 'Select a publication to see recent mapped items.'
+  }
+  if (input.canWrite === false) return 'No runs yet.'
+  return 'No runs yet. Run test against the sample, or Turn on to publish new items.'
+}
+
+/**
+ * When Check now opens again (0152): the last poll plus the server's cooldown.
+ * Null when it is open now.
+ */
+export function nextCheckAt(
+  input: { lastPolledAt: string | null; checkCooldownSeconds?: number },
+  now: Date = new Date(),
+): Date | null {
+  if (!input.lastPolledAt || !input.checkCooldownSeconds) return null
+  const next = new Date(new Date(input.lastPolledAt).getTime() + input.checkCooldownSeconds * 1000)
+  return next > now ? next : null
+}
+
+export function checkAgainFact(next: Date): string {
+  return `You can check again at ${next.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`
+}
+
+export type RunRowKind = 'active' | 'queued' | 'published' | 'failed' | 'held' | 'skipped' | 'tested'
+
+export type RunRowState = {
+  kind: RunRowKind
+  /** Leads the meta line; the word carries the state, never colour alone (principle 10). */
+  label: string
+  detail: string | null
+  /** Try again is offered only when the server can do it: held or failed, while on. */
+  canRetry: boolean
+  /** Said instead of Try again when the run could be retried but the pipeline is paused. */
+  retryFact: string | null
+  /** Held for a name nobody assigned (0184): the right column is Assign, not Try again. */
+  heldAuthor: string | null
+  /** Queued and not started: Cancel takes it out of the queue (0248). */
+  canCancel: boolean
+}
+
+/** A queued run's place in this feed's line: 1-based, of how many are queued (0248). */
+export type QueuePlace = { index: number; total: number }
+
+/**
+ * Each queued run's place among this feed's queued runs, in the order they joined the queue.
+ * Other feeds' runs may sit between them on the server's one queue.
+ */
+export function queuePlaces(
+  runs: readonly { id: number; status: string; queuedAt?: string | null }[],
+): Map<number, QueuePlace> {
+  const queued = runs
+    .filter((run) => run.status === 'awaiting_signer')
+    .sort((a, b) => (a.queuedAt ?? '').localeCompare(b.queuedAt ?? '') || a.id - b.id)
+  return new Map(queued.map((run, i) => [run.id, { index: i + 1, total: queued.length }]))
+}
+
+const IN_FLIGHT_STATUSES = new Set(['detected', 'mapped', 'awaiting_signer', 'publishing'])
+// The server's publish timeout plus its grace, at their defaults. The server still decides.
+const IN_FLIGHT_MS = 420_000
+
+/** Whether a run holds up Delete: `has_run_in_flight` in permapress-api (0158, 0263). */
+export function isRunInFlight(
+  run: {
+    status: string
+    createdAt: string
+    queuedAt?: string | null
+    publishingAt?: string | null
+  },
+  now = Date.now(),
+): boolean {
+  if (!IN_FLIGHT_STATUSES.has(run.status)) return false
+  const moved = Math.max(
+    ...[run.createdAt, run.queuedAt, run.publishingAt].map((at) => (at ? Date.parse(at) : 0)),
+  )
+  return now - moved < IN_FLIGHT_MS
+}
+
+/** How one run reads in Runs (0153, 0248). */
+export function runRowState(
+  run: { status: string; error: string | null; heldAuthor?: string | null },
+  pipelineEnabled: boolean,
+  context: {
+    queuePlace?: QueuePlace
+    /** The held name has an entry now: the row offers Try again, not Assign (0248). */
+    isAssigned?: (name: string) => boolean
+    /** The saved 0184 sentence is Hold. Off Hold, an author-held row offers Try again too. */
+    holding?: boolean
+  } = {},
+): RunRowState {
+  const detail = run.error?.trim() || null
+  const plain = { canRetry: false, retryFact: null, heldAuthor: null, canCancel: false }
+  const retryable = (
+    kind: 'failed' | 'held',
+    label: string,
+    retryDetail: string | null = detail,
+  ): RunRowState => ({
+    kind,
+    label,
+    detail: retryDetail,
+    canRetry: pipelineEnabled,
+    retryFact: pipelineEnabled ? null : 'Turn on to try again.',
+    heldAuthor: null,
+    canCancel: false,
+  })
+  switch (run.status) {
+    case 'detected':
+    case 'mapped':
+      return { kind: 'active', label: 'Preparing…', detail: null, ...plain }
+    case 'awaiting_signer': {
+      const place = context.queuePlace
+      return {
+        kind: 'queued',
+        label: 'Queued',
+        detail: place ? `${place.index} of ${place.total} in this feed` : null,
+        ...plain,
+        canCancel: true,
+      }
+    }
+    case 'publishing':
+      return { kind: 'active', label: 'Publishing…', detail: null, ...plain }
+    case 'sealed':
+      return { kind: 'published', label: 'Published', detail: null, ...plain }
+    case 'failed':
+      return retryable('failed', 'Failed')
+    case 'held': {
+      const heldAuthor = run.heldAuthor?.trim()
+      if (!heldAuthor) return retryable('held', 'Held')
+      // Assigning releases nothing; the author asks for the item with Try again (0248).
+      if (context.isAssigned?.(heldAuthor)) {
+        return retryable('held', 'Held', `${heldAuthor} is assigned now.`)
+      }
+      if (context.holding === false) return retryable('held', 'Held')
+      // Assign still writes the entry while paused; the item waits for Turn on (0184).
+      return {
+        kind: 'held',
+        label: 'Held',
+        detail,
+        canRetry: false,
+        retryFact: pipelineEnabled ? null : 'Turn on to publish it.',
+        heldAuthor,
+        canCancel: false,
+      }
+    }
+    case 'skipped':
+      return { kind: 'skipped', label: 'Skipped', detail, ...plain }
+    case 'Tested':
+      return { kind: 'tested', label: 'Test', detail: detail ?? 'Not published.', ...plain }
+    default:
+      return { kind: 'skipped', label: run.status, detail, ...plain }
+  }
+}
+
+/**
+ * The live page for a published run (0182), or null: still working, failed, unpublished since,
+ * or no host. The run knows the post's uid and title but not who attested its title, so it
+ * links `/posts/{slug}-{trunc}` and lets the host 301 to the canonical home (0135). The trunc
+ * finds the post even when the map wrote a slug other than the title's (0083).
+ */
+export function runPageUrl(
+  run: { status: string; seedUid: string | null; itemTitle: string },
+  hostOrigin: string | null,
+  revoked = false,
+): string | null {
+  if (run.status !== 'sealed' || !run.seedUid || revoked) return null
+  return publicPostUrl({ seedUid: run.seedUid, data: { title: run.itemTitle } }, null, hostOrigin)
+}

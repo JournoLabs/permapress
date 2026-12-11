@@ -1,0 +1,100 @@
+---
+import { EXAMPLE } from '../../lib/marketing/examples'
+---
+
+<section class="section" id="fanout">
+  <div class="wrap">
+    <div class="record-grid">
+      <div>
+        <h2>Who has to stay in business for your work to stay live?</h2>
+        <p class="intro">
+          Publishing through PermaPress puts your content on the permaweb, so even if we disappear,
+          or you lapse on your hosting, your work stays live. We also offer redundancy while we're
+          here.
+        </p>
+      </div>
+      <div class="apparatus">
+        <dl>
+          <dt>Storage cost</dt>
+          <dd>Paid once at publish. No renewal, no invoice, no lapse.</dd>
+          <dt>Record cost</dt>
+          <dd>One transaction per published version.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="key">
+      <span style="--dc:var(--c-store)"><i></i>Permanent storage</span>
+      <span style="--dc:var(--c-record)"><i></i>The public record</span>
+      <span style="--dc:var(--c-client)"><i></i>Other Seed clients</span>
+      <span style="--dc:var(--c-page)"><i></i>The page we host</span>
+    </div>
+
+    <div class="entries">
+      <div class="entry" style="--dc:var(--c-store)">
+        <div>
+          <h3>Permanent storage holds the actual text and images</h3>
+          <p>
+            The bytes go to Arweave, where storage is paid for once rather than rented monthly.
+            Nobody sends you a renewal notice, so nobody can fail to pay one.
+          </p>
+        </div>
+        <div class="side">
+          <span class="k">Example transaction</span>
+          <span class="v">
+            <a class="mono" href={EXAMPLE.arweave.href}>{EXAMPLE.arweave.short}</a>
+          </span>
+        </div>
+      </div>
+
+      <div class="entry" style="--dc:var(--c-record)">
+        <div>
+          <h3>A public record says who published it and when</h3>
+          <p>
+            An attestation on Ethereum ties the content hash to the identity that signed it and to a
+            timestamp. A reader can confirm authorship and an edit chain without going through
+            PermaPress. Metadata can be read on any block explorer.
+          </p>
+        </div>
+        <div class="side">
+          <span class="k">Example attestation</span>
+          <span class="v">
+            <a class="mono" href={EXAMPLE.attestation.href}>{EXAMPLE.attestation.short}</a>
+          </span>
+        </div>
+      </div>
+
+      <div class="entry" style="--dc:var(--c-client)">
+        <div>
+          <h3>Can be read by RSS readers and other clients</h3>
+          <p>
+            Because the record uses Seed Protocol's shared schemas, another client can resolve your
+            title, your byline, your revision history, and the relationship between a post and a
+            publication. It doesn't need our code and it doesn't need our permission.
+          </p>
+        </div>
+        <div class="side">
+          <span class="k">Schema definitions</span>
+          <span class="v"><a class="mono" href="https://seedprotocol.io">seedprotocol.io</a></span>
+        </div>
+      </div>
+
+      <div class="entry" style="--dc:var(--c-page)">
+        <div>
+          <h3>And a normal web page, for people who just want to read it</h3>
+          <p>
+            A public URL that loads in a browser with no wallet, no extension, and no explanation.
+            This is the one piece we host. If PermaPress stops existing, this page goes away and the
+            other three don't.
+          </p>
+        </div>
+        <div class="side">
+          <span class="k">Public page</span>
+          <span class="v">
+            <a class="mono" href={EXAMPLE.page.href}>{EXAMPLE.page.short}</a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

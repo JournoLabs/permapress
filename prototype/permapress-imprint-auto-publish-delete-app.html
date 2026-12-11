@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Delete auto-publish (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --seal-soft:#E9F1FD; --press:#C026D3; --press-2:#A21CAF;
+  --danger:#B3261E; --danger-soft:#FBEDEB;
+  --pub-1:#0D7E57; --pub-3:#5A45D6; --pub-4:#A8620E; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+  --undo-ms:4000ms;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:8px 8px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);position:relative;z-index:6;}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);
+  display:flex;gap:10px;align-items:baseline;}
+.hintbar .step{font-weight:700;color:var(--ink);white-space:nowrap;}
+
+.app{height:calc(100% - 82px);display:flex;flex-direction:column;min-height:0;}
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;
+  border-bottom:1px solid var(--rule);flex:0 0 auto;}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--seal);}
+.crumbs{font-size:13px;color:var(--ink-2);}
+.crumbs button{border:none;background:none;padding:0;font-weight:600;color:var(--ink);}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;
+  border-radius:9999px;border:1px solid var(--line);font-size:12.5px;font-weight:700;}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+
+.shell{display:flex;flex:1;min-height:0;}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px 18px;
+  display:flex;flex-direction:column;gap:2px;overflow:auto;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;
+  border:none;border-radius:6px;background:none;color:var(--ink-2);text-align:left;}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.main{flex:1;min-width:0;overflow:auto;position:relative;}
+.page{max-width:56rem;padding:36px 40px 120px;}
+
+.head{display:flex;align-items:flex-start;gap:16px;margin-bottom:8px;}
+.head .txt{flex:1;min-width:0;}
+.h1{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0 0 8px;}
+.lede{margin:0;font-size:13.5px;color:var(--ink-2);max-width:42rem;}
+.head-slot{display:flex;align-items:center;gap:10px;position:relative;padding-top:2px;}
+
+.sec-lab{display:flex;align-items:center;gap:12px;margin:30px 0 12px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.5;}
+.fact b{color:var(--ink);}
+.mono{font-family:var(--geist-mono);font-size:12.5px;letter-spacing:-0.01em;}
+
+.act{display:inline-flex;align-items:center;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;}
+.act:hover{background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;background:var(--paper);}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;}
+.btn:hover{background:var(--press-2);}
+.linkish{border:none;background:none;padding:0;font-weight:700;color:var(--ink);text-decoration:underline;
+  text-decoration-color:var(--line);text-underline-offset:3px;}
+.linkish:hover{text-decoration-color:var(--ink);}
+
+/* ---- rows ---- */
+.list{margin-top:40px;border-top:1px solid var(--rule);}
+.row{display:flex;align-items:center;gap:14px;padding:14px 8px 14px 0;border-bottom:1px solid var(--rule);
+  position:relative;cursor:pointer;transition:opacity .2s;}
+.row:hover{background:var(--wash);}
+.mark{width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:15px;flex:0 0 auto;}
+.mark.draft{background:var(--rule);color:var(--ink-3);}
+.body{flex:1;min-width:0;}
+.r-title{font-weight:700;letter-spacing:-0.015em;line-height:1.3;}
+.r-meta{margin-top:3px;display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--ink-3);min-width:0;}
+.r-meta .mono{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.state{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:9999px;padding:3px 10px;
+  font-size:11.5px;font-weight:600;white-space:nowrap;}
+.tag.live{background:var(--seal-soft);color:var(--ink);}
+.tag.draft{background:var(--rule);color:var(--ink-2);}
+.sfact{font-size:12.5px;font-weight:500;color:var(--ink-3);}
+.seal{width:15px;height:15px;color:var(--seal);flex:0 0 auto;}
+
+.row.pending{cursor:default;}
+.row.pending:hover{background:none;}
+.row.pending .r-title,.row.pending .r-meta,.row.pending .mark{opacity:.45;}
+.row.pending .r-title{text-decoration:line-through;text-decoration-color:var(--line);}
+.row.gone{animation:fold .22s ease forwards;}
+@keyframes fold{to{opacity:0;}}
+
+/* ---- More + menu ---- */
+.more{width:32px;height:32px;border-radius:50%;border:none;background:none;color:var(--ink-3);
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.more:hover,.more[aria-expanded="true"]{background:var(--wash);color:var(--ink);}
+.row:hover .more{background:var(--paper);}
+.more.ring{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink);}
+.menu{position:absolute;right:0;top:calc(100% + 4px);min-width:13.5rem;background:var(--paper);
+  border:1px solid var(--rule);box-shadow:0 8px 24px rgba(15,20,25,.08);z-index:9;padding:4px;}
+.menu button{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;
+  padding:8px 10px;border:none;background:none;font-size:13.5px;border-radius:4px;}
+.menu button:hover:not(:disabled),.menu button:focus-visible{background:var(--wash);outline:none;}
+.menu button.danger{color:var(--danger);}
+.menu button.danger:hover:not(:disabled),.menu button.danger:focus-visible{background:var(--danger-soft);}
+.menu button:disabled{color:var(--ink-3);cursor:not-allowed;}
+.menu .sub{display:block;font-size:12px;color:var(--ink-3);margin-top:2px;line-height:1.4;max-width:15rem;}
+.menu svg{flex:0 0 auto;margin-top:2px;}
+.menu hr{border:none;border-top:1px solid var(--rule);margin:4px 0;}
+.row .menu{top:calc(50% + 20px);right:8px;}
+
+/* ---- toast ---- */
+.toast{position:fixed;left:calc(50% + 110px);bottom:24px;transform:translateX(-50%);
+  border:1px solid var(--rule);background:var(--paper);font-size:13.5px;z-index:8;
+  min-width:22rem;max-width:38rem;box-shadow:0 8px 24px rgba(15,20,25,.06);overflow:hidden;}
+.toast .in{display:flex;align-items:center;gap:16px;padding:11px 14px;}
+.toast .in span{flex:1;}
+.toast button{border:none;background:none;font-weight:700;padding:0;
+  text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;white-space:nowrap;}
+.drain{height:2px;background:var(--ink);transform-origin:left;animation:drain var(--undo-ms) linear forwards;}
+
+.toast:hover .drain,.toast:focus-within .drain{animation-play-state:paused;}
+@keyframes drain{from{transform:scaleX(1);}to{transform:scaleX(0);}}
+@media (prefers-reduced-motion:reduce){.drain{animation:none;opacity:.35;}.row.gone{animation:none;}}
+
+/* ---- form body (abridged) ---- */
+.abridged{border-left:2px solid var(--rule);padding:2px 0 2px 14px;}
+.kv{display:grid;grid-template-columns:8.5rem 1fr;gap:6px 14px;font-size:13.5px;max-width:40rem;}
+.kv dt{color:var(--ink-3);font-size:12.5px;font-weight:600;padding-top:1px;}
+.kv dd{margin:0;}
+.commit{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid var(--rule);}
+.status{margin-top:10px;}
+.run{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--rule);}
+.run .slot{width:15px;height:15px;margin-top:3px;flex:0 0 auto;}
+.run .t{font-weight:600;letter-spacing:-0.01em;}
+.spin{width:13px;height:13px;border:1.5px solid var(--field);border-top-color:var(--ink);border-radius:50%;
+  animation:sp 0.9s linear infinite;margin:1px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none;}}
+
+.empty{padding:36px 0 0;}
+.empty h2{font-size:17px;font-weight:700;letter-spacing:-0.015em;margin:0 0 6px;}
+.empty p{margin:0 0 16px;font-size:13.5px;color:var(--ink-2);max-width:34rem;}
+.empty .after{margin-top:26px;padding-top:12px;border-top:1px solid var(--rule);max-width:34rem;}
+
+.proposed{outline:1px dashed var(--line);outline-offset:4px;}
+.callout{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--ink-3);margin-left:8px;}
+
+/* ---- approach page ---- */
+.doc{max-width:46rem;padding:36px 40px 120px;}
+.doc h2{font-size:15px;font-weight:700;letter-spacing:-0.015em;margin:30px 0 8px;}
+.doc p,.doc li{font-size:13.5px;color:var(--ink-2);}
+.doc p b,.doc li b{color:var(--ink);}
+.doc ul{padding-left:18px;margin:6px 0;}
+.doc table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0;}
+.doc th{text-align:left;font-size:12px;color:var(--ink-3);font-weight:600;padding:6px 10px 6px 0;border-bottom:1px solid var(--ink);border-bottom-color:rgba(15,20,25,.18);}
+.doc td{padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2);}
+.doc td:first-child{color:var(--ink);font-weight:600;white-space:nowrap;}
+.doc .verdict{font-size:20px;font-weight:800;letter-spacing:-0.02em;line-height:1.3;color:var(--ink);margin:0 0 10px;}
+.doc code{font-family:var(--geist-mono);font-size:12px;background:var(--wash);padding:1px 4px;}
+.dz{color:var(--danger);font-weight:600;}
+
+@media (max-width:760px){
+  .side{display:none;}
+  .page,.doc{padding:24px 16px 120px;}
+  .toast{left:50%;min-width:0;width:calc(100% - 32px);}
+  .kv{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="guide" id="guide"></div>
+<div class="hintbar" id="hint"></div>
+<div class="app">
+  <div class="topbar">
+    <div class="wordmark"><span class="wm-dot"></span>PermaPress</div>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="tb-right"><span class="connect"><i></i>0x7a3f…c210</span></div>
+  </div>
+  <div class="shell">
+    <nav class="side" aria-label="Workspace">
+      <button class="navitem" type="button">Posts</button>
+      <button class="navitem" type="button">Publications</button>
+      <button class="navitem" type="button">Identities</button>
+      <button class="navitem on" type="button" data-act="nav-list">Auto-publish</button>
+      <button class="navitem" type="button">Trash</button>
+      <button class="navitem" type="button">Settings</button>
+    </nav>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+<div id="toast-host" role="status" aria-live="polite"></div>
+
+<script>
+const ICON = {
+  kebab: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
+  pencil: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  trash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
+  seal: '<svg class="seal" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.2 1h7.6L23 8.2v7.6L15.8 23H8.2L1 15.8V8.2Z"/><path d="m7.5 12.2 3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+}
+
+const SEED = () => ([
+  { id:'d1', kind:'draft', title:'Untitled', feed:'https://notes.example.org/feed.xml', host:'notes.example.org' },
+  { id:'p1', kind:'pipeline', title:'The Ledger', accent:'var(--pub-1)', feed:'https://theledger.substack.com/feed', host:'theledger.substack.com', channel:'The Ledger', enabled:true, publishing:false },
+  { id:'p2', kind:'pipeline', title:'Pier 9 Weekly', accent:'var(--pub-3)', feed:'https://pier9.example.com/rss', host:'pier9.example.com', channel:'Pier 9', enabled:false, publishing:false },
+  { id:'p3', kind:'pipeline', title:'Field Notes', accent:'var(--pub-4)', feed:'https://fieldnotes.blog/rss.xml', host:'fieldnotes.blog', channel:'Field Notes', enabled:true, publishing:true },
+])
+
+const SCENARIOS = {
+  approach: { label:'Approach', steps:['Read the proposal, then walk the flows with the buttons above.'] },
+  list: { label:'1 · From the list', setup:s=>{}, steps:[
+    'Open More (⋮) on <b>The Ledger</b> and choose <b>Delete</b>.',
+    'Nothing is sent yet. The row stays where it was, struck through, and the toast drains for four seconds. Try <b>Undo</b>, then do it again and let it run.',
+    'The row folds away. The toast says what stopped and what stayed.' ] },
+  draft: { label:'2 · A draft', steps:[
+    'The top row is a map that was never saved. More → <b>Delete draft</b>.',
+    'Same window. It is the only copy, so the verb says <i>draft</i> (0033).' ] },
+  form: { label:'3 · From the form', setup:s=>{ s.route='form'; s.formId='p1' }, steps:[
+    'You are on The Ledger’s page. More sits in the head action slot (0097). Open it → <b>Delete</b>.',
+    'The page closes onto the list, the row is in its Undo window, and the toast came with you.' ] },
+  busy: { label:'4 · While publishing', setup:s=>{ s.route='form'; s.formId='p3' }, steps:[
+    'Field Notes has a post mid-publish. Open More: Delete is drawn but says why it can’t run yet.',
+    'Now go to the list and delete Field Notes from its row. The list can’t see runs, so the server refuses (409) when the window closes and the row comes back.' ] },
+  last: { label:'5 · The last one', setup:s=>{ s.rows=s.rows.filter(r=>r.id==='p1') }, steps:[
+    'Only The Ledger is left. Delete it from the row.',
+    'The list becomes its empty state. Publish automation is still connected and the form was the only place to disconnect it, so the empty list now says so.' ] },
+  fail: { label:'6 · It fails', setup:s=>{ s.failNext=true }, steps:[
+    'The server will not answer this time. Delete Pier 9 Weekly.',
+    'When the window closes the row returns as it was, and the toast says nothing changed.' ] },
+}
+
+let S
+function reset(key){
+  S = { scenario:key, route: key==='approach'?'approach':'list', formId:null, rows:SEED(), menu:null,
+        pending:null, toast:null, failNext:false, automation:true, step:0, gone:null }
+  const sc = SCENARIOS[key]; if (sc.setup) sc.setup(S)
+  render()
+}
+
+/* ---------- actions ---------- */
+let timer = null, windowLeft = 0, windowStart = 0, outcomeTimer = null
+function armWindow(ms){ windowLeft = ms; windowStart = Date.now(); timer = setTimeout(commit, ms) }
+function holdWindow(){ if (!S.pending) return; clearTimeout(timer); windowLeft -= Date.now()-windowStart }
+function resumeWindow(){ if (!S.pending) return; armWindow(windowLeft) }
+function outcome(text, sticky){
+  clearTimeout(outcomeTimer)
+  S.toast = { text, sticky }
+  if (!sticky) outcomeTimer = setTimeout(()=>{ S.toast=null; render() }, 4000)
+}
+function startDelete(id, fromForm){
+  const r = S.rows.find(x=>x.id===id); if (!r) return
+  S.menu = null
+  if (fromForm) { S.route='list'; S.formId=null }
+  clearTimeout(timer)
+  if (S.pending) commit()           // a second delete commits the first
+  S.pending = { id }
+  clearTimeout(outcomeTimer)
+  S.toast = { text: r.kind==='draft' ? 'Deleting draft…' : `Deleting auto-publish for ${r.title}…`, undo:true }
+  S.step = 1
+  render()
+  armWindow(4000)
+}
+function undo(){
+  clearTimeout(timer)
+  S.pending = null; S.toast = null; S.step = 0
+  render()
+}
+function commit(){
+  clearTimeout(timer)
+  const p = S.pending; if (!p) return
+  const r = S.rows.find(x=>x.id===p.id)
+  S.pending = null
+  if (r.kind==='pipeline' && r.publishing) {
+    outcome(`Couldn’t delete ${r.title}: a post is publishing. Try again when it finishes. Nothing changed.`, true)
+  } else if (S.failNext && r.kind==='pipeline') {
+    S.failNext = false
+    outcome(`Couldn’t delete ${r.title}: the server didn’t answer. Nothing changed.`, true)
+  } else {
+    S.gone = r.id
+    outcome(r.kind==='draft'
+      ? 'Draft deleted.'
+      : `Deleted. ${r.enabled ? 'It no longer checks the feed. ' : ''}Posts it already published stay published.`)
+    setTimeout(()=>{ S.rows = S.rows.filter(x=>x.id!==r.id); S.gone=null; render() }, 220)
+  }
+  S.step = 2
+  render()
+}
+
+/* ---------- views ---------- */
+function rowHTML(r){
+  const pending = S.pending && S.pending.id===r.id
+  const gone = S.gone===r.id
+  const mark = r.kind==='draft'
+    ? `<span class="mark draft">U</span>`
+    : `<span class="mark" style="background:${r.accent}">${r.title[0]}</span>`
+  const state = pending ? `<span class="sfact">Deleting…</span>`
+    : r.kind==='draft' ? `<span class="tag draft">Draft</span>`
+    : r.enabled ? `<span class="tag live">${ICON.seal}On</span>` : `<span class="sfact">Paused</span>`
+  const open = S.menu===r.id
+  const menu = open ? `<div class="menu" role="menu">
+      <button role="menuitem" type="button" data-act="open" data-id="${r.id}">${ICON.pencil}Edit</button>
+      <hr>
+      <button role="menuitem" type="button" class="danger" data-act="delete" data-id="${r.id}">${ICON.trash}${r.kind==='draft'?'Delete draft':'Delete'}</button>
+    </div>` : ''
+  const label = r.kind==='draft' ? 'draft' : 'auto-publish'
+  return `<div class="row ${pending?'pending':''} ${gone?'gone':''}" data-act="${pending?'':'open'}" data-id="${r.id}" aria-label="${r.title}">
+    ${mark}
+    <div class="body">
+      <div class="r-title" ${r.kind==='draft'?'style="color:var(--ink-3)"':''}>${r.title}</div>
+      <div class="r-meta"><span class="mono">${r.feed}</span></div>
+    </div>
+    <div class="state">${state}
+      ${pending ? `<span style="width:32px"></span>` : `<button class="more ${S.step===0&&hintTarget()===r.id?'ring':''}" type="button" aria-label="Open ${label} options" aria-haspopup="menu" aria-expanded="${open}" data-act="menu" data-id="${r.id}">${ICON.kebab}</button>`}
+    </div>
+    ${menu}
+  </div>`
+}
+function hintTarget(){
+  return { list:'p1', draft:'d1', last:'p1', fail:'p2' }[S.scenario]
+}
+
+function listView(){
+  const rows = S.rows
+  const hasPipelines = rows.some(r=>r.kind==='pipeline')
+  if (!rows.length) {
+    return `<div class="page">
+      <div class="head"><div class="txt"><h1 class="h1">Auto-publish</h1>
+        <p class="lede">Map an RSS feed to a publication. Save paused, Run test, then Turn on.</p></div></div>
+      <div class="list" style="border-top:1px solid var(--rule)"></div>
+      <div class="empty">
+        <h2>No feeds yet.</h2>
+        <p>Point a publication at an RSS feed and map its fields to posts. Turn on starts the pipeline.</p>
+        <button class="btn" type="button">Map a feed</button>
+        ${S.automation ? `<div class="after proposed"><p class="fact" style="margin:0">Publish automation is still connected for this account. It can’t publish anything without a mapped feed.
+          <button class="linkish" type="button" data-act="disconnect">Disconnect automation</button></p></div>
+          <span class="callout">New · only when the grant outlives every pipeline</span>`
+          : `<p class="fact" style="margin-top:22px">Publish automation disconnected.</p>`}
+      </div></div>`
+  }
+  return `<div class="page">
+    <div class="head"><div class="txt"><h1 class="h1">Auto-publish</h1>
+      <p class="lede">Map an RSS feed to a publication. Save paused, Run test, then Turn on.</p></div>
+      <div class="head-slot"><button class="act" type="button">Map a feed</button></div></div>
+    <div class="list">${rows.map(rowHTML).join('')}</div>
+    <p class="fact" style="margin-top:14px">Row More menus are new; everything else on this list is as shipped.</p>
+  </div>`
+}
+
+function formView(){
+  const r = S.rows.find(x=>x.id===S.formId)
+  if (!r) { S.route='list'; return listView() }
+  const isDraft = r.kind==='draft'
+  const open = S.menu==='head'
+  const del = isDraft
+    ? `<button role="menuitem" type="button" class="danger" data-act="delete-form" data-id="${r.id}">${ICON.trash}<span>Delete draft</span></button>`
+    : r.publishing
+      ? `<button role="menuitem" type="button" disabled aria-describedby="why">${ICON.trash}<span>Delete<span class="sub" id="why">A post is publishing. You can delete this once it finishes.</span></span></button>`
+      : `<button role="menuitem" type="button" class="danger" data-act="delete-form" data-id="${r.id}">${ICON.trash}<span>Delete</span></button>`
+  const desc = isDraft
+    ? `New items become posts in the publication you choose. Nothing publishes until you turn it on.`
+    : `New items become posts in ${r.title}.${r.enabled?'':' Nothing publishes until you turn it on.'}`
+  const status = isDraft ? `<p class="fact status">Not saved yet.</p>`
+    : r.enabled ? `<p class="fact status">On since 2 Oct. Checks the feed every 10 minutes; last checked at 14:20. A new item appears in Runs after the next check.</p>`
+    : `<p class="fact status">Saved · paused.</p>`
+  const runs = isDraft ? '' : `
+    <div class="sec-lab"><h3>Runs</h3><i></i>${r.enabled?'<button class="act" type="button" style="padding:3px 11px">Check now</button>':''}</div>
+    ${r.publishing ? `<div class="run"><span class="slot"><span class="spin"></span></span><div><div class="t">Notes from the salt marsh</div><div class="fact"><i>Publishing…</i></div></div></div>`:''}
+    <div class="run"><span class="slot">${ICON.seal}</span><div><div class="t">${r.title==='The Ledger'?'Budget week, annotated':'What the tide left'}</div><div class="fact"><i>Published</i> · <span class="mono">0x4c1e…a9</span> · 3 Oct</div></div></div>
+    <div class="run"><span class="slot">${ICON.seal}</span><div><div class="t">${r.title==='The Ledger'?'The county’s quiet surplus':'Low water, high ground'}</div><div class="fact"><i>Published</i> · <span class="mono">0x91ab…07</span> · 2 Oct</div></div></div>
+    <p class="fact" style="margin-top:14px">Publish automation is on for this account. <button class="linkish" type="button">Disconnect automation</button></p>`
+  return `<div class="page">
+    <div class="head">
+      <div class="txt"><h1 class="h1">From ${isDraft?r.host:r.channel}</h1><p class="lede">${desc}</p></div>
+      <div class="head-slot">
+        <button class="more proposed ${S.step===0?'ring':''}" type="button" aria-label="More" aria-haspopup="menu" aria-expanded="${open}" data-act="menu" data-id="head">${ICON.kebab}</button>
+        ${open?`<div class="menu" role="menu">${del}</div>`:''}
+      </div>
+    </div>
+    <div class="abridged" style="margin-top:26px">
+      <div class="sec-lab" style="margin-top:4px"><h3>Feed</h3><i></i></div>
+      <dl class="kv"><dt>Feed URL</dt><dd class="mono">${r.feed}</dd><dt>Sample</dt><dd>Latest item · 1 of 20</dd></dl>
+      <div class="sec-lab"><h3>When</h3><i></i></div>
+      <p class="fact" style="margin:0">Publish all items.</p>
+      <div class="sec-lab"><h3>Publication</h3><i></i></div>
+      <p style="margin:0;font-size:13.5px">${isDraft?'<span class="fact">Choose a publication</span>':r.title}</p>
+      <div class="sec-lab"><h3>How each post is filled in</h3><i></i></div>
+      <p class="fact" style="margin:0">title ← title · summary ← description · html ← content:encoded · slug ← from title · …</p>
+    </div>
+    <div class="commit">
+      <button class="act" type="button" ${isDraft?'':'disabled'}>Save</button>
+      <button class="act" type="button" ${r.enabled?'disabled':''}>Run test</button>
+      ${r.enabled?'<button class="act" type="button">Pause</button>':'<button class="btn" type="button">Turn on</button>'}
+    </div>
+    ${status}
+    ${runs}
+    <p class="fact" style="margin-top:22px">Sections are abridged; only the head action slot is new.</p>
+  </div>`
+}
+
+function approachView(){
+  return `<div class="doc">
+  <p class="verdict">Delete is a named verb in More, on the row and on the page. It waits out a four-second Undo before anything is sent. No confirm dialog.</p>
+  <p>This follows rules the system already has rather than inventing a delete pattern for one surface:
+  <b>undo beats confirm</b> (principle 20, 0035), <b>a delayed commit can be walked back, so it gets no dialog</b> (0137, which did the same for Remove and Leave),
+  <b>More opens a menu</b> (0097), and <b>name the act for what it does</b> (0033).</p>
+
+  <h2>The verbs</h2>
+  <table>
+    <tr><th>Row kind</th><th>Verb</th><th>Why</th></tr>
+    <tr><td>Saved auto-publish</td><td><span class="dz">Delete</span></td><td>The map, When and Runs exist only on the server. After the window they are gone, and no copy exists anywhere else, which is exactly what red means (principle 10). Danger text in the menu, danger-soft hover. Never a filled red button: there is no dialog.</td></tr>
+    <tr><td>Local draft</td><td><span class="dz">Delete draft</span></td><td>0033’s word for the only copy of something never published.</td></tr>
+  </table>
+  <p>Not <i>Move to trash</i>: Trash holds Seed items and can restore them. A pipeline is a server row; drawing it in Trash would promise a Restore the server can’t do (principle 15). Not <i>Disconnect</i>: that is the wallet’s automation grant, which is a different thing.</p>
+
+  <h2>What the toast says when it’s done</h2>
+  <table>
+    <tr><th>What</th><th>After Delete</th></tr>
+    <tr><td>The map, When, sample choice</td><td>Gone</td></tr>
+    <tr><td>Runs history</td><td>Gone (cascades with the pipeline)</td></tr>
+    <tr><td>Polling</td><td>Stops. The toast says <i>It no longer checks the feed</i> only if it was on.</td></tr>
+    <tr><td>Posts it published</td><td><b>Stay published.</b> Deleting a tool is not Unpublish (0085). Said every time, because it is the first thing an author worries about.</td></tr>
+    <tr><td>Publish automation (wallet grant)</td><td>Stays connected. Only said when it was the last pipeline; see flow 5.</td></tr>
+    <tr><td>Mapping the same feed again</td><td>Safe. Turn on reads which items are already there (0149), so nothing old republishes. No copy needed in the UI; worth a line in the record.</td></tr>
+  </table>
+
+  <h2>Where it lives</h2>
+  <ul>
+    <li><b>List.</b> Each row gains the standard row More (⋮): <i>Edit</i>, rule, <i>Delete</i>. Same component and order as Post and Publication rows. A bare Delete link on every row was refused in 0137.</li>
+    <li><b>Form.</b> A 32px More in the PageHeader action slot, as on post, identity and publication manage (0097). It holds one verb today. It is <b>not</b> in the commit row: that row is Save / Run test / Turn on, and 0152 already moved Check now away from Pause because a mis-click there loses items.</li>
+    <li><b>New, empty map</b> (<span class="mono">/auto-publish/new</span> with nothing entered): no More. There is nothing to delete.</li>
+  </ul>
+
+  <h2>Edge cases the flows cover</h2>
+  <ul>
+    <li><b>From the form:</b> the page closes onto the list immediately and the Undo window runs there. Unsaved edits go with it; that is what Delete means.</li>
+    <li><b>A post is publishing:</b> the form knows its runs, so Delete is drawn disabled with the reason. The list doesn’t load runs, so the server answers 409 and the row comes back with <i>Nothing changed</i>. A seal halfway through can’t be called back, and an orphaned run would publish into a pipeline that no longer exists.</li>
+    <li><b>Last one deleted:</b> the grant outlives every pipeline, and <i>Disconnect automation</i> only lives on the form. The empty list states the fact and offers it.</li>
+    <li><b>Failure:</b> the row returns as it was. The toast says so. No retry button: the author can just do it again.</li>
+    <li><b>Closing the tab inside the window:</b> nothing was sent, so nothing is deleted. That is the honest reading of a delayed commit.</li>
+    <li><b>Two deletes in a row:</b> starting a second commits the first, so there is one Undo at a time.</li>
+  </ul>
+
+  <h2>Rejected</h2>
+  <table>
+    <tr><td>Confirm dialog with a red button</td><td>0035 keeps dialogs for what can’t be walked back. A delayed commit can be, so 0137 refused one for an on-chain revoke. A server row is a smaller act than that.</td></tr>
+    <tr><td>Must Pause before Delete</td><td>That’s two steps to do one thing and doesn’t protect anything the Undo window doesn’t already.</td></tr>
+    <tr><td>Archive / soft delete with Restore</td><td>It adds a state, a filter and a server retention policy for a config that takes minutes to rebuild. Revisit if authors ask.</td></tr>
+    <tr><td>Delete at the foot of the form (a “danger zone”)</td><td>It would be a second home for verbs that More already holds, and it sits beside the commit row.</td></tr>
+  </table>
+
+  <h2>Engineering needs (not in this prototype)</h2>
+  <ul>
+    <li><b>permapress-api:</b> <code>DELETE /api/auto-publish/pipelines/:id</code> returns 204. It returns 409 while a run is <code>detected</code>, <code>mapped</code> or <code>awaiting_signer</code>. Runs cascade (already <code>on_delete=CASCADE</code>). Scope the delete by wallet and chain, as GET is scoped.</li>
+    <li><b>App:</b> <code>deleteFeedPipeline</code> in <code>autoPublishApi.ts</code>. After a successful delete, also <code>clearFeedMapDraft</code> for any draft whose <code>pipelineId</code> matches. Otherwise <code>visibleDrafts</code> stops hiding that draft and it pops back into the list as a Draft row.</li>
+    <li>The Undo toast has to be hosted above the route so it survives the form → list navigation.</li>
+    <li>New row More on <code>FeedPipelineListItem</code> and <code>FeedMapDraftListItem</code>; PageHeader <code>actions</code> on <code>FeedMapPage</code>.</li>
+  </ul>
+
+  <h2>To record on approval</h2>
+  <p>A new decision, <b>0158: Delete auto-publish is a delayed commit</b>. It covers the verbs, placement, the 409 rule and what stays. It extends 0033, 0097 and 0137 and supersedes none of them.</p>
+
+  <h2>Seen in passing, not part of this</h2>
+  <ul>
+    <li>The list row prints <code>lastError</code> in <code>text-danger</code>. 0153 and principle 10 say a failed check is a fact in ink, not red.</li>
+    <li>The list lede still teaches the procedure (<i>Save paused, Run test, then Turn on</i>), which 0142 retired on the form.</li>
+  </ul>
+  </div>`
+}
+
+function render(){
+  const g = document.getElementById('guide')
+  g.innerHTML = `<b>Delete auto-publish</b>` + Object.entries(SCENARIOS).map(([k,v])=>
+    `<button type="button" class="${S.scenario===k?'on':''}" data-scn="${k}">${v.label}</button>`).join('') +
+    `<button type="button" data-scn="${S.scenario}" style="margin-left:auto">Reset</button>`
+  const sc = SCENARIOS[S.scenario]
+  const i = Math.min(S.step, sc.steps.length-1)
+  document.getElementById('hint').innerHTML = `<span class="step">${sc.label}${sc.steps.length>1?` — ${i+1}/${sc.steps.length}`:''}</span><span>${sc.steps[i]}</span>`
+  const c = document.getElementById('crumbs')
+  const m = document.getElementById('main')
+  if (S.route==='approach') { c.innerHTML = 'Design · <b style="color:var(--ink)">Approach</b>'; m.innerHTML = approachView() }
+  else if (S.route==='form') {
+    const r = S.rows.find(x=>x.id===S.formId)
+    c.innerHTML = `<button type="button" data-act="nav-list">Auto-publish</button> / ${r ? (r.kind==='draft'?'Draft':r.title) : ''}`
+    m.innerHTML = formView()
+  } else { c.innerHTML = 'Auto-publish'; m.innerHTML = listView() }
+  const th = document.getElementById('toast-host')
+  if (S.toast) {
+    th.innerHTML = `<div class="toast"><div class="in"><span>${S.toast.text}</span>${S.toast.undo
+      ? '<button type="button" data-act="undo">Undo</button>' : S.toast.sticky ? '<button type="button" data-act="dismiss">Dismiss</button>' : ''}</div>
+      ${S.toast.undo?'<div class="drain"></div>':''}</div>`
+  } else th.innerHTML = ''
+}
+
+document.addEventListener('click', e=>{
+  const scn = e.target.closest('[data-scn]')
+  if (scn) { clearTimeout(timer); clearTimeout(outcomeTimer); reset(scn.dataset.scn); return }
+  const el = e.target.closest('[data-act]')
+  const act = el && el.dataset.act
+  if (!act) { if (S.menu) { S.menu=null; render() } return }
+  const id = el.dataset.id
+  if (act==='menu') { e.stopPropagation(); S.menu = S.menu===id ? null : id; render(); return }
+  if (act==='delete') { startDelete(id,false); return }
+  if (act==='delete-form') { startDelete(id,true); return }
+  if (act==='undo') { undo(); return }
+  if (act==='dismiss') { S.toast=null; render(); return }
+  if (act==='disconnect') { S.automation=false; render(); return }
+  if (act==='nav-list') { S.route='list'; S.menu=null; if (S.scenario==='busy' && S.step===0) S.step=1; render(); return }
+  if (act==='open') { if (S.menu && S.menu!==id && el.classList.contains('row')) { S.menu=null; render(); return }
+    S.route='form'; S.formId=id; S.menu=null; render(); return }
+})
+const host = document.getElementById('toast-host')
+host.addEventListener('mouseenter', holdWindow)
+host.addEventListener('mouseleave', resumeWindow)
+host.addEventListener('focusin', holdWindow)
+host.addEventListener('focusout', resumeWindow)
+document.addEventListener('keydown', e=>{ if (e.key==='Escape' && S.menu) { S.menu=null; render() } })
+
+reset('approach')
+</script>
+</body>
+</html>

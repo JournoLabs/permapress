@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Publish asks who wrote it (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --pub-1:#0D7E57;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+  --serif:'Source Serif 4',Georgia,serif;
+  --ease:cubic-bezier(.45,0,.55,1);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide .grp{font-size:11.5px;font-weight:700;color:var(--ink-3);margin:0 2px 0 8px;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);
+  display:flex;gap:10px;align-items:baseline;}
+.hintbar .step{font-weight:700;color:var(--ink);white-space:nowrap;}
+.hintbar code{font-family:var(--geist-mono);font-size:12px;}
+.who-sees{padding:6px 16px;font-size:11.5px;font-weight:700;color:var(--ink-3);border-bottom:1px solid var(--rule);
+  font-family:var(--geist-mono);display:flex;gap:10px;flex-wrap:wrap;}
+.who-sees span{font-weight:400;}
+
+/* ---- shared ---- */
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:0;}
+.fact b{color:var(--ink);font-weight:700;}
+.act{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:13px;font-weight:700;white-space:nowrap;}
+.act:hover{background:var(--wash);}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+.btn:hover:not(:disabled){background:var(--press-2);}
+.btn:disabled{background:var(--rule);color:var(--ink-3);cursor:not-allowed;}
+.quiet{border:none;background:none;padding:0;font-size:12.5px;font-weight:600;color:var(--ink-3);}
+.quiet:hover{color:var(--ink);}
+.head-q{border:none;background:none;border-radius:9999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink-2);}
+.head-q:hover,.head-q[aria-expanded="true"]{background:var(--wash);color:var(--ink);}
+.linkish{border:none;background:none;padding:0;font-weight:700;color:var(--ink);text-decoration:underline;
+  text-decoration-color:var(--line);text-underline-offset:3px;font-size:inherit;}
+.seal{display:inline-flex;width:15px;height:15px;flex:0 0 auto;}
+.av{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:10px;letter-spacing:.02em;flex:0 0 auto;}
+.arrive{animation:arrive .2s var(--ease) both;}
+@keyframes arrive{from{opacity:0;}to{opacity:1;}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+@media (prefers-reduced-motion:reduce){.chip .dot{animation:none;} .arrive{animation:none!important;}}
+
+/* ---- app shell ---- */
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;border-bottom:1px solid var(--rule);}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--ink);}
+.crumbs{font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.crumbs b{color:var(--ink);}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9999px;
+  border:1px solid var(--line);font-size:12.5px;font-weight:700;background:var(--paper);white-space:nowrap;}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+.shell{display:flex;min-height:calc(100vh - 140px);}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border:none;border-radius:6px;
+  background:none;color:var(--ink-2);text-align:left;}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.main{flex:1;min-width:0;}
+.page{max-width:56rem;padding:36px 40px 140px;}
+
+/* ---- editor head ---- */
+.ehead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;}
+.ehead .l{min-width:0;flex:1;}
+.h1{font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0;}
+.livefact{margin:6px 0 0;font-size:13px;color:var(--ink-2);display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.livefact .addr{font-family:var(--geist-mono);font-size:12.5px;color:var(--ink);}
+.slot{display:flex;align-items:center;gap:6px;position:relative;}
+.cost{font-size:12.5px;font-weight:700;color:var(--ink);padding:0 4px;}
+.more{width:32px;height:32px;border:none;background:none;border-radius:50%;color:var(--ink-3);display:inline-flex;align-items:center;justify-content:center;}
+.more:hover{background:var(--wash);color:var(--ink);}
+.chip{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;border-radius:9999px;border:1px solid var(--line);
+  background:var(--paper);padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--ink);max-width:22rem;}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--ink);flex:0 0 auto;animation:pulse 1.6s var(--ease) infinite;}
+.chip .lbl{overflow:hidden;text-overflow:ellipsis;}
+.chip .st{color:var(--ink-3);font-weight:500;}
+.canvas{margin-top:32px;font-family:var(--serif);font-size:18px;line-height:1.6;max-width:40rem;}
+.canvas p{margin:0 0 1em;}
+
+/* ---- the Publish-as popover, anchored under the slot ---- */
+.pop{position:absolute;right:0;top:calc(100% + 8px);width:23rem;max-width:calc(100vw - 32px);background:var(--paper);
+  border:1px solid var(--rule);box-shadow:0 12px 32px rgba(15,20,25,.10);z-index:12;padding:18px 18px 12px;text-align:left;}
+.pop h2{margin:0 0 3px;font-size:16px;font-weight:800;letter-spacing:-0.02em;}
+.pop .lede{margin:0 0 12px;font-size:12.5px;color:var(--ink-3);}
+.pop p.body{margin:0 0 10px;font-size:13.5px;color:var(--ink-2);}
+.who{margin:0;padding:0;border-top:1px solid var(--rule);}
+.who label{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--rule);cursor:pointer;}
+.who label:hover{background:var(--wash);}
+.who input{accent-color:var(--ink);margin:0;}
+.who .n{font-weight:700;letter-spacing:-0.012em;display:flex;align-items:center;gap:5px;}
+.who .s{font-size:12px;color:var(--ink-3);display:block;}
+.who .newrow{display:block;width:100%;text-align:left;border:none;background:none;padding:9px 2px;font-size:13px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--rule);}
+.who .newrow:hover{background:var(--wash);color:var(--ink);}
+.pop .go{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap;}
+.pop .foot{margin-top:14px;padding-top:9px;border-top:1px solid var(--rule);}
+.pop .foot .quiet{font-size:12px;font-weight:500;}
+.field{display:block;width:100%;border:none;border-bottom:1px solid var(--field);padding:4px 0 6px;font-size:15px;background:none;font-weight:700;}
+.field:focus{outline:none;border-bottom-color:var(--ink);}
+.flab{display:block;font-size:12px;color:var(--ink-3);margin:2px 0 2px;}
+.records{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--rule);}
+.records li{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule);font-size:13px;font-weight:600;}
+.records li .k{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:500;}
+.records .gap{width:24px;flex:0 0 auto;}
+.scrim{display:none;}
+
+/* ---- Details guest ---- */
+.guest{position:fixed;top:0;right:0;bottom:0;width:min(26rem,100vw);background:var(--paper);border-left:1px solid var(--rule);
+  box-shadow:-12px 0 32px rgba(15,20,25,.06);z-index:10;padding:20px 22px;overflow:auto;}
+.guest .gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.guest .gh h3{margin:0;font-size:15px;font-weight:800;}
+.flabel{font-size:12.5px;font-weight:600;color:var(--ink-3);margin:0 0 6px;}
+.gfield{margin-bottom:24px;}
+.gval{font-size:14.5px;border-bottom:1px solid var(--field);padding:4px 0 6px;}
+.chips{display:flex;gap:8px;flex-wrap:wrap;min-height:30px;align-items:center;margin-bottom:8px;}
+.ichip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border:1px solid var(--rule);border-radius:9999px;font-size:13px;font-weight:700;}
+.picker{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--field);padding:4px 0 6px;color:var(--ink-3);font-size:14px;}
+
+/* ---- toast ---- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);border:1px solid var(--rule);background:var(--paper);
+  font-size:13.5px;z-index:8;min-width:22rem;max-width:40rem;box-shadow:0 8px 24px rgba(15,20,25,.06);
+  display:flex;align-items:center;gap:16px;padding:11px 14px;}
+.toast .grow{flex:1;}
+
+/* ---- public host ---- */
+.host-bar{display:flex;align-items:center;gap:12px;height:52px;padding:0 20px;border-bottom:1px solid var(--rule);}
+.host-bar .pmark{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-0.02em;}
+.sq{width:24px;height:24px;border-radius:6px;background:var(--pub-1);color:#fff;font-weight:800;
+  font-size:11px;display:inline-flex;align-items:center;justify-content:center;}
+.urlbar{font-family:var(--geist-mono);font-size:12px;color:var(--ink-3);padding:6px 20px;background:var(--wash);border-bottom:1px solid var(--rule);}
+.urlbar b{color:var(--ink);font-weight:500;}
+.article{max-width:40rem;margin:0 auto;padding:40px 20px 120px;}
+.article h1{font-size:34px;line-height:1.12;letter-spacing:-0.03em;font-weight:800;margin:0 0 16px;}
+.article .dek{font-size:19px;color:var(--ink-2);margin:0 0 16px;line-height:1.45;}
+.byline{display:flex;align-items:center;gap:12px;}
+.byline .av{width:32px;height:32px;font-size:12px;}
+.byline .nm{font-size:14.5px;font-weight:700;letter-spacing:-0.012em;display:flex;align-items:center;gap:5px;}
+.byline .dl{font-size:12.5px;color:var(--ink-3);margin-top:3px;}
+.prose{font-family:var(--serif);font-size:18.5px;line-height:1.6;margin-top:28px;}
+.prose p{margin:0 0 1.1em;}
+.back{display:inline-block;margin:12px 20px 0;}
+
+/* Phone: the popover is a bottom sheet over a scrim. */
+@media (max-width:760px){
+  .side{display:none;} .page{padding:24px 16px 120px;}
+  .connect{display:none;}
+  .ehead{flex-direction:column;}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(15,20,25,.32);z-index:11;}
+  .pop{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;max-width:none;max-height:85vh;overflow:auto;
+    border:none;border-top:1px solid var(--rule);padding:18px 16px 16px;}
+  .pop .go .btn{flex:1;justify-content:center;}
+  .toast{min-width:0;width:calc(100vw - 32px);}
+  .article h1{font-size:28px;}
+}
+</style>
+</head>
+<body>
+
+<div class="guide" id="guide"></div>
+<div class="hintbar"><span class="step" id="hstep"></span><span id="hnote"></span></div>
+<div class="who-sees" id="whosees"></div>
+<div id="root"></div>
+
+<script>
+/* ------------------------------------------------------------------ marks */
+const SEAL = `<span class="seal" aria-label="Has a record"><svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>`
+const DOTS = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>`
+const CHEV = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A7783" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')
+
+/* Colour comes from the uid (0216), skipping the seal band (190–225) and the press band (275–310). */
+function hueOf(uid){
+  let h = 0; for (const c of uid) h = (h*31 + c.charCodeAt(0)) >>> 0
+  const x = h % 290
+  return x < 190 ? x : x < 240 ? 226 + (x-190) : 311 + (x-240)
+}
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()
+const av = id => `<span class="av" style="background:hsl(${hueOf(id.uid)} 42% 38%)" aria-hidden="true">${esc(initials(id.name))}</span>`
+
+/* ------------------------------------------------------------------ data */
+const PUB = 'Saltline Press'
+const WALLET = '0x41a…c09'
+const POST = {
+  title:'The ferry timetable, explained',
+  dek:'Why the 7:40 leaves at 7:43, and what the county could change by spring.',
+  slug:'the-ferry-timetable-explained-03d9',
+  body:[
+    'Every weekday at 7:40 the first ferry is due to leave the north slip. On most days it leaves three minutes later, and the reason is written into a timetable nobody has revised since 2014.',
+    'The county’s contract allows the crossing twenty-two minutes. In winter, with the tide running against the boat, the crossing takes twenty-four.',
+  ],
+}
+const MINE = [
+  {uid:'0x7c41aa', name:'Jane Doe', sub:'Your last byline'},
+  {uid:'0x2d90be', name:'The Ledger Desk', sub:'Identity'},
+]
+const COST = {post:'$0.04', both:'$0.07'}
+const DATE = '29 Oct'
+const DUR = {Preparing:900, Uploading:1500, Attesting:1300}
+
+/* ------------------------------------------------------------------ state */
+let S, timer = null
+function base(over={}){
+  return Object.assign({
+    view:'editor',        // editor · public
+    ids:'some',           // some · none
+    authors:[],           // identity uids, or 'new:{name}' for one this Publish makes
+    published:false, noByline:false, pending:0,
+    pop:null,             // null · ask · new · none
+    pick:MINE[0].uid, newName:'', from:'ask',
+    run:null, details:false, toast:null, step:'1',
+  }, over)
+}
+
+/* ------------------------------------------------------------------ steps */
+const STEPS = [
+  ['Byline', '1', 'Nobody named', ()=>base(),
+   '<b>Publish looks as it always does.</b> No disabled pill, no warning badge (principle 13, 0076). Open <b>Details</b>: Authors states the fact, <i>Nobody yet. Publish will ask.</i> Then press <b>Publish</b>.'],
+  ['Byline', '2', 'Publish asks', ()=>base({pop:'ask'}),
+   '<b>Only when the snapshot names no author, Publish asks who wrote it.</b> The identity on your last post is selected as a suggestion, and the button names it, so pressing <b>Publish as Jane Doe</b> is the choice (principle 79). One click, as Publish is today.'],
+  ['Byline', '3', 'Someone else', ()=>base({pop:'ask', pick:MINE[1].uid}),
+   '<b>Pick another identity and the button follows.</b> The popover takes one; a second author is added in Details like any edit. <b>New identity…</b> makes one without leaving the editor.'],
+  ['Byline', '4', 'The run', ()=>Object.assign(base({authors:[MINE[0].uid]}), {startRun:true}),
+   '<b>The press writes <code>authors</code>, closes the popover and starts the run</b> in the slot Publish left (0077). Details then shows Jane Doe, as if she had been picked there.'],
+  ['Byline', '5', 'Already named', ()=>base({authors:[MINE[0].uid]}),
+   '<b>Most presses never see the question.</b> With an author set, Publish runs at once, as today. Press it.'],
+  ['No byline', '6', 'The quiet way out', ()=>base({pop:'ask'}),
+   '<b>Under a hairline at the foot: <i>Publish with no byline…</i></b> in small <code>--ink-3</code>. Nothing points at it. Someone who wants no byline is looking for a way past “Who wrote this?” and finds it; everyone else reads it as fine print. It doesn’t publish; it opens a confirm.'],
+  ['No byline', '7', 'The confirm', ()=>base({pop:'none'}),
+   '<b>The one confirm, because this choice can’t be walked back</b> (principle 20). It says what the page won’t show, and that the record still names the signing account. The action is an ink outline, never <code>--press</code>, so the byline stays the path that looks primary. There is no “don’t ask again”.'],
+  ['No byline', '8', 'House copy', ()=>base({pop:'new', from:'none', newName:PUB}),
+   '<b>The usual wrong reason for no byline is “the publication is speaking”.</b> The confirm offers that answer: an identity named for the publication. Its link opens the new-identity form, filled in.'],
+  ['No byline', '9', 'Next update', ()=>base({published:true, noByline:true, pending:1, details:true}),
+   '<b>Updates to a post published with no byline don’t ask again.</b> Details states it: <i>No byline, published that way on 29 Oct.</i> Adding an author there is an ordinary edit. Press <b>Publish</b>: it runs with no question.'],
+  ['First post', '10', 'No identity yet', ()=>base({ids:'none', pop:'new'}),
+   '<b>A first-time author has no identity</b>, because 0191 puts identity after the first post. Sending them to Identities mid-Publish would lose them, so the popover is a name field. The decision record would amend 0191’s order.'],
+  ['First post', '11', 'Named', ()=>base({ids:'none', pop:'new', newName:'Jane Doe'}),
+   '<b>The two records are listed before the press</b>, as 0184’s identity confirm does, and the cost covers both. One sentence says what an identity is: public the moment it’s published (principle 21).'],
+  ['First post', '12', 'Two records', ()=>Object.assign(base({ids:'none', authors:['new:Jane Doe']}), {startRun:true}),
+   '<b>One run, two records:</b> the identity first, through the <code>publishFirst</code> path portfolio children use (0205), then the post naming it.'],
+  ['Public', '13', 'With a byline', ()=>base({view:'public', published:true, authors:[MINE[0].uid]}),
+   '<b>The public post page</b>, unchanged: the name, the mark, the dateline that opens the record.'],
+  ['Public', '14', 'No byline', ()=>base({view:'public', published:true, noByline:true}),
+   '<b>No byline is no row.</b> The dateline stands alone. This is today’s rendering; only how the author arrives at it changes.'],
+]
+
+/* ------------------------------------------------------------------ helpers */
+const idOf = ref => ref.startsWith('new:') ? {uid:'0xn'+ref.slice(4), name:ref.slice(4), draft:true} : MINE.find(m=>m.uid===ref)
+const authorLine = () => S.authors.map(r=>idOf(r).name).join(' and ')
+const POST_RECORD = {name:POST.title, kind:'Post'}
+
+/* ------------------------------------------------------------------ run */
+function startRun(records){
+  clearTimeout(timer)
+  S.pop = null
+  S.run = {records, i:0, step:'Preparing'}
+  render(); tick()
+}
+function tick(){
+  const order = ['Preparing','Uploading','Attesting']
+  timer = setTimeout(()=>{
+    const r = S.run; if (!r) return
+    const k = order.indexOf(r.step)
+    if (k < order.length-1){ r.step = order[k+1]; render(); tick(); return }
+    if (r.i < r.records.length-1){ r.i++; r.step='Preparing'; render(); tick(); return }
+    S.run = null; S.published = true; S.pending = 0
+    if (S.authors.some(a=>a.startsWith('new:'))) S.ids = 'some'
+    S.toast = 'Published. ' + (S.authors.length ? 'By '+authorLine()+'.' : 'It has no byline.')
+    render()
+    timer = setTimeout(()=>{ S.toast=null; render() }, 4200)
+  }, DUR[S.run.step])
+}
+
+function pressPublish(){
+  if (S.run) return
+  // Ask only when the snapshot names nobody, unless the post was already published with no byline.
+  if (!S.authors.length && !S.noByline){ S.pop = S.ids==='none' ? 'new' : 'ask'; S.from='ask'; render(); focusPop(); return }
+  startRun([POST_RECORD])
+}
+function focusPop(){
+  requestAnimationFrame(()=>{ const el = document.querySelector('.pop [data-autofocus]'); if (el) el.focus() })
+}
+
+/* ------------------------------------------------------------------ render */
+function render(){
+  const step = STEPS.find(s=>s[1]===S.step)
+  let g = '<b>Publish asks who wrote it</b>', grp = ''
+  for (const s of STEPS){ if (s[0]!==grp){ grp=s[0]; g += `<span class="grp">${grp}</span>` }
+    g += `<button type="button" class="${s[1]===S.step?'on':''}" data-step="${s[1]}">${s[1]} · ${s[2]}</button>` }
+  document.getElementById('guide').innerHTML = g
+  document.getElementById('hstep').textContent = step ? step[1]+' · '+step[2] : 'Exploring'
+  document.getElementById('hnote').innerHTML = step ? step[4] : 'Click through freely; the steps above jump to each state.'
+  document.getElementById('whosees').innerHTML = S.view==='editor' ? `Author’s app <span>· ${WALLET}</span>` : `Public page <span>· signed out</span>`
+  document.getElementById('root').innerHTML = (S.view==='editor' ? editorView() : publicView()) + (S.toast ? toastView() : '')
+}
+
+function appShell(body){
+  return `<div class="topbar"><span class="wordmark"><span class="wm-dot"></span>PermaPress</span>
+    <span class="crumbs">Posts / <b>${esc(POST.title)}</b></span>
+    <span class="tb-right"><span class="connect"><i></i>${WALLET}</span></span></div>
+  <div class="shell"><nav class="side">
+    ${['Posts','Publications','Identities','Auto-publish'].map(n=>`<button class="navitem ${n==='Posts'?'on':''}">${n}</button>`).join('')}</nav>
+    <main class="main"><div class="page">${body}</div></main></div>`
+}
+
+function editorView(){
+  const live = S.published
+    ? `<p class="livefact">Published ${DATE} · <span class="addr">saltline.press/${POST.slug}</span> · <button class="linkish" data-act="view">View page ↗</button>${S.pending ? ` · <span>${S.pending} edit not published</span>` : ''}</p>`
+    : `<p class="livefact">Not published · on this device</p>`
+  const showPill = !S.published || S.pending > 0
+  let slotMain = ''
+  if (S.run){
+    const r = S.run, many = r.records.length > 1
+    slotMain = `<span class="chip" aria-live="polite"><span class="dot" aria-hidden="true"></span><span class="lbl">${many ? `${r.i+1} of ${r.records.length} · ${esc(r.records[r.i].name)} · ` : 'Publishing · '}<span class="st">${r.step}</span></span></span>`
+  } else if (showPill){
+    const cost = S.pop==='new' && S.newName.trim() ? COST.both : COST.post
+    slotMain = `<span class="cost" title="About ${cost} to publish">${cost}</span>
+      <button class="btn" data-act="publish" aria-haspopup="dialog" aria-expanded="${!!S.pop}">Publish</button>`
+  }
+  const body = `
+    <div class="ehead">
+      <div class="l"><h1 class="h1">${esc(POST.title)}</h1>${live}</div>
+      <div class="slot">
+        <button class="head-q">Preview</button>
+        <button class="head-q" data-act="details" aria-expanded="${S.details}">Details</button>
+        ${slotMain}
+        <button class="more" aria-label="More">${DOTS}</button>
+        ${S.pop ? `<div class="scrim" data-act="close"></div>${popView()}` : ''}
+      </div>
+    </div>
+    <div class="canvas">${POST.body.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`
+  return appShell(body) + (S.details ? detailsView() : '')
+}
+
+/* ---- the popover ---- */
+const NO_BYLINE_FOOT = `<div class="foot"><button class="quiet" data-act="to-none">Publish with no byline…</button></div>`
+function popView(){
+  let inner
+  if (S.pop==='ask'){
+    const pick = idOf(S.pick)
+    inner = `
+      <h2 id="pop-h">Who wrote this?</h2>
+      <p class="lede">A published version keeps its byline.</p>
+      <div class="who" role="radiogroup" aria-labelledby="pop-h">
+        ${MINE.map(m=>`<label><input type="radio" name="who" value="${m.uid}" data-act="pick" ${m.uid===S.pick?'checked data-autofocus':''}>
+          ${av(m)}<span><span class="n">${esc(m.name)}${SEAL}</span><span class="s">${esc(m.sub)}</span></span></label>`).join('')}
+        <button class="newrow" data-act="to-new">New identity…</button>
+      </div>
+      <div class="go"><button class="quiet" data-act="close">Cancel</button><button class="btn" data-act="publish-as">Publish as ${esc(pick.name)}</button></div>
+      ${NO_BYLINE_FOOT}`
+  } else if (S.pop==='new'){
+    const n = S.newName.trim()
+    const back = S.ids==='some' || S.from==='none'
+      ? `<button class="quiet" data-act="${S.from==='none'?'to-none':'to-ask'}">Back</button>`
+      : `<button class="quiet" data-act="close">Cancel</button>`
+    inner = `
+      <h2 id="pop-h">Who wrote this?</h2>
+      <p class="lede">A published version keeps its byline.</p>
+      <label class="flab" for="newname">${S.from==='none' ? 'The name as it will print' : 'Your name as it will print'}</label>
+      <input id="newname" class="field" data-act="name" value="${esc(S.newName)}" autocomplete="${S.from==='none'?'off':'name'}" data-autofocus>
+      <p class="fact" style="margin-top:8px">This also publishes an identity: a public page under this name that lists the posts it signs. A photo and bio can come later.</p>
+      ${n ? `<ul class="records">
+        <li>${av({uid:'0xn'+n, name:n})}${esc(n)}<span class="k">Identity</span></li>
+        <li><span class="gap"></span>${esc(POST.title)}<span class="k">Post</span></li></ul>
+        <p class="fact" style="margin-top:8px"><b>${COST.both}</b> for both.</p>` : ''}
+      <div class="go">${back}<button class="btn" data-act="publish-new" ${n?'':'disabled'}>${n ? 'Publish as '+esc(n) : 'Publish as…'}</button></div>
+      ${S.from==='none' ? '' : NO_BYLINE_FOOT}`
+  } else {
+    inner = `
+      <h2 id="pop-h">Publish with no byline?</h2>
+      <p class="body">The page prints no name, and the post won’t appear on any identity page. The record still shows which account signed it.</p>
+      <p class="body"><b style="color:var(--ink)">This version keeps no byline for good.</b></p>
+      <p class="fact">If this is house copy, <button class="linkish" data-act="house">an identity named for ${esc(PUB)}</button> prints that name instead.</p>
+      <div class="go"><button class="quiet" data-act="to-ask">Back</button><button class="act" data-act="publish-none" data-autofocus>Publish with no byline</button></div>`
+  }
+  return `<div class="pop arrive" role="dialog" aria-labelledby="pop-h">${inner}</div>`
+}
+
+/* ---- Details guest (only Authors changes in this study) ---- */
+function detailsView(){
+  let authors
+  if (S.authors.length){
+    authors = S.authors.map(r=>{ const id=idOf(r); return `<span class="ichip">${av(id)}${esc(id.name)}${id.draft?'':SEAL}</span>` }).join('')
+  } else if (S.noByline){
+    authors = `<span class="fact">No byline, published that way on ${DATE}.</span>`
+  } else {
+    authors = `<span class="fact">Nobody yet. Publish will ask.</span>`
+  }
+  return `<aside class="guest arrive" aria-label="Details">
+    <div class="gh"><h3>Details</h3><button class="quiet" data-act="details">Close</button></div>
+    <div class="gfield"><p class="flabel">Title</p><div class="gval">${esc(POST.title)}</div></div>
+    <div class="gfield"><p class="flabel">Summary</p><div class="gval">${esc(POST.dek)}</div></div>
+    <div class="gfield"><p class="flabel">Authors</p><div class="chips">${authors}</div><div class="picker"><span>Select authors…</span>${CHEV}</div></div>
+    <div class="gfield"><p class="flabel">Publication</p><div class="gval">${esc(PUB)}</div></div>
+  </aside>`
+}
+
+/* ---- public page ---- */
+function publicView(){
+  const dl = `Published ${DATE} 2026 · 2 min read`
+  const named = S.authors.length && !S.noByline
+  const by = named
+    ? (()=>{ const id = idOf(S.authors[0]); return `${av(id)}<div><div class="nm">${esc(id.name)}${SEAL}</div><div class="dl">${dl}</div></div>` })()
+    : `<div class="dl" style="margin:0">${dl}</div>`
+  return `<button class="quiet back" data-act="editor">← Back to the editor (prototype)</button>
+    <div class="host-bar"><span class="pmark"><span class="sq">SP</span>${esc(PUB)}</span></div>
+    <div class="urlbar">saltline.press/<b>${POST.slug}</b></div>
+    <article class="article">
+      <h1>${esc(POST.title)}</h1>
+      <p class="dek">${esc(POST.dek)}</p>
+      <div class="byline">${by}</div>
+      <div class="prose">${POST.body.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+    </article>`
+}
+
+function toastView(){
+  return `<div class="toast arrive" role="status"><span class="grow">${esc(S.toast)}</span><button class="linkish" data-act="view">View page ↗</button></div>`
+}
+
+/* ------------------------------------------------------------------ events */
+document.addEventListener('click', e=>{
+  const st = e.target.closest('[data-step]')
+  if (st){ go(st.dataset.step); return }
+  const a = e.target.closest('[data-act]'); if (!a) return
+  const act = a.dataset.act
+  if (act==='pick' || act==='name') return
+  S.step = null
+  if (act==='publish') pressPublish()
+  else if (act==='close'){ S.pop = null; render() }
+  else if (act==='details'){ S.details = !S.details; render() }
+  else if (act==='to-new'){ S.pop='new'; S.from='ask'; S.newName=''; render(); focusPop() }
+  else if (act==='to-ask'){ S.pop = S.ids==='none' ? 'new' : 'ask'; S.from='ask'; if (S.ids==='none') S.newName=''; render(); focusPop() }
+  else if (act==='to-none'){ S.pop='none'; render(); focusPop() }
+  else if (act==='house'){ S.pop='new'; S.from='none'; S.newName=PUB; render(); focusPop() }
+  else if (act==='publish-as'){ S.authors=[S.pick]; startRun([POST_RECORD]) }
+  else if (act==='publish-new'){ const n=S.newName.trim(); if (!n) return
+    S.authors=['new:'+n]; startRun([{name:n, kind:'Identity'}, POST_RECORD]) }
+  else if (act==='publish-none'){ S.noByline=true; startRun([POST_RECORD]) }
+  else if (act==='view'){ S.view='public'; S.toast=null; render() }
+  else if (act==='editor'){ S.view='editor'; render() }
+})
+document.addEventListener('change', e=>{
+  if (e.target.dataset.act==='pick'){ S.pick = e.target.value; S.step=null; render(); focusPop() }
+})
+document.addEventListener('input', e=>{
+  if (e.target.dataset.act!=='name') return
+  S.newName = e.target.value
+  const pos = e.target.selectionStart
+  render()
+  const el = document.getElementById('newname'); el.focus(); el.setSelectionRange(pos,pos)
+})
+document.addEventListener('keydown', e=>{
+  if (e.key==='Escape' && S.pop){ S.pop=null; render() }
+  if (e.key==='Enter' && e.target.id==='newname' && S.newName.trim()) document.querySelector('[data-act="publish-new"]').click()
+})
+
+function go(k){
+  clearTimeout(timer)
+  const s = STEPS.find(x=>x[1]===k)
+  S = s[3](); S.step = k
+  if (S.startRun){
+    delete S.startRun
+    const n = S.authors[0]
+    startRun(n && n.startsWith('new:') ? [{name:idOf(n).name, kind:'Identity'}, POST_RECORD] : [POST_RECORD])
+    return
+  }
+  render(); if (S.pop) focusPop()
+}
+go('1')
+</script>
+</body>
+</html>

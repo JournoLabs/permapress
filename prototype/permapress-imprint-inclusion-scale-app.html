@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Inclusion at scale (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF; --press-soft:#F9E9FB;
+  --pub-1:#0D7E57; --pub-4:#A8620E;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}
+html,body{height:100%;margin:0;display:flex;flex-direction:column;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-left:6px;}
+.guide b:first-child{margin-left:0;}
+.guide button{padding:3px 10px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.guide .sp{margin-left:auto;display:flex;gap:10px;align-items:center;}
+.guide a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.guide-2{padding:8px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);}
+.guide-2 em{font-style:normal;color:var(--ink-3);}
+.notes{border-bottom:1px solid var(--rule);padding:16px 16px 20px;max-height:48vh;overflow:auto;
+  font-size:13px;color:var(--ink-2);}
+.notes ol{margin:0;padding-left:22px;max-width:54rem;}
+.notes li{margin:0 0 9px;line-height:1.55;}
+.notes li b{color:var(--ink);}
+
+/* ---- app chrome, after LeftNav.tsx ---- */
+.app{flex:1;display:flex;flex-direction:column;min-height:0;}
+.topbar{display:flex;align-items:center;gap:18px;height:56px;padding:0 20px;
+  border-bottom:1px solid var(--rule);flex:0 0 auto;}
+.wordmark{font-weight:700;font-size:15px;letter-spacing:-0.02em;}
+.crumbs{font-size:13px;color:var(--ink-3);display:flex;gap:6px;align-items:center;}
+.crumbs button{border:none;background:none;padding:0;color:var(--ink-2);}
+.crumbs button:hover{color:var(--ink);}
+.crumbs b{color:var(--ink);font-weight:600;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-3);}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;
+  border-radius:9999px;border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--ink);}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+.shell{display:flex;flex:1;min-height:0;}
+.side{width:240px;flex:0 0 auto;border-right:1px solid var(--rule);padding:22px 12px 16px;
+  display:flex;flex-direction:column;}
+.side ul{list-style:none;margin:0;padding:0;}
+.nav{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:none;border-radius:6px;
+  background:none;color:var(--ink-2);text-align:left;font-size:15px;font-weight:400;}
+.nav:hover{background:var(--wash);color:var(--ink);}
+.nav.on{background:var(--press-soft);color:var(--ink);font-weight:700;}
+.nav .ic{width:15px;height:15px;border:1.5px solid currentColor;border-radius:3px;opacity:.7;flex:0 0 auto;}
+.nav.on .ic{color:var(--press);opacity:1;}
+.nav .n{margin-left:auto;font-size:12.5px;color:var(--ink-3);font-weight:600;}
+.nav.off{opacity:.45;cursor:default;}
+.side .foot{margin-top:auto;border-top:1px solid var(--rule);padding-top:12px;}
+.main{flex:1;min-width:0;overflow:auto;position:relative;}
+
+/* ---- shared Imprint bits ---- */
+.page{max-width:46rem;padding:0 0 96px;}
+.list-page{max-width:46rem;padding:28px 40px 96px;}
+.list-page h1{font-size:22px;font-weight:800;letter-spacing:-0.025em;margin:0 0 4px;}
+.banner{height:120px;background:linear-gradient(150deg,#9FB4BE 0%,#7B96A6 46%,#4E6B7C 100%);}
+.head{padding:0 40px 22px;}
+.head-top{display:flex;align-items:flex-end;gap:16px;height:28px;}
+.mkwrap{margin-top:-28px;}
+.pmk{width:56px;height:56px;border-radius:14px;background:var(--pub-1);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;
+  letter-spacing:-0.03em;box-shadow:0 0 0 4px var(--paper);flex:0 0 auto;}
+.pmk.sm{width:28px;height:28px;border-radius:7px;font-size:13px;box-shadow:none;}
+.pmk.md{width:40px;height:40px;border-radius:10px;font-size:17px;box-shadow:none;}
+.head-act{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.pname{display:flex;align-items:center;gap:8px;margin:16px 0 0;
+  font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;}
+.seal{width:16px;height:16px;color:var(--seal);flex:0 0 auto;}
+.pname .seal{width:18px;height:18px;}
+.pdesc{margin:9px 0 0;color:var(--ink-2);line-height:1.6;max-width:60ch;}
+.facts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px;
+  font-size:12.5px;color:var(--ink-3);}
+.facts .sep{color:var(--field);}
+.pad{padding:0 40px;}
+.sec-lab{display:flex;align-items:center;gap:12px;margin:30px 0 12px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.sec-lab .r{font-size:12.5px;color:var(--ink-3);white-space:nowrap;}
+.sub-lab{font-size:12.5px;font-weight:700;color:var(--ink-2);margin:16px 0 4px;}
+.act{display:inline-flex;align-items:center;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;white-space:nowrap;}
+.act:hover{background:var(--wash);}
+.btn{display:inline-flex;align-items:center;padding:6px 14px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:12.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover{background:var(--press-2);}
+.btn.lg{padding:8px 16px;font-size:13.5px;}
+.iconbtn{width:32px;height:32px;border-radius:9999px;border:none;background:none;
+  color:var(--ink-3);font-weight:700;flex:0 0 auto;}
+.iconbtn:hover{background:var(--wash);color:var(--ink);}
+.quiet{border:none;background:none;padding:0;font-size:12.5px;color:var(--ink-3);white-space:nowrap;}
+.quiet:hover{color:var(--ink);}
+.more{border:none;background:none;padding:10px 0 0;font-weight:600;font-size:13.5px;
+  text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
+.more:hover{text-decoration-color:var(--ink);}
+.fld-h{font-size:12.5px;color:var(--ink-3);margin:8px 0 0;max-width:36rem;line-height:1.45;}
+.empty-bit{color:var(--ink-2);margin:4px 0 10px;}
+.take{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.take p{margin:0;}
+.find{display:block;width:100%;max-width:22rem;border:none;border-bottom:1px solid var(--field);
+  padding:0 0 6px;margin:2px 0 10px;outline:none;font-size:14px;background:none;}
+.find:focus{border-bottom:2px solid var(--ink);padding-bottom:5px;}
+.find::placeholder{color:var(--ink-3);}
+
+.av{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:800;font-size:9px;flex:0 0 auto;letter-spacing:-0.02em;}
+.av.lg{width:28px;height:28px;font-size:11px;}
+.av.xl{width:64px;height:64px;font-size:22px;}
+
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);}
+.list > .row:first-child{border-top:1px solid var(--rule);}
+.row.tight{padding:8px 0;}
+.row-b{min-width:0;flex:1;}
+.row-t{display:block;font-size:15px;font-weight:700;letter-spacing:-0.008em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.row.tight .row-t{font-size:14.5px;font-weight:600;}
+.row-m{display:block;margin-top:2px;font-size:12.5px;color:var(--ink-3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.row-s{font-size:12.5px;color:var(--ink-2);white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.row-s.ask{color:var(--ink);font-weight:700;}
+.x{width:24px;height:24px;border:none;background:none;color:var(--ink-3);border-radius:9999px;}
+.x:hover{background:var(--wash);color:var(--ink);}
+
+/* guest = right-hand paper sheet (0098) */
+.guest{position:absolute;top:0;right:0;bottom:0;width:min(44rem,100%);background:var(--paper);
+  border-left:1px solid var(--rule);z-index:3;overflow:auto;}
+.guest-bar{display:flex;align-items:center;gap:12px;padding:12px 24px;
+  border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--paper);}
+.guest-bar .sp{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-3);}
+.guest-body{padding:28px 32px 80px;}
+.guest-body h2{font-size:24px;font-weight:800;letter-spacing:-0.025em;margin:0 0 10px;line-height:1.2;}
+.by{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:600;}
+.dek{margin:0 0 14px;color:var(--ink-2);line-height:1.6;font-size:16px;}
+.prose{border-top:1px solid var(--rule);margin-top:20px;padding-top:20px;}
+.prose p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:62ch;}
+.guest-acts{display:flex;align-items:center;gap:10px;margin-top:18px;}
+.fact{font-size:12.5px;color:var(--ink-3);}
+.fld{margin:0 0 24px;}
+.fld-l{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin-bottom:8px;}
+.inp{display:block;width:100%;border-bottom:1px solid var(--field);padding:0 0 6px;}
+
+/* public */
+.mast{height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--rule);}
+.mast .r{margin-left:auto;font-size:13px;color:var(--ink-2);}
+.pub .head,.pub .pad{padding-left:24px;padding-right:24px;}
+.staffline{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:14px;font-size:13.5px;}
+.staffline .lab{font-size:12.5px;color:var(--ink-3);}
+.who{display:inline-flex;align-items:center;gap:7px;font-weight:600;}
+.staffline .more{padding:0;font-size:13px;}
+.idgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));column-gap:24px;}
+.pcard{padding:16px 0;border-bottom:1px solid var(--rule);}
+.pc-t{font-size:17px;font-weight:700;letter-spacing:-0.015em;margin:0 0 4px;}
+.pc-x{margin:0;color:var(--ink-2);}
+
+/* map */
+.map{padding:28px 40px 80px;max-width:74rem;}
+.map h1{font-size:22px;font-weight:800;letter-spacing:-0.025em;margin:0 0 6px;}
+.map > p{color:var(--ink-2);max-width:62ch;margin:0 0 24px;}
+.lane{margin:0 0 28px;}
+.lane h2{font-size:13px;font-weight:700;margin:0 0 10px;display:flex;gap:12px;align-items:center;}
+.lane h2 i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.path{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px 0;}
+.node{border:1px solid var(--field);background:var(--paper);padding:10px 12px;text-align:left;
+  width:12.5rem;font-size:12.5px;color:var(--ink-2);line-height:1.45;}
+.node:hover{border-color:var(--ink);}
+.node b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px;}
+.node code{font-family:var(--geist-mono);font-size:11px;color:var(--ink-3);}
+.arrow{display:flex;align-items:center;padding:0 8px;color:var(--line);}
+.node.off{border-style:dashed;cursor:default;}
+
+@media (max-width:880px){
+  .side{display:none;}
+  .head,.pad,.list-page,.map,.guest-body{padding-left:16px;padding-right:16px;}
+}
+</style>
+</head>
+<body>
+<div class="guide">
+  <b>Volume</b>
+  <button type="button" data-vol="0">Empty</button>
+  <button type="button" data-vol="3">Few</button>
+  <button type="button" data-vol="20">20</button>
+  <button type="button" data-vol="100">100</button>
+  <b>Door</b>
+  <button type="button" data-door="1">Open</button>
+  <button type="button" data-door="0">Closed</button>
+  <b>Screen</b>
+  <button type="button" data-go="map">Map</button>
+  <button type="button" data-go="pubs">Mara · Publications</button>
+  <button type="button" data-go="ledger">Mara · The Ledger</button>
+  <button type="button" data-go="posts">Sam · Posts</button>
+  <button type="button" data-go="post">Sam · Post</button>
+  <button type="button" data-go="ids">Sam · Identities</button>
+  <button type="button" data-go="identity">Sam · Identity</button>
+  <button type="button" data-go="public">Public · The Ledger</button>
+  <span class="sp">
+    <button type="button" id="notes-btn" data-act="notes">Scale rules</button>
+    <a href="./permapress-imprint-inclusion-consent-app.html">Flows</a>
+  </span>
+</div>
+<div class="guide-2" id="hint"></div>
+<div class="notes" id="notes" hidden>
+  <ol>
+    <li><b>A list keeps the same shape at every size.</b> Staff shows as rows at 1 name and at 100.
+      Study 21’s chips wrap into a wall of names by 20 and become a list anyway.</li>
+    <li><b>The owner’s page folds in place.</b> Each section shows a first slice, then <em>Show all N</em>.
+      No new route, and no tabs (0038, 0073). Things waiting on you, and changes Publish will
+      commit, always sit above the fold.</li>
+    <li><b>A find field appears only past 12.</b> At 3 it’s noise. At 100 it’s the only way to reach
+      a name.</li>
+    <li><b>Offers are oldest first, and Review walks the queue.</b> The guest says <em>4 of 20</em>
+      and moves to the next offer after Accept or Decline, so 100 offers is one sitting, not 100
+      round trips.</li>
+    <li><b>Nothing bulk-accepts.</b> Each Accept is a record the owner signs after reading, so
+      there’s no Select all.</li>
+    <li><b>Counts appear only for things waiting on you.</b> Section label, list row and nav
+      each show a host-observable number in <code>--ink-3</code>. No dot, no colour, no total
+      of anything else. <em>Publications 3</em> means three offers wait for you, not that you have
+      three titles.</li>
+    <li><b>The public head prints five names.</b> Then <em>and 95 more</em> opens Staff on the same
+      page as a directory of identity rows. No <code>/staff</code> route (0058). Staff order is the
+      owner’s: this is a masthead.</li>
+    <li><b>Empty is the list with nothing in it (0079).</b> A fact, then the one action that exists.
+      No staff means no staff line on the public page, not an empty label.</li>
+    <li><b>Closing the door doesn’t drop the queue.</b> <em>Not taking new submissions. 20 still
+      waiting.</em> The owner can still answer them.</li>
+    <li><b>Asks to you surface where the thing lives.</b> A post asked by a title shows it in
+      Posts, on the row. A name asked for a masthead shows it in Identities, on the identity.
+      There’s no notifications centre, because there’s no server session to hang one on.</li>
+    <li><b>A post in many titles is one row per title in Details (0135).</b> Asks are pinned first. On the
+      Posts list, the row names the first title and counts the rest. Review says <em>Also in</em>
+      and <em>Also offered to</em>.</li>
+  </ol>
+</div>
+
+<div class="app">
+  <div class="topbar" id="topbar">
+    <span class="wordmark">PermaPress</span>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="tb-right"><span id="role"></span><span class="connect"><i></i> <span id="wallet"></span></span></div>
+  </div>
+  <div class="shell">
+    <nav class="side" id="side"></nav>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+
+<script>
+const SEAL = '<svg class="seal" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>'
+
+/* ---------- fixtures ---------- */
+
+const FIRST = ['Mara','Sam','Dev','Ines','Tomas','Ruth','Kofi','Lena','Omar','Priya','Jonah','Ada','Felix','Nora','Yusuf','Hana','Leo','Mei','Arun','Clara']
+const LAST = ['Chen','Ortiz','Khanna','Alvarez','Berg','Okafor','Novak','Haddad','Iyer','Lund','Moreau','Sato','Reyes','Walsh','Petrov','Adeyemi','Kaur','Brennan','Duarte','Fischer']
+const TOPICS = ['The assessment of Pier 9','Notes from the levy hearing','The levy that named a ghost','What the harbour fund is for','A pier by any other name','Who rated the seawall','The bond nobody priced','Three councils, one line item','The ferry that never ran','Reading the capital plan','The culvert in the budget','Where the tourism tax goes','A bridge on paper','The audit that was late','Minutes, missing','The dredging contract','What the reserve covers','A school roof, deferred','The parking fund','Rates, explained']
+const SUFFIX = ['', ': a follow-up', ', revisited', ': part two', ': the vote']
+const TITLES = ['The Ledger','Salt Line','Harbour Desk','The Tidewater','Civic Ledger','Coastal Notes','The Assessor','Levy Watch','The Breakwater','Council Minutes']
+
+// Generated hues skip the seal band (190–225) and the press band (275–310). Principle 09.
+function hueFor(i) {
+  let h = (i * 67 + 23) % 290
+  if (h >= 190) h += 35
+  if (h >= 275) h += 35
+  return h
+}
+function person(i) {
+  const name = `${FIRST[i % 20]} ${LAST[(i + Math.floor(i / 20) * 3) % 20]}`
+  const ini = name.split(' ').map((s) => s[0]).join('')
+  return { i, name, ini, color: `hsl(${hueFor(i)} 38% 36%)` }
+}
+function titleName(i) {
+  return i < 10 ? TITLES[i] : `${TITLES[i % 10]} ${['North','South','Weekly','Review','Daily','Record','Post','Herald','Tribune'][Math.floor(i / 10) - 1]}`
+}
+function titleMark(i) {
+  return `<span class="pmk sm" style="background:${i === 0 ? 'var(--pub-1)' : `hsl(${hueFor(i + 40)} 38% 36%)`}">${titleName(i).replace(/^The /, '')[0]}</span>`
+}
+function postTitle(i) { return TOPICS[i % 20] + SUFFIX[Math.floor(i / 20) % 5] }
+function ago(i) {
+  const h = (i + 1) * 5
+  return h < 24 ? `${h} hours ago` : h < 48 ? 'yesterday' : `${Math.floor(h / 24)} days ago`
+}
+function dateFor(i) {
+  const d = new Date(2026, 8, 29 - i * 2)
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+function av(p, cls = '') { return `<span class="av ${cls}" style="background:${p.color}">${p.ini}</span>` }
+
+/* ---------- state ---------- */
+
+let vol = 3
+let open = true
+let screen = 'map'
+let guest = null
+let showNotes = false
+let expanded = {}
+let q = {}
+let staffAt = {}   // person index -> state override
+let answered = {}  // offer index -> true
+
+function counts() {
+  return {
+    staff: vol,
+    offers: vol,
+    asked: vol === 0 ? 0 : vol === 3 ? 1 : vol === 20 ? 4 : 12,
+    posts: vol,
+    samPosts: vol,
+    samAsks: vol === 0 ? 0 : vol === 3 ? 1 : vol === 20 ? 3 : 8,
+    mastheads: vol === 0 ? 0 : vol === 3 ? 1 : vol,
+    titlesOpen: vol === 0 ? 0 : vol === 3 ? 2 : vol,
+  }
+}
+
+// Staff: owner first, then a few pending near the end.
+function staffList() {
+  const n = counts().staff
+  const out = []
+  for (let i = 0; i < n; i++) {
+    const p = person(i === 0 ? 0 : i + 2)
+    let st = 'printed'
+    if (n > 1 && i === n - 1) st = 'asked'
+    if (n > 4 && i === n - 2) st = 'agreed'
+    if (n > 20 && i === n - 3) st = 'asked'
+    if (staffAt[p.i]) st = staffAt[p.i]
+    if (st !== 'gone') out.push({ p, st, owner: i === 0 })
+  }
+  return out
+}
+function offersList() {
+  const n = counts().offers
+  const out = []
+  // Oldest first.
+  for (let i = n - 1; i >= 0; i--) {
+    if (answered[i]) continue
+    out.push({ i, title: postTitle(i + 3), p: person(i + 5), at: ago(i) })
+  }
+  return out
+}
+function askedList() {
+  const out = []
+  for (let i = 0; i < counts().asked; i++) out.push({ title: postTitle(i + 40), p: person(i + 30), at: ago(i) })
+  return out
+}
+function archiveList() {
+  const out = []
+  for (let i = 0; i < counts().posts; i++) out.push({ title: postTitle(i), p: person(i % 7 === 0 ? 0 : (i % 23) + 3), at: dateFor(i), v: i % 11 === 4 })
+  return out
+}
+
+function waitingForMara() { return offersList().length }
+function asksForSam() { return counts().samAsks }
+function mastheadAsks() { return counts().mastheads ? 1 : 0 }
+
+/* ---------- helpers ---------- */
+
+function filterBy(list, key, text) {
+  if (!text) return list
+  const t = text.toLowerCase()
+  return list.filter((x) => key(x).toLowerCase().includes(t))
+}
+
+// A section's list: pinned rows always shown, the rest folded after `first`.
+function folded(id, rows, first, pinned = []) {
+  const all = pinned.concat(rows)
+  const findNeeded = all.length > 12
+  const text = q[id] || ''
+  const shown = expanded[id] ? rows : rows.slice(0, Math.max(0, first - pinned.length))
+  const rest = rows.length - shown.length
+  const find = findNeeded ? `<input class="find" data-find="${id}" placeholder="Find" value="${text}" aria-label="Find in ${id}">` : ''
+  const more = rest > 0 && !text
+    ? `<button class="more" data-act="expand" data-id="${id}">Show all ${all.length}</button>`
+    : expanded[id] && all.length > first && !text ? `<button class="more" data-act="collapse" data-id="${id}">Show fewer</button>` : ''
+  return { find, rows: text ? rows : shown, pinned, more }
+}
+
+/* ---------- owner: The Ledger ---------- */
+
+function staffSection() {
+  const list = staffList()
+  const pinnedRaw = list.filter((s) => s.st !== 'printed')
+  const printed = list.filter((s) => s.st === 'printed')
+  const text = q.staff || ''
+  const pinnedShown = filterBy(pinnedRaw, (s) => s.p.name, text)
+  const f = folded('staff', filterBy(printed, (s) => s.p.name, text), 8, pinnedShown)
+  const row = (s) => {
+    const label = s.owner ? 'Owner' : s.st === 'asked' ? 'Asked. Printed once they agree and you Publish.'
+      : s.st === 'agreed' ? 'Agreed. Not yet published.' : s.st === 'dropping' ? 'Removed. Not yet published.' : 'Printed'
+    const end = s.owner ? '' : s.st === 'dropping'
+      ? `<button class="quiet" data-act="keep" data-id="${s.p.i}">Keep</button>`
+      : `<button class="x" data-act="drop" data-id="${s.p.i}" aria-label="${s.st === 'asked' ? 'Cancel asking' : 'Remove'} ${s.p.name}">×</button>`
+    return `<div class="row tight">${av(s.p, 'lg')}<span class="row-b"><span class="row-t">${s.p.name}</span>
+      <span class="row-m">${label}</span></span>${end}</div>`
+  }
+  const printedN = printed.length
+  const pendingN = pinnedRaw.length
+  const right = list.length ? `<span class="r">${printedN} printed${pendingN ? ` · ${pendingN} waiting on you or them` : ''}</span>` : ''
+  const body = list.length === 0
+    ? `<p class="empty-bit">No staff. The head names the title only.</p>`
+    : `${f.find}${pinnedShown.length ? `<p class="sub-lab">Waiting</p><div class="list">${pinnedShown.map(row).join('')}</div>
+        <p class="sub-lab">Printed, in head order</p>` : ''}<div class="list">${f.rows.map(row).join('')}</div>${f.more}`
+  return `<div class="sec-lab"><h3>Staff</h3><i></i>${right}</div>${body}
+    <p style="margin:12px 0 0"><button class="more" style="padding:0" data-act="noop">Ask a name</button></p>
+    <p class="fld-h">A name is printed only after that person agrees and you Publish. Order here is the order in the head.</p>`
+}
+
+function submissionsSection() {
+  const offers = offersList()
+  const n = offers.length
+  const text = q.offers || ''
+  const f = folded('offers', filterBy(offers, (o) => o.title + o.p.name, text), 5)
+  const row = (o) => `<div class="row">${av(o.p)}<span class="row-b"><span class="row-t">${o.title}</span>
+    <span class="row-m">${o.p.name} · offered ${o.at}</span></span>
+    <button class="act" data-act="review" data-id="${o.i}">Review</button></div>`
+  const door = open
+    ? `<div class="take"><p>Taking submissions.</p><button class="act" data-act="door">Stop taking submissions</button></div>`
+    : `<div class="take"><p>Not taking new submissions.${n ? ` ${n} still waiting.` : ''}</p><button class="act" data-act="door">Take submissions</button></div>`
+  const oldest = n ? offers[0].at : ''
+  const right = n ? `<span class="r">${n} waiting${n > 5 ? ` · oldest ${oldest}` : ''}</span>` : ''
+  let list = ''
+  if (n) {
+    list = `${f.find}<div class="list">${f.rows.map(row).join('')}</div>${f.more}`
+    if (n > 1) list = `<p style="margin:14px 0 8px"><button class="act" data-act="review" data-id="${offers[0].i}">Review from the oldest</button></p>` + list
+  } else if (open) {
+    list = `<p class="empty-bit" style="margin-top:14px">No offers waiting.</p>`
+  }
+  const asked = askedList()
+  const af = folded('asked', asked, 3)
+  const askedHtml = asked.length ? `<p class="sub-lab">You asked</p><div class="list">${af.rows.map((a) => `<div class="row tight">${av(a.p)}
+      <span class="row-b"><span class="row-t">${a.title}</span><span class="row-m">${a.p.name} · asked ${a.at}. In the title once they agree.</span></span>
+      <button class="quiet" data-act="noop">Cancel</button></div>`).join('')}</div>${af.more}` : ''
+  return `<div class="sec-lab"><h3>Submissions</h3><i></i>${right}</div>${door}
+    <p class="fld-h" style="margin-bottom:6px">Anyone with a published post can offer it. Nothing is accepted in bulk: each Accept is a record you sign after reading.</p>
+    ${list}${askedHtml}
+    <p style="margin:12px 0 0"><button class="more" style="padding:0" data-act="noop">Ask for a post</button></p>`
+}
+
+function postsSection() {
+  const posts = archiveList()
+  const text = q.posts || ''
+  const f = folded('posts', filterBy(posts, (x) => x.title + x.p.name, text), 10)
+  const row = (x) => `<div class="row">${av(x.p)}<span class="row-b"><span class="row-t">${x.title}</span>
+    <span class="row-m">${x.v ? `${x.p.name} published a newer version. The Ledger shows ${x.at}.` : `${x.p.name} · ${x.at}`}</span></span>
+    ${x.v ? '<button class="act" data-act="noop">Review update</button>' : ''}<button class="iconbtn" aria-label="More">···</button></div>`
+  const body = posts.length
+    ? `${f.find}<div class="list">${f.rows.map(row).join('')}</div>${f.more}`
+    : `<p class="empty-bit">No posts in this title yet.</p>`
+  const updates = posts.filter((x) => x.v).length
+  return `<div class="sec-lab"><h3>Posts</h3><i></i>${posts.length ? `<span class="r">${posts.length} posts${updates ? ` · ${updates} with a newer version` : ''}</span>` : ''}</div>${body}`
+}
+
+function ledgerPage() {
+  const pending = staffList().some((s) => s.st === 'agreed' || s.st === 'dropping')
+  return `<div class="page">
+    <div class="banner"></div>
+    <div class="head">
+      <div class="head-top"><span class="mkwrap"><span class="pmk">L</span></span>
+        <span class="head-act">${pending ? '<button class="btn">Publish</button>' : '<span class="fact">Published 4 Jan 2026</span>'}
+        <button class="iconbtn" aria-label="More">···</button></span></div>
+      <div class="pname">The Ledger ${SEAL}</div>
+      <p class="pdesc">Municipal finance in coastal towns. Bonds, assessments, and the projects they never quite funded.</p>
+      <div class="facts"><span>permapress.xyz/the-ledger</span></div>
+    </div>
+    <div class="pad">${staffSection()}${submissionsSection()}${postsSection()}</div>
+  </div>`
+}
+
+function reviewGuest() {
+  const offers = offersList()
+  const idx = offers.findIndex((o) => o.i === guest.id)
+  if (idx < 0) {
+    return `<div class="guest"><div class="guest-bar"><button class="act" data-act="close">Back</button><span class="fact">Review</span></div>
+      <div class="guest-body"><h2>No more offers waiting.</h2><p class="fact">The Ledger has answered every offer.</p></div></div>`
+  }
+  const o = offers[idx]
+  const prev = offers[idx - 1]
+  const next = offers[idx + 1]
+  return `<div class="guest">
+    <div class="guest-bar">
+      <button class="act" data-act="close">Back</button><span class="fact">Review</span>
+      <span class="sp">${idx + 1} of ${offers.length}
+        <button class="quiet" data-act="review" data-id="${prev ? prev.i : ''}" ${prev ? '' : 'disabled'}>Previous</button>
+        <button class="quiet" data-act="review" data-id="${next ? next.i : ''}" ${next ? '' : 'disabled'}>Next</button></span>
+    </div>
+    <div class="guest-body">
+      <h2>${o.title}</h2>
+      <p class="by">${av(o.p)} ${o.p.name}</p>
+      <p class="fact" style="margin:0 0 16px">Published ${dateFor(o.i)} · offered ${o.at}. The first piece ${o.p.name} has offered The Ledger.${o.i % 3 === 0 ? ` Also in ${titleName(1)}.` : ''}${o.i % 4 === 1 ? ` Also offered to ${titleName(2)}.` : ''}</p>
+      <p class="dek">A reported piece on the harbour budget, as the author published it.</p>
+      <div class="prose"><p>The body renders here exactly as a reader would see it at /posts/…, so the owner reads the piece and not a summary.</p>
+      <p>Accept and Decline move to the next offer, oldest first. Previous and Next let the owner skip one and come back to it.</p></div>
+      <div class="guest-acts"><button class="btn lg" data-act="answer" data-id="${o.i}">Accept</button>
+        <button class="act" data-act="answer" data-id="${o.i}">Decline</button></div>
+    </div>
+  </div>`
+}
+
+/* ---------- owner: Publications list ---------- */
+
+function pubsPage() {
+  const waiting = waitingForMara()
+  const n = vol === 0 ? 0 : vol === 3 ? 2 : vol === 20 ? 6 : 10
+  const rows = []
+  for (let i = 0; i < n; i++) {
+    const name = TITLES[i]
+    const meta = i === 0
+      ? `permapress.xyz/the-ledger${waiting ? ` · ${waiting} offer${waiting === 1 ? '' : 's'} waiting` : open ? ' · taking submissions' : ''}`
+      : `permapress.xyz/${name.toLowerCase().replace(/^the /, 'the-').replace(/ /g, '-')}${i % 3 === 1 ? ' · taking submissions' : ''}`
+    rows.push(`<button class="row" style="width:100%;text-align:left;border-left:none;border-right:none;border-top:none;background:none" data-go="${i === 0 ? 'ledger' : ''}">
+      <span class="pmk md" style="background:${i === 0 ? 'var(--pub-1)' : `hsl(${hueFor(i + 40)} 38% 36%)`}">${name.replace(/^The /, '')[0]}</span>
+      <span class="row-b"><span class="row-t">${name}</span><span class="row-m">${meta}</span></span>
+      ${i === 0 && waiting ? `<span class="row-s">${waiting} waiting</span>` : ''}</button>`)
+  }
+  const body = n ? `<div class="list">${rows.join('')}</div>` : `<p class="empty-bit">No publications yet. A publication is a title your posts can go in.</p>
+      <p><button class="act">New publication</button></p>`
+  return `<div class="list-page"><div class="take" style="margin-bottom:18px"><h1>Publications</h1>${n ? '<button class="act">New publication</button>' : ''}</div>${body}</div>`
+}
+
+/* ---------- author: Posts, post, identities ---------- */
+
+function samPostState(i) {
+  const asks = asksForSam()
+  if (i < asks) return { k: 'ask', title: TITLES[(i % 9) + 1] }
+  if (i % 4 === 1) return { k: 'in', titles: [0] }
+  if (i % 4 === 3) return { k: 'in', titles: i % 8 === 3 ? [0, 1, 2, 3, 4, 5, 6] : [0, 1] }
+  if (i % 4 === 2) return { k: 'offered', titles: [1] }
+  return { k: 'none' }
+}
+
+function postsPage() {
+  const n = counts().samPosts
+  const asks = asksForSam()
+  const all = []
+  for (let i = 0; i < n; i++) all.push({ i, title: i === 0 ? 'The assessment of Pier 9' : postTitle(i + 80), at: dateFor(i), st: samPostState(i) })
+  const stateHtml = (st) => st.k === 'ask' ? `<span class="row-s ask">${st.title} asked</span>`
+    : st.k === 'in' ? `<span class="row-s">In ${st.titles.length > 2 ? `${titleName(st.titles[0])} and ${st.titles.length - 1} more` : st.titles.map(titleName).join(', ')} ${SEAL}</span>`
+    : st.k === 'offered' ? `<span class="row-s">Offered to ${titleName(st.titles[0])}</span>` : ''
+  const row = (x) => `<button class="row" style="width:100%;text-align:left;border-left:none;border-right:none;border-top:none;background:none" data-go="post">
+    <span class="row-b"><span class="row-t">${x.title}</span><span class="row-m">Published ${x.at}</span></span>${stateHtml(x.st)}</button>`
+  const askRows = all.filter((x) => x.st.k === 'ask')
+  const rest = all.filter((x) => x.st.k !== 'ask')
+  const f = folded('samposts', filterBy(rest, (x) => x.title, q.samposts || ''), 12)
+  const body = n
+    ? `${asks ? `<div class="sec-lab" style="margin-top:8px"><h3>Asked</h3><i></i><span class="r">${asks} waiting on you</span></div>
+        <div class="list">${askRows.map(row).join('')}</div>
+        <div class="sec-lab"><h3>Other posts</h3><i></i><span class="r">${rest.length}</span></div>` : ''}
+      ${f.find}<div class="list">${f.rows.map(row).join('')}</div>${f.more}`
+    : `<p class="empty-bit">No posts yet. A post is a draft on this device until you publish it.</p>
+       <p style="display:flex;gap:10px"><button class="act">New post</button><button class="quiet">Bring one in</button></p>`
+  return `<div class="list-page"><div class="take" style="margin-bottom:14px"><h1>Posts</h1>${n ? '<span style="display:flex;gap:10px"><button class="quiet">Import</button><button class="act">New post</button></span>' : ''}</div>${body}</div>`
+}
+
+function postPage() {
+  const titlesOpen = counts().titlesOpen
+  return `<div class="page">
+    <div class="head" style="padding-top:28px">
+      <div class="take"><span class="fact">Published 29 Sep 2026</span>
+        <span style="display:flex;gap:8px;align-items:center"><button class="quiet" style="font-size:13.5px;color:var(--ink);font-weight:600">Details</button>
+        <button class="iconbtn" aria-label="More">···</button></span></div>
+      <div class="pname" style="font-size:32px;margin-top:22px">The assessment of Pier 9</div>
+      <p class="pdesc" style="font-size:17px">What the bond counsel left out of the harbour assessment.</p>
+    </div>
+    <div class="pad"><p class="fact">The editor canvas is the document (0098). Details is the guest on the right, opened from the head.</p></div>
+  </div>
+  <div class="guest">
+    <div class="guest-bar"><span class="fact">Details</span><span class="sp"><button class="quiet">Close</button></span></div>
+    <div class="guest-body">
+      <div class="fld"><span class="fld-l">Title</span><div class="inp">The assessment of Pier 9</div></div>
+      <div class="fld"><span class="fld-l">Publication</span>
+        ${pierTitles()}</div>
+      ${guest && guest.kind === 'chooser' ? chooser(titlesOpen) : ''}
+    </div>
+  </div>`
+}
+
+// Where Pier 9 is, by volume: asked first, then in, then offered (0135, 0138).
+function pierTitles() {
+  const n = vol === 0 ? 0 : vol === 3 ? 3 : vol
+  if (!n) {
+    return `<div class="take"><p>Not in a title.</p><button class="act" data-act="chooser">Offer to a title</button></div>
+      <p class="fld-h">A title taking submissions can accept it. The post stays published at /posts/… either way.</p>`
+  }
+  const lines = []
+  for (let i = 0; i < n; i++) {
+    const st = n === 3 ? ['in', 'in', 'offered'][i] : i < Math.max(1, Math.floor(n / 10)) ? 'asked' : i < n * 0.6 ? 'in' : 'offered'
+    lines.push({ i, st, name: titleName(i) })
+  }
+  const pinned = lines.filter((l) => l.st === 'asked')
+  const rest = lines.filter((l) => l.st !== 'asked')
+  const f = folded('pier', filterBy(rest, (l) => l.name, q.pier || ''), 8, pinned)
+  const line = (l) => `<div class="row tight">${titleMark(l.i)}<span class="row-b"><span class="row-t">${l.st === 'in' ? `In ${l.name}` : l.st === 'asked' ? `${l.name} asked to include this` : `Offered to ${l.name}. Waiting.`}</span>
+    ${l.st === 'in' ? '<span class="row-m">Shows your 29 Sep 2026 version.</span>' : ''}</span>
+    ${l.st === 'in' ? `${SEAL}<button class="quiet" aria-label="Leave ${l.name}">Leave</button>` : l.st === 'asked' ? '<button class="quiet">Not now</button><button class="act">Agree</button>' : '<button class="act">Withdraw</button>'}</div>`
+  const inN = lines.filter((l) => l.st === 'in').length
+  const offN = lines.filter((l) => l.st === 'offered').length
+  return `<p class="fact" style="margin:0 0 8px">In ${inN} title${inN === 1 ? '' : 's'}${offN ? ` · offered to ${offN}` : ''}${pinned.length ? ` · ${pinned.length} asked` : ''}</p>
+    ${f.find}<div class="list">${f.pinned.map(line).join('')}${f.rows.map(line).join('')}</div>${f.more}
+    <p style="margin:12px 0 0"><button class="more" style="padding:0" data-act="chooser">Offer to another title</button></p>
+    <p class="fld-h">Home: /posts/the-assessment-of-pier-9-3f9a2c. Every title’s page names it as the canonical.</p>`
+}
+
+function chooser(n) {
+  const text = q.titles || ''
+  const all = []
+  for (let i = 0; i < n; i++) all.push({ name: i < 10 ? TITLES[i] : `${TITLES[i % 10]} ${['North','South','Weekly','Review','Daily','Record','Post','Herald','Tribune'][Math.floor(i / 10) - 1]}`, i })
+  const list = filterBy(all, (t) => t.name, text)
+  const f = folded('titles', list, 8)
+  return `<div class="fld"><span class="fld-l">Offer to</span>
+    ${n === 0 ? `<p class="empty-bit">No titles are taking submissions right now.</p>`
+      : `${f.find}<div class="list">${f.rows.map((t) => `<button class="row tight" style="width:100%;text-align:left;border-left:none;border-right:none;border-top:none;background:none">
+        <span class="pmk sm" style="background:hsl(${hueFor(t.i + 40)} 38% 36%)">${t.name.replace(/^The /, '')[0]}</span>
+        <span class="row-b"><span class="row-t">${t.name}</span></span></button>`).join('')}</div>${f.more}`}
+    <p class="fld-h">Only titles taking submissions. Titles that already answered this post are not listed.</p></div>`
+}
+
+function idsPage() {
+  const asks = mastheadAsks()
+  return `<div class="list-page"><div class="take" style="margin-bottom:18px"><h1>Identities</h1><button class="act">New identity</button></div>
+    <div class="list">
+      <button class="row" style="width:100%;text-align:left;border-left:none;border-right:none;border-top:none;background:none" data-go="identity">
+        ${av(person(1), 'lg')}<span class="row-b"><span class="row-t">Sam Ortiz</span><span class="row-m">0x19aa…c4e0</span></span>
+        ${asks ? '<span class="row-s ask">The Ledger asked</span>' : ''}</button>
+    </div></div>`
+}
+
+function identityPage() {
+  const n = counts().mastheads
+  const rows = []
+  for (let i = 0; i < n; i++) {
+    const name = i < 10 ? TITLES[i] : `${TITLES[i % 10]} ${['North','South','Weekly','Review','Daily','Record','Post','Herald','Tribune'][Math.floor(i / 10) - 1]}`
+    rows.push({ i, name, st: i === 0 ? 'asked' : 'printed' })
+  }
+  const pinned = rows.filter((r) => r.st === 'asked')
+  const rest = rows.filter((r) => r.st !== 'asked')
+  const f = folded('mast', filterBy(rest, (r) => r.name, q.mast || ''), 8, pinned)
+  const row = (r) => `<div class="row tight"><span class="pmk sm" style="background:${r.i === 0 ? 'var(--pub-1)' : `hsl(${hueFor(r.i + 40)} 38% 36%)`}">${r.name.replace(/^The /, '')[0]}</span>
+    <span class="row-b"><span class="row-t">${r.name}</span><span class="row-m">${r.st === 'asked' ? 'Asked to print your name in its head. Not a permission.' : 'Your name is in its head.'}</span></span>
+    ${r.st === 'asked' ? '<button class="quiet">Not now</button><button class="act">Agree</button>' : '<button class="quiet">Leave the masthead</button>'}</div>`
+  return `<div class="page">
+    <div class="head" style="padding-top:36px">${av(person(1), 'xl')}
+      <div class="pname">Sam Ortiz</div><div class="facts"><span>0x19aa…c4e0</span></div></div>
+    <div class="pad"><div class="sec-lab"><h3>Mastheads</h3><i></i>${n ? `<span class="r">${rest.length} print your name${pinned.length ? ` · ${pinned.length} asked` : ''}</span>` : ''}</div>
+      ${n ? `${f.find}<div class="list">${f.pinned.map(row).join('')}${f.rows.map(row).join('')}</div>${f.more}` : '<p class="empty-bit">No title prints your name.</p>'}
+    </div></div>`
+}
+
+/* ---------- public ---------- */
+
+function publicPage() {
+  const printed = staffList().filter((s) => s.st === 'printed' || s.st === 'dropping')
+  const head5 = printed.slice(0, 5)
+  const extra = printed.length - head5.length
+  const staffline = printed.length
+    ? `<div class="staffline"><span class="lab">Staff</span>${head5.map((s) => `<span class="who">${av(s.p)} ${s.p.name}</span>`).join('')}
+        ${extra > 0 ? `<button class="more" data-act="pubstaff">${expanded.pubstaff ? 'Show fewer' : `and ${extra} more`}</button>` : ''}</div>`
+    : ''
+  const staffSec = expanded.pubstaff && extra > 0 ? `<div class="sec-lab"><h3>Staff</h3><i></i><span class="r">${printed.length}</span></div>
+    <div class="idgrid">${printed.map((s) => `<div class="row tight">${av(s.p)}<span class="row-b"><span class="row-t">${s.p.name}</span></span></div>`).join('')}</div>` : ''
+  const posts = archiveList()
+  const shown = posts.slice(0, 10)
+  const cards = posts.length ? shown.map((x) => `<article class="pcard"><div class="facts" style="margin:0 0 6px">${av(x.p)} ${x.p.name} · ${x.at}</div>
+    <h3 class="pc-t">${x.title}</h3><p class="pc-x">A reported piece on the harbour budget.</p></article>`).join('')
+    + (posts.length > 10 ? `<button class="more">Older posts</button>` : '')
+    : `<p class="empty-bit">No posts in this title yet.</p>`
+  return `<div class="pub">
+    <div class="mast"><span class="wordmark">PermaPress</span><span class="r">Open PermaPress</span></div>
+    <div class="banner"></div>
+    <div class="head">
+      <div class="head-top"><span class="mkwrap"><span class="pmk">L</span></span>
+        <span class="head-act">${open ? '<button class="act">Submit</button>' : ''}</span></div>
+      <div class="pname">The Ledger ${SEAL}</div>
+      <p class="pdesc">Municipal finance in coastal towns. Bonds, assessments, and the projects they never quite funded.</p>
+      ${staffline}
+      <div class="facts"><span><b>${posts.length}</b> posts</span><span class="sep">·</span><span>permapress.xyz/the-ledger</span></div>
+    </div>
+    <div class="pad">${staffSec}<div class="sec-lab"><h3>Posts</h3><i></i></div>${cards}</div>
+  </div>`
+}
+
+/* ---------- map ---------- */
+
+function node(go, title, sub, code) {
+  return `<button class="node" data-go="${go}"><b>${title}</b>${sub}${code ? `<br><code>${code}</code>` : ''}</button>`
+}
+const ARROW = '<span class="arrow">→</span>'
+
+function mapPage() {
+  const w = waitingForMara()
+  return `<div class="map">
+    <h1>Where inclusion lives, and how each person gets there</h1>
+    <p>No new routes and no new nav items. Every surface is a section on a page that already exists, or a guest opened from one.
+      The only new signal in chrome is a count on a nav item, and only for things waiting on you. Click any box.</p>
+
+    <div class="lane"><h2>Mara, who owns The Ledger<i></i></h2>
+      <div class="path">
+        ${node('pubs', `Nav · Publications${w ? ` ${w}` : ''}`, 'The count is offers waiting across your titles. There is no dot.', '')}${ARROW}
+        ${node('pubs', 'Publications list', `The Ledger row: “${w} waiting”.`, '/publications')}${ARROW}
+        ${node('ledger', 'The Ledger · the page is the form', 'Head, then sections: Staff · Submissions · Posts.', '/publications/:id')}${ARROW}
+        ${node('ledger', 'Review guest', 'Right-hand sheet. 4 of 20, Next. Accept starts a run.', 'guest, no route')}${ARROW}
+        <span class="node off"><b>Runs</b>Accept, Remove and Publish all appear in run history.<br><code>/activity</code></span>
+      </div>
+    </div>
+
+    <div class="lane"><h2>Sam, who writes<i></i></h2>
+      <div class="path">
+        ${node('posts', `Nav · Posts${asksForSam() ? ` ${asksForSam()}` : ''}`, 'Count is titles that asked for one of your posts.', '')}${ARROW}
+        ${node('posts', 'Posts list', 'An Asked group on top, then every post with its state.', '/posts')}${ARROW}
+        ${node('post', 'Post · Details guest', 'The Publication row: offer, withdraw, agree, leave.', '/posts/:id')}${ARROW}
+        ${node('post', 'Offer chooser', 'Inside Details. A find field past 12 titles.', 'in-guest')}
+      </div>
+      <div class="path" style="margin-top:10px">
+        ${node('ids', `Nav · Identities${mastheadAsks() ? ' 1' : ''}`, 'Count is titles asking to print this name.', '')}${ARROW}
+        ${node('ids', 'Identities list', '“The Ledger asked” on the identity row.', '/identities')}${ARROW}
+        ${node('identity', 'Identity · Mastheads section', 'Agree, Not now, Leave the masthead.', '/identities/:id')}
+      </div>
+    </div>
+
+    <div class="lane"><h2>A visitor on the public host<i></i></h2>
+      <div class="path">
+        ${node('public', 'permapress.xyz/the-ledger', 'Five staff names, then “and N more” in place.', 'public host')}${ARROW}
+        ${node('public', 'Head slot · Submit', 'Only when the title is open and the visitor is a logged-in stranger.', 'client island')}${ARROW}
+        <span class="node off"><b>Chooser of your posts</b>Offer or Withdraw per post. A find field past 12.<br><code>guest on the host</code></span>${ARROW}
+        ${node('posts', 'Open PermaPress', 'The offer is waiting on your Posts row.', '/posts')}
+      </div>
+    </div>
+  </div>`
+}
+
+/* ---------- chrome ---------- */
+
+const HINTS = {
+  map: 'Every surface, by who uses it. Change Volume and the nav counts change with it.',
+  pubs: 'The list row carries the count. At Empty, the page is the list with nothing in it.',
+  ledger: 'Try 20 and 100. Pending staff and the queue sit above the fold, and a find field appears past 12. Review from the oldest walks the queue. Set the door to Closed with 20 waiting.',
+  posts: 'Asks to Sam get their own group above his posts. States are words, and only “In …” carries the seal. A post in many titles reads “In The Ledger and 6 more”.',
+  post: 'A post can be in many titles (0135). At Few it is in two and offered to one. At 100, asks are pinned, the rest folds, and a find field appears. Open the chooser at each volume.',
+  ids: 'The identity row shows an ask. Most people have one identity, so this is one extra click, not a hunt.',
+  identity: 'Mastheads at 0, 1 and 100. The ask is pinned first.',
+  public: 'At 20 and 100 the head prints five names and “and N more”. Open it: identity rows, on the same page. At Empty there is no staff line at all.',
+}
+
+function renderGuide() {
+  document.querySelectorAll('[data-vol]').forEach((b) => b.classList.toggle('on', +b.dataset.vol === vol))
+  document.querySelectorAll('[data-door]').forEach((b) => b.classList.toggle('on', (b.dataset.door === '1') === open))
+  document.querySelectorAll('.guide [data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === screen))
+  document.getElementById('hint').innerHTML = HINTS[screen]
+  document.getElementById('notes').hidden = !showNotes
+  document.getElementById('notes-btn').classList.toggle('on', showNotes)
+}
+
+function renderChrome() {
+  const side = document.getElementById('side')
+  const crumbs = document.getElementById('crumbs')
+  document.getElementById('topbar').hidden = screen === 'public'
+  side.hidden = screen === 'public' || screen === 'map'
+  const mara = screen === 'pubs' || screen === 'ledger'
+  document.getElementById('role').textContent = mara ? 'Mara Chen' : screen === 'map' ? '' : 'Sam Ortiz'
+  document.getElementById('wallet').textContent = mara ? '0x8f42…3a12' : '0x19aa…c4e0'
+  const cnt = (n) => n ? `<span class="n">${n}</span>` : ''
+  const item = (label, go, n, on) => `<li><button class="nav ${on ? 'on' : ''} ${go ? '' : 'off'}" ${go ? `data-go="${go}"` : ''}><span class="ic"></span>${label}${cnt(n)}</button></li>`
+  side.innerHTML = `<ul>
+      ${item('Publications', mara ? 'pubs' : '', mara ? waitingForMara() : 0, screen === 'pubs' || screen === 'ledger')}
+      ${item('Portfolios', '', 0, false)}
+      ${item('Posts', mara ? '' : 'posts', mara ? 0 : asksForSam(), screen === 'posts' || screen === 'post')}
+      ${item('Identities', mara ? '' : 'ids', mara ? 0 : mastheadAsks(), screen === 'ids' || screen === 'identity')}
+    </ul>
+    <ul class="foot">${item('Files', '', 0, false)}${item('Runs', '', 0, false)}${item('Trash', '', 0, false)}${item('Settings', '', 0, false)}</ul>`
+  const C = {
+    map: '<b>Map</b>',
+    pubs: '<b>Publications</b>',
+    ledger: '<button data-go="pubs">Publications</button> / <b>The Ledger</b>',
+    posts: '<b>Posts</b>',
+    post: '<button data-go="posts">Posts</button> / <b>The assessment of Pier 9</b>',
+    ids: '<b>Identities</b>',
+    identity: '<button data-go="ids">Identities</button> / <b>Sam Ortiz</b>',
+    public: '',
+  }
+  crumbs.innerHTML = C[screen]
+}
+
+function renderMain() {
+  const main = document.getElementById('main')
+  const P = { map: mapPage, pubs: pubsPage, ledger: ledgerPage, posts: postsPage, post: postPage, ids: idsPage, identity: identityPage, public: publicPage }
+  let html = P[screen]()
+  if (guest?.kind === 'review' && screen === 'ledger') html += reviewGuest()
+  const focusId = document.activeElement?.dataset?.find
+  const caret = document.activeElement?.selectionStart
+  main.innerHTML = html
+  if (focusId) {
+    const el = main.querySelector(`[data-find="${focusId}"]`)
+    if (el) { el.focus(); el.setSelectionRange(caret, caret) }
+  }
+}
+
+function render() { renderGuide(); renderChrome(); renderMain() }
+
+document.body.addEventListener('input', (e) => {
+  const f = e.target.dataset.find
+  if (!f) return
+  q[f] = e.target.value
+  renderMain()
+})
+
+document.body.addEventListener('click', (e) => {
+  const v = e.target.closest('[data-vol]')
+  if (v) { vol = +v.dataset.vol; expanded = {}; q = {}; staffAt = {}; answered = {}; guest = null; render(); return }
+  const d = e.target.closest('[data-door]')
+  if (d) { open = d.dataset.door === '1'; render(); return }
+  const g = e.target.closest('[data-go]')
+  if (g && g.dataset.go) { screen = g.dataset.go; guest = null; render(); document.getElementById("main").scrollTop = 0; return }
+  const t = e.target.closest('[data-act]')
+  if (!t) return
+  const id = t.dataset.id
+  switch (t.dataset.act) {
+    case 'notes': showNotes = !showNotes; break
+    case 'expand': expanded[id] = true; break
+    case 'collapse': expanded[id] = false; break
+    case 'pubstaff': expanded.pubstaff = !expanded.pubstaff; break
+    case 'door': open = !open; break
+    case 'review': if (id === '') return; guest = { kind: 'review', id: +id }; break
+    case 'close': guest = null; break
+    case 'answer': {
+      const offers = offersList()
+      const idx = offers.findIndex((o) => o.i === +id)
+      answered[+id] = true
+      const next = offers[idx + 1] || offers[idx - 1]
+      guest = { kind: 'review', id: next ? next.i : -1 }
+      break
+    }
+    case 'drop': {
+      const s = staffList().find((x) => x.p.i === +id)
+      staffAt[+id] = s && s.st === 'printed' ? 'dropping' : 'gone'
+      break
+    }
+    case 'keep': staffAt[+id] = 'printed'; break
+    case 'chooser': guest = guest?.kind === 'chooser' ? null : { kind: 'chooser' }; break
+    case 'noop': return
+  }
+  render()
+})
+
+render()
+</script>
+</body>
+</html>

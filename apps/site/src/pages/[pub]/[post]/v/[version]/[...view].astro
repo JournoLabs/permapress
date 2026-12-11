@@ -1,0 +1,54 @@
+---
+export const prerender = false
+
+import PublicLayout from '../../../../../layouts/PublicLayout.astro'
+import Masthead from '../../../../../components/public/Masthead.astro'
+import PostVersionBody from '../../../../../components/public/PostVersionBody.astro'
+import { postAuthors, resolvePostUnderPublication, resolvePublicationSegment } from '../../../../../lib/resolve'
+import { readPostHistory, readPostVersion } from '../../../../../lib/postHistory'
+import {
+  earlierVersionsShown,
+  mediaUrl,
+  postPath,
+  publicationName,
+  publicationPath,
+  seedAccent,
+} from '@permapress/imprint'
+import { socialMetaForPost } from '../../../../../lib/socialMeta'
+import { negativeCacheHeaders, postPageCacheHeaders } from '../../../../../lib/cacheHeaders'
+
+const { pub, post: postSeg, version, view: rest } = Astro.params
+const notFound = () => new Response(null, { status: 404, headers: negativeCacheHeaders() })
+if (!pub || !postSeg || !version || (rest && rest !== 'changes')) return notFound()
+const suffix = `/v/${version}${rest ? `/${rest}` : ''}`
+
+const pubResolved = await resolvePublicationSegment(pub)
+if (pubResolved.status === 'not_found') return notFound()
+if (pubResolved.status === 'redirect') return Astro.redirect(`${pubResolved.location}/${postSeg}${suffix}`, 301)
+
+const publication = pubResolved.seed
+const postResolved = await resolvePostUnderPublication(publication, postSeg)
+if (postResolved.status === 'not_found') return notFound()
+if (postResolved.status === 'redirect') return Astro.redirect(`${postResolved.location}${suffix}`, 301)
+
+const post = postResolved.seed
+if (!earlierVersionsShown(post.data, publication.data)) return notFound()
+const history = await readPostHistory(post)
+const view = await readPostVersion(post, history, version, rest === 'changes')
+if (!view) return notFound()
+
+const authors = await postAuthors(post)
+const path = postPath(post, publication)
+Astro.response.headers.set('Cache-Control', postPageCacheHeaders()['Cache-Control'])
+---
+
+<PublicLayout {...socialMetaForPost(post, publication)} canonicalPath={path}>
+  <Masthead
+    variant="publication"
+    publicationName={publicationName(publication.data)}
+    publicationAccent={seedAccent('publication', publication)}
+    publicationLogoUrl={mediaUrl(publication.data.logo)}
+    publicationHref={publicationPath(publication)}
+  />
+  <PostVersionBody post={post} authors={authors} history={history} path={path} view={view} />
+</PublicLayout>

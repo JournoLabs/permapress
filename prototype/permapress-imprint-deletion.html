@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Imprint: deletion, and the red</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783; --line:#7F8D9A;
+  --seal:#0F6FDE; --seal-soft:#E9F1FD;
+  --danger:#B3261E; --danger-soft:#FBEDEB;
+  --pub-1:#0F8A5F; --pub-2:#C81E5A; --pub-3:#5A45D6;
+  --pub-4:#A8620E; --pub-5:#7A2E8F; --pub-6:#4E4B45;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 140px;}
+
+.doc-head{padding:88px 0 0;max-width:680px;}
+.doc-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  font-weight:600;color:var(--ink-2);margin-bottom:22px;}
+.doc-head .eyebrow i{width:9px;height:9px;border-radius:50%;background:var(--seal);display:block;}
+.doc-head h1{font-size:44px;font-weight:800;letter-spacing:-0.035em;line-height:1.08;margin:0 0 18px;}
+.doc-head p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0;}
+
+.sec{margin-top:96px;}
+.sec-h{border-top:1px solid var(--ink);padding-top:14px;margin-bottom:32px;
+  display:flex;align-items:baseline;gap:14px;}
+.sec-h h2{font-size:21px;font-weight:700;letter-spacing:-0.02em;margin:0;}
+.sec-h .n{font-family:var(--mono);font-size:12px;color:var(--ink-3);}
+.sec-lede{max-width:64ch;color:var(--ink-2);font-size:15.5px;line-height:1.65;margin:0 0 34px;}
+.sec-lede:last-child{margin-bottom:0;}
+.sub{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:44px 0 14px;}
+.caption{font-size:12.5px;color:var(--ink-3);margin:12px 0 0;max-width:64ch;line-height:1.55;}
+.law{border-left:3px solid var(--danger);padding:6px 0 6px 20px;margin:0 0 32px;
+  font-size:17px;font-weight:600;letter-spacing:-0.015em;line-height:1.45;max-width:54ch;}
+.law.blue{border-left-color:var(--seal);}
+.pick{display:inline-flex;align-items:center;gap:7px;padding:4px 12px;border-radius:9999px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+code{font-family:var(--mono);font-size:11.5px;letter-spacing:-0.01em;}
+
+/* tables */
+.tbl{border:1px solid var(--rule);}
+.tr{display:flex;gap:16px;padding:12px 20px;border-bottom:1px solid var(--rule);
+  font-size:13px;align-items:baseline;}
+.tr:last-child{border-bottom:none;}
+.tr.h{background:var(--wash);}
+.tr.h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;}
+.tr .c1{width:190px;flex:0 0 auto;font-weight:700;letter-spacing:-0.012em;}
+.tr .c2{flex:1;color:var(--ink-2);line-height:1.55;min-width:0;}
+.tr .c3{width:112px;flex:0 0 auto;font-family:var(--mono);font-size:11px;}
+.tr.h .c1{font-weight:400;}
+.rev{color:#00694A;}.irrev{color:var(--danger);}.never{color:var(--ink-3);}
+
+.grid2,.grid3{display:flex;border:1px solid var(--rule);}
+.grid2 > div,.grid3 > div{flex:1;padding:22px 24px;border-right:1px solid var(--rule);}
+.grid2 > div:last-child,.grid3 > div:last-child{border-right:none;}
+.grid2 h4,.grid3 h4{margin:0 0 10px;font-size:12.5px;font-weight:700;}
+.grid2 p,.grid3 p{margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict{display:flex;margin-top:20px;border:1px solid var(--rule);}
+.verdict > div{flex:1;padding:15px 18px;border-right:1px solid var(--rule);}
+.verdict > div:last-child{border-right:none;}
+.verdict h4{margin:0 0 7px;font-size:12.5px;font-weight:700;}
+.verdict p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2);}
+.verdict .yes h4{color:#00694A;}
+.verdict .no h4{color:var(--danger);}
+
+/* red candidates */
+.cands{display:flex;border:1px solid var(--rule);}
+.cand{flex:1;border-right:1px solid var(--rule);padding:0 0 18px;}
+.cand:last-child{border-right:none;}
+.cand .chip{height:76px;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:13px;letter-spacing:-0.01em;}
+.cand .meta{padding:15px 18px 0;}
+.cand .hex{font-family:var(--mono);font-size:12px;font-weight:500;margin-bottom:9px;}
+.cand dl{margin:0;font-size:11.5px;color:var(--ink-2);line-height:1.85;}
+.cand dl b{color:var(--ink);font-variant-numeric:tabular-nums;}
+.cand .txt{padding:13px 18px 0;font-size:13px;font-weight:700;letter-spacing:-0.012em;}
+.cand .why{display:block;padding:11px 18px 0;font-size:12px;line-height:1.55;color:var(--ink-3);}
+.cand .why b{color:var(--ink);}
+.cand.win .chip::after{content:'';}
+.cand.win{background:var(--wash);}
+
+/* hue band */
+.huewrap{border:1px solid var(--rule);padding:30px 30px 24px;}
+.huebar{position:relative;height:34px;border-radius:4px;overflow:hidden;
+  background:linear-gradient(to right,
+    hsl(0,72%,45%),hsl(30,72%,45%),hsl(60,72%,45%),hsl(90,72%,45%),hsl(120,72%,45%),
+    hsl(150,72%,45%),hsl(180,72%,45%),hsl(210,72%,45%),hsl(240,72%,45%),hsl(270,72%,45%),
+    hsl(300,72%,45%),hsl(330,72%,45%),hsl(360,72%,45%));}
+.band{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.82);
+  border-left:2px solid var(--ink);border-right:2px solid var(--ink);
+  display:flex;align-items:center;justify-content:center;}
+.band span{font-family:var(--mono);font-size:9.5px;font-weight:500;color:var(--ink);
+  white-space:nowrap;}
+.hueticks{position:relative;height:74px;margin-top:7px;}
+.htick{position:absolute;top:0;width:74px;margin-left:-37px;text-align:center;}
+.htick i{display:block;width:1px;height:11px;background:var(--line);margin:0 auto 5px;}
+.htick .sw{display:inline-block;width:11px;height:11px;border-radius:3px;
+  border:1px solid rgba(15,20,25,.14);margin-bottom:4px;}
+.htick b{display:block;font-size:10.5px;font-weight:700;letter-spacing:-0.01em;}
+.htick em{display:block;font-family:var(--mono);font-size:9.5px;font-style:normal;color:var(--ink-3);}
+
+/* menus */
+.demos{display:flex;gap:26px;flex-wrap:wrap;}
+.demo{flex:1;min-width:290px;}
+.demo-lbl{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px;}
+.menu{width:266px;border:1px solid var(--rule);border-radius:8px;padding:5px;
+  background:var(--paper);box-shadow:0 6px 22px rgba(15,20,25,.09);}
+.mi{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:5px;
+  font-size:13px;color:var(--ink);cursor:default;}
+.mi:hover{background:var(--wash);}
+.mi svg{flex:0 0 auto;color:var(--ink-3);}
+.mi.hot{color:var(--danger);}
+.mi.hot svg{color:var(--danger);}
+.mi.hot:hover{background:var(--danger-soft);}
+.mi.on{background:var(--wash);}
+.mi.on.hot{background:var(--danger-soft);}
+.msep{height:1px;background:var(--rule);margin:5px 3px;}
+.mi .k{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);}
+
+/* toast */
+.toast{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 16px;
+  border:1px solid var(--rule);border-radius:10px;background:var(--paper);
+  box-shadow:0 8px 26px rgba(15,20,25,.1);max-width:414px;}
+.toast .tx{min-width:0;flex:1;}
+.toast .t1{font-size:13.5px;font-weight:700;letter-spacing:-0.012em;}
+.toast .t2{font-size:12px;color:var(--ink-3);margin-top:1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.toast button{flex:0 0 auto;padding:5px 13px;border-radius:9999px;border:1px solid var(--line);
+  background:var(--paper);font:inherit;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;}
+.toast button:hover{background:var(--wash);}
+
+/* dialogs */
+.dlgs{display:flex;gap:22px;flex-wrap:wrap;}
+.dlg{flex:1;min-width:296px;border:1px solid var(--rule);border-radius:12px;
+  background:var(--paper);box-shadow:0 10px 34px rgba(15,20,25,.09);overflow:hidden;
+  display:flex;flex-direction:column;}
+.dlg-b{padding:22px 24px 20px;flex:1;}
+.dlg-b h3{margin:0 0 9px;font-size:16.5px;font-weight:700;letter-spacing:-0.022em;}
+.dlg-b p{margin:0 0 12px;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.dlg-b p:last-child{margin-bottom:0;}
+.dlg-b p b{color:var(--ink);}
+.note{display:flex;gap:10px;padding:12px 14px;background:var(--wash);border-radius:8px;
+  font-size:12.5px;line-height:1.55;color:var(--ink-2);margin-top:14px;}
+.note svg{flex:0 0 auto;color:var(--ink-3);margin-top:1px;}
+.note.hot{background:var(--danger-soft);color:#7A1A14;}
+.note.hot svg{color:var(--danger);}
+.dlg-f{display:flex;justify-content:flex-end;gap:9px;padding:14px 24px;
+  border-top:1px solid var(--rule);background:var(--paper);}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn:hover{background:var(--wash);}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:#fff;}
+.btn.hot{background:var(--danger);border-color:var(--danger);color:#fff;}
+.btn.quiet{border-color:transparent;color:var(--ink-2);}
+.btn.quiet:hover{background:var(--wash);color:var(--ink);}
+.dlg-tag{font-family:var(--mono);font-size:10px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.05em;padding:11px 24px 0;}
+
+/* trash rows */
+.rows{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+.grp{display:flex;align-items:center;gap:9px;padding:16px 12px 7px;
+  font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.03em;}
+.grp:first-child{padding-top:11px;}
+.row{display:flex;align-items:center;gap:13px;padding:11px 12px;
+  border-bottom:1px solid var(--rule);font-size:13px;}
+.row:last-child{border-bottom:none;}
+.row:hover{background:var(--wash);}
+.slot{width:38px;height:38px;border-radius:8px;flex:0 0 auto;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;
+  letter-spacing:-0.03em;}
+.slot.circ{border-radius:50%;}
+.body{min-width:0;flex:1;}
+.title{font-weight:700;letter-spacing:-0.012em;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;}
+.meta{color:var(--ink-3);font-size:11.5px;margin-top:1px;}
+.right{margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:8px;}
+.fact{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink);}
+.fact svg{width:15px;height:15px;color:var(--seal);display:block;}
+.sm{padding:4px 11px;font-size:11.5px;}
+.iconbtn{width:28px;height:28px;border-radius:9999px;display:flex;align-items:center;
+  justify-content:center;color:var(--ink-3);border:none;background:none;cursor:pointer;}
+.iconbtn:hover{background:var(--wash);color:var(--ink);}
+
+.bug{border-left:3px solid var(--danger);padding:2px 0 2px 18px;margin:0 0 26px;max-width:64ch;}
+.bug:last-child{margin-bottom:0;}
+.bug.warn{border-left-color:var(--line);}
+.bug h4{margin:0 0 6px;font-size:13.5px;font-weight:700;letter-spacing:-0.015em;}
+.bug p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2);}
+.bug .where{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  display:block;margin-top:6px;}
+
+@media (max-width:900px){
+  .wrap{padding:0 20px 80px;}
+  .doc-head h1{font-size:32px;}
+  .grid2,.grid3,.cands,.verdict{display:block;}
+  .grid2 > div,.grid3 > div,.cand,.verdict > div{border-right:none;border-bottom:1px solid var(--rule);}
+  .grid2 > div:last-child,.grid3 > div:last-child,
+  .cand:last-child,.verdict > div:last-child{border-bottom:none;}
+  .tr{flex-wrap:wrap;gap:7px;}
+  .tr .c1,.tr .c3{width:auto;}
+  .huewrap{padding:18px 12px;}
+  .demo{min-width:0;}
+}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <div class="eyebrow"><i></i>PermaPress · Imprint · component study 08</div>
+  <h1>Deletion, and the red</h1>
+  <p>In a product built on permanence, "delete" is the hardest word in the interface. Three of the four
+  things it currently means in PermaPress aren't true.</p>
+</header>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">01</span><h2>Four actions wearing one word</h2></div>
+
+  <p class="sec-lede">Reading the code first changed this study. There is already a working trash — it
+  lives in Dexie app state, hides items from lists, and leaves the underlying record intact. What
+  doesn't hold up is the vocabulary on top of it, and one label in particular says the opposite of
+  what happens.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">the button says</span><span class="c2">what actually happens</span><span class="c3">undoable</span></div>
+    <div class="tr">
+      <span class="c1">Move to trash</span>
+      <span class="c2">Adds an entry to <code>appState.trash</code>. The item is filtered out of lists.
+      Nothing is deleted — not the local record, not Arweave, not the attestation.</span>
+      <span class="c3 rev">fully</span></div>
+    <div class="tr">
+      <span class="c1">Delete permanently</span>
+      <span class="c2">Sets <code>_markedForDeletion: 1</code> on the local row. Arweave is untouched.
+      EAS is untouched. And because the app syncs from EAS when a wallet connects, a published item
+      deleted this way <b>can come back on its own</b>.</span>
+      <span class="c3 irrev">depends</span></div>
+    <div class="tr">
+      <span class="c1" style="color:var(--ink-3)">Retract <span class="mono" style="font-weight:400">(not built)</span></span>
+      <span class="c2">EAS revocation. Exists and works in <code>@seedprotocol/publish</code>, wired to
+      no UI. Attestations are already created <code>revocable: true</code>. The record stays on chain
+      with a public revoked flag.</span>
+      <span class="c3 irrev">no</span></div>
+    <div class="tr">
+      <span class="c1" style="color:var(--ink-3)">Unpublish <span class="mono" style="font-weight:400">(impossible)</span></span>
+      <span class="c2">Cannot exist. An Arweave transaction cannot be withdrawn, and the network index
+      is an RSS feed on someone else's server. Anyone holding the transaction ID keeps the content
+      forever.</span>
+      <span class="c3 never">never</span></div>
+  </div>
+
+  <p class="law" style="margin-top:34px">"Delete permanently" is the least accurate label in the
+  product. It doesn't delete, it isn't permanent, and it appears on a red button with no confirmation
+  step.</p>
+
+  <p class="sec-lede">That's not a small copy problem. The one thing a permanence product cannot afford
+  to be vague about is what survives. A user who reads "Delete permanently" and clicks it has been told
+  their published article is gone; it isn't, it can't be, and the button that promised otherwise has
+  spent the product's credibility to say so.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">02</span><h2>The vocabulary</h2></div>
+  <p class="sec-lede">Each action gets the name of the thing it actually does. Two of these are
+  state-derived rather than fixed — the same menu position says different words depending on whether the
+  item has ever been published, because the consequence genuinely differs.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">say this</span><span class="c2">when, and why that word</span><span class="c3">red?</span></div>
+    <div class="tr">
+      <span class="c1">Move to trash</span>
+      <span class="c2">Always, for the first step. Keep it — it names a destination rather than an
+      erasure, which is the honest description and already what the code does.</span>
+      <span class="c3" style="color:var(--ink-3)">no</span></div>
+    <div class="tr">
+      <span class="c1">Delete draft</span>
+      <span class="c2">In the trash, for an item <b>never published</b>. This is the only copy in
+      existence and it really does end here.</span>
+      <span class="c3"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--danger);margin-right:5px"></span>yes</span></div>
+    <div class="tr">
+      <span class="c1">Remove from this device</span>
+      <span class="c2">In the trash, for an item <b>already published</b>. Precisely what happens: your
+      local copy goes, the record stands, and reconnecting the wallet may bring the copy back.</span>
+      <span class="c3" style="color:var(--ink-3)">no</span></div>
+    <div class="tr">
+      <span class="c1">Retract</span>
+      <span class="c2">The unbuilt one, and the interesting one. Publishing already has a word for
+      "the record stands, and it is marked as withdrawn" — that is exactly what EAS revocation does.</span>
+      <span class="c3"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--danger);margin-right:5px"></span>yes</span></div>
+    <div class="tr">
+      <span class="c1" style="color:var(--danger)">Unpublish</span>
+      <span class="c2">Never appears anywhere in the product, in any form, including in error messages
+      and empty states. It promises something the medium cannot do.</span>
+      <span class="c3 never">—</span></div>
+  </div>
+
+  <p class="caption">"Retract" is worth the argument. Journalism already distinguishes a correction from
+  a retraction from a deletion, and readers understand that a retracted piece still exists and is
+  marked. That maps onto a revoked attestation exactly, and it's a far better fit than any software word
+  — because "delete" implies absence and revocation produces a presence with a flag on it.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">03</span><h2>Choosing the red</h2></div>
+  <p class="sec-lede">Same method as study 03 used for the seal. Four candidates, judged on contrast
+  against paper, on how they behave as small text as well as a filled button, and on how far they sit
+  from the two publication accents that are already in the warm end of the wheel.</p>
+
+  <div class="cands">
+    <div class="cand">
+      <div class="chip" style="background:#DC2626">Delete draft</div>
+      <div class="meta">
+        <div class="hex">#DC2626</div>
+        <dl><div>contrast <b>4.83:1</b></div><div>hue <b>0°</b></div><div>white text <b>4.83:1</b></div></dl>
+      </div>
+      <div class="txt" style="color:#DC2626">Delete draft</div>
+      <div class="why"><b>The internet's default red</b> — Tailwind's <code>red-600</code>, and what
+      shadcn ships. Passes AA, but only just at 13px, and at full chroma on hue 0 it is louder than the
+      seal. The most important colour in the product should not be outshone by its rarest one.</div>
+    </div>
+    <div class="cand">
+      <div class="chip" style="background:#C3372F">Delete draft</div>
+      <div class="meta">
+        <div class="hex">#C3372F</div>
+        <dl><div>contrast <b>5.37:1</b></div><div>hue <b>3°</b></div><div>white text <b>5.37:1</b></div></dl>
+      </div>
+      <div class="txt" style="color:#C3372F">Delete draft</div>
+      <div class="why">The brick red these documents already use for "doesn't work" headings. Perfectly
+      serviceable, but at 5.37:1 it sits within a whisker of <code>--pub-2</code> crimson's 5.54:1, so
+      lightness does nothing to separate them.</div>
+    </div>
+    <div class="cand win">
+      <div class="chip" style="background:#B3261E">Delete draft</div>
+      <div class="meta">
+        <div class="hex">#B3261E &nbsp;<span class="pick" style="padding:2px 9px;font-size:10px">Chosen</span></div>
+        <dl><div>contrast <b>6.54:1</b></div><div>hue <b>3°</b></div><div>white text <b>6.54:1</b></div></dl>
+      </div>
+      <div class="txt" style="color:#B3261E">Delete draft</div>
+      <div class="why">Dark enough to read as grave rather than as an accent, and a full point clear of
+      every publication colour on lightness. Comfortable above AA in both directions — as 13px text on
+      paper, and as white text on a filled button — which matters because it has to do both jobs.</div>
+    </div>
+    <div class="cand">
+      <div class="chip" style="background:#8E1F17">Delete draft</div>
+      <div class="meta">
+        <div class="hex">#8E1F17</div>
+        <dl><div>contrast <b>8.90:1</b></div><div>hue <b>4°</b></div><div>white text <b>8.90:1</b></div></dl>
+      </div>
+      <div class="txt" style="color:#8E1F17">Delete draft</div>
+      <div class="why">Too far. At 13px this reads as maroon or dark brown rather than red, and the
+      alarm goes with it. Evidence that contrast can be traded past the point of usefulness.</div>
+    </div>
+  </div>
+
+  <div class="sub">The warm end of the wheel is crowded</div>
+  <p class="sec-lede">Study 04 reserved hue 190–225 for the seal so that no generated publication accent
+  could be mistaken for attestation. The red needs the same protection, and it is a tighter fit, because
+  two publication accents are already nearby.</p>
+
+  <div class="huewrap">
+    <div class="huebar">
+      <div class="band" style="left:52.8%;width:9.7%"><span>seal 190–225</span></div>
+      <div class="band" style="left:98.6%;width:1.4%;border-right:none"></div>
+      <div class="band" style="left:0;width:5.6%;border-left:none"><span>danger</span></div>
+    </div>
+    <div class="hueticks">
+      <div class="htick" style="left:0.8%"><i></i><span class="sw" style="background:#B3261E"></span>
+        <b>--danger</b><em>3°</em></div>
+      <div class="htick" style="left:9.2%"><i></i><span class="sw" style="background:#A8620E"></span>
+        <b>--pub-4</b><em>33°</em></div>
+      <div class="htick" style="left:44.2%"><i></i><span class="sw" style="background:#0F8A5F"></span>
+        <b>--pub-1</b><em>159°</em></div>
+      <div class="htick" style="left:58.9%"><i></i><span class="sw" style="background:#0F6FDE"></span>
+        <b>--seal</b><em>212°</em></div>
+      <div class="htick" style="left:69.2%"><i></i><span class="sw" style="background:#5A45D6"></span>
+        <b>--pub-3</b><em>249°</em></div>
+      <div class="htick" style="left:79.7%"><i></i><span class="sw" style="background:#7A2E8F"></span>
+        <b>--pub-5</b><em>287°</em></div>
+      <div class="htick" style="left:94.2%"><i></i><span class="sw" style="background:#C81E5A"></span>
+        <b>--pub-2</b><em>339°</em></div>
+    </div>
+    <p class="caption" style="margin-top:4px">Two reserved bands: <b>190–225</b> for the seal, and
+    <b>355–20</b> for danger, which wraps the origin. The colour generator has to exclude both. The
+    tightest adjacency in the whole palette is now <code>--pub-4</code> amber at 33°, thirteen degrees
+    clear of the danger band. <code>--pub-6</code> also sits warm at 40°, but it's a near-neutral warm
+    grey rather than a hue anyone could mistake for a warning, so it's left off the diagram.</p>
+  </div>
+
+  <div class="verdict">
+    <div class="yes"><h4>Why thirteen degrees is enough here</h4><p>Hue proximity only misleads when two
+    colours can be compared. Publication accents appear as 38px filled marks on the left of a row;
+    danger appears as 13px text or a pill in a menu or dialog. Different size, different shape,
+    different surface, and nearly two points of lightness apart — <code>--pub-4</code> is 4.75:1
+    against <code>--danger</code>'s 6.54:1.</p></div>
+    <div class="no"><h4>The rule that has to move with it</h4><p>If <code>--pub-2</code> is ever
+    re-picked it must land at 335° or below, and the generator must exclude 355–20 alongside the seal
+    band. This lives in code, not CSS — the same failure mode study 07 flagged. A palette rule that
+    isn't in the function that assigns colours isn't a rule.</p></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px;margin-bottom:0"><b>And it never travels alone.</b> Under
+  deuteranopia this red and the amber accent converge, so colour is never the only marker of a
+  destructive action: the verb carries it (<em>Delete</em>, <em>Retract</em>), the dialog states the
+  consequence in words, and the confirming button is the only filled red surface in the entire product.
+  Remove the colour and every one of these still reads correctly.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">04</span><h2>Where red is allowed</h2></div>
+
+  <p class="sec-lede">Today every "Move to trash" in the app is styled <code>text-red-700</code> — a
+  reversible action, painted as a danger. That's the ordinary way products get here, and the cost is
+  that red stops meaning anything. If the safe action and the final one look the same, the colour has
+  no information in it.</p>
+
+  <p class="law">Red means no copy of this exists anywhere else. In a product about permanence that is
+  rarer than you'd think — which is exactly why it works.</p>
+
+  <div class="demos">
+    <div class="demo">
+      <div class="demo-lbl">Today — red on a reversible action</div>
+      <div class="menu">
+        <div class="mi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          Edit</div>
+        <div class="mi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+          Copy link</div>
+        <div class="msep"></div>
+        <div class="mi hot on">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+          Move to trash</div>
+      </div>
+      <p class="caption">Nothing here is destructive. The item stays in the database, keeps its
+      attestation, and comes back with one click.</p>
+    </div>
+    <div class="demo">
+      <div class="demo-lbl">Imprint — red saved for the end of the line</div>
+      <div class="menu">
+        <div class="mi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          Edit</div>
+        <div class="mi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+          Copy link</div>
+        <div class="mi">
+          <svg width="15" height="15" viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd" style="color:var(--seal)"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>
+          View attestation</div>
+        <div class="msep"></div>
+        <div class="mi on">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+          Move to trash<span class="k">⌫</span></div>
+      </div>
+      <p class="caption">Ordinary ink, at the bottom, behind a separator. Position and grouping say
+      "last item in the menu"; they don't need to also say "danger".</p>
+    </div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:38px">So red appears in exactly three places in the product,
+  and a user might go months without seeing it:</p>
+
+  <div class="grid3">
+    <div><h4>Delete draft</h4><p>The confirm button, when the item was never published. The only copy
+    ends here.</p></div>
+    <div><h4>Empty trash</h4><p>The confirm button, and <em>only</em> when the trash contains
+    unpublished drafts. If everything in it is published, the action isn't destructive and the button
+    is ink.</p></div>
+    <div><h4>Retract</h4><p>If it gets built. A public, on-chain, irreversible act — the strongest
+    treatment in the product and the clearest case for the colour.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">05</span><h2>Undo beats confirm</h2></div>
+
+  <p class="sec-lede">The app has no undo anywhere, despite shipping <code>sonner</code> and using it
+  for plain success toasts. It does have exactly one confirmation dialog — on <em>Clear publish
+  history</em>, which removes some local log rows. The confirmation budget is being spent on the least
+  consequential action in the product and nothing is protecting the rest.</p>
+
+  <div class="toast">
+    <div class="tx">
+      <div class="t1">Moved to trash</div>
+      <div class="t2">The bond that built nothing</div>
+    </div>
+    <button>Undo</button>
+  </div>
+
+  <p class="caption">This replaces every confirmation dialog on a reversible action. It's cheaper for
+  the user than a modal, it names what moved, and it's where nearly every real recovery happens —
+  because the mistake is noticed within a second or two, not a day later.</p>
+
+  <div class="verdict">
+    <div class="yes"><h4>Confirm only what can't be walked back</h4><p>A dialog on a reversible action
+    is a tax charged every time to prevent a cost paid almost never — and worse, it trains people to
+    dismiss dialogs without reading them, which is precisely the habit you need them not to have when
+    the real one appears.</p></div>
+    <div class="no"><h4>And no type-to-confirm</h4><p>Typing the title to delete your own draft is
+    theatre. That pattern earns its place when the action destroys other people's work or is unbounded
+    — deleting a repository, an organisation. Nothing in PermaPress qualifies, because nothing a user
+    deletes here was ever the network's only copy.</p></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px;margin-bottom:0"><b>One consequence for the trash entry
+  format.</b> An undo needs to know where the item was, and a trash list needs to say when things
+  arrived. <code>TrashEntry</code> currently holds only <code>seedLocalId</code> and
+  <code>seedUid</code>, and the trash page falls back to showing the item's <em>created</em> date, which
+  is why a post trashed today can appear dated last March. It needs a <code>trashedAt</code>.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">06</span><h2>The three confirmations</h2></div>
+  <p class="sec-lede">All that survives of the confirmation dialogs. Each one exists because something
+  in it cannot be undone, and each one's job is to say what remains — not to ask "are you sure",
+  which is a question with no information in it.</p>
+
+  <div class="dlgs">
+    <div class="dlg">
+      <div class="dlg-tag">never published</div>
+      <div class="dlg-b">
+        <h3>Delete this draft?</h3>
+        <p><b>Tidewater Review — issue one</b> has never been published, so this is the only copy of it
+        anywhere.</p>
+        <div class="note hot">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <span>There is nothing to restore it from. This can't be undone.</span>
+        </div>
+      </div>
+      <div class="dlg-f">
+        <button class="btn quiet">Cancel</button>
+        <button class="btn hot">Delete draft</button>
+      </div>
+    </div>
+
+    <div class="dlg">
+      <div class="dlg-tag">already published</div>
+      <div class="dlg-b">
+        <h3>Remove your copy?</h3>
+        <p><b>The bond that built nothing</b> was published on 12 March 2026. Removing it here clears
+        the copy on this device and takes it out of your lists.</p>
+        <div class="note">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span>The published record stays on the network permanently — that can't be undone and this
+          doesn't attempt it. If you reconnect this wallet, the copy may sync back.</span>
+        </div>
+      </div>
+      <div class="dlg-f">
+        <button class="btn quiet">Cancel</button>
+        <button class="btn ink">Remove from this device</button>
+      </div>
+    </div>
+
+    <div class="dlg">
+      <div class="dlg-tag">empty trash · 2 of 6 unpublished</div>
+      <div class="dlg-b">
+        <h3>Empty the trash?</h3>
+        <p>Six items. <b>Two are drafts that have never been published</b>, and those are the only
+        copies — the other four are published and will only lose their local copy.</p>
+        <div class="note hot">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <span>The two drafts can't be recovered.</span>
+        </div>
+      </div>
+      <div class="dlg-f">
+        <button class="btn quiet">Cancel</button>
+        <button class="btn hot">Delete 2 drafts, clear 6</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="caption" style="margin-top:18px">The confirming button always restates the verb rather than
+  saying "Confirm" or "OK" — so a user who reads only the button still knows what they authorised. In
+  the third dialog it also carries the count, because the risk in emptying a trash is that you've
+  forgotten what's in it.</p>
+
+  <p class="sec-lede" style="margin-top:34px;margin-bottom:0">The middle dialog is the one this study
+  exists for. It is the only place in the product where a user is told plainly what permanence costs
+  them, and it should read as a statement of fact rather than a warning — because it isn't a risk, it's
+  the product working as promised. That's why its note is on <code>--wash</code> and its button is
+  ink.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">07</span><h2>Where the trash lives</h2></div>
+
+  <p class="sec-lede">You have it at the bottom of the left nav and asked whether it should move. It
+  shouldn't — but for a more specific reason than convention, and the alternative is worth ruling out
+  explicitly.</p>
+
+  <div class="grid2">
+    <div>
+      <h4>Left nav, utility zone &nbsp;<span class="mono" style="font-weight:400;color:var(--seal)">keep</span></h4>
+      <p>The trash spans four object types — posts, publications, identities and eventually files. It's
+      one net for all of them, it isn't a working surface, and it's looked for rather than browsed. That
+      is exactly what study 06's utility zone is: pinned to the bottom, below a rule, holding the two
+      things that aren't your work.</p>
+      <p>It also already earns the only count badge in the nav, because whether there's anything in it
+      is the single question the item raises.</p>
+    </div>
+    <div>
+      <h4>A tab on each list &nbsp;<span class="mono" style="font-weight:400;color:var(--ink-3)">rejected</span></h4>
+      <p><em>Drafts · Published · Trash</em> across the top of Posts. Tempting, because it puts recovery
+      next to the thing you deleted.</p>
+      <p><b>Why it loses.</b> It has to exist four times, and it gives the trash permanent equal billing
+      with your actual work on every list in the product. A tab is a place you go often. This is a place
+      you go twice a year, and the undo toast already covers the case where you notice immediately —
+      which is nearly all of them.</p>
+    </div>
+  </div>
+
+  <div class="sub">Two things about it that are design decisions, not defaults</div>
+  <div class="grid2">
+    <div>
+      <h4>Nothing auto-purges. Ever.</h4>
+      <p>Every other product empties its trash after thirty days. PermaPress must not. A product whose
+      entire promise is that what you make doesn't vanish cannot run a background job that destroys
+      unpublished drafts on a timer — and these are local drafts on the user's own disk, so there's no
+      storage argument to make either.</p>
+      <p>So the trash grows until someone empties it deliberately, and it shows age instead of a
+      countdown. <em>Deleted 4 months ago</em> is information. <em>Deletes in 26 days</em> is a
+      threat.</p>
+    </div>
+    <div>
+      <h4>It keeps the type grouping</h4>
+      <p>The page already groups by Posts / Identities / Publications and should keep doing it. A flat
+      list of mixed objects makes "what is this?" the first question in every row, and the answer is the
+      one piece of metadata that isn't in the title.</p>
+      <p>Within a group, order by when it was trashed — newest first, since a mistake you're hunting for
+      is almost always the most recent one.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">08</span><h2>The trash page</h2></div>
+  <p class="sec-lede">Study 01's row, with the state column doing the same job it does everywhere else:
+  state a fact when there's nothing to decide, offer the action when there is. Here the fact that
+  matters is whether a published copy exists, because that's what determines whether deleting is
+  serious.</p>
+
+  <div style="border:1px solid var(--rule);padding:24px 26px 26px">
+    <h1 style="font-size:22px;font-weight:800;letter-spacing:-0.03em;margin:0 0 5px">Trash</h1>
+    <p style="color:var(--ink-2);font-size:13.5px;margin:0 0 4px;max-width:60ch;line-height:1.6">
+      Items stay here until you empty the trash — nothing is removed on a timer. Restoring puts things
+      back exactly where they were.</p>
+
+    <div class="rows" style="margin-top:18px">
+      <div class="grp">Posts · 3</div>
+      <div class="row">
+        <span class="slot" style="background:var(--pub-1)">L</span>
+        <span class="body"><span class="title">The bond that built nothing</span>
+          <span class="meta">The Ledger · deleted 2 days ago</span></span>
+        <span class="right">
+          <span class="fact"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Published</span>
+          <button class="btn sm">Restore</button>
+          <button class="iconbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+        </span>
+      </div>
+      <div class="row">
+        <span class="slot" style="background:var(--pub-5)">T</span>
+        <span class="body"><span class="title">Tidewater Review — issue one</span>
+          <span class="meta">Tidewater Review · deleted 4 months ago</span></span>
+        <span class="right">
+          <span class="fact" style="color:var(--ink-3);font-weight:400">Draft only</span>
+          <button class="btn sm">Restore</button>
+          <button class="iconbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+        </span>
+      </div>
+      <div class="row">
+        <span class="slot" style="background:var(--pub-2)">F</span>
+        <span class="body"><span class="title">Records request log</span>
+          <span class="meta">Field Notes · deleted 4 months ago</span></span>
+        <span class="right">
+          <span class="fact" style="color:var(--ink-3);font-weight:400">Draft only</span>
+          <button class="btn sm">Restore</button>
+          <button class="iconbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+        </span>
+      </div>
+      <div class="grp">Identities · 1</div>
+      <div class="row">
+        <span class="slot circ" style="background:var(--pub-3)">R</span>
+        <span class="body"><span class="title">Rosa Bandini</span>
+          <span class="meta">deleted 9 days ago</span></span>
+        <span class="right">
+          <span class="fact"><svg viewBox="0 0 22 22" fill="currentColor" fill-rule="evenodd"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg>Attested</span>
+          <button class="btn sm">Restore</button>
+          <button class="iconbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+        </span>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <button class="btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Empty trash</button>
+      <span style="font-size:12.5px;color:var(--ink-3)">2 of these 4 have never been published.</span>
+    </div>
+  </div>
+
+  <p class="caption">Two facts and one action per row. <b>Published</b> or <b>Attested</b> with the seal
+  means a record exists elsewhere and deleting your copy is survivable; <b>Draft only</b> in grey means
+  it isn't. Restore is the button, because it's the reason anyone is on this page. Delete sits in the
+  overflow menu — findable, not offered.</p>
+
+  <div class="verdict">
+    <div class="yes"><h4>Why "Draft only" is grey and quiet</h4><p>It's the more consequential state, so
+    the instinct is to make it loud. But it's a fact, not a warning — nothing has gone wrong and no
+    action is being urged. The row states it; the confirmation dialog is where the weight belongs, and
+    that's the moment it can actually change a decision.</p></div>
+    <div class="yes"><h4>Why the seal appears here at all</h4><p>Study 03 restricted it to genuine
+    attestation, and this qualifies: it's the same claim, in the one context where it answers a
+    question the user is actually asking. It also means the trash needs no vocabulary of its own — the
+    seal already means "a permanent record of this exists".</p></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:34px;margin-bottom:0"><b>Empty state.</b> "Nothing in the
+  trash — anything you delete lands here first, and stays until you empty it." The second clause is the
+  part worth saying, since it's the whole reason the page is safe to ignore.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">09</span><h2>What's wrong today</h2></div>
+  <p class="sec-lede">Found while reading the code for this study. The first is a real bug and the rest
+  are the gap between the trash that exists and the one the labels describe.</p>
+
+  <div class="bug">
+    <h4>"Move to trash" on the identity edit page doesn't trash anything</h4>
+    <p>The handler navigates to <code>/identities</code> and nothing else — no <code>addToTrash</code>
+    call. The menu closes, the page changes, the identity is still in the list. A user who clicks it
+    concludes the app ignored them, and the only way to find out otherwise is to look.
+    <span class="where">packages/app/src/pages/IdentityEditPage.tsx — handleMoveToTrash</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>"Delete permanently" has no confirmation, and shouldn't be called that</h4>
+    <p>A red button that immediately runs <code>deleteItem()</code>. For a never-published draft this
+    is the one truly unrecoverable action in the product and it's one click from a hover. Meanwhile
+    "Clear publish history" — which removes some local log rows — does get a dialog.
+    <span class="where">packages/app/src/pages/TrashPage.tsx · PublishHistoryForSeed.tsx</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>Trash rows are dated wrong</h4>
+    <p>They show <code>attestationCreatedAt</code> or <code>createdAt</code>, so a post written in March
+    and trashed this morning reads as four months old. Nothing records when an item entered the trash.
+    <span class="where">packages/app/src/helpers/trash.ts — TrashEntry</span></p>
+  </div>
+
+  <div class="bug">
+    <h4>No Empty trash, and no undo anywhere</h4>
+    <p>The prototype has Empty Trash with a confirmation modal and a plain-spoken note about the network
+    — genuinely ahead of the app, and worth porting nearly verbatim. And <code>sonner</code> is
+    installed and used for a dozen plain toasts without a single action button.</p>
+  </div>
+
+  <div class="bug warn">
+    <h4>Revocation is built and hidden</h4>
+    <p><code>revokeAttestations</code> works in <code>@seedprotocol/publish</code>, attestations are
+    created <code>revocable: true</code>, and no UI reaches it. That's a product decision worth making
+    on purpose rather than by omission — a publishing tool with no way to withdraw a piece is a
+    position, and so is the opposite, but shipping the capability unreachable is neither.</p>
+  </div>
+
+  <div class="bug warn">
+    <h4>And one the audit turned up in my own palette: --pub-1 fails</h4>
+    <p>Re-running the contrast maths for the red meant re-running it for everything. The white
+    letterform in a publication mark is 15px at weight 800, which is below WCAG's large-text threshold,
+    so it needs 4.5:1 — and white on <code>--pub-1</code> <span class="mono">#0F8A5F</span> is
+    <b>4.36:1</b>. It fails, narrowly, and it's the green every mock in six studies uses first.
+    <span class="mono">#0D7E57</span> holds the hue at 159° and lifts it to <b>5.07:1</b>. Every other
+    accent passes: pub-4 is 4.75, pub-2 5.54, pub-3 6.45, pub-5 8.03, pub-6 8.69.</p>
+  </div>
+
+  <div class="bug warn">
+    <h4>A correction to studies 04 and 06 — mine, not the app's</h4>
+    <p>Both show publication rows reading <code>permapress.xyz/the-ledger</code>. No such address
+    exists: a publication's <code>url</code> is an optional field for the author's own website, and
+    network discovery runs through a shared RSS feed at <code>feed.seedprotocol.io</code>. I invented an
+    addressing scheme, which is the same error study 04 corrected when it removed reader counts. It also
+    happens to matter here — the honest answer to "does deleting a publication break links people
+    hold?" is no, because there are no PermaPress links to break yet.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="sec">
+  <div class="sec-h"><span class="n">10</span><h2>Tokens this adds</h2></div>
+  <p class="sec-lede">Two, and they slot into the block from study 07 without changing anything
+  else.</p>
+
+  <div class="tbl">
+    <div class="tr h"><span class="c1">token</span><span class="c2">use</span><span class="c3">value</span></div>
+    <div class="tr"><span class="c1">--danger</span>
+      <span class="c2">Destructive verbs, and the fill on the one confirming button that can't be walked
+      back. 6.53:1 on paper, and the same as white text on the fill.</span>
+      <span class="c3"><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#B3261E;margin-right:6px;vertical-align:-1px"></span>#B3261E</span></div>
+    <div class="tr"><span class="c1">--danger-soft</span>
+      <span class="c2">Hover ground under a destructive menu item, and the note panel in a confirmation.
+      Mirrors <code>--seal-soft</code>. Danger text on it holds 5.7:1.</span>
+      <span class="c3"><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#FBEDEB;margin-right:6px;vertical-align:-1px;border:1px solid rgba(15,20,25,.14)"></span>#FBEDEB</span></div>
+  </div>
+
+  <p class="sec-lede" style="margin-top:32px">Which resolves the open item study 07 left dangling —
+  <code>--destructive: var(--danger)</code> replaces the provisional value. The shadcn
+  <code>destructive</code> button variant ships as <code>bg-destructive/10 text-destructive</code>, a
+  tinted button; Imprint's needs to be solid, since it appears perhaps twice a year and is the only
+  filled red surface in the product.</p>
+
+  <p class="sec-lede" style="margin-bottom:0"><b>Still undrawn, updated.</b> Dark mode, and the
+  editor. The wordmark is drawn — study 11 §12. Deletion is settled; retraction is a product question
+  rather than a design one, and it's the next real decision — because the answer determines whether
+  PermaPress is a press that can issue a correction.</p>
+</section>
+
+</div>
+</body>
+</html>

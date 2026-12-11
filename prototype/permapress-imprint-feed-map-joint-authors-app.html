@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — One name, several people (click-through)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --pub-1:#0D7E57;
+  --font:'Inter',-apple-system,'Segoe UI',sans-serif;
+  --geist:'Geist Variable','Geist',var(--font);
+  --geist-mono:'Geist Mono Variable','Geist Mono','IBM Plex Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.45,0,.55,1);
+  --namecols:minmax(9rem,1fr) 2rem minmax(13rem,1.25fr);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* ---- guide (prototype chrome, not product) ---- */
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;
+  padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);
+  font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);
+  background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.hintbar{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);
+  display:flex;gap:10px;align-items:baseline;}
+.hintbar .step{font-weight:700;color:var(--ink);white-space:nowrap;}
+.hintbar code{font-family:var(--geist-mono);font-size:12px;}
+
+/* ---- app shell ---- */
+.topbar{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;border-bottom:1px solid var(--rule);}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;}
+.wm-dot{width:9px;height:9px;border-radius:50%;background:var(--ink);}
+.crumbs{font-size:13px;color:var(--ink-2);}
+.crumbs b{color:var(--ink);}
+.tb-right{margin-left:auto;}
+.connect{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9999px;
+  border:1px solid var(--line);font-size:12.5px;font-weight:700;background:var(--paper);}
+.connect i{width:7px;height:7px;border-radius:50%;background:var(--ink);}
+.shell{display:flex;min-height:calc(100vh - 48px - 82px);}
+.side{width:220px;flex:0 0 auto;border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border:none;border-radius:6px;
+  background:none;color:var(--ink-2);text-align:left;}
+.navitem.on{background:var(--wash);color:var(--ink);font-weight:700;}
+.navitem .n{margin-left:auto;font-size:12.5px;color:var(--ink-3);font-weight:500;}
+.main{flex:1;min-width:0;}
+.page{max-width:56rem;padding:36px 40px 140px;}
+
+.h1{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;margin:0 0 8px;}
+.status{margin:0;font-size:13px;color:var(--ink-2);max-width:44rem;}
+.sec-lab{display:flex;align-items:center;gap:12px;margin:34px 0 12px;min-height:30px;}
+.sec-lab h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;}
+.sec-lab i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+.sec-lab .r{display:flex;align-items:center;gap:10px;}
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:0;}
+.fact b{color:var(--ink);font-weight:700;}
+.mono{font-family:var(--geist-mono);font-size:12.5px;letter-spacing:-0.01em;}
+.sentence{font-size:14px;margin:0;}
+.sentence .tok{border-bottom:1px solid var(--field);padding:0 2px;font-weight:600;}
+
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;
+  border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;white-space:nowrap;}
+.act:hover:not(:disabled){background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:9999px;
+  background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover{background:var(--press-2);}
+.quiet{border:none;background:none;padding:0;font-size:12.5px;font-weight:600;color:var(--ink-3);text-align:left;}
+.quiet:hover{color:var(--ink);}
+.linkish{border:none;background:none;padding:0;font-weight:700;color:var(--ink);text-decoration:underline;
+  text-decoration-color:var(--line);text-underline-offset:3px;font-size:inherit;text-align:left;}
+.linkish:hover{text-decoration-color:var(--ink);}
+.commit{display:flex;gap:8px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--rule);flex-wrap:wrap;}
+.commit .chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:9999px;border:1px solid var(--rule);
+  font-size:13px;font-weight:600;}
+.commit .chip .st{color:var(--ink-3);font-weight:500;font-size:12px;}
+
+.pubname{display:flex;align-items:center;gap:10px;}
+.sq{width:28px;height:28px;border-radius:7px;background:var(--pub-1);color:#fff;font-weight:800;
+  font-size:12px;display:inline-flex;align-items:center;justify-content:center;}
+.seal{display:inline-flex;width:15px;height:15px;flex:0 0 auto;}
+.av{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:9.5px;letter-spacing:.02em;flex:0 0 auto;}
+
+/* ---- mapper rows (abbreviated FieldMapper) ---- */
+.map-lede{font-size:12.5px;color:var(--ink-3);margin:0 0 12px;}
+.mrow{display:grid;grid-template-columns:7.5rem minmax(12rem,1fr) 9.5rem 4.5rem;
+  gap:10px 14px;align-items:end;padding:12px 0;border-bottom:1px solid var(--rule);}
+.mrow.is-authors{border-bottom:none;padding-bottom:6px;}
+.mprop{font-size:13.5px;font-weight:700;letter-spacing:-0.015em;padding-bottom:6px;}
+.mprop span{display:block;font-family:var(--geist-mono);font-size:11px;font-weight:400;color:var(--ink-3);}
+.sel{-webkit-appearance:none;appearance:none;width:100%;border:none;border-bottom:1px solid var(--field);background:transparent;
+  padding:2px 20px 6px 0;font-size:12.5px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236a7783' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 0 center;}
+.sel.live{cursor:pointer;}
+.sel.live:focus{outline:none;border-bottom-color:var(--ink);}
+.prev{border:none;background:none;padding:0 0 8px;font-size:12.5px;color:var(--ink-3);text-align:left;}
+
+/* ---- split sentence (the transform's one setting) ---- */
+.splitset{margin-left:calc(7.5rem + 14px);padding:2px 0 12px;max-width:44rem;}
+.splitset .sentence{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;}
+.tg{border:1px solid var(--field);background:var(--paper);border-radius:9999px;padding:2px 10px;font-size:12.5px;font-weight:600;
+  color:var(--ink-3);font-family:var(--geist-mono);}
+.tg[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.splitset .fact{margin-top:6px;}
+
+/* ---- the authors lookup: one row per name ---- */
+.lk{margin-left:calc(7.5rem + 14px);padding:4px 0 16px;border-bottom:1px solid var(--rule);max-width:44rem;}
+.lk-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;}
+.lk-head .fact{flex:1;min-width:14rem;}
+.names{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.names > li{display:grid;grid-template-columns:var(--namecols);gap:6px 12px;align-items:center;
+  padding:9px 0;border-bottom:1px solid var(--rule);}
+.src{align-self:start;padding-top:4px;}
+.src .v{font-weight:700;letter-spacing:-0.015em;line-height:1.3;}
+.src .m{font-size:12px;color:var(--ink-3);}
+.src .m b{color:var(--ink);font-weight:700;}
+.is{font-size:12.5px;color:var(--ink-3);text-align:center;}
+.slotw{position:relative;min-width:0;}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  border:none;border-bottom:1px solid var(--field);background:none;padding:4px 0 6px;text-align:left;font-size:13.5px;}
+.pick:hover:not(:disabled){border-bottom-color:var(--line);}
+.pick[aria-expanded="true"]{border-bottom-color:var(--ink);}
+.pick .who{display:flex;align-items:center;gap:8px;min-width:0;}
+.pick .who .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pick .k{font-size:12px;color:var(--ink-3);font-weight:500;}
+.pick .none{color:var(--ink-3);}
+.sugg{grid-column:3;font-size:12px;color:var(--ink-3);}
+.sugg b{color:var(--ink);font-weight:700;}
+.sugg .act{margin-top:6px;}
+.byline{grid-column:3;font-size:12px;color:var(--ink-3);}
+.byline b{color:var(--ink);}
+.rowctl{grid-column:3;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;}
+.splitto{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;padding:4px 0 6px;}
+.splitto .and{font-size:12.5px;color:var(--ink-3);}
+.splitto .none{color:var(--ink-3);}
+.arrive{animation:arrive .32s var(--ease) both;}
+
+.menu{position:absolute;right:0;top:calc(100% + 2px);width:20rem;max-width:calc(100vw - 32px);background:var(--paper);border:1px solid var(--rule);
+  box-shadow:0 8px 24px rgba(15,20,25,.08);z-index:9;padding:4px;}
+.menu .find2{display:block;width:calc(100% - 16px);margin:6px 8px 4px;border:none;border-bottom:1px solid var(--field);
+  padding:4px 0;font-size:12.5px;background:none;}
+.menu .find2:focus{outline:none;border-bottom-color:var(--ink);}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border:none;background:none;
+  font-size:13.5px;border-radius:4px;}
+.menu button:hover:not(:disabled){background:var(--wash);}
+.menu button:disabled{color:var(--ink-3);cursor:default;}
+.menu button .k{margin-left:auto;font-size:12px;color:var(--ink-3);}
+.menu .new{font-weight:700;border-top:1px solid var(--rule);border-radius:0;margin-top:4px;padding-top:10px;}
+.menu .new + .new{border-top:none;margin-top:0;padding-top:8px;}
+.menu .new .sub{font-weight:500;font-size:12px;color:var(--ink-3);margin-left:auto;}
+.menu .clear{color:var(--ink-3);font-size:12.5px;}
+.menu .clear:first-of-type{border-top:1px solid var(--rule);border-radius:0;margin-top:4px;}
+.menu .hd{padding:6px 10px 2px;font-size:11.5px;font-weight:700;color:var(--ink-3);}
+
+.addname{display:grid;grid-template-columns:var(--namecols);gap:6px 12px;align-items:end;
+  padding:10px 0;border-bottom:1px solid var(--rule);}
+.addname input{border:none;border-bottom:1px solid var(--ink);padding:4px 0 6px;font-size:13.5px;background:none;font-weight:700;width:100%;}
+.addname input:focus{outline:none;}
+.fold{margin-top:10px;}
+
+.policy{margin-top:16px;}
+.policy .sentence{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;}
+.policy select{border:none;border-bottom:1px solid var(--field);background:none;font-weight:700;padding:1px 20px 3px 2px;
+  appearance:none;-webkit-appearance:none;cursor:pointer;font-size:14px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236a7783' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 2px center;}
+.policy select:focus{outline:none;border-bottom-color:var(--ink);}
+.policy .fact{margin-top:6px;max-width:40rem;}
+
+/* ---- runs ---- */
+.runs{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.runs > li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap;}
+.slot{width:15px;height:15px;margin-top:3px;flex:0 0 auto;display:inline-flex;}
+.rb{flex:1;min-width:0;}
+.runs .t{font-weight:700;letter-spacing:-0.015em;line-height:1.35;}
+.runs .m{font-size:12.5px;color:var(--ink-3);margin-top:1px;}
+.runs .m b{color:var(--ink);}
+.runs .right{flex:0 0 auto;margin-left:auto;}
+.runs .assign{flex:0 0 calc(100% - 27px);margin-left:27px;padding:10px 0 2px;display:grid;
+  grid-template-columns:var(--namecols);gap:6px 12px;align-items:center;}
+.spin{width:13px;height:13px;margin:1px;border:2px solid var(--rule);border-top-color:var(--ink);border-radius:50%;
+  animation:spin .9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes arrive{from{opacity:0;}to{opacity:1;}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none;border-top-color:var(--ink-3);}
+  .arrive{animation:none!important;}}
+
+/* ---- dialog / toast ---- */
+.scrim{position:fixed;inset:0;background:rgba(15,20,25,.32);display:flex;align-items:center;justify-content:center;z-index:20;}
+.dialog{background:var(--paper);width:min(28rem,calc(100vw - 32px));padding:22px 22px 18px;max-height:calc(100vh - 48px);overflow:auto;}
+.dialog h2{margin:0 0 8px;font-size:17px;font-weight:800;letter-spacing:-0.02em;}
+.dialog p{margin:0 0 10px;font-size:13.5px;color:var(--ink-2);}
+.dialog ul{margin:0 0 12px;padding:0;list-style:none;border-top:1px solid var(--rule);}
+.dialog li{padding:7px 0;border-bottom:1px solid var(--rule);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.dialog li .k{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:500;}
+.dialog .row3{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);border:1px solid var(--rule);background:var(--paper);
+  font-size:13.5px;z-index:8;min-width:22rem;max-width:40rem;box-shadow:0 8px 24px rgba(15,20,25,.06);
+  display:flex;align-items:center;gap:16px;padding:11px 14px;}
+.toast .grow{flex:1;}
+
+@media (max-width:760px){
+  .side{display:none;} .page{padding:24px 16px 120px;}
+  .mrow{grid-template-columns:6rem 1fr 8rem;} .mrow > :last-child{display:none;}
+  .lk,.splitset{margin-left:0;}
+  .names > li,.addname,.runs .assign{grid-template-columns:1fr;}
+  .names > li > *,.runs .assign > *{grid-column:1 !important;grid-row:auto !important;}
+  .is{text-align:left;} .is.first{display:none;}
+  .runs .assign{margin-left:0;}
+  .menu{left:0;right:auto;width:100%;}
+  .toast{min-width:0;width:calc(100vw - 32px);}
+}
+</style>
+</head>
+<body>
+
+<div class="guide" id="guide"></div>
+<div class="hintbar"><span class="step" id="hstep"></span><span id="hnote"></span></div>
+<div id="root"></div>
+
+<script>
+/* ------------------------------------------------------------------ marks */
+const SEAL = `<span class="seal" aria-label="Has a record"><svg width="15" height="15" viewBox="0 0 22 22" fill="#0F6FDE" fill-rule="evenodd" aria-hidden="true"><path d="M20.24 14.83L14.83 20.24H7.17L1.76 14.83V7.17L7.17 1.76H14.83L20.24 7.17V14.83ZM11 14.2A3.2 3.2 0 1 0 11 7.8a3.2 3.2 0 0 0 0 6.4Z"/></svg></span>`
+const CHEV = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A7783" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')
+
+/* Name-derived hue that skips the seal band (190–225) and the press band (275–310), principle 09. */
+function hueOf(name){
+  let h = 0; for (const c of name) h = (h*31 + c.charCodeAt(0)) >>> 0
+  const x = h % 290
+  return x < 190 ? x : x < 240 ? 226 + (x-190) : 311 + (x-240)
+}
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()
+function av(name){ return `<span class="av" style="background:hsl(${hueOf(name)} 42% 38%)" aria-hidden="true">${esc(initials(name))}</span>` }
+
+/* Matching, as 0183: trim, NFC, case-insensitive. Suggestions also ignore accents and allow an initial. */
+const norm = s => s.normalize('NFC').trim().toLowerCase()
+const loose = s => s.normalize('NFD').replace(/\p{M}/gu,'').trim().toLowerCase()
+const SEPS = { and:[/\s+and\s+/i,'“ and ”'], amp:[/\s*&\s*/,'“ & ”'], comma:[/\s*,\s*/,'“, ”'] }
+function partsOf(s, keys){
+  let parts = [s]
+  for (const k of keys) parts = parts.flatMap(p=>p.split(SEPS[k][0]))
+  return parts.map(p=>p.trim()).filter(Boolean)
+}
+function looksLike(part){
+  const p = loose(part)
+  return S.ids.find(x=>loose(x.name)===p) || S.ids.find(x=>{
+    const m = p.match(/^([a-z])\.?\s+(.+)$/), w = loose(x.name).split(/\s+/)
+    return m && w.length>1 && w[0][0]===m[1] && w.slice(1).join(' ')===m[2]
+  })
+}
+const byline = list => list.length<2 ? (list[0]||'') : list.slice(0,-1).join(', ')+' and '+list[list.length-1]
+
+/* ------------------------------------------------------------------ data */
+/* Identities this wallet owns. sealed:false is a local draft made on this page. */
+const BASE_IDS = [
+  {id:'mira',  name:'Mira Chen',       sealed:true},
+  {id:'tomas', name:'Tomás Reyes',     sealed:true},
+  {id:'jide',  name:'Jide Okafor',     sealed:true},
+  {id:'staff', name:'Saltline Staff',  sealed:true},
+]
+/* Distinct author strings across every item the feed holds. An entry is an ordered list of identities. */
+const FEED_NAMES = [
+  {s:'Mira Chen',                 n:7, latest:'7 Oct',  refs:['mira']},
+  {s:'Mira Chen and Tomás Reyes', n:2, latest:'6 Oct',  refs:[]},
+  {s:'Tomás Reyes',               n:5, latest:'5 Oct',  refs:['tomas']},
+  {s:'Hannah Lowe & J. Okafor',   n:1, latest:'3 Oct',  refs:[]},
+  {s:'J. Okafor',                 n:3, latest:'2 Oct',  refs:[]},
+  {s:'Tomás Reyes and Mira Chen', n:1, latest:'30 Sep', refs:[]},
+  {s:'Saltline Investigations',   n:1, latest:'24 Sep', refs:[]},
+  {s:'Jide Okafor',               n:2, latest:'19 Sep', refs:['jide']},
+]
+const HELD = {
+  whole: {t:'Harbour dredging: the second bid', author:'Mira Chen and Priya Shah', when:'14:32'},
+  part:  {t:'Harbour dredging: the second bid', author:'Mira Chen and Priya Shah', when:'14:32'},
+}
+
+/* ------------------------------------------------------------------ state */
+let S
+function fresh(over={}){
+  return Object.assign({
+    phase:'setup',          // setup: first visit, never saved · saved: saved, paused · on: pipeline running
+    ids: BASE_IDS.map(x=>({...x})),
+    names: FEED_NAMES.map(x=>({...x, refs:[...x.refs]})),
+    split:false, seps:{and:true, amp:true, comma:false},
+    policy:'hold', fallback:'staff',
+    picker:null,            // {i, k}: name index, slot index (k === refs.length is a new slot)
+    pq:'',
+    adding:false, addVal:'',
+    showAll:false,
+    held:null,              // {kind:'whole'|'part', state:'held'|'assigning'|'publishing-id'|'prep'|'pub'}
+    runs:[],
+    commitRun:null,
+    confirm:null,           // 'save' | {kind:'identity', i, drafts:[names]}
+    toast:null, step:'1', fresh:[],
+  }, over)
+}
+const idOf = ref => S.ids.find(x=>x.id===ref)
+const nameById = ref => idOf(ref)?.name
+const entryOf = n => n.waiting ? (n.stage || (n.stage=[...n.refs])) : n.refs
+const splitKeys = () => Object.keys(S.seps).filter(k=>S.seps[k])
+/* A name with no entry of its own splits, when the transform is on and a separator is in it. */
+const splitsAway = n => S.split && !n.refs.length && !n.waiting && !n.keep && partsOf(n.s, splitKeys()).length>1
+const rowFor = part => S.names.find(m=>norm(m.s)===norm(part))
+const unassigned = () => S.names.filter(n=>!n.refs.length && !splitsAway(n))
+const drafts = () => S.ids.filter(x=>!x.sealed && S.names.some(n=>n.refs.includes(x.id) || (n.stage||[]).includes(x.id)))
+const draftFor = name => { const id='d_'+loose(name).replace(/[^a-z0-9]+/g,'-'); return {id, name, sealed:false} }
+function ensureId(name){ const x = S.ids.find(y=>norm(y.name)===norm(name)) || draftFor(name); if (!S.ids.some(y=>y.id===x.id)) S.ids.push(x); return x.id }
+
+/* Materialise a row for every split part that has none, so it can be assigned. */
+function syncSplit(s=S){
+  const prev = S; S = s
+  s.names = s.names.filter(n=>!n.fromSplit || n.refs.length || n.waiting || s.names.some(m=>splitsAway(m) && partsOf(m.s, splitKeys()).some(p=>norm(p)===norm(n.s))))
+  for (const n of [...s.names]) if (splitsAway(n)) for (const p of partsOf(n.s, splitKeys()))
+    if (!rowFor(p)) s.names.push({s:p, n:n.n, latest:n.latest, refs:[], fromSplit:n.s})
+  S = prev
+}
+
+function onState(over={}){
+  const ids = [...BASE_IDS.map(x=>({...x})), {id:'hannah',name:'Hannah Lowe',sealed:true}]
+  const REFS = {'Mira Chen and Tomás Reyes':['mira','tomas'], 'Tomás Reyes and Mira Chen':['tomas','mira'],
+    'Hannah Lowe & J. Okafor':['hannah','jide'], 'J. Okafor':['jide'], 'Saltline Investigations':['mira','jide','hannah']}
+  const names = FEED_NAMES.map(x=>({...x, refs: x.refs.length ? [...x.refs] : [...REFS[x.s]]}))
+  return fresh(Object.assign({phase:'on', ids, names,
+    runs:[
+      {t:'Tides, tolls and the new ferry', uid:'0x8c1e…a40f', when:'6 Oct, 14:20', by:['Tomás Reyes','Mira Chen'], via:'Tomás Reyes and Mira Chen'},
+      {t:'Dredging the channel, costed', uid:'0x3f92…c118', when:'5 Oct, 08:10', by:['Hannah Lowe','Jide Okafor'], via:'Hannah Lowe & J. Okafor'},
+      {t:'What the council didn’t say', uid:'0x51d0…7e2b', when:'4 Oct, 09:02', by:['Jide Okafor'], via:'J. Okafor'},
+    ]}, over))
+}
+function heldState(kind, over={}){
+  const s = onState(over)
+  s.held = Object.assign({kind, state:'held'}, over.held||{})
+  if (kind==='whole') s.names.unshift({s:HELD.whole.author, n:1, latest:'9 Oct', refs:[], waiting:true})
+  else { s.split = true; s.names.unshift({s:'Priya Shah', n:1, latest:'9 Oct', refs:[], waiting:true, inJoint:HELD.part.author})
+    s.names.push({s:HELD.part.author, n:1, latest:'9 Oct', refs:[]}) }
+  return s
+}
+function applySuggestion(s, idx){
+  const prev = S; S = s
+  const n = S.names[idx], g = suggestion(n)
+  const list = g.same ? [...g.same] : g.parts.map(p=>p.id ? p.id.id : ensureId(p.p))
+  if (n.waiting) n.stage = list; else n.refs = list
+  S = prev
+}
+const ix = str => s => s.names.findIndex(n=>n.s===str)
+
+/* ------------------------------------------------------------------ steps (guide) */
+const STEPS = [
+  ['1','A name that is two people', ()=>fresh(),
+   '<b>Some feeds print one string for a joint byline</b>: <i>Mira Chen and Tomás Reyes</i>. Today its row can name one identity, so the post credits half its authors for good (open question 31). The row now holds a list. When a string looks like several people you own, the row says so; it never assigns them by itself (0183).'],
+  ['2','Assign both', ()=>{ const s=fresh(); applySuggestion(s, ix('Mira Chen and Tomás Reyes')(s)); return s },
+   '<b>One entry, an ordered list of identities.</b> The <i>is</i> column reads <i>is · and</i>; each person is a picker of their own. The byline prints them in this order, which starts as the order the feed printed them. <code>{value, refs:[…]}</code>; <code>Post.authors</code> is already a list.'],
+  ['3','Same people, other order', ()=>{ const s=fresh(); applySuggestion(s, ix('Mira Chen and Tomás Reyes')(s)); return s },
+   '<b>“Tomás Reyes and Mira Chen” is a different string, so it is a different row</b>, and matching stays exact (0183). Its suggestion recognises the people from the row above and keeps this string’s order: the lead author in the feed is the lead author on the record. One click, and each identity row says <i>Also in</i> both.'],
+  ['4','One known, one new', ()=>{ const s=fresh(); applySuggestion(s, ix('Hannah Lowe & J. Okafor')(s)); return s },
+   '<b>A joint name can mix someone you own with someone you don’t.</b> The suggestion names both and says which is new; clicking it makes a draft for Hannah Lowe and assigns Jide Okafor from “J. Okafor”. The draft is published at Save, in the one confirm (0122, 0150).'],
+  ['5','Several people, by hand', ()=>{ const s=fresh(); const i=ix('Saltline Investigations')(s); s.names[i].refs=['mira']; s.picker={i,k:1,ctx:'map'}; return s },
+   '<b>Some joint bylines don’t look like a list.</b> “Saltline Investigations” might be a desk identity, or three reporters. Pick the first person, then <b>And another person…</b> in the picker opens a second one below it. <b>Move first</b> and <b>Remove from this name</b> are in each picker; <b>Swap order</b> sits under a pair.'],
+  ['6','Pairs the feed hasn’t printed yet', ()=>{ const s=fresh(); s.split=true; syncSplit(s); return s },
+   '<b>A twenty-person newsroom has 190 possible pairs</b>, and under Hold every new pairing would wait. The authors transform can split a name first: <b>split, then lookup</b>. Each part is looked up on its own row, so a pair publishes as soon as both people are on the list. A string with its own entry is never split. Comma is off by default because feeds print <i>Chen, Mira</i>. A wrong split is safe under Hold: its parts match no entry, so the item waits. Changing the transform is a map edit (0185).'],
+  ['7','Save', ()=>{ const s=fresh(); for (const str of ['Mira Chen and Tomás Reyes','Tomás Reyes and Mira Chen','Hannah Lowe & J. Okafor']) applySuggestion(s, ix(str)(s)); s.names[ix('J. Okafor')(s)].refs=['jide']; s.confirm='save'; return s },
+   '<b>Nothing new at Save.</b> The 0122 confirm lists each draft once, however many names use it. Saltline Investigations is still unassigned, and the confirm says what Hold will do with it.'],
+  ['8','A joint name arrives', ()=>heldState('whole'),
+   '<b>Split is off, and the feed prints a pair nobody has seen.</b> The whole string is the name, and it isn’t on the list, so the run is <b>Held</b> (0184). The authors list grows a row for it, first.'],
+  ['9','Assign from the run', ()=>heldState('whole',{held:{state:'assigning'}}),
+   '<b>Assign opens the row in place, with the same suggestion as the Map.</b> On a row that holds items, picks wait for <b>Assign</b>. Otherwise picking Mira Chen would release the item with half its byline before you reached Priya Shah. Every other row still writes at once (0185).'],
+  ['10','Released', ()=>{ const s=heldState('whole'); s.ids.push({id:'priya',name:'Priya Shah',sealed:true}); s.names[0].refs=['mira','priya']; s.names[0].waiting=false; s.held.state='pub'; return s },
+   '<b>Priya Shah is published first, then the held item under both names</b>, through the 0184 identity confirm. The next post by “Mira Chen and Priya Shah” won’t stop. A post by “Priya Shah and Mira Chen” would, because it is a different string, unless Split is on.'],
+  ['11','Split on: only the new person waits', ()=>heldState('part'),
+   '<b>With Split on, the same item holds for its one unknown part.</b> Mira Chen is on the list; Priya Shah isn’t. The run names the string it split from, and Assign asks only about Priya Shah. Under <i>publish it as</i>, the fallback stands in for the missing part only. Under <i>the name only</i>, the post names the people on the list and the archive prints the feed’s whole string.'],
+]
+
+/* ------------------------------------------------------------------ render */
+function render(){
+  const step = STEPS.find(s=>s[0]===S.step)
+  document.getElementById('guide').innerHTML = '<b>One name, several people</b>' +
+    STEPS.map(s=>`<button type="button" class="${s[0]===S.step?'on':''}" data-step="${s[0]}">${s[0]} · ${s[1]}</button>`).join('')
+  document.getElementById('hstep').textContent = step ? step[0]+' · '+step[1] : 'Exploring'
+  document.getElementById('hnote').innerHTML = step ? step[3] : 'Click through freely; the steps above jump to each state.'
+  document.getElementById('root').innerHTML = page() + confirmDialog() + (S.toast ? toast() : '')
+  if (S.picker){ const f=document.querySelector('[data-pq]'); if (f){ f.focus(); f.setSelectionRange(S.pq.length,S.pq.length) } }
+}
+
+const waitingCount = () => S.held && (S.held.state==='held' || S.held.state==='assigning') ? 1 : 0
+
+function page(){
+  const w = waitingCount()
+  const status = S.phase==='setup'
+    ? 'Not saved yet. Map the sample, then Save, Run test and Turn on.'
+    : S.phase==='saved'
+    ? 'Saved · paused. Run test, then Turn on. Turning on never publishes what is already in the feed.'
+    : `Pipeline on · since 3 Oct. Checks the feed every 10 minutes; last checked at 14:32.${w ? ' <b>1 item is waiting for you to say who wrote it.</b>' : ''}`
+  return `<div class="topbar"><span class="wordmark"><span class="wm-dot"></span>PermaPress</span>
+    <span class="crumbs">Auto-publish › <b>Saltline weekly</b></span>
+    <span class="tb-right"><span class="connect"><i></i>0x41a…c09</span></span></div>
+  <div class="shell"><nav class="side">
+      <button class="navitem">Posts</button><button class="navitem">Publications</button>
+      <button class="navitem">Identities</button><button class="navitem on">Auto-publish${w?`<span class="n">${w}</span>`:''}</button></nav>
+    <main class="main"><div class="page">
+      <h1 class="h1">Saltline weekly</h1>
+      <p class="status">${status}</p>
+
+      <div class="sec-lab"><h3>Feed</h3><i></i></div>
+      <p class="mono" style="margin:0">https://saltline.press/rss</p>
+      <p class="fact" style="margin-top:4px">20 items in the feed${S.phase==='on'?' at the last check':''}. Sample: <b>Tides, tolls and the new ferry</b> · 1 of 20.</p>
+
+      <div class="sec-lab"><h3>When</h3><i></i></div>
+      <p class="sentence">Publish when all of these are true: If <span class="tok">category</span> <span class="tok">is not</span> <span class="tok">Letters</span>.</p>
+
+      <div class="sec-lab"><h3>Publication</h3><i></i></div>
+      <div class="pubname"><span class="sq">SP</span><b>Saltline Press</b>${SEAL}</div>
+
+      <div class="sec-lab"><h3>Map</h3><i></i></div>
+      ${mapper()}
+      ${commitRow()}
+
+      ${S.phase==='on' ? runsSection() : ''}
+    </div></main></div>`
+}
+
+function mrow(prop, type, src, xform, preview){
+  return `<div class="mrow"><div class="mprop">${prop}<span>${type}</span></div>
+    <select class="sel" tabindex="-1" aria-label="${prop} source"><option>${src}</option></select>
+    <select class="sel" tabindex="-1" aria-label="${prop} transform"><option>${xform}</option></select>
+    <button type="button" class="prev">${preview?'Preview':''}</button></div>`
+}
+
+function mapper(){
+  return `<p class="map-lede">Choose a source for each property. Authors is a list of people, not a string: each name the feed prints is assigned to one or more identities.</p>
+    ${mrow('title','text','title','—','')}
+    ${mrow('slug','text','link','from title','')}
+    ${mrow('html','html','content:encoded','assemble','Preview')}
+    <div class="mrow is-authors"><div class="mprop">authors<span>identity list</span></div>
+      <select class="sel" tabindex="-1" aria-label="authors source"><option>dc:creator</option></select>
+      <select class="sel live" aria-label="authors transform" data-xform>
+        <option value="lookup" ${S.split?'':'selected'}>lookup</option>
+        <option value="split" ${S.split?'selected':''}>split, then lookup</option></select><span></span></div>
+    ${S.split ? splitSentence() : ''}
+    ${authorsBlock()}
+    ${mrow('datePublished','date','pubDate','—','')}`
+}
+
+function splitSentence(){
+  const n = S.names.filter(splitsAway).length
+  return `<div class="splitset"><p class="sentence"><span>Split a name at</span>
+      ${Object.entries(SEPS).map(([k,v])=>`<button type="button" class="tg" aria-pressed="${S.seps[k]}" data-sep="${k}">${v[1]}</button>`).join('')}</p>
+    <p class="fact">Each part is looked up on its own row, so a pair the feed hasn’t printed yet publishes once both people are on the list. A name with its own entry is never split. Repeated <span class="mono">dc:creator</span> elements are separate names already. ${n ? `<b>${n} name${n>1?'s':''}</b> in this feed split.` : 'No name in this feed splits.'}</p></div>`
+}
+
+/* ---- the lookup table ---- */
+function sortedNames(){
+  // waiting on you first (held, then unassigned), then assigned; feed order inside each group
+  // the order is fixed when the page loads, so a row never moves away from the pointer that just assigned it
+  const rank = n => n.waiting ? 0 : !n.refs.length && !splitsAway(n) ? 1 : 2
+  if (!S.order) S.order = S.names.map((n,i)=>({n,i})).sort((a,b)=>rank(a.n)-rank(b.n) || a.i-b.i).map(x=>x.n)
+  S.order = S.order.filter(n=>S.names.includes(n))
+  const late = S.names.filter(n=>!S.order.includes(n))
+  return [...late.filter(n=>n.waiting), ...S.order, ...late.filter(n=>!n.waiting)].map(n=>({n, i:S.names.indexOf(n)}))
+}
+
+function authorsBlock(){
+  const all = sortedNames()
+  const un = unassigned()
+  const sp = S.names.filter(splitsAway).length
+  const FOLD = 8
+  const shown = S.showAll ? all : all.slice(0, Math.max(FOLD, all.filter(({n})=>!n.refs.length).length))
+  const head = `<b>${S.names.length} names</b> in this feed · ${un.length ? `${un.length} not assigned` : 'all assigned'}${sp ? ` · ${sp} split` : ''}.`
+  return `<div class="lk">
+    <div class="lk-head"><p class="fact">${head}</p></div>
+    <ul class="names">${shown.map(({n,i})=>nameRow(n,i)).join('')}</ul>
+    ${S.adding ? addRow() : ''}
+    <div class="fold" style="display:flex;gap:16px;align-items:baseline;flex-wrap:wrap">
+      ${(!S.showAll && all.length>shown.length) ? `<button type="button" class="linkish" data-showall style="font-size:12.5px">Show all ${all.length}</button>` : ''}
+      ${S.adding ? '' : `<button type="button" class="quiet" data-add>Add a name not in the feed yet</button>`}
+    </div>
+    ${policyBlock()}
+  </div>`
+}
+
+/* What the row would suggest. Parts are only ever a suggestion; the product never assigns a byline itself. */
+function suggestion(n){
+  if (entryOf(n).length) return null
+  const parts = partsOf(n.s, ['and','amp'])
+  if (parts.length<2){
+    const id = looksLike(n.s)
+    return id && norm(id.name)!==norm(n.s) ? {single:id} : null
+  }
+  const ps = parts.map(p=>({p, id:looksLike(p)}))
+  if (ps.every(x=>x.id)){
+    const want = ps.map(x=>x.id.id)
+    const same = S.names.find(m=>m!==n && m.refs.length===want.length && want.every(r=>m.refs.includes(r)))
+    if (same) return {parts:ps, same:want, sameAs:same.s}
+  }
+  return {parts:ps}
+}
+
+function suggestionLine(n, i){
+  const g = suggestion(n)
+  if (!g || isOpen(i)) return ''
+  if (g.single) return `<div class="sugg">Looks like <button type="button" class="linkish" data-assign="${i}:0:${g.single.id}" style="font-size:12px">${esc(g.single.name)}</button>, an identity you own.</div>`
+  const desc = p => p.id
+    ? `<b>${esc(p.id.name)}</b>${norm(p.id.name)!==norm(p.p)?` (“${esc(p.p)}”)`:''}, ${p.id.sealed?'an identity you own':'a draft identity'}`
+    : `<b>${esc(p.p)}</b>, who isn’t one of your identities yet`
+  const k = g.parts.length
+  let text, label
+  if (g.sameAs){
+    text = `The same people as “${esc(g.sameAs)}”, in this name’s order.`
+    label = `Assign ${esc(byline(g.same.map(nameById)))}`
+  } else if (g.parts.every(p=>p.id)){
+    text = `Looks like ${k} people you own: ${byline(g.parts.map(p=>`<b>${esc(p.id.name)}</b>`))}.`
+    label = k===2 ? 'Assign both' : `Assign all ${k}`
+  } else {
+    text = `Looks like ${k} people: ${g.parts.map(desc).join(k===2?', and ':'; ')}.`
+    label = 'Assign ' + byline(g.parts.map(p=>p.id ? esc(p.id.name) : `a new “${esc(p.p)}”`))
+  }
+  return `<div class="sugg">${text}<br><button type="button" class="act" data-suggest="${i}">${label}</button></div>`
+}
+
+function whoOf(ref){
+  const id = idOf(ref)
+  return `<span class="who">${av(id.name)}<span class="nm">${esc(id.name)}</span>${id.sealed?SEAL:'<span class="k">Draft</span>'}</span>`
+}
+
+/* The picker column: one picker per person, “is” then “and” down the middle column. */
+function slots(n, i){
+  const list = entryOf(n)
+  const open = isOpen(i) ? S.picker.k : -1
+  const out = []
+  const rowsN = Math.max(1, list.length) + (open===list.length && list.length ? 1 : 0)
+  list.forEach((ref,k)=>{
+    out.push(`<span class="is ${k?'':'first'}" style="grid-column:2;grid-row:${k+1}">${k?'and':'is'}</span>
+      <div class="slotw" style="grid-column:3;grid-row:${k+1}">
+        <button type="button" class="pick" aria-haspopup="listbox" aria-expanded="${open===k}" data-pick="${CTX}:${i}:${k}" aria-label="${k?'And':'Who is'} ${esc(n.s)}">${whoOf(ref)}${CHEV}</button>
+        ${open===k ? pickerMenu(n,i,k) : ''}</div>`)
+  })
+  if (!list.length){
+    out.push(`<span class="is first" style="grid-column:2;grid-row:1">is</span>
+      <div class="slotw" style="grid-column:3;grid-row:1">
+        <button type="button" class="pick" aria-haspopup="listbox" aria-expanded="${open===0}" data-pick="${CTX}:${i}:0" aria-label="Who is ${esc(n.s)}"><span class="who none">Not assigned</span>${CHEV}</button>
+        ${open===0 ? pickerMenu(n,i,0) : ''}</div>`)
+  } else if (open===list.length){
+    out.push(`<span class="is" style="grid-column:2;grid-row:${list.length+1}">and</span>
+      <div class="slotw" style="grid-column:3;grid-row:${list.length+1}">
+        <button type="button" class="pick" aria-expanded="true" data-pick="${CTX}:${i}:${list.length}" aria-label="And another person"><span class="who none">Choose a person</span>${CHEV}</button>
+        ${pickerMenu(n,i,list.length)}</div>`)
+  }
+  return {html:out.join(''), rows:rowsN}
+}
+
+function nameRow(n, i){
+  if (splitsAway(n)) return splitRow(n, i)
+  const sl = slots(n, i)
+  const partOf = S.split ? S.names.filter(m=>splitsAway(m) && partsOf(m.s, splitKeys()).some(p=>norm(p)===norm(n.s))) : []
+  const meta = n.waiting ? `<b>Holding 1 item</b> · arrived 9 Oct${n.inJoint?` · split from “${esc(n.inJoint)}”`:''}`
+    : n.fromSplit ? `split from “${esc(n.fromSplit)}”`
+    : `${n.n} item${n.n>1?'s':''} · latest ${n.latest}${partOf.length?` · and ${partOf.length} split name${partOf.length>1?'s':''}`:''}`
+  return `<li class="${S.fresh.includes(n.s)?'arrive':''}">
+    <div class="src" style="grid-column:1;grid-row:1/span ${sl.rows}"><div class="v">${esc(n.s)}</div><div class="m">${meta}</div></div>
+    ${sl.html}${rowLines(n, i)}
+  </li>`
+}
+
+/* Everything under the pickers: byline, Also in, the suggestion, and the row's quiet controls. */
+function rowLines(n, i){
+  const list = entryOf(n)
+  const lines = []
+  if (list.length>1) lines.push(`<div class="byline">Byline: <b>${esc(byline(list.map(nameById)))}</b>${S.split && n.refs.length && partsOf(n.s, splitKeys()).length>1 ? '. Its own entry, so it isn’t split.' : ''}</div>`)
+  if (list.length===1){
+    const others = S.names.filter(m=>m!==n && m.refs.includes(list[0])).map(m=>m.s)
+    if (others.length) lines.push(`<div class="sugg">Also in “${others.slice(0,2).map(esc).join('”, “')}”${others.length>2?` and ${others.length-2} more`:''}.</div>`)
+  }
+  lines.push(suggestionLine(n, i))
+  const ctl = []
+  if ((list.length>1 || (n.waiting && list.length)) && !(isOpen(i) && S.picker.k===list.length)) ctl.push(`<button type="button" class="quiet" data-pick="${CTX}:${i}:${list.length}">and another person</button>`)
+  if (list.length===2) ctl.push(`<button type="button" class="quiet" data-swap="${i}">Swap order</button>`)
+  if (n.waiting && n.stage && n.stage.length) ctl.unshift(`<button type="button" class="act" data-commit="${i}">Assign</button>`)
+  if (ctl.length) lines.push(`<div class="rowctl">${ctl.join('')}</div>`)
+  if (n.waiting && !n.stage?.length && !suggestion(n) && partsOf(n.s, ['and','amp']).length>1) lines.push(`<div class="sugg">Picks wait for <b>Assign</b>, so a name with several people isn’t released after the first.</div>`)
+  return lines.join('')
+}
+
+/* A name that splits shows what its parts resolve to, read from their own rows. */
+function splitRow(n, i){
+  const parts = partsOf(n.s, splitKeys())
+  const who = parts.map((p,k)=>{
+    const r = rowFor(p), refs = r ? r.refs : []
+    const w = refs.length ? refs.map(ref=>{ const id=idOf(ref); return `${av(id.name)}<span>${esc(id.name)}</span>${id.sealed?SEAL:''}` }).join('<span class="and">and</span>')
+      : `<span class="none">“${esc(p)}” · not assigned</span>`
+    return (k?'<span class="and">and</span>':'') + w
+  }).join('')
+  return `<li>
+    <div class="src"><div class="v">${esc(n.s)}</div><div class="m">${n.n} item${n.n>1?'s':''} · latest ${n.latest} · split</div></div>
+    <span class="is first">is</span>
+    <div class="splitto">${who}</div>
+    <div class="rowctl"><button type="button" class="quiet" data-keep="${i}">Give it its own entry</button></div>
+  </li>`
+}
+
+function pickerMenu(n, i, k){
+  const list = entryOf(n)
+  const q = S.pq.trim().toLowerCase()
+  const others = list.filter((_,j)=>j!==k)
+  const ids = S.ids.filter(x=>!q || x.name.toLowerCase().includes(q))
+  const g = suggestion(n)
+  const opt = x => { const taken = others.includes(x.id)
+    return `<button type="button" role="option" ${taken?'disabled':''} data-assign="${i}:${k}:${x.id}">${av(x.name)}<span>${esc(x.name)}</span>${x.sealed?SEAL:''}<span class="k">${taken?'In this name':x.sealed?'':'Draft'}${list[k]===x.id?' Assigned':''}</span></button>` }
+  // New: one per part the wallet doesn't own; else the whole string; else what was typed
+  const parts = partsOf(n.s, ['and','amp'])
+  let fresh = parts.length>1 ? parts.filter(p=>!looksLike(p)) : [n.s]
+  if (q && !S.ids.some(x=>x.name.toLowerCase()===q)) fresh = [S.pq.trim()]
+  fresh = fresh.filter(p=>!S.ids.some(x=>norm(x.name)===norm(p)))
+  return `<div class="menu" role="listbox" aria-label="Identities">
+    <input class="find2" placeholder="Find or name a person" aria-label="Find or name a person" value="${esc(S.pq)}" data-pq>
+    ${g && g.single && k===0 ? `<div class="hd">Looks like</div>${opt(g.single)}<div class="hd">Your identities</div>` : ''}
+    ${ids.filter(x=>!(g && g.single && k===0 && x.id===g.single.id)).map(opt).join('') || '<p class="fact" style="padding:6px 10px">No identity matches.</p>'}
+    ${fresh.map(p=>`<button type="button" class="new" data-newid="${i}:${k}:${esc(p)}">New identity “${esc(p)}”<span class="sub">Draft</span></button>`).join('')}
+    ${list.length===1 && k===0 ? `<button type="button" class="clear" data-pick="${CTX}:${i}:1">And another person…</button>` : ''}
+    ${k>0 && k<list.length ? `<button type="button" class="clear" data-first="${i}:${k}">Move first</button>` : ''}
+    ${k<list.length && list.length>1 ? `<button type="button" class="clear" data-remove="${i}:${k}">Remove from this name</button>` : ''}
+    ${k===0 && list.length===1 ? `<button type="button" class="clear" data-unassign="${i}">Not assigned</button>` : ''}
+  </div>`
+}
+
+function addRow(){
+  return `<div class="addname">
+    <div><label class="fact" for="addn" style="display:block;margin-bottom:2px">Name, as the feed prints it</label>
+      <input id="addn" value="${esc(S.addVal)}" data-addval placeholder="e.g. Mira Chen and Priya Shah" autofocus></div>
+    <span class="is fact" style="padding-bottom:6px">is</span>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button type="button" class="act" data-addgo ${S.addVal.trim()?'':'disabled'}>Add</button>
+      <button type="button" class="quiet" data-addcancel>Cancel</button></div>
+  </div>`
+}
+
+const POLICY = {
+  hold: ['hold the item for me', 'It waits in Runs as <b>Held</b> until you say who wrote it. Nothing is published under a name you haven’t chosen.', ' A split name waits if any part isn’t on the list.'],
+  fallback: ['publish it as', 'The byline is that identity, for good: a published version can’t change. Assigning the real author later changes their next items, not that one.', ' In a split name, it stands in only for the part that isn’t on the list.'],
+  none: ['publish it with the name only', 'The byline prints the name from the feed, and the post names no identity, so it won’t appear on anyone’s identity page. Assigning later changes the next items, not that one.', ' In a split name, the post names the people on the list and prints the feed’s whole name.'],
+}
+function policyBlock(){
+  const p = S.policy
+  const fb = p==='fallback' ? `<select aria-label="Fallback identity" data-fallback>${S.ids.filter(x=>x.sealed).map(x=>`<option value="${x.id}" ${x.id===S.fallback?'selected':''}>${esc(x.name)}</option>`).join('')}</select>` : ''
+  return `<div class="policy">
+    <p class="sentence"><span>When an author isn’t on this list,</span>
+      <select aria-label="When an author isn’t on this list" data-policy>
+        ${Object.entries(POLICY).map(([k,v])=>`<option value="${k}" ${k===p?'selected':''}>${v[0]}</option>`).join('')}
+      </select>${fb}<span>.</span></p>
+    <p class="fact">${POLICY[p][1]}${S.split?POLICY[p][2]:''}</p>
+  </div>`
+}
+
+/* ---- commit row ---- */
+function commitRow(){
+  if (S.commitRun){
+    const c = S.commitRun
+    return `<div class="commit"><span class="chip"><span class="spin"></span><span>${c.i} of ${c.n} · ${esc(c.name)}</span><span class="st">${c.word}…</span></span></div>`
+  }
+  if (S.phase==='on'){
+    return `<div class="commit"><button type="button" class="act" disabled>Save</button><button type="button" class="act" disabled>Run test</button>
+      <button type="button" class="act" data-toast="Pause stops new runs (0151). Not part of this flow.">Pause</button></div>
+      <p class="fact" style="margin-top:10px">Running the saved map. Assigning a name doesn’t pause it: an author entry changes who the next items name, nothing else.</p>`
+  }
+  const un = unassigned().length
+  const pol = S.policy==='hold' ? 'their items will be held for you when they arrive'
+    : S.policy==='fallback' ? `their items will publish as ${esc(idOf(S.fallback).name)}`
+    : 'their items will publish with the name only'
+  const names = `${un ? `${un} name${un>1?'s aren’t':' isn’t'} assigned yet; ${pol}.` : 'Every name in the feed is assigned.'}`
+  if (S.phase==='saved'){
+    return `<div class="commit"><button type="button" class="act" disabled>Save</button>
+      <button type="button" class="act" data-toast="Opens the plan guest (0123). The sample is by “Tomás Reyes and Mira Chen”, so the byline is both identities, in that order.">Run test</button>
+      <button type="button" class="btn" data-turnon>Turn on</button></div>
+    <p class="fact" style="margin-top:10px">Saved · paused. ${names}</p>`
+  }
+  const d = drafts().length
+  return `<div class="commit"><button type="button" class="act" data-save>Save</button>
+      <button type="button" class="act" disabled aria-describedby="savefirst">Run test</button>
+      <button type="button" class="btn" disabled aria-describedby="savefirst" style="opacity:.45;cursor:not-allowed">Turn on</button></div>
+    <p class="fact" id="savefirst" style="margin-top:10px">Save first. Run test and Turn on use the saved map.${d ? ` Save publishes ${d} draft identit${d>1?'ies':'y'} first.` : ''}</p>
+    <p class="fact" style="margin-top:4px">${names}</p>`
+}
+
+/* ---- runs ---- */
+function runsSection(){
+  const rows = []
+  if (S.held){
+    const h = S.held, it = HELD[h.kind], n = S.names[0]
+    if (h.state==='held' || h.state==='assigning'){
+      const why = h.kind==='whole' ? `“${esc(it.author)}” isn’t on the authors list` : `Priya Shah isn’t on the authors list · split from “${esc(it.author)}”`
+      let assign = ''
+      if (h.state==='assigning'){
+        CTX = 'run'; const sl = slots(n, 0)
+        assign = `<div class="assign"><div class="src" style="grid-column:1;grid-row:1/span ${sl.rows}"><div class="v">${esc(n.s)}</div><div class="m">from <span class="mono">dc:creator</span></div></div>
+          ${sl.html}${rowLines(n, 0)}</div>`; CTX = 'map'
+      }
+      rows.push(`<li class="arrive"><span class="slot"></span><div class="rb"><div class="t">${it.t}</div>
+        <div class="m"><b>Held</b> — ${why} · 9 Oct, ${it.when}</div></div>
+        <span class="right">${h.state==='held' ? `<button type="button" class="act" data-heldassign>Assign</button>` : `<button type="button" class="quiet" data-heldcancel>Cancel</button>`}</span>
+        ${assign}</li>`)
+    } else if (h.state==='publishing-id' || h.state==='prep'){
+      rows.push(`<li><span class="slot"><span class="spin"></span></span><div class="rb"><div class="t">${it.t}</div>
+        <div class="m">${h.state==='publishing-id' ? `Publishing Priya Shah · Uploading…` : `Preparing… · as ${esc(byline(heldByline()))}`}</div></div></li>`)
+    } else {
+      rows.push(`<li class="arrive"><span class="slot">${SEAL}</span><div class="rb"><div class="t">${it.t}</div>
+        <div class="m">Published · <span class="mono">0x77ab…e301</span> · just now · by <b>${heldByline().map(esc).join('</b> and <b>')}</b> · held 9 Oct, ${it.when}</div></div></li>`)
+    }
+  }
+  for (const r of S.runs){
+    const by = r.by.map(esc).join('</b> and <b>')
+    rows.push(`<li><span class="slot">${SEAL}</span><div class="rb"><div class="t">${r.t}</div>
+      <div class="m">Published · <span class="mono">${r.uid}</span> · ${r.when} · by <b>${by}</b>${r.via && norm(r.via)!==norm(byline(r.by))?` (feed: “${esc(r.via)}”)`:''}</div></div></li>`)
+  }
+  rows.push(`<li><span class="slot"></span><div class="rb"><div class="t">Letters: the slipway</div><div class="m">Skipped — When: category is Letters · 3 Oct, 18:41</div></div></li>`)
+  return `<div class="sec-lab"><h3>Runs</h3><i></i><span class="r"><button type="button" class="act" data-toast="Check now found no new items.">Check now</button></span></div>
+    <ul class="runs">${rows.join('')}</ul>`
+}
+/* The held item's byline: the whole entry, or the split parts read from their rows. */
+function heldByline(){
+  const n = S.names[0]
+  if (S.held.kind==='whole') return n.refs.map(nameById)
+  return ['Mira Chen', ...n.refs.map(nameById)]
+}
+
+/* ---- dialogs ---- */
+function confirmDialog(){
+  if (!S.confirm) return ''
+  if (S.confirm==='save'){
+    const d = drafts(), un = unassigned()
+    const title = d.length===1 ? `Publish ${esc(d[0].name)}…` : `Publish ${d.length} records…`
+    return `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dh">
+      <h2 id="dh">${title}</h2>
+      <p>${d.length===1?'This identity is':'These identities are'} public the moment ${d.length===1?'it’s':'they’re'} published. Then the map is saved, paused: Run test, then Turn on.</p>
+      <ul>${d.map(x=>`<li>${av(x.name)}${esc(x.name)}<span class="k">Identity</span></li>`).join('')}</ul>
+      ${un.length ? `<p>${un.map(n=>'“'+esc(n.s)+'”').join(', ')} ${un.length>1?'aren’t':'isn’t'} assigned. ${S.policy==='hold'?'Their items will wait for you in Runs.':S.policy==='fallback'?`Their items publish as ${esc(idOf(S.fallback).name)}.`:'Their items publish with the name only.'}</p>` : ''}
+      <p>About $${(0.01*d.length).toFixed(2)} to publish ${d.length===1?'it':'them'}.</p>
+      <div class="row3"><button type="button" class="act" data-cancel>Cancel</button><button type="button" class="btn" data-confirm-save>Publish and save</button></div>
+    </div></div>`
+  }
+  const n = S.names[S.confirm.i], list = entryOf(n), it = HELD[S.held.kind]
+  const newOnes = list.map(idOf).filter(x=>!x.sealed)
+  const by = S.held.kind==='whole' ? byline(list.map(nameById)) : byline(['Mira Chen', ...list.map(nameById)])
+  return `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dh">
+    <h2 id="dh">Publish ${esc(byline(newOnes.map(x=>x.name)))}…</h2>
+    <p>${newOnes.length>1?'New identities, public the moment they’re':'A new identity, public the moment it’s'} published. Then the held item publishes under ${list.length+(S.held.kind==='part'?1:0)>1?'every name in its byline':'it'}.</p>
+    <ul>${newOnes.map(x=>`<li>${av(x.name)}${esc(x.name)}<span class="k">Identity</span></li>`).join('')}</ul>
+    <p>Next: <b style="color:var(--ink)">${it.t}</b>, by ${esc(by)}. Later posts by “${esc(n.s)}” won’t be held.</p>
+    <p>About $${(0.01*newOnes.length).toFixed(2)} to publish ${newOnes.length>1?'them':'the identity'}.</p>
+    <div class="row3"><button type="button" class="act" data-cancel>Cancel</button><button type="button" class="btn" data-confirm-id>Publish ${esc(byline(newOnes.map(x=>x.name)))}</button></div>
+  </div></div>`
+}
+
+function toast(){
+  return `<div class="toast" role="status"><span class="grow">${S.toast.msg}</span>${S.toast.undo?`<button type="button" class="linkish" data-undo>Undo</button>`:''}</div>`
+}
+
+/* ------------------------------------------------------------------ behaviour */
+let toastTimer, undoTimer
+function armToast(ms=4000){ clearTimeout(toastTimer); toastTimer=setTimeout(()=>{S.toast=null;render()},ms) }
+function say(msg, undo){ S.toast={msg, undo}; render(); armToast() }
+function go(step){ clearTimeout(toastTimer); clearTimeout(undoTimer); const s=STEPS.find(x=>x[0]===step); S=s[2](); if (S.split) syncSplit(); S.step=step; render(); window.scrollTo(0,0)
+  if (['8','9','10','11'].includes(step)) document.querySelector('.runs')?.scrollIntoView({block:'center'})
+  else if (step==='6') document.querySelector('.splitset')?.scrollIntoView({block:'start'})
+  else if (step!=='7') document.querySelector('.lk')?.scrollIntoView({block:'start'}) }
+
+/* The same name can be on screen twice (the Map list and a held run), so a picker remembers which. */
+let CTX = 'map'
+const isOpen = i => S.picker && S.picker.i===i && S.picker.ctx===CTX
+const closePicker = () => { S.picker=null; S.pq='' }
+function setSlot(i, k, ref){
+  const n = S.names[i], list = entryOf(n)
+  if (k>=list.length) list.push(ref); else list[k] = ref
+  closePicker(); S.step=''
+  render()
+}
+
+/* Release a held name. Existing identities: 4-second Undo (0184). Any draft: the identity confirm. */
+function commitHeld(i){
+  const n = S.names[i], list = n.stage
+  if (list.some(r=>!idOf(r).sealed)){ S.confirm={kind:'identity', i}; S.step=''; return render() }
+  const prev = [...n.refs]
+  n.refs = [...list]; S.held.state='held'; S.step=''; render()
+  say(`“${esc(n.s)}” is ${esc(byline(list.map(nameById)))}. Publishing the held item in 4 seconds.`, true)
+  clearTimeout(undoTimer)
+  const s0=S
+  undoTimer = setTimeout(()=>{ if (S!==s0 || !S.held) return; S.toast=null; n.waiting=false; n.stage=null; S.held.state='prep'; render()
+    setTimeout(()=>{ if (S!==s0 || !S.held) return; S.held.state='pub'; render() }, 1600) }, 4000)
+  S._undo = ()=>{ clearTimeout(undoTimer); n.refs=prev; S.toast=null; render() }
+}
+
+function savedState(){
+  const s = fresh(); for (const str of ['Mira Chen and Tomás Reyes','Tomás Reyes and Mira Chen','Hannah Lowe & J. Okafor']) applySuggestion(s, ix(str)(s))
+  s.names[ix('J. Okafor')(s)].refs=['jide']
+  s.ids = s.ids.map(x=>({...x, sealed:true})); s.phase='saved'
+  return s
+}
+
+function turnOn(){
+  const s=onState(); s.step=''; s.policy=S.policy; s.fallback=S.fallback; s.split=S.split; s.seps={...S.seps}
+  s.ids=S.ids.map(x=>({...x})); s.names=S.names.map(n=>({...n, refs:[...n.refs]}))
+  S=s; render(); say('Auto-publish is on. It publishes new items from the next check; what is already in the feed stays as it is.')
+}
+
+function save(){
+  const d = drafts().filter(x=>!x.sealed)
+  S.confirm=null; S.step=''
+  let k = 0
+  const next = ()=>{
+    if (k>=d.length){ S.commitRun=null; S.phase='saved'; S.ids=S.ids.map(x=>({...x, sealed:true})); render()
+      say(d.length ? `Saved, paused. ${d.map(x=>esc(x.name)).join(', ')} ${d.length>1?'are':'is'} published.` : 'Saved, paused.'); return }
+    const x = d[k]; S.commitRun={i:k+1, n:d.length, name:x.name, word:'Uploading'}; render()
+    const s0=S
+    setTimeout(()=>{ if (S!==s0) return; S.commitRun.word='Attesting'; render(); setTimeout(()=>{ if (S!==s0) return; x.sealed=true; k++; next() }, 600) }, 600)
+  }
+  next()
+}
+
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button')
+  if (!t){ if (S.picker && !e.target.closest('.menu')){ closePicker(); render() } return }
+  if (t.disabled) return
+  const d = t.dataset
+  if (d.step) return go(d.step)
+  if (d.toast) return say(d.toast)
+  if (d.pick!==undefined){ const [ctx,a,b]=d.pick.split(':'), i=+a, k=+b
+    S.picker = S.picker && S.picker.i===i && S.picker.k===k && S.picker.ctx===ctx ? null : {i,k,ctx}; S.pq=''; S.step=''; return render() }
+  if (d.assign){ const [i,k,ref]=d.assign.split(':'); return setSlot(+i, +k, ref) }
+  if (d.newid){ const [i,k,...rest]=d.newid.split(':'); return setSlot(+i, +k, ensureId(rest.join(':'))) }
+  if (d.unassign!==undefined){ const n=S.names[+d.unassign]; entryOf(n).length=0; closePicker(); return render() }
+  if (d.remove){ const [i,k]=d.remove.split(':').map(Number); entryOf(S.names[i]).splice(k,1); closePicker(); return render() }
+  if (d.first){ const [i,k]=d.first.split(':').map(Number); const l=entryOf(S.names[i]); l.unshift(l.splice(k,1)[0]); closePicker(); return render() }
+  if (d.swap!==undefined){ entryOf(S.names[+d.swap]).reverse(); S.step=''; return render() }
+  if (d.suggest!==undefined){ const i=+d.suggest, n=S.names[i]
+    applySuggestion(S, i); S.step=''
+    if (n.waiting) return commitHeld(i)
+    render(); return say(`“${esc(n.s)}” is ${esc(byline(n.refs.map(nameById)))}.`) }
+  if (d.commit!==undefined) return commitHeld(+d.commit)
+  if (d.keep!==undefined){ S.names[+d.keep].keep=true; syncSplit(); S.picker={i:+d.keep,k:0,ctx:'map'}; S.step=''; return render() }
+  if (d.sep){ if (S.phase==='on') return say('Changing the transform is a map edit: Save pauses Auto-publish until you test and turn it on again (0185).')
+    S.seps[d.sep]=!S.seps[d.sep]; S.order=null; syncSplit(); S.step=''; return render() }
+  if ('showall' in d){ S.showAll=true; return render() }
+  if ('add' in d){ S.adding=true; S.addVal=''; return render() }
+  if ('addcancel' in d){ S.adding=false; return render() }
+  if ('addgo' in d){ const v=S.addVal.trim(); if(!v) return
+    S.names.push({s:v, n:0, latest:'', refs:[], keep:true}); S.fresh=[v]; S.adding=false; S.picker={i:S.names.length-1,k:0,ctx:'map'}; S.step=''
+    render(); setTimeout(()=>{S.fresh=[]},400); return }
+  if ('save' in d){ S.step=''; if (drafts().some(x=>!x.sealed)){ S.confirm='save'; return render() } return save() }
+  if ('confirmSave' in d) return save()
+  if ('turnon' in d) return turnOn()
+  if ('cancel' in d){
+    if (S.confirm && S.confirm.kind==='identity'){ const n=S.names[S.confirm.i]; n.stage=[]
+      S.ids=S.ids.filter(x=>x.sealed || S.names.some(m=>m.refs.includes(x.id))) }
+    S.confirm=null; return render() }
+  if ('confirmId' in d){
+    const n=S.names[S.confirm.i], s0=S; S.confirm=null; S.step=''; S.held.state='publishing-id'; render()
+    setTimeout(()=>{ if (S!==s0) return; n.stage.forEach(r=>{ idOf(r).sealed=true }); n.refs=[...n.stage]; n.stage=null; n.waiting=false; S.held.state='prep'; render()
+      setTimeout(()=>{ if (S!==s0) return; S.held.state='pub'; render(); say(`Published Priya Shah and “${HELD[S.held.kind].t}”.`) }, 1400) }, 1600)
+    return
+  }
+  if ('heldassign' in d){ S.held.state='assigning'; S.step=''; return render() }
+  if ('heldcancel' in d){ S.held.state='held'; S.names[0].stage=null; closePicker(); return render() }
+  if ('undo' in d){ S._undo && S._undo(); return }
+})
+document.addEventListener('input', e=>{
+  if (e.target.matches('[data-pq]')){ S.pq=e.target.value; render() }
+  if (e.target.matches('[data-addval]')){ S.addVal=e.target.value
+    const b=document.querySelector('[data-addgo]'); if (b) b.disabled=!S.addVal.trim() }
+})
+document.addEventListener('change', e=>{
+  if (e.target.matches('[data-xform]')){
+    if (S.phase==='on'){ e.target.value = S.split?'split':'lookup'; return say('Changing the transform is a map edit: Save pauses Auto-publish until you test and turn it on again (0185).') }
+    S.split = e.target.value==='split'; S.order=null; syncSplit(); S.step=''; render() }
+  if (e.target.matches('[data-policy]')){ S.policy=e.target.value; S.step=''; render() }
+  if (e.target.matches('[data-fallback]')){ S.fallback=e.target.value; render() }
+})
+document.addEventListener('keydown', e=>{
+  if (e.key==='Escape'){ if (S.confirm){ S.confirm=null; render() } else if (S.picker){ closePicker(); render() } }
+  if (e.key==='Enter' && e.target.matches('[data-addval]')) document.querySelector('[data-addgo]')?.click()
+  if (e.key==='Enter' && e.target.matches('[data-pq]')) document.querySelector('.menu button:not(:disabled)')?.click()
+})
+
+go('1')
+</script>
+</body>
+</html>

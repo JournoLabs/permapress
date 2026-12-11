@@ -1,0 +1,4 @@
+/* Register this package as a Tailwind source when a host imports it.
+   @source is relative to THIS file, so hosts do not have to guess a
+   monorepo path. See Tailwind v4 “explicitly registering sources”. */
+@source "./src";

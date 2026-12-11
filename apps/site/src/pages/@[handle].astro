@@ -1,0 +1,44 @@
+---
+export const prerender = false
+
+/**
+ * `/@{handle}` (0281): the page a handle points at, rendered as its own route renders it. The
+ * canonical link stays the record's slug-trunc path. Anything but a clear answer is a 404 (fails
+ * closed); an API that's down or slow gets a short one, so an outage doesn't cache it for long.
+ */
+import PublicationView from '../components/public/PublicationView.astro'
+import IdentityView from '../components/public/IdentityView.astro'
+import PortfolioView from '../components/public/PortfolioView.astro'
+import { resolveHandle } from '../lib/handles'
+import { loadIdentityPage, loadPortfolioPage, loadPublicationPage } from '../lib/recordPages'
+import { DEFAULT_PUBLIC_HOST } from '@permapress/imprint'
+import {
+  handleUnavailableCacheHeaders,
+  liveIndexCacheHeaders,
+  negativeCacheHeaders,
+} from '../lib/cacheHeaders'
+import { serverTiming } from '../lib/serverTiming'
+
+const timing = serverTiming(Astro.url.pathname, Astro.locals.requestStart)
+const resolved = await timing.time('handle', resolveHandle(Astro.params.handle))
+if (resolved.status === 'unavailable') {
+  return new Response(null, { status: 404, headers: handleUnavailableCacheHeaders() })
+}
+if (resolved.status === 'not_found') {
+  return new Response(null, { status: 404, headers: negativeCacheHeaders() })
+}
+
+const { schema, seed } = resolved
+const host = Astro.site ? new URL(Astro.site).host : DEFAULT_PUBLIC_HOST
+const publication =
+  schema === 'publication' ? await loadPublicationPage(seed, { host, time: timing.time }) : null
+const identity = schema === 'identity' ? await loadIdentityPage(seed) : null
+const portfolio = schema === 'portfolio' ? await loadPortfolioPage(seed) : null
+
+Astro.response.headers.set('Cache-Control', liveIndexCacheHeaders()['Cache-Control'])
+Astro.response.headers.set('Server-Timing', timing.header())
+---
+
+{publication && <PublicationView page={publication} canonicalPath={publication.canonicalPath} />}
+{identity && <IdentityView page={identity} canonicalPath={identity.canonicalPath} />}
+{portfolio && <PortfolioView page={portfolio} canonicalPath={portfolio.canonicalPath} />}
