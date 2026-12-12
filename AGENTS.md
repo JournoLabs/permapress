@@ -177,7 +177,7 @@ in the next change after it ships, delete the entry and every `featureOn`/`useFe
 (TypeScript flags any you miss), in both repos. `bun run test:features` checks the file and warns
 about a flag that is on everywhere. A dropped feature loses its code and its entry together.
 
-The environment comes from `VITE_PERMAPRESS_ENV`, set by `ci/deploy-staging` and `scripts/promote`.
+The environment comes from `VITE_PERMAPRESS_ENV`, set by the staging deploy and `scripts/promote`.
 Unset, the dev server is `development`, a Vercel branch build is `preview`, and anything else,
 desktop included, is `production`. An unknown value is `production`. Service wiring
 (`VITE_BILLING_ENABLED`, `VITE_PERF_PROFILE`) stays in environment variables.

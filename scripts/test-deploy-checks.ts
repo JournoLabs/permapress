@@ -28,7 +28,6 @@ for (const file of readdirSync('.github/workflows')) {
     queried.push(`${file}: ${decodeURIComponent(m[1])}`)
   }
 }
-assert.ok(queried.some((q) => q.startsWith('deploy-staging.yml: ')), 'deploy-staging.yml queries no check name')
 
 const unknown = [
   ...requiredChecks.filter((name) => !jobNames.has(name)).map((name) => `scripts/promote: ${name}`),
@@ -44,11 +43,11 @@ for (const file of ['scripts/promote', ...readdirSync('.github/workflows').map((
 }
 assert.deepEqual(copies, [], `Vercel values outside scripts/deploy-vercel:\n${copies.join('\n')}`)
 
-// Deploys, releases and the main guard run in the public repository only, never in a fork. Each
-// job in every workflow but FORK_SAFE starts its `if` with the repository check, or needs a job that
-// does (and doesn't run regardless of it).
+// Releases and the main guard run only in a JournoLabs repository, never in a fork. Each job in
+// every workflow but FORK_SAFE starts its `if` with a repository check, or needs a job that does
+// (and doesn't run regardless of it).
 const FORK_SAFE = ['ci.yml']
-const REPO_GUARD = /^\s*github\.repository == 'JournoLabs\/permapress'\s*(&&|$)/
+const REPO_GUARD = /^\s*github\.repository == 'JournoLabs\/[\w.-]+'\s*(&&|$)/
 // `&&` binds tighter than `||`, so `guard && x || y` runs whenever y holds: a guarded condition has
 // no `||` outside parentheses.
 const guardedIf = (cond: string): boolean => {
@@ -64,7 +63,8 @@ assert.ok(guardedIf(`\${{ ${GUARD} && github.event_name == 'push' }}`))
 assert.ok(guardedIf(`${GUARD} && (github.event_name == 'push' || inputs.force)`))
 assert.ok(!guardedIf(`${GUARD} && github.event_name == 'push' || inputs.force`), 'guard && x || y runs when y holds')
 assert.ok(!guardedIf(`github.event_name == 'push' || ${GUARD}`))
-assert.ok(!guardedIf("github.repository == 'JournoLabs/permapress-api'"))
+assert.ok(!guardedIf("github.repository == 'someone/permapress'"))
+assert.ok(!guardedIf("github.repository_owner == 'JournoLabs'"))
 const unguarded: string[] = []
 for (const file of readdirSync('.github/workflows').filter((f) => /\.ya?ml$/.test(f) && !FORK_SAFE.includes(f))) {
   const wf = Bun.YAML.parse(readFileSync(`.github/workflows/${file}`, 'utf8')) as {

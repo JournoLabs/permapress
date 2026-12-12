@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -50,11 +50,15 @@ try {
 }
 
 // Every place that stamps or reads a version goes through scripts/version, not a bare count.
-for (const file of ['scripts/promote', '.github/workflows/deploy-staging.yml', 'scripts/reconcile-issues.mjs']) {
+// A workflow that stamps VITE_BUILD_VERSION counts too.
+const stampers = readdirSync('.github/workflows')
+  .map((f) => `.github/workflows/${f}`)
+  .filter((f) => readFileSync(f, 'utf8').includes('VITE_BUILD_VERSION'))
+for (const file of ['scripts/promote', 'scripts/reconcile-issues.mjs', ...stampers]) {
   const text = readFileSync(file, 'utf8')
   // promote finds it beside itself, as it does deploy-vercel.
   assert.match(text, /(scripts|pwd\))\/version\b/, `${file} calls scripts/version`)
   assert.doesNotMatch(text, /rev-list'?,? '?--count/, `${file} counts ancestors itself`)
 }
 
-console.log('ok: scripts/version adds the commit’s own offset, and promote, staging and reconcile use it')
+console.log('ok: scripts/version adds the commit’s own offset, and promote, reconcile and any workflow that stamps it use it')
