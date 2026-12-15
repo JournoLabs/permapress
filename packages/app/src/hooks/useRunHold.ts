@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { usePublishProcessesState } from '@seedprotocol/publish'
-import { useRuns } from '@permapress/runs/react'
+import { useRuns } from 'durable-runs/react'
 import {
   automationHold,
   needsLeaveWarning,

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { StepRow } from '@permapress/runs'
-import { useRuns } from '@permapress/runs/react'
+import type { StepRow } from 'durable-runs'
+import { useRuns } from 'durable-runs/react'
 import {
   lookupKey,
   resolveLookup,

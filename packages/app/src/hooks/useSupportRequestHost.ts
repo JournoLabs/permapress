@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from 'react'
 import { useLocation } from 'react-router'
 import { useActiveAccount } from 'thirdweb/react'
-import { useRuns } from '@permapress/runs/react'
+import { useRuns } from 'durable-runs/react'
 import { useBillingSession } from '~/billing/BillingSessionContext'
 import { useStartStore } from '~/helpers/gettingStarted'
 import { fetchSupportRequest, markSupportRequestSeen } from '~/helpers/supportRequestApi'

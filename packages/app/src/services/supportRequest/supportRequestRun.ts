@@ -1,4 +1,4 @@
-import { defineRun, isLive, type ReconcileAnswer, type RunDefinition, type RunRow, type RunView } from '@permapress/runs'
+import { defineRun, isLive, type ReconcileAnswer, type RunDefinition, type RunRow, type RunView } from 'durable-runs'
 import type { FeedAutomationGrantResponse, FeedPipelineResponse, KeyToRemove } from '~/helpers/autoPublishApi'
 import { outcomeLine, removeKeys } from '~/helpers/keyRemoval'
 import { ApiError } from '~/helpers/permapressApi'

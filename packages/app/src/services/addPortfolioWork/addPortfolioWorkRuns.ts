@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useRuns } from '@permapress/runs/react'
+import { useRuns } from 'durable-runs/react'
 import { perfSpan } from '~/helpers/perfProfile'
 import {
   resultOf,

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { PublishProcessRecord } from '@seedprotocol/publish'
-import type { RunView } from '@permapress/runs'
+import type { RunView } from 'durable-runs'
 import {
   automationHold,
   HOLD_SENTENCE,

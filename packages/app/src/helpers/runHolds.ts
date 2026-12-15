@@ -1,5 +1,5 @@
 import type { PublishLockHolder, PublishProcessRecord } from '@seedprotocol/publish'
-import type { RunView } from '@permapress/runs'
+import type { RunView } from 'durable-runs'
 import { isRecoverableAttestationRecord } from '~/components/PublishProcess/publishRunSteps'
 import { RUN_KINDS } from '~/helpers/runKinds'
 

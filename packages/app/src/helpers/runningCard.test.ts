@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import type { PublishProcessRecord } from '@seedprotocol/publish'
 import { NO_TAB_LINE, publishCardRun } from './publishCardRun'
 import { cardModel, type CardRun } from './runningCard'
-import type { RunView } from '@permapress/runs'
+import type { RunView } from 'durable-runs'
 import { addWorkCardRun } from '~/services/addPortfolioWork/addPortfolioWorkRun'
 import { feedMapCardRun } from '~/services/feedMapClose/feedMapCloseRun'
 

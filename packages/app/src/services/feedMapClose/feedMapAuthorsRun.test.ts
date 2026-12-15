@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { createLockTable, createRuns, type RunRow } from '@permapress/runs'
-import { memoryStore } from '@permapress/runs/memory'
-import { crashMatrix, EffectLedger } from '@permapress/runs/testing'
+import { createLockTable, createRuns, type RunRow } from 'durable-runs'
+import { memoryStore } from 'durable-runs/memory'
+import { crashMatrix, EffectLedger } from 'durable-runs/testing'
 import {
   authorsCardRun,
   authorsConfirmRunOf,

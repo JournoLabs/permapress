@@ -6,9 +6,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { createLockTable, createRuns, type RunStore } from '@permapress/runs'
-import { memoryStore } from '@permapress/runs/memory'
-import { crashMatrix } from '@permapress/runs/testing'
+import { createLockTable, createRuns, type RunStore } from 'durable-runs'
+import { memoryStore } from 'durable-runs/memory'
+import { crashMatrix } from 'durable-runs/testing'
 import type { PortfolioImageCandidate, PortfolioResolveResponse } from '../packages/app/src/helpers/portfolioApi'
 import {
   PORTFOLIO_FILE_MAX_BYTES,
