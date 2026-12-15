@@ -2,15 +2,12 @@ import React, { FC, Profiler, useCallback, useState } from 'react'
 import PageContainer from '~/components/Page/PageContainer'
 import ManageHead from '~/components/Manage/ManageHead'
 import PublishHeadActions from '~/components/Manage/PublishHeadActions'
-import { useItemProperty } from '@seedprotocol/react'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { useManagePublish } from '~/hooks/useManagePublish'
+import { useManageHead } from '~/hooks/useManageHead'
 import { PublishPendingDiffProvider } from '~/contexts/PublishPendingDiffContext'
-import { moveToTrash } from '~/helpers/trash'
 import LiveFact from '~/components/Manage/LiveFact'
 import HandleHeadLine from '~/components/Handles/HandleHeadLine'
-import { managePreview } from '~/components/Preview/managePreview'
-import { useManageLivePage } from '~/hooks/useManageLivePage'
 import { sealDraftAccent } from '~/helpers/sealDraftAccent'
 import PortfolioManage, { type DetailsOpen } from '~/components/Portfolio/PortfolioManage'
 import PerfHud from '~/components/Dev/PerfHud'
@@ -22,7 +19,6 @@ const PortfolioEditPage: FC = () => {
   const params = useParams()
   const { portfolioId: portfolioIdParam } = params
   usePerfPage('edit')
-  const navigate = useNavigate()
   // The portfolio's text fields live in the sheet; under the head, the page is the work (0208, 0214).
   const [details, setDetails] = useState<DetailsOpen>(null)
   const closeDetails = useCallback(() => setDetails(null), [])
@@ -34,14 +30,9 @@ const PortfolioEditPage: FC = () => {
     beforePublish: sealDraftAccent,
     publishEditedChildren: true,
   })
-  const { item: portfolio, routeLocalId: seedLocalId, routeUid: seedUid, owned, pendingCount, settled } = publish
-  const { pendingDiff, seedPublishState, isPublishedDisplay } = publish.pendingState
-
-  const { property: nameProperty } = useItemProperty({
-    propertyName: 'name',
-    seedLocalId,
-    seedUid,
-  })
+  const { item: portfolio, owned, pendingCount, settled } = publish
+  const { isPublishedDisplay } = publish.pendingState
+  const { seedUid, livePage, preview, name, onMoveToTrash } = useManageHead('Portfolio', publish)
 
   // What the head waits on before it holds still (0213); each change is a mark in the profile.
   // Whether an EAS sync runs while reads stall on load. Only a profile subscribes to it.
@@ -55,29 +46,6 @@ const PortfolioEditPage: FC = () => {
   usePerfTrace('edit.publishValue', publish.trace.publishValue ?? null)
   usePerfTrace('edit.publishStarting', publish.trace.isPublishStarting)
 
-  const handleMoveToTrash = async () => {
-    if (!portfolio) return
-    if (await moveToTrash('Portfolio', portfolio)) navigate('/portfolios')
-  }
-
-  const name = nameProperty?.value != null ? String(nameProperty.value) : undefined
-
-  const livePage = useManageLivePage({
-    modelName: 'Portfolio',
-    seedLocalId: publish.seedLocalId,
-    seedUid: portfolio?.seedUid || seedUid,
-    pendingDiff,
-    seedPublishState,
-  })
-  const preview = managePreview({
-    modelName: 'Portfolio',
-    seedLocalId: publish.seedLocalId,
-    seedUid: portfolio?.seedUid || seedUid,
-    title: name?.trim() || 'Untitled portfolio',
-    livePage,
-    hasEdits: pendingCount > 0,
-  })
-
   return (
     <>
       <PublishPendingDiffProvider value={publish.pendingState}>
@@ -85,10 +53,7 @@ const PortfolioEditPage: FC = () => {
           <Profiler id="edit.header" onRender={onPerfRender}>
             <ManageHead
               model="Portfolio"
-              ids={{
-                seedLocalId: portfolio?.seedLocalId || seedLocalId,
-                seedUid: portfolio?.seedUid || seedUid,
-              }}
+              ids={{ seedLocalId: publish.seedLocalId, seedUid }}
               sealed={isPublishedDisplay && pendingCount === 0}
               onSelectText={portfolio ? (field) => setDetails(field === 'name' ? 'name' : 'description') : undefined}
               fact={
@@ -103,14 +68,14 @@ const PortfolioEditPage: FC = () => {
                     </button>
                   ) : null}
                   <LiveFact livePage={livePage} {...publish.liveFact} />
-                  <HandleHeadLine seedUid={portfolio?.seedUid || seedUid} live={!!livePage} />
+                  <HandleHeadLine seedUid={seedUid} live={!!livePage} />
                 </>
               }
               notices={publish.notices}
               actions={
                 <PublishHeadActions
                   {...publish.headActions}
-                  seedUid={portfolio?.seedUid}
+                  seedUid={seedUid}
                   kicker="Portfolio · run"
                   title={name}
                   onDetails={toggleDetails}
@@ -118,7 +83,7 @@ const PortfolioEditPage: FC = () => {
                   viewPageUrl={livePage?.url}
                   preview={preview}
                   trash={{
-                    onMoveToTrash: () => void handleMoveToTrash(),
+                    onMoveToTrash,
                     subtitle: 'This address stops resolving here. Its records stay on the permanent record.',
                   }}
                 />
