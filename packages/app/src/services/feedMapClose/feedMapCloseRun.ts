@@ -5,7 +5,7 @@ import {
   type RunRow,
   type RunView,
   type StepRow,
-} from '@permapress/runs'
+} from 'durable-runs'
 import type { FieldMapping, MappingDocument } from '@seedprotocol/mapping'
 import type { FeedPipelineResponse } from '~/helpers/autoPublishApi'
 import {

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FC } from 'react'
-import { isLive } from '@permapress/runs'
+import { isLive } from 'durable-runs'
 import { Button, inkVerbClass } from '~/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '~/components/ui/dialog'
 import { RUN_NEEDS_SENTENCE } from '~/helpers/runKinds'

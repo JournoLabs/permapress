@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { StepRow } from '@permapress/runs'
-import { useRuns } from '@permapress/runs/react'
+import type { StepRow } from 'durable-runs'
+import { useRuns } from 'durable-runs/react'
 import type { FieldMapping, SourceNode } from '@seedprotocol/mapping'
 import { PUBLISH_RUN_STEPS } from '~/components/PublishProcess/publishRunSteps'
 import type { IdentityRow } from '~/hooks/useOwnedIdentityRows'

@@ -1,5 +1,5 @@
-import type { RunView } from '@permapress/runs'
-import { useRuns } from '@permapress/runs/react'
+import type { RunView } from 'durable-runs'
+import { useRuns } from 'durable-runs/react'
 import { runs } from '~/services/runs/appRuns'
 import { SUPPORT_REQUEST_KIND } from '~/services/supportRequest/supportRequestRun'
 

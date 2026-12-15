@@ -1,4 +1,4 @@
-import { defineRun, type RunDefinition, type RunRow, type RunView } from '@permapress/runs'
+import { defineRun, type RunDefinition, type RunRow, type RunView } from 'durable-runs'
 import type { CardRun } from '~/helpers/runningCard'
 import type { PortfolioImageCandidate, PortfolioResolveResponse } from '~/helpers/portfolioApi'
 import type { FetchOutcome, FileKind } from '~/helpers/portfolioWork'

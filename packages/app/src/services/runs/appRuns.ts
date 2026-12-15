@@ -1,5 +1,5 @@
-import { createRuns, type RunEvent } from '@permapress/runs'
-import { dexieStore } from '@permapress/runs/dexie'
+import { createRuns, type RunEvent } from 'durable-runs'
+import { dexieStore } from 'durable-runs/dexie'
 import { createAddWorkRun } from '~/services/addPortfolioWork/addPortfolioWorkRun'
 import { addWorkDeps } from '~/services/addPortfolioWork/addWorkDeps'
 import { feedMapAuthorsDeps, feedMapCloseDeps } from '~/services/feedMapClose/feedMapCloseDeps'

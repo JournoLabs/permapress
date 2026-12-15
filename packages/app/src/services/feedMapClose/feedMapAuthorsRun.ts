@@ -1,4 +1,4 @@
-import { defineRun, type RunDefinition, type RunRow, type RunView, type StepRow } from '@permapress/runs'
+import { defineRun, type RunDefinition, type RunRow, type RunView, type StepRow } from 'durable-runs'
 import type { LookupEntry } from '@seedprotocol/mapping'
 import type { HeldReleaseAsk } from '~/components/Feed/HeldReleaseDialog'
 import type { FeedPipelineResponse } from '~/helpers/autoPublishApi'

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { usePublishProcessesState, type PublishProcessRecord } from '@seedprotocol/publish'
-import { useRuns } from '@permapress/runs/react'
+import { useRuns } from 'durable-runs/react'
 import { itemValue, findItem } from '~/helpers/portfolioStore'
 import { publishCardRun } from '~/helpers/publishCardRun'
 import { usePublishLockHolders, usePublishWalletAddresses } from '~/hooks/usePublishLockHolders'

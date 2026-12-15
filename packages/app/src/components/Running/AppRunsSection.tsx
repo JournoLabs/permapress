@@ -1,6 +1,6 @@
 import type { FC } from 'react'
 import { Link } from 'react-router'
-import { useRuns } from '@permapress/runs/react'
+import { useRuns } from 'durable-runs/react'
 import { cn } from '~/lib/utils'
 import { addWorkCardRun } from '~/services/addPortfolioWork/addPortfolioWorkRun'
 import { authorsCardRun } from '~/services/feedMapClose/feedMapAuthorsRun'
