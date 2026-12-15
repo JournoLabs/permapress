@@ -13,7 +13,7 @@ const PATH: Record<ManageModel, (seed: SeedRef) => string> = {
 }
 
 /** The property the path's slug falls back to when `slug` is empty. */
-const NAME_PROPERTY: Record<ManageModel, string> = {
+export const NAME_PROPERTY: Record<ManageModel, string> = {
   Publication: 'name',
   Portfolio: 'name',
   Identity: 'displayName',
