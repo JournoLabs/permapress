@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds one Vercel project from the checkout in the current directory and uploads it. Used by
-# .github/workflows/deploy-staging.yml and scripts/promote (0172, 0187), so the CLI version and
+# the staging deploy and scripts/promote (0172, 0187, 0314), so the CLI version and
 # the project ids live only here.
 #
 #   scripts/deploy-vercel <web|site> <staging|production>     prints the deployment URL

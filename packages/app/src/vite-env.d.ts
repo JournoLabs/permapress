@@ -89,7 +89,7 @@ interface ImportMetaEnv {
   readonly VITE_BETA_GATE_ENABLED?: string
   /**
    * Which environment this build is for, so `features.json` knows what's on (0291): `staging` from
-   * `ci/deploy-staging`, `production` from the promote script. Unset: see `~/helpers/features`.
+   * the staging deploy, `production` from the promote script. Unset: see `~/helpers/features`.
    */
   readonly VITE_PERMAPRESS_ENV?: string
   /** Set by Vercel on its own builds (`preview` for a branch). Read only to find `preview` (0291). */

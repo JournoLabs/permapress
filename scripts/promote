@@ -36,7 +36,7 @@ REPO=JournoLabs/permapress
 UPSTREAM_REPO=JournoLabs/permapress-api
 API_ORIGIN=${API_ORIGIN:-https://api.permapress.xyz}
 WEB_URL=https://app.permapress.xyz
-# This checkout's copy, as deploy-staging.yml uses the deployed commit's. It deploys whatever
+# This checkout's copy, as the staging deploy uses the deployed commit's. It deploys whatever
 # checkout it runs in, so a commit from before the script still deploys.
 DEPLOY_VERCEL=$(cd "$(dirname "$0")" && pwd)/deploy-vercel
 VERSION=$(cd "$(dirname "$0")" && pwd)/version

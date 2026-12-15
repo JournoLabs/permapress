@@ -24,7 +24,7 @@ const FLAGS: Record<FeatureName, Flag> = features
 type BuildEnv = { VITE_PERMAPRESS_ENV?: string; VITE_VERCEL_ENV?: string; DEV?: boolean }
 
 /**
- * Where this build runs. `VITE_PERMAPRESS_ENV` is set by `ci/deploy-staging` and `scripts/promote`;
+ * Where this build runs. `VITE_PERMAPRESS_ENV` is set by the staging deploy and `scripts/promote`;
  * otherwise the dev server is `development` and a Vercel branch build is `preview`. Anything else,
  * desktop included, is `production`, so a build that can't tell shows no dark features.
  */

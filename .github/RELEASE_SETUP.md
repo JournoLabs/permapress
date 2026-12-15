@@ -244,24 +244,25 @@ Edit the build steps in the workflow file to add custom build steps or environme
 - Monitor the Actions logs for any security issues
 - Consider using environment-specific secrets for different deployment stages
 
-## Staging deploys (decision 0172)
+## Staging deploys (decisions 0172, 0314)
 
-`deploy-staging.yml` deploys the head of `staging` to the staging environment: `apps/web` and
-`apps/site`, on Vercel. Desktop releases above are unaffected.
+Staging deploys run outside this repository, in CI the maintainers run, so the deploy's secrets and
+logs stay private (0314). They deploy the head of this repository's `staging` to the staging
+environment: `apps/web` and `apps/site`, on Vercel. Desktop releases above are unaffected.
 
-It runs when CI finishes on `staging`, every 15 minutes, on `upstream-deployed` from
-permapress-api, and by hand (*Run workflow*, with a `hotfix/*` branch or a commit). Each run:
+A deploy runs every 15 minutes, and by hand with a `hotfix/*` branch or a commit. Each run:
 
-1. Takes the head of `staging` (or the dispatched ref). A retry skips a commit that's already on
+1. Takes the head of `staging` (or the given ref). A scheduled run skips a commit that's already on
    staging.
-2. Waits for CI's **Install, test, build** to pass on that commit.
+2. Waits for CI's **Install, test, build** to pass on that commit, here.
 3. Fails unless `main` is an ancestor of it.
 4. Runs `scripts/release-gate` (Node): every `@seedprotocol/*` in `bun.lock` must have npm
    provenance from `JournoLabs/seed-protocol-sdk`'s `release.yml` for exactly the bytes in the
    lockfile (any SDK branch, on staging). `deploy-requires.json` capabilities must be listed by the
    staging API's `/health`. If they aren't, the run is **parked**: a later run retries.
-5. Builds and deploys both projects to Vercel's `staging` environment, and records a GitHub
-   deployment (environment `staging`) for the commit. Promotion reads those.
+5. Builds and deploys both projects with `scripts/deploy-vercel` to Vercel's `staging`
+   environment, and records a GitHub deployment (environment `staging`) for the commit on this
+   repository. Promotion reads those.
 
 Until the SDK publishes with provenance, the gate reports `published without provenance` for every
 Seed package and staging doesn't deploy. That's intended.
@@ -270,24 +271,14 @@ Seed package and staging doesn't deploy. That's intended.
 
 **Vercel**, in both `permapress-web` and `permapress`:
 
-- A custom environment named `staging`. **No branch tracking**: Actions deploys it, after the gate.
-  `vercel.json` in `apps/web` and `apps/site` also turns off Vercel's git deploys for `main` and
-  `staging` (`git.deploymentEnabled`), so neither branch can deploy around CI and the gate. Other
-  branches keep their previews.
+- A custom environment named `staging`. **No branch tracking**: the staging deploy deploys it,
+  after the gate. `vercel.json` in `apps/web` and `apps/site` also turns off Vercel's git deploys
+  for `main` and `staging` (`git.deploymentEnabled`), so neither branch can deploy around CI and
+  the gate. Other branches keep their previews.
 - Its env vars: the staging values of everything Production sets. For `permapress-web`, that
   includes the `VITE_*` API and gateway URLs and `PERMAPRESS_API_ORIGIN` (the `/api` proxy), all
   pointing at the staging API.
 - Its domains, e.g. `app.staging.permapress.xyz` and `staging.permapress.xyz`.
-
-**GitHub**, repo settings:
-
-| kind | name | value |
-| --- | --- | --- |
-| secret | `VERCEL_TOKEN` | A Vercel token with access to the JournoLabs team |
-| variable | `VERCEL_ORG_ID` | The JournoLabs team id (`team_…`) |
-| variable | `STAGING_API_ORIGIN` | e.g. `https://api.staging.permapress.xyz`. Only read when `deploy-requires.json` lists API capabilities. |
-| variable | `STAGING_WEB_URL` | The staging app's domain, shown on the deployment |
-| secret (later) | `DISPATCH_TOKEN` | Lets this repo notify permapress-api. The step is skipped while it's unset. |
 
 **Branch:** at cutover, `staging` is reset to `main` (0172).
 
