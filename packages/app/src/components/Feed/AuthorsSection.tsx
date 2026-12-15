@@ -19,7 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '~/components/ui/popover
 import { Switch } from '~/components/ui/switch'
 import { Seal } from '~/components/imprint'
 import { IdentityAvatar } from '~/components/Identity/IdentityAvatar'
-import { identityForRef, type OwnedIdentity } from '~/components/Feed/IdentityLookup'
+import { identityForRef, type OwnedIdentity } from '~/hooks/useOwnedIdentityRows'
 import {
   authorListOrder,
   authorNames,

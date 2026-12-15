@@ -13,11 +13,7 @@ import type { FieldMapperLookupRow } from '@seedprotocol/mapping/react'
 import { PUBLISH_RUN_STEPS } from '~/components/PublishProcess/publishRunSteps'
 import AuthorsSection from '~/components/Feed/AuthorsSection'
 import type { HeldReleaseAsk } from '~/components/Feed/HeldReleaseDialog'
-import IdentityLookup, {
-  identityForRef,
-  type IdentityRow,
-  type OwnedIdentity,
-} from '~/components/Feed/IdentityLookup'
+import IdentityLookup from '~/components/Feed/IdentityLookup'
 import {
   putFeedAuthors,
   releaseHeldAuthor,
@@ -44,6 +40,7 @@ import {
 import { useFeature } from '~/helpers/features'
 import { outcomeToast } from '~/helpers/toast'
 import { errorMessage, type FeedMapStatus } from '~/hooks/useFeedMapStatus'
+import { identityForRef, type IdentityRow, type OwnedIdentity } from '~/hooks/useOwnedIdentityRows'
 import { useRecordPublishStep } from '~/hooks/useRecordPublishStep'
 import {
   authorsConfirmRunOf,
