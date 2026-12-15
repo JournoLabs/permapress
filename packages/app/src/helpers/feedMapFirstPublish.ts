@@ -65,7 +65,7 @@ export type FeedMapConfirmRun = {
   waitingOn?: string
 }
 
-function recordName(row: FeedMapNamedSeed, fallback: string): string {
+export function recordName(row: FeedMapNamedSeed, fallback: string): string {
   return row.displayName?.trim() || row.name?.trim() || fallback
 }
 

@@ -21,7 +21,7 @@ import { lookupEntriesOf, swapLookupRefs } from '~/helpers/feedMapLookup'
 import { applyHostMappingChange, autoMapFeed } from '~/helpers/feedMapResolve'
 import { emptyPublishWhen, parsePublishWhen, type PublishWhen } from '~/helpers/feedMapWhen'
 import { POST_FEED_MAP_TARGETS } from '~/helpers/postFeedMapTargets'
-import type { IdentityRow } from '~/components/Feed/IdentityLookup'
+import type { IdentityRow } from '~/hooks/useOwnedIdentityRows'
 
 export type MapDraftWrite = { publishWhen?: PublishWhen; unassignedAuthor?: UnassignedAuthor }
 

@@ -3,7 +3,7 @@ import type { StepRow } from '@permapress/runs'
 import { useRuns } from '@permapress/runs/react'
 import type { FieldMapping, SourceNode } from '@seedprotocol/mapping'
 import { PUBLISH_RUN_STEPS } from '~/components/PublishProcess/publishRunSteps'
-import type { IdentityRow } from '~/components/Feed/IdentityLookup'
+import type { IdentityRow } from '~/hooks/useOwnedIdentityRows'
 import {
   fetchFeedRuns,
   testFeedPipeline,
