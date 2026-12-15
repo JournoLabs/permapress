@@ -8,22 +8,21 @@
  *
  * Defaults to packages/app/seedSchema.json.
  *
- * A complete schema file (`$schema` + `metadata`) with no ids gets them from @seedprotocol/sdk at
- * load time: sha3-256 of the whole normalized schema plus the model (or model + property) name,
- * first 10 hex. Any edit to the file therefore re-derives every id, including models nobody
- * touched. Pinning writes those same derived ids into the file, so devices that already loaded it
- * keep theirs and later edits leave them alone. Ids already in the file are never changed.
- *
- * The derivation mirrors `getSchemaContentForComparison`, `getDeterministicIdsWithPrefix` and
- * `getDeterministicSchemaFileId` in @seedprotocol/sdk 0.7.2 (dist/ClientManager-*.js). See
- * "Change request: don't re-derive every schema id when one property is added".
+ * Since Seed 0.7.9 the SDK gives an id it assigns from the schema, model and property names, and
+ * uses ids written in the file as they are. This script still derives new ids the 0.7.2 way:
+ * sha3-256 of the whole normalized schema plus the model (or model + property) name, first 10 hex,
+ * mirroring `getSchemaContentForComparison`, `getDeterministicIdsWithPrefix` and
+ * `getDeterministicSchemaFileId` in @seedprotocol/sdk 0.7.2. That keeps the ids already pinned
+ * stable, and the mismatch with the SDK's own derivation is harmless because every id is pinned
+ * before the file ships. Ids already in the file are never changed. Pins also keep an id through a
+ * rename, which the SDK would otherwise treat as a new model or property.
  *
  * **A content change needs a new `version`.** With the schema id pinned, the SDK saves the schema
- * as `<id>_<name>_v<version>.json`. When the content differs from what a device holds but that file
- * already exists, the SDK loads the old file and the new models and properties never load there
- * (seed-schema-version-reuse.md). So each version's content hash is recorded in
- * `scripts/seed-schema-versions.json`; `--check` fails when the file's content no longer matches
- * the hash recorded for its version, and running without `--check` records a new version's hash.
+ * as `<id>_<name>_v<version>.json`. Since Seed 0.7.6, a changed schema whose id and version match
+ * that stored file overwrites it, with a console warning to bump `version`. To keep that warning
+ * from firing, each version's content hash is recorded in `scripts/seed-schema-versions.json`;
+ * `--check` fails when the file's content no longer matches the hash recorded for its version, and
+ * running without `--check` records a new version's hash.
  */
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -83,8 +82,8 @@ function checkVersion(file, schema, content) {
   if (recorded[version] === hash) return true
   if (recorded[version]) {
     console.error(
-      `${file}: the content changed but "version" is still ${version}. Bump it to ${latest + 1}: devices that ` +
-        `loaded v${version} keep its models otherwise ("Change request: a changed schema with a pinned id loads the device's old schema file"). Then run ` +
+      `${file}: the content changed but "version" is still ${version}. Bump it to ${latest + 1}, or a device that ` +
+        `loaded v${version} overwrites that stored file with a warning from the SDK. Then run ` +
         `node scripts/seed-schema-ids.mjs ${file}`,
     )
     return false

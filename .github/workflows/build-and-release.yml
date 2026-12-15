@@ -73,13 +73,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Build application
-        run: bun run build
-        env:
-          NODE_ENV: production
-          VITE_THIRDWEB_CLIENT_ID: ${{ secrets.VITE_THIRDWEB_CLIENT_ID }}
-          VITE_UPLOAD_API_BASE_URL: ${{ secrets.VITE_UPLOAD_API_BASE_URL }}
-          VITE_MODULAR_ACCOUNT_MODULE_CONTRACT: ${{ secrets.VITE_MODULAR_ACCOUNT_MODULE_CONTRACT }}
+      # The dist:* scripts build the app. The type check stands in for the `tsc` the root build ran.
+      - name: Type check
+        run: bun run type-check
 
       - name: Import Code Signing Certificate (macOS)
         if: matrix.os == 'macos-latest'
@@ -144,11 +140,6 @@ jobs:
           path: |
             apps/desktop/dist/*.dmg
             apps/desktop/dist/*.exe
-            apps/desktop/dist/*.AppImage
-            apps/desktop/dist/*.deb
-            apps/desktop/dist/*.rpm
-            apps/desktop/dist/*.zip
-            apps/desktop/dist/*.tar.gz
           retention-days: 30
 
   release:
@@ -171,11 +162,6 @@ jobs:
           
           find ./artifacts -name "*.dmg" -exec cp {} ./release-assets/ \;
           find ./artifacts -name "*.exe" -exec cp {} ./release-assets/ \;
-          find ./artifacts -name "*.AppImage" -exec cp {} ./release-assets/ \;
-          find ./artifacts -name "*.deb" -exec cp {} ./release-assets/ \;
-          find ./artifacts -name "*.rpm" -exec cp {} ./release-assets/ \;
-          find ./artifacts -name "*.zip" -exec cp {} ./release-assets/ \;
-          find ./artifacts -name "*.tar.gz" -exec cp {} ./release-assets/ \;
           
           # List all assets for debugging
           ls -la ./release-assets/
@@ -201,7 +187,6 @@ jobs:
             
             **macOS:**
             - `.dmg` - macOS installer
-            - `.zip` - macOS app bundle
             
             **Windows:**
             - `.exe` - Windows installer
@@ -211,10 +196,6 @@ jobs:
             **macOS:** Download the `.dmg` file, mount it, and drag Permapress to your Applications folder.
             
             **Windows:** Download the `.exe` file and run it to install Permapress.
-            
-            ### Changes
-            
-            See the [changelog](https://github.com/JournoLabs/permapress-desktop/blob/main/CHANGELOG.md) for detailed changes.
           files: ./release-assets/*
           draft: false
           prerelease: ${{ contains(steps.version.outputs.version, 'alpha') || contains(steps.version.outputs.version, 'beta') || contains(steps.version.outputs.version, 'rc') }}
