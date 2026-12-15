@@ -9,7 +9,7 @@ The GitHub Actions workflow automatically builds Permapress for macOS and Window
 ## Features
 
 - Builds for macOS and Windows (Linux is off until its build is fixed)
-- DMG, ZIP and EXE packages
+- A DMG for macOS and an EXE installer for Windows
 - Code signing support (macOS and Windows)
 - Automatic release creation
 - Manual release triggers
@@ -78,7 +78,7 @@ Keep the operator key on **permapress-api** (`SEED_GATEWAY_HYPER_KEY` in `.envs`
 uses an absolute `proxyBaseUrl` so traffic hits Traefik on the API host (local and production
 parity with Vercel).
 
-Supported Path B for web: `just up` in [`../permapress-api`](../permapress-api) (Compose service
+Supported Path B for web: `just up` in [permapress-api](https://github.com/JournoLabs/permapress-api) (Compose service
 `seed-gateway-proxy`). Without Docker, run permapress-api's `services/seed-gateway-proxy` by hand.
 
 ```bash
@@ -179,15 +179,10 @@ node scripts/release.js tag      # Tag origin/main and push the tag
 
 ## Build Outputs
 
-### macOS
-- `Permapress-{version}-arm64-mac.dmg` - Apple Silicon installer
-- `Permapress-{version}-x64-mac.dmg` - Intel Mac installer
-- `Permapress-{version}-arm64-mac.zip` - Apple Silicon app bundle
-- `Permapress-{version}-x64-mac.zip` - Intel Mac app bundle
+The targets are in the `build` section of `apps/desktop/package.json`.
 
-### Windows
-- `Permapress Setup {version}.exe` - Windows installer (NSIS)
-- `Permapress-{version}-win.exe` - Portable executable
+- **macOS:** a `.dmg` installer (`mac.target` is `dmg`).
+- **Windows:** a `.exe` installer (NSIS, electron-builder's default Windows target).
 
 ## Installation Instructions
 
@@ -224,14 +219,12 @@ node scripts/release.js tag      # Tag origin/main and push the tag
 ## Customization
 
 ### Adding New Platforms
-Edit the matrix in `.github/workflows/build-and-release.yml`:
-```yaml
-matrix:
-  os: [macos-latest, windows-latest, ubuntu-latest, ubuntu-20.04]
-```
+Add a row to the matrix in `.github/workflows/build-and-release.yml`, with its `platform` naming a
+`dist:*` script.
 
 ### Adding New Package Formats
-Update the `build` section in `package.json` to include new targets.
+Add targets to the `build` section of `apps/desktop/package.json`, then add their file extensions
+to the workflow's upload paths and its release-asset copy step.
 
 ### Modifying Build Process
 Edit the build steps in the workflow file to add custom build steps or environment variables.

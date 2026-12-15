@@ -32,8 +32,10 @@ bumps, handoff replies, test refactors) gets no issue.
 An issue behind a `features.json` flag carries the label `flag:<name>`. It stays In review until
 `production` is in that flag's `on` list on `main`.
 
-**Release** is the PermaPress production version (the ancestor count `scripts/promote` stamps,
-[0260](./imprint/decisions/0260-a-version-is-a-commits-ancestor-count.md)) that first ran all of
+**Release** is the PermaPress production version (the ancestor count plus the commit's
+`.version-offset`, which `scripts/promote` stamps,
+[0260](./imprint/decisions/0260-a-version-is-a-commits-ancestor-count.md),
+[0312](./imprint/decisions/0312-a-version-adds-the-repositorys-offset.md)) that first ran all of
 the issue's work. Add an option on the board when a new version needs one.
 
 **Start date** and **Target date** drive the Roadmap view, and each milestone's due date matches

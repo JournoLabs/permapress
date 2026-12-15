@@ -120,7 +120,9 @@ content-addressed, so a transaction already read is never re-fetched and never r
 [0172](./docs/imprint/decisions/0172-main-is-production.md) applies here and in `permapress-api`.
 
 - **Base work on `staging` and merge into `staging`.** Feature branches and worktrees branch from
-  `staging` and merge back into it. Every push to `staging` that passes CI deploys to staging.
+  `staging` and merge back into it. The head of `staging` deploys to staging within 15 minutes of
+  passing CI ([0314](./docs/imprint/decisions/0314-staging-deploys-run-outside-the-public-repository.md)),
+  and the commit's `staging` deployment record shows that it did.
 - **`main` is the commit production runs. Never commit, merge or push to it.** Only
   `scripts/promote` moves it ([0187](./docs/imprint/decisions/0187-promote-runs-off-github.md)), by
   fast-forward, to a commit already on `staging` that is deployed to staging, passes
@@ -132,8 +134,10 @@ content-addressed, so a transaction already read is never re-fetched and never r
   merge `main` into `staging`.
 - **Rollback** is a revert on `staging` (or a hotfix), promoted like anything else.
 - Staging may run Seed builds from any SDK branch; production only Seed commits on SDK `main`.
-- A deployed commit's version is its ancestor count, stamped at build time and shown in Settings
-  with the Seed SDK's ([0260](./docs/imprint/decisions/0260-a-version-is-a-commits-ancestor-count.md)).
+- A deployed commit's version is its ancestor count plus its `.version-offset`, stamped at build
+  time and shown in Settings with the Seed SDK's
+  ([0260](./docs/imprint/decisions/0260-a-version-is-a-commits-ancestor-count.md),
+  [0312](./docs/imprint/decisions/0312-a-version-adds-the-repositorys-offset.md)).
   Nothing commits a bump.
 - Both environments attest on OP Sepolia, so what you publish on staging is a real, public
   attestation. Caches and Auto-publish grants are per environment
