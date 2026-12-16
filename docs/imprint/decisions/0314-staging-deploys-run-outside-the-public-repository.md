@@ -1,6 +1,6 @@
 # 0314 — Staging deploys run outside the public repository and deploy its commits
 
-- **Status** — Accepted
+- **Status** — Accepted; the clause *so staging and production only ever run public commits* superseded by [0316](./0316-production-may-run-private-extensions-and-says-so.md)
 - **Date** — 2026-12-12
 - **Argued in** — no study — decided in review
 - **Supersedes** — where [0172](./0172-main-is-production.md)'s staging deploy runs
