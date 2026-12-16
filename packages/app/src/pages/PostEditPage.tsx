@@ -20,6 +20,7 @@ import { bylineAskNeeded } from '~/helpers/bylineAsk'
 import { relationIds } from '~/helpers/relationIds'
 import { previewFact } from '~/components/Preview/managePreview'
 import PostPreviewPage from '~/components/Preview/PostPreviewPage'
+import { UNNAMED } from '@permapress/imprint'
 
 const PostEditPage: FC = () => {
   const { postId: postIdParam } = useParams()
@@ -94,7 +95,7 @@ const PostEditPage: FC = () => {
 
   const preview = {
     backLabel: 'Editor',
-    title: titleText || 'Untitled post',
+    title: titleText || UNNAMED.Post,
     fact: previewFact(livePage, pendingCount > 0),
     frameTitle: 'Preview of the public post page',
     page: <PostPreviewPage seedLocalId={resolvedLocalId} seedUid={resolvedUid} />,
@@ -111,7 +112,7 @@ const PostEditPage: FC = () => {
                   titleText ? 'text-ink' : 'text-ink-3'
                 }`}
               >
-                {!post || titleLoading ? '\u00a0' : titleText || 'Untitled post'}
+                {!post || titleLoading ? '\u00a0' : titleText || UNNAMED.Post}
               </h1>
               {publish.notices ? <div className="mt-2 space-y-2">{publish.notices}</div> : null}
               <FirstTimeNote

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type FC, type ReactNode } from 'react'
 import {
+  portfolioName,
   formatSealDate,
   mediaUrl,
   publicationCoverUrl,
@@ -79,7 +80,7 @@ export const PortfolioHeader: FC<PortfolioHeaderProps> = ({
   markTool,
   actions,
 }) => {
-  const name = stringField(portfolio.data, 'name') || 'Untitled portfolio'
+  const name = portfolioName(portfolio.data)
   const description = stringField(portfolio.data, 'description')
   const cover = publicationCoverUrl(portfolio.data)
   const logo = mediaUrl(portfolio.data.logo)

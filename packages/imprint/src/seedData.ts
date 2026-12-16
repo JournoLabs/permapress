@@ -95,19 +95,31 @@ export function uniqueUids(uids: string[]): string[] {
   return out
 }
 
+/** What a record with no name or title is called, in the app and on public pages alike (0315). */
+export const UNNAMED = {
+  Post: 'Untitled post',
+  Publication: 'Untitled publication',
+  Portfolio: 'Untitled portfolio',
+  Identity: 'Unnamed identity',
+} as const
+
 export function publicationName(data: Record<string, unknown>): string {
-  return stringField(data, 'name') || 'Untitled publication'
+  return stringField(data, 'name') || UNNAMED.Publication
+}
+
+export function portfolioName(data: Record<string, unknown>): string {
+  return stringField(data, 'name') || UNNAMED.Portfolio
 }
 
 export function postTitle(data: Record<string, unknown>): string {
-  return stringField(data, 'title') || 'Untitled'
+  return stringField(data, 'title') || UNNAMED.Post
 }
 
 /** Where an identity's name is read from, in order: `identityName`, its slug and the title test. */
 export const IDENTITY_NAME_FIELDS = ['displayName', 'display_name', 'name'] as const
 
 export function identityName(data: Record<string, unknown>): string {
-  return stringField(data, ...IDENTITY_NAME_FIELDS) || 'Untitled'
+  return stringField(data, ...IDENTITY_NAME_FIELDS) || UNNAMED.Identity
 }
 
 export function identityBio(data: Record<string, unknown>): string {

@@ -29,9 +29,9 @@ export type PostPublish = {
  * The attestations of one Publish span a few seconds. A later gap means another Publish: authors
  * don't publish twice inside a minute, and a repeated property or a new Version splits one anyway.
  */
-const PUBLISH_GAP_SECONDS = 60
+export const PUBLISH_GAP_SECONDS = 60
 
-const snake = (property: string) => property.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
+export const snake = (property: string) => property.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
 
 /**
  * Group a property changelog into Publishes (0253, 0257). `patch` keeps the version uid, so a
@@ -92,7 +92,8 @@ export function changesSinceFirst(history: readonly PostPublish[]): number {
   return Math.max(0, edits.length - 1)
 }
 
-const listed = (words: string[]) =>
+/** `a, b and c`. */
+export const listed = (words: string[]) =>
   words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`
 
 /** What a collapsed row says it changed. A first Publish changed nothing. */

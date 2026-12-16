@@ -2,6 +2,7 @@ import type { FieldMapping, MappingDocument } from '@seedprotocol/mapping'
 import type { PublishWhen } from '~/helpers/feedMapWhen'
 import { lookupEntriesOf, swapLookupRefs } from '~/helpers/feedMapLookup'
 import type { UnassignedAuthor } from '~/helpers/unassignedAuthor'
+import { UNNAMED } from '@permapress/imprint'
 
 export type FeedMapRecordKind = 'publication' | 'identity'
 export type FeedMapPersistIntent = 'save' | 'turnOn'
@@ -78,7 +79,7 @@ export function listUnsealedRecords(input: {
   if (publication?.seedLocalId && !publication.seedUid) {
     out.push({
       kind: 'publication',
-      name: recordName(publication, 'Untitled'),
+      name: recordName(publication, UNNAMED.Publication),
       seedLocalId: publication.seedLocalId,
     })
   }
@@ -87,7 +88,7 @@ export function listUnsealedRecords(input: {
     if (out.some((row) => row.seedLocalId === identity.seedLocalId)) continue
     out.push({
       kind: 'identity',
-      name: recordName(identity, 'Untitled'),
+      name: recordName(identity, UNNAMED.Identity),
       seedLocalId: identity.seedLocalId,
     })
   }
@@ -116,7 +117,7 @@ export function identitiesFromLookup(
         }
         // A draft made elsewhere. A one-person name is its name; a joint name isn't anyone's.
         found.push({
-          name: (entry.refs.length === 1 && entry.value.trim()) || 'Untitled',
+          name: (entry.refs.length === 1 && entry.value.trim()) || UNNAMED.Identity,
           seedLocalId: ref,
         })
       }

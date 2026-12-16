@@ -1,4 +1,5 @@
-import type { PropertyChange } from './postHistory'
+import { PUBLISH_GAP_SECONDS, listed, snake, type PropertyChange } from './postHistory'
+import { relationUids } from './seedData'
 
 /** A property changelog entry with the value it replaced, which a list change is read from. */
 export type PortfolioChange = PropertyChange & { previousValue?: unknown }
@@ -59,9 +60,6 @@ export type PortfolioHistoryInput = {
   clips?: readonly { seedUid: string; entries: readonly PortfolioChange[] }[]
 }
 
-/** 0257's rule: a later gap means another Publish. Here it runs across the portfolio and its sections. */
-const PUBLISH_GAP_SECONDS = 60
-
 const SETTINGS = new Set(['earlier_versions', 'dates'])
 
 const PORTFOLIO_LABELS: Record<string, string> = {
@@ -78,34 +76,13 @@ const PORTFOLIO_LABELS: Record<string, string> = {
   dates: 'dates setting',
 }
 
-const snake = (property: string) => property.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
-
-const listed = (words: string[]) =>
-  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`
-
 const capital = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s)
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`)
 
-/** A list relation's value as lowercased uids: an array of uids or records, or its JSON. */
+/** A list relation's value as `relationUids` reads it, lowercased so a diff ignores case. */
 export function relationUidList(value: unknown): string[] {
-  let list: unknown = value
-  if (typeof list === 'string') {
-    try {
-      list = JSON.parse(list)
-    } catch {
-      list = list ? [list] : []
-    }
-  }
-  if (!Array.isArray(list)) return []
-  return list
-    .map((v) => {
-      if (typeof v === 'string') return v
-      const r = v as { seedUid?: unknown; uid?: unknown } | null
-      return typeof r?.seedUid === 'string' ? r.seedUid : typeof r?.uid === 'string' ? r.uid : null
-    })
-    .filter((v): v is string => !!v)
-    .map((v) => v.toLowerCase())
+  return relationUids(value).map((uid) => uid.toLowerCase())
 }
 
 /** Added, removed, and whether the uids that stayed changed order. */

@@ -8,6 +8,7 @@ import { createIdentity } from '~/helpers/createIdentity'
 import { formatSaveFailureMessage } from '~/helpers/propertySave'
 import { useTrashItems, isInTrash } from '~/helpers/trash'
 import { useSavePostAuthors } from '~/hooks/useSavePostAuthors'
+import { UNNAMED } from '@permapress/imprint'
 
 type Props = {
   postId: string
@@ -22,7 +23,7 @@ type Props = {
 type Step = 'ask' | 'new' | 'none'
 
 const displayName = (identity: IItem<any>) =>
-  (identity as { displayName?: string }).displayName || 'Unnamed'
+  (identity as { displayName?: string }).displayName || UNNAMED.Identity
 
 /**
  * Publish's question when a post names nobody (0249): who wrote it, with the last byline

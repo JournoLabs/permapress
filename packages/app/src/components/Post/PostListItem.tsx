@@ -5,6 +5,7 @@ import { relationIds } from '~/helpers/relationIds'
 import { Mark } from '~/components/imprint'
 import SeedListRow, { RowDate, RowMeta, SeedRowState, seedRowTime, useListRowItem } from '~/components/Page/SeedListRow'
 import { logFilePropertyIfUnresolved } from '~/helpers/filePropertyDebugLog'
+import { UNNAMED } from '@permapress/imprint'
 
 type Props = {
   /** The row from the list query. */
@@ -46,8 +47,8 @@ const PostListItem: FC<Props> = ({ item }) => {
       model="Post"
       item={post}
       href={editHref}
-      label={title || 'Untitled'}
-      title={title || 'Untitled'}
+      label={title || UNNAMED.Post}
+      title={title || UNNAMED.Post}
       titleClassName={!title ? 'text-ink-3' : undefined}
       mark={
         featureImageProperty ? (

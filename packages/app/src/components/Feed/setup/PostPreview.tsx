@@ -1,7 +1,7 @@
 import { useMemo, type FC } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Masthead, PostArticle, type PostAuthorSeed } from '@permapress/reader'
-import { mediaUrl, postArticleFields, publicationPath, type SeedRef } from '@permapress/imprint'
+import { UNNAMED, mediaUrl, postArticleFields, publicationPath, type SeedRef } from '@permapress/imprint'
 import { InfoPopover } from '~/components/imprint'
 import type { SamplePreviewModel } from '~/helpers/feedMapSamplePreview'
 import { publicHostOrigin } from '~/helpers/publicHost'
@@ -61,7 +61,7 @@ const PostPreview: FC<Props> = ({
       model
         ? postArticleFields({
             data: {
-              title: model.post?.title || 'Untitled post',
+              title: model.post?.title || UNNAMED.Post,
               summary: model.post?.summary ?? '',
               featureImage: model.post?.feature ?? '',
               html: model.storedHtml,
@@ -99,7 +99,7 @@ const PostPreview: FC<Props> = ({
               <ChevronRight className="size-4" aria-hidden />
             </button>
             <span className="min-w-0">
-              <span className="block max-w-[22rem] truncate text-[13px] font-semibold text-ink">{itemTitle || 'Untitled'}</span>
+              <span className="block max-w-[22rem] truncate text-[13px] font-semibold text-ink">{itemTitle || UNNAMED.Post}</span>
               <span className="block text-[12px] text-ink-3">
                 Item {itemIndex + 1} of {itemCount}
               </span>

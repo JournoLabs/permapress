@@ -1,6 +1,6 @@
 import { FC, useEffect, useMemo, useState } from 'react'
 import type { IItem } from '@seedprotocol/sdk'
-import { formatClipDate } from '@permapress/imprint'
+import { UNNAMED, formatClipDate } from '@permapress/imprint'
 import { addPostToSection, portfolioClipPosts } from '~/helpers/createPortfolio'
 import { listEntryId } from '~/helpers/portfolioLists'
 import { pinnedPostDate } from '~/helpers/portfolioWork'
@@ -101,7 +101,7 @@ const YourPostsPicker: FC<{
             <li key={post.seedUid} className="flex items-center gap-3 border-t border-rule py-2 first:border-t-0">
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[14px] font-bold leading-[1.3] text-ink">
-                  {post.words.title || 'Untitled post'}
+                  {post.words.title || UNNAMED.Post}
                 </div>
                 <div className="text-[12.5px] text-ink-3">
                   {[`Version ${post.versionNumber}`, date ? formatClipDate(date) : ''].filter(Boolean).join(' · ')}

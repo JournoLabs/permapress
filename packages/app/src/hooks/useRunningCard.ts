@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { usePublishProcessesState, type PublishProcessRecord } from '@seedprotocol/publish'
 import { useRuns } from 'durable-runs/react'
+import { UNNAMED } from '@permapress/imprint'
 import { itemValue, findItem } from '~/helpers/portfolioStore'
 import { publishCardRun } from '~/helpers/publishCardRun'
 import { usePublishLockHolders, usePublishWalletAddresses } from '~/hooks/usePublishLockHolders'
@@ -63,6 +64,10 @@ const NAME_PROPERTY: Record<string, string> = {
   PortfolioClip: 'title',
 }
 
+/** A publish card's name for a record with none, by its model (0315). */
+const unnamed = (modelName: string): string =>
+  UNNAMED[modelName as keyof typeof UNNAMED] ?? `Untitled ${modelName.toLowerCase()}`
+
 /** Record names by local id, read once each. */
 function usePublishNames(records: PublishProcessRecord[]): Map<string, string> {
   const [names, setNames] = useState(() => new Map<string, string>())
@@ -75,7 +80,7 @@ function usePublishNames(records: PublishProcessRecord[]): Map<string, string> {
       void findItem(modelName, seedLocalId)
         .then((item) => {
           const value = item ? itemValue(item as never, NAME_PROPERTY[modelName] ?? 'title') : undefined
-          const name = typeof value === 'string' && value.trim() ? value.trim() : `Untitled ${modelName.toLowerCase()}`
+          const name = typeof value === 'string' && value.trim() ? value.trim() : unnamed(modelName)
           if (current) setNames((prev) => new Map(prev).set(seedLocalId, name))
         })
         .catch(() => {})
@@ -133,7 +138,7 @@ export function useRunningCard(): { card: CardModel | null; runs: CardRun[] } {
       if (coveredSeeds.has(record.seedLocalId)) continue
       const row = publishCardRun({
         record,
-        name: names.get(record.seedLocalId) ?? 'Untitled',
+        name: names.get(record.seedLocalId) ?? unnamed(record.modelName),
         loadedAt: LOADED_AT,
         stepSince,
         holder: holders.get(record.seedLocalId),

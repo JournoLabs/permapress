@@ -5,6 +5,7 @@ import { Seal } from '~/components/imprint'
 import SeedListRow, { SeedRowState, useListRowItem } from '~/components/Page/SeedListRow'
 import { usePublishPendingDiff } from '~/hooks/usePublishPendingDiff'
 import { IdentityAvatar } from '~/components/Identity/IdentityAvatar'
+import { UNNAMED } from '@permapress/imprint'
 
 type Props = {
   /** The row from the list query. */
@@ -21,7 +22,7 @@ const IdentityListItem: FC<Props> = ({ item }) => {
 
   const identityHref = `/identities/${identity.seedUid || identity.seedLocalId}`
   const storedName = (identity as { displayName?: string }).displayName
-  const displayName = storedName || 'Unnamed'
+  const displayName = storedName || UNNAMED.Identity
 
   return (
     <SeedListRow

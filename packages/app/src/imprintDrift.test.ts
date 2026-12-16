@@ -48,3 +48,7 @@ test('the bold ink verb is spelled once, as inkVerbClass', () => {
   )
   expect(copies).toEqual([])
 })
+
+test('an unnamed record is named by UNNAMED from imprint, not spelled in the app (0315)', () => {
+  expect(matching(/['"`](Untitled (post|publication|portfolio)|Unnamed identity|New Identity|Unnamed)['"`]/i)).toEqual([])
+})

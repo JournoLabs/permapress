@@ -1,4 +1,4 @@
-import { mediaUrl, postFeatureUrl, publicationCoverUrl } from '@permapress/imprint'
+import { portfolioName, mediaUrl, postFeatureUrl, publicationCoverUrl } from '@permapress/imprint'
 import {
   identityBio,
   identityName,
@@ -148,7 +148,7 @@ export function socialMetaForPublication(publication: SeedRecord): SocialMeta {
 
 /** Social head fields for a public portfolio page (0307). */
 export function socialMetaForPortfolio(portfolio: SeedRecord): SocialMeta {
-  const name = stringField(portfolio.data, 'name') || 'Untitled portfolio'
+  const name = portfolioName(portfolio.data)
   const description = stringField(portfolio.data, 'description') || name
   return shareCard(
     {

@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { EllipsisVerticalIcon, Pencil, TrashIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
-import { resolveAccent, shortenHex } from '@permapress/imprint'
+import { UNNAMED, resolveAccent, shortenHex } from '@permapress/imprint'
 import { Mark, Row, State, StateFact, StateTag } from '~/components/imprint'
 import {
   DropdownMenu,
@@ -108,7 +108,7 @@ export const FeedMapDraftListItem: FC<DraftProps> = ({
 }) => {
   const navigate = useNavigate()
   const href = `/auto-publish/draft/${encodeURIComponent(draftId)}`
-  const title = publicationName?.trim() || 'Untitled'
+  const title = publicationName?.trim() || UNNAMED.Publication
   const accent = accentProp ?? resolveAccent('publication', { seedUid: publicationSeedUid })
 
   return (

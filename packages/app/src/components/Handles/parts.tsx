@@ -7,6 +7,7 @@ import {
   portfolioPath,
   publicationPath,
   type SeedRef,
+  UNNAMED,
 } from '@permapress/imprint'
 import { Mark } from '~/components/imprint'
 import { underlineActionClass } from '~/components/ui/button'
@@ -44,9 +45,9 @@ const PATH: Record<HandleSchema, (seed: SeedRef) => string> = {
 }
 
 const FALLBACK_NAME: Record<HandleSchema, string> = {
-  identity: 'Unnamed identity',
-  publication: 'Untitled publication',
-  portfolio: 'Untitled portfolio',
+  identity: UNNAMED.Identity,
+  publication: UNNAMED.Publication,
+  portfolio: UNNAMED.Portfolio,
 }
 
 /** A target's name and its host address, as the page's own route prints them. */

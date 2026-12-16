@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useItems } from '@seedprotocol/react'
+import { UNNAMED } from '@permapress/imprint'
 import type { IItem } from '@seedprotocol/sdk'
 import { recordName } from '~/helpers/feedMapFirstPublish'
 import { isInTrash, useTrashItems } from '~/helpers/trash'
@@ -26,7 +27,7 @@ function toOwned(row: IdentityRow): OwnedIdentity | null {
   if (!ref) return null
   return {
     ref,
-    name: recordName(row, 'Untitled'),
+    name: recordName(row, UNNAMED.Identity),
     published: Boolean(row.seedUid),
     seedLocalId: row.seedLocalId,
     seedUid: row.seedUid,

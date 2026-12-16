@@ -51,6 +51,7 @@ import {
 } from '~/services/feedMapClose/feedMapAuthorsRun'
 import { closeProgress } from '~/services/feedMapClose/feedMapCloseRun'
 import { runs as appRuns } from '~/services/runs/appRuns'
+import { UNNAMED } from '@permapress/imprint'
 
 /**
  * The authors lookup (0183–0185): every name the feed holds, the names runs are held for,
@@ -201,7 +202,7 @@ export function useFeedAuthors({
           kind: 'identity',
           name:
             identityForRef(ownedIdentities, ref)?.name ??
-            (entry.refs.length === 1 ? entry.value : 'Untitled'),
+            (entry.refs.length === 1 ? entry.value : UNNAMED.Identity),
           seedLocalId: ref,
         }))
         const held = drafts.some(({ entry }) => heldNames.has(lookupKey(entry.value)))

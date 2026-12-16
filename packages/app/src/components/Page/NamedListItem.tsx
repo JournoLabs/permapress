@@ -2,7 +2,7 @@ import { FC } from 'react'
 import { useNavigate } from 'react-router'
 import { SeedImage, useItemProperty } from '@seedprotocol/react'
 import type { IItem } from '@seedprotocol/sdk'
-import { resolveAccent } from '@permapress/imprint'
+import { UNNAMED, resolveAccent } from '@permapress/imprint'
 import { Mark } from '~/components/imprint'
 import SeedListRow, { RowDate, RowMeta, SeedRowState, seedRowTime, useListRowItem } from '~/components/Page/SeedListRow'
 
@@ -40,7 +40,7 @@ const NamedListItem: FC<Props> = ({ model, item: listItem }) => {
     accent: (item as { accent?: unknown }).accent,
   })
   const editHref = `${named.path}/${item.seedUid || item.seedLocalId}`
-  const untitled = `Untitled ${named.noun}`
+  const untitled = UNNAMED[model]
   const time = seedRowTime(item)
 
   return (

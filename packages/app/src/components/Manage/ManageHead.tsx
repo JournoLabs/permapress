@@ -14,6 +14,7 @@ import {
   type AccentKind,
   type CoverFocal,
   type SeedRef,
+  UNNAMED,
 } from '@permapress/imprint'
 import FormFieldAccent from '~/components/Form/FormFieldAccent'
 import FormFieldBannerStyle from '~/components/Form/FormFieldBannerStyle'
@@ -43,8 +44,8 @@ type Stored = { bannerStyle: string; accent: string; coverFocal: string }
 type Fields = { name: string; text: string; mark: string; fallback: string; markWord: string }
 
 const FIELDS: Record<ManageModel, Fields> = {
-  Publication: { name: 'name', text: 'description', mark: 'logo', fallback: 'Untitled Publication', markWord: 'logo' },
-  Identity: { name: 'displayName', text: 'profile', mark: 'avatarImage', fallback: 'New Identity', markWord: 'portrait' },
+  Publication: { name: 'name', text: 'description', mark: 'logo', fallback: UNNAMED.Publication, markWord: 'logo' },
+  Identity: { name: 'displayName', text: 'profile', mark: 'avatarImage', fallback: UNNAMED.Identity, markWord: 'portrait' },
   Portfolio: { name: 'name', text: 'description', mark: 'logo', fallback: '', markWord: 'logo' },
 }
 
