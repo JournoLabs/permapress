@@ -1,5 +1,5 @@
 import { useEffect, useState, type FC } from 'react'
-import { isLive } from 'durable-runs'
+import { isLive, WAITING_FOR_ANSWER } from 'durable-runs'
 import { Button, inkVerbClass } from '~/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '~/components/ui/dialog'
 import { RUN_NEEDS_SENTENCE } from '~/helpers/runKinds'
@@ -68,7 +68,7 @@ const SupportRequestModal: FC = () => {
     request?.actions ?? (shown ? supportRequestInput(shown).actions : [])
   const states = actionStates(shown, actions)
   const live = shown !== null && isLive(shown.status)
-  const parked = shown?.status === 'waiting' && shown.waitingFor === 'answer'
+  const parked = shown?.status === 'waiting' && shown.waitingFor === WAITING_FOR_ANSWER
   const failed = shown?.status === 'failed' || shown?.status === 'stopped' || shown?.status === 'interrupted' || parked
   const done = shown?.status === 'completed'
   const phase: 'ask' | 'running' | 'failed' | 'done' = done ? 'done' : failed ? 'failed' : live ? 'running' : 'ask'

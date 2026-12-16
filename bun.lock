@@ -50,7 +50,7 @@
         "dexie": "^4.4.6",
         "dexie-react-hooks": "^4.4.0",
         "drizzle-orm": "^0.45.4",
-        "durable-runs": "0.0.1",
+        "durable-runs": "0.0.2",
         "final-form-arrays": "^4.0.1",
         "lodash-es": "^4.18.1",
         "logrocket": "^12.4.0",
@@ -1976,7 +1976,7 @@
 
     "duplexify": ["duplexify@4.1.3", "", { "dependencies": { "end-of-stream": "^1.4.1", "inherits": "^2.0.3", "readable-stream": "^3.1.1", "stream-shift": "^1.0.2" } }, "sha512-M3BmBhwJRZsSx38lZyhE53Csddgzl5R7xGJNk7CVddZD6CcmwMCH8J+7AprIrQKH7TonKxaCjcv27Qmf+sQ+oA=="],
 
-    "durable-runs": ["durable-runs@0.0.1", "", { "peerDependencies": { "dexie": "^4.4.6", "react": "^19.0.0" }, "optionalPeers": ["dexie", "react"] }, "sha512-g66pi7cLlgeeYvotOG8UMVVn6hIjcIFf3teTJIBh9AWKSTFdP38nJ7m57j0lpZ0SXUvKft5V08RKRaF9g6iMBg=="],
+    "durable-runs": ["durable-runs@0.0.2", "", { "peerDependencies": { "dexie": "^4.4.6", "react": "^19.0.0" }, "optionalPeers": ["dexie", "react"] }, "sha512-7Dss9wdRceD709F4pt5pLYBGHllPxiK2ncewKoYnZ36WGjZLoJRcmhXUnouKiJLqYqSOeuIsEJgPupyOZ+/y2A=="],
 
     "eastasianwidth": ["eastasianwidth@0.2.0", "", {}, "sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA=="],
 

@@ -5,6 +5,7 @@ import {
   type RunRow,
   type RunView,
   type StepRow,
+  WAITING_FOR_ANSWER,
 } from 'durable-runs'
 import type { FieldMapping, MappingDocument } from '@seedprotocol/mapping'
 import type { FeedPipelineResponse } from '~/helpers/autoPublishApi'
@@ -241,7 +242,7 @@ export function confirmRunFrom(input: {
     return { ...stopped, failedStep, error: `This stopped partway. ${words.interruptedNote}` }
   }
   if (run.status === 'stopped') return { ...stopped, failedStep, error: 'Stopped.' }
-  if (run.status === 'waiting' && run.waitingFor === 'answer') {
+  if (run.status === 'waiting' && run.waitingFor === WAITING_FOR_ANSWER) {
     const name = recordOf(kept, key)?.name ?? 'This record'
     return {
       ...stopped,
@@ -308,7 +309,7 @@ export function feedMapRunCardRow(
     startedAt: run.createdAt,
     elsewhere: run.heldBy === 'other-tab',
   }
-  if (run.status === 'waiting' && run.waitingFor === 'answer') {
+  if (run.status === 'waiting' && run.waitingFor === WAITING_FOR_ANSWER) {
     return { ...base, phase: 'failed', line: `Couldn’t tell whether ${record?.name ?? 'a record'} published. Open it to check.` }
   }
   if (run.status === 'waiting') {
