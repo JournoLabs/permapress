@@ -5,6 +5,7 @@ import { useOwnedItems } from '~/hooks/useOwnedList'
 import { isValidEasAttestationUid } from '~/helpers/easAttestationUrl'
 import { startStore, useStartStore, type StartPath } from '~/helpers/gettingStarted'
 import { usePremiumEntitlement } from '~/hooks/usePremiumEntitlement'
+import { UNNAMED } from '@permapress/imprint'
 
 export type StepKey = 'post' | 'signin' | 'publish' | 'premium' | 'map'
 
@@ -14,7 +15,7 @@ function postRef(item: IItem<any>): PostRef {
   const title = (item as { title?: unknown }).title
   return {
     seedLocalId: item.seedLocalId,
-    title: typeof title === 'string' && title.trim() ? title.trim() : 'Untitled post',
+    title: typeof title === 'string' && title.trim() ? title.trim() : UNNAMED.Post,
   }
 }
 

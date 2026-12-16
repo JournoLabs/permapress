@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { Link } from 'react-router'
 import { Check, ChevronDown } from 'lucide-react'
-import { resolveAccent } from '@permapress/imprint'
+import { UNNAMED, resolveAccent } from '@permapress/imprint'
 import { Button, inkVerbClass } from '~/components/ui/button'
 import { Mark, Seal } from '~/components/imprint'
 import {
@@ -55,7 +55,7 @@ const PublicationSection: FC<Props> = ({
   recordsError,
   inStep = false,
 }) => {
-  const selectedName = displayName || 'Untitled'
+  const selectedName = displayName || UNNAMED.Publication
   const publicationIsDraft = Boolean(hasPublication && !publicationSeedUid)
   return (
     <section>
@@ -159,7 +159,7 @@ const PublicationSection: FC<Props> = ({
                     <CommandGroup>
                       {publicationRows.map((p, index) => {
                         const id = p.seedUid || p.seedLocalId || String(index)
-                        const name = p.name?.trim() || 'Untitled'
+                        const name = p.name?.trim() || UNNAMED.Publication
                         const isSelected =
                           (Boolean(p.seedUid) && p.seedUid === publicationSeedUid) ||
                           (Boolean(p.seedLocalId) && p.seedLocalId === publicationLocalId)

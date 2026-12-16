@@ -1,7 +1,7 @@
 import { FC, Profiler, ReactNode } from 'react'
 import { SeedImage, useItemProperty } from '@seedprotocol/react'
 import type { IItem, IItemProperty } from '@seedprotocol/sdk'
-import { formatClipDate, initials, portfolioHost } from '@permapress/imprint'
+import { UNNAMED, formatClipDate, initials, portfolioHost } from '@permapress/imprint'
 import {
   clipFactsLine,
   clipStateFact,
@@ -91,7 +91,7 @@ function clipTitle(
   pinned: { words?: { title?: string } | null; loading?: boolean },
   source: string,
 ): string {
-  if (isPost) return title || pinned.words?.title || (pinned.loading ? '' : 'Untitled post')
+  if (isPost) return title || pinned.words?.title || (pinned.loading ? '' : UNNAMED.Post)
   return title || source || 'Untitled'
 }
 

@@ -12,12 +12,13 @@ import { usePublishPendingDiff } from '~/hooks/usePublishPendingDiff'
 import { cn } from '~/lib/utils'
 import { useItem, useDeleteItem } from '@seedprotocol/react'
 import { RotateCcwIcon } from 'lucide-react'
+import { UNNAMED } from '@permapress/imprint'
 
 const SECTIONS: { model: TrashModel; heading: string; titleField: string; untitled: string }[] = [
-  { model: 'Post', heading: 'Posts', titleField: 'title', untitled: 'Untitled' },
-  { model: 'Identity', heading: 'Identities', titleField: 'displayName', untitled: 'Unnamed' },
-  { model: 'Publication', heading: 'Publications', titleField: 'name', untitled: 'Untitled Publication' },
-  { model: 'Portfolio', heading: 'Portfolios', titleField: 'name', untitled: 'Untitled Portfolio' },
+  { model: 'Post', heading: 'Posts', titleField: 'title', untitled: UNNAMED.Post },
+  { model: 'Identity', heading: 'Identities', titleField: 'displayName', untitled: UNNAMED.Identity },
+  { model: 'Publication', heading: 'Publications', titleField: 'name', untitled: UNNAMED.Publication },
+  { model: 'Portfolio', heading: 'Portfolios', titleField: 'name', untitled: UNNAMED.Portfolio },
 ]
 
 const entryKey = (entry: TrashEntry) => entry.seedUid || entry.seedLocalId

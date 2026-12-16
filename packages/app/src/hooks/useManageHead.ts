@@ -1,5 +1,6 @@
 import { useItemProperty } from '@seedprotocol/react'
 import { useNavigate } from 'react-router'
+import { UNNAMED } from '@permapress/imprint'
 import { managePreview } from '~/components/Preview/managePreview'
 import { moveToTrash } from '~/helpers/trash'
 import { NAME_PROPERTY, useManageLivePage, type ManageModel } from '~/hooks/useManageLivePage'
@@ -12,11 +13,11 @@ const LIST_PATH: Record<ManageModel, string> = {
   Identity: '/identities',
 }
 
-/** The preview's title while the name is empty. */
+/** The preview's title while the name is empty (0315). */
 const UNTITLED: Record<ManageModel, string> = {
-  Publication: 'Untitled Publication',
-  Portfolio: 'Untitled portfolio',
-  Identity: 'New Identity',
+  Publication: UNNAMED.Publication,
+  Portfolio: UNNAMED.Portfolio,
+  Identity: UNNAMED.Identity,
 }
 
 /**

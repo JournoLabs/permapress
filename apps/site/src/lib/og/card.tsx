@@ -2,6 +2,7 @@ import type React from 'react'
 import { Resvg } from '@resvg/resvg-js'
 import satori from 'satori'
 import {
+  portfolioName,
   emptyBand,
   identityBio,
   identityName,
@@ -190,7 +191,7 @@ export function portfolioCardHead(portfolio: SeedRef, host: string): CardHead {
   return {
     kind: 'portfolio',
     seedUid: portfolio.seedUid,
-    name: stringField(portfolio.data, 'name') || 'Untitled portfolio',
+    name: portfolioName(portfolio.data),
     text: stringField(portfolio.data, 'description'),
     address: `${host}${portfolioPath(portfolio)}`,
     accent: seedAccent('portfolio', portfolio),

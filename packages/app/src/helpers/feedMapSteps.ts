@@ -1,3 +1,5 @@
+import { UNNAMED } from '@permapress/imprint'
+
 /** A Setup step (0298), in 0139's order. */
 export type FeedMapStepId = 'feed' | 'when' | 'shape' | 'authors' | 'publication' | 'publish'
 
@@ -82,7 +84,7 @@ export function feedMapSteps(s: FeedMapStepState): FeedMapStep[] {
     {
       id: 'publication',
       name: 'Publication',
-      fact: s.hasPublication ? s.publicationName || 'Untitled' : 'Choose one',
+      fact: s.hasPublication ? s.publicationName || UNNAMED.Publication : 'Choose one',
       open: s.feedAnswered,
       waiting: 0,
     },

@@ -2,7 +2,7 @@ import { type FC, useCallback, useEffect, useMemo, useRef, useState } from 'reac
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { type FieldMapping } from '@seedprotocol/mapping'
 import PageContainer from '~/components/Page/PageContainer'
-import { shortenHex } from '@permapress/imprint'
+import { UNNAMED, shortenHex } from '@permapress/imprint'
 import PageHeader from '~/components/Page/PageHeader'
 import FeedMapMore from '~/components/Feed/FeedMapMore'
 import CommitRow from '~/components/Feed/CommitRow'
@@ -368,7 +368,7 @@ const FeedMapPage: FC = () => {
     <>
       <SamplePageGuest
         {...guest.guest}
-        publicationName={publication.displayName || 'Untitled'}
+        publicationName={publication.displayName || UNNAMED.Publication}
         publicationAccent={publication.accent}
         publication={publication.selectedPublication}
       />
@@ -620,7 +620,7 @@ const FeedMapPage: FC = () => {
               busy={busy}
               onPrev={feedItems.length > 1 ? () => void sample.selectSampleIndex((sample.sampleIndex - 1 + feedItems.length) % feedItems.length) : undefined}
               onNext={feedItems.length > 1 ? () => void sample.selectSampleIndex((sample.sampleIndex + 1) % feedItems.length) : undefined}
-              publicationName={publication.displayName || 'Untitled'}
+              publicationName={publication.displayName || UNNAMED.Publication}
               publicationAccent={publication.accent}
               publication={publication.selectedPublication}
             />

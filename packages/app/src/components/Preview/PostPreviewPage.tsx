@@ -4,7 +4,7 @@ import { SeedImage, useItemProperty } from '@seedprotocol/react'
 import { Item, getCorrectId, type IItemProperty } from '@seedprotocol/sdk'
 import { normalizeRelationPropertyValue } from '@seedprotocol/arweave'
 import { HostFooter, HostMasthead, Masthead, PostArticle, type PostAuthorSeed } from '@permapress/reader'
-import { postArticleFields, publicationName, seedAccent } from '@permapress/imprint'
+import { UNNAMED, postArticleFields, publicationName, seedAccent } from '@permapress/imprint'
 import { useHeadSpecimen } from '~/components/Manage/ManageHead'
 import { useSetPreviewStatus } from '~/components/Preview/PreviewGuest'
 import { isFilePropertyValueResolved } from '~/helpers/filePropertyValue'
@@ -97,7 +97,7 @@ const PostPreviewPage: FC<Ids> = ({ seedLocalId, seedUid }) => {
       postArticleFields(
         {
           data: {
-            title: stringValue(title) || 'Untitled post',
+            title: stringValue(title) || UNNAMED.Post,
             summary: stringValue(summary),
             html: htmlReady ? htmlValue : '',
           },

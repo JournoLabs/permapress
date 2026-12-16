@@ -92,6 +92,7 @@
     "test:typed-slug": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/slug.test.ts",
     "test:issue-tracking": "bun test --preload ./scripts/test-network-guard.mjs scripts/issue-tracking.test.ts",
     "test:post-fields": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/postFields.test.ts",
+    "test:seed-data": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/seedData.test.ts",
     "test:post-history": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/postHistory.test.ts",
     "test:portfolio-history": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/portfolioHistory.test.ts",
     "test:sanitize-html": "bun --preload ./scripts/test-network-guard.mjs scripts/test-sanitize-html.ts && tsx --import ./scripts/test-network-guard.mjs scripts/test-sanitize-html.ts",

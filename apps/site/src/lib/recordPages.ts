@@ -1,4 +1,5 @@
 import {
+  portfolioName,
   earlierVersionsShown,
   homePublication,
   identityPath,
@@ -61,7 +62,7 @@ export async function loadIdentityPage(identity: SeedRecord) {
 }
 
 export async function loadPortfolioPage(portfolio: SeedRecord) {
-  const name = stringField(portfolio.data, 'name') || 'Untitled portfolio'
+  const name = portfolioName(portfolio.data)
   const listing = await portfolioListing(portfolio)
   // The record panel (0277): the history needs the listing's section uids and clip titles.
   const history = await readPortfolioHistory(portfolio, listing)

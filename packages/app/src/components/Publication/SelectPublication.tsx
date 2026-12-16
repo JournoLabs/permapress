@@ -23,6 +23,7 @@ import { usePublishPendingDiffContextOptional } from '~/contexts/PublishPendingD
 import { UnpublishedChangeDot } from '~/components/PublishProcess/UnpublishedChangeDot'
 import { requestPublishPendingDiffRefresh } from '~/helpers/requestPublishPendingDiffRefresh'
 import PublicationLogoThumbnail from '~/components/Publication/PublicationLogoThumbnail'
+import { UNNAMED } from '@permapress/imprint'
 
 /**
  * Whether a post's stored `publication` names this title. A post that chose a draft stored its local
@@ -163,11 +164,11 @@ const SelectPublication: FC<Props> = ({ postSeedLocalId, postSeedUid }) => {
                           accent={(selectedPublication as { accent?: unknown }).accent}
                           label={
                             (selectedPublication as { name?: string }).name ||
-                            'Untitled Publication'
+                            UNNAMED.Publication
                           }
                         />
                         {(selectedPublication as { name?: string }).name ||
-                          'Untitled Publication'}
+                          UNNAMED.Publication}
                       </span>
                     ) : (
                       'Select publication...'
@@ -207,7 +208,7 @@ const SelectPublication: FC<Props> = ({ postSeedLocalId, postSeedUid }) => {
                             publication.seedUid || publication.seedLocalId
                           const name =
                             (publication as { name?: string }).name ||
-                            'Untitled Publication'
+                            UNNAMED.Publication
                           const isSelected = storedPublicationIs(input.value, publication)
 
                           return (
