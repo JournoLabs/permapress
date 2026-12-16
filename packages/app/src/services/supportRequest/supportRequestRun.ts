@@ -1,4 +1,12 @@
-import { defineRun, isLive, type ReconcileAnswer, type RunDefinition, type RunRow, type RunView } from 'durable-runs'
+import {
+  defineRun,
+  isLive,
+  type ReconcileAnswer,
+  type RunDefinition,
+  type RunRow,
+  type RunView,
+  WAITING_FOR_ANSWER,
+} from 'durable-runs'
 import type { FeedAutomationGrantResponse, FeedPipelineResponse, KeyToRemove } from '~/helpers/autoPublishApi'
 import { outcomeLine, removeKeys } from '~/helpers/keyRemoval'
 import { ApiError } from '~/helpers/permapressApi'
@@ -215,7 +223,7 @@ export function supportRequestCardRun(
     startedAt: run.createdAt,
     elsewhere: run.heldBy === 'other-tab',
   }
-  if (run.status === 'waiting' && run.waitingFor === 'answer') {
+  if (run.status === 'waiting' && run.waitingFor === WAITING_FOR_ANSWER) {
     return { ...base, phase: 'failed', line: 'Couldn’t tell whether automation reconnected. Open it to check.' }
   }
   if (run.status === 'waiting') {
@@ -253,7 +261,7 @@ export function actionStates(
     else if (index < atIndex) states[action.key] = 'done'
     else if (index > atIndex) states[action.key] = 'waiting'
     else if (run.status === 'failed' || run.status === 'stopped' || run.status === 'interrupted') states[action.key] = 'failed'
-    else if (run.status === 'waiting' && run.waitingFor === 'answer') states[action.key] = 'failed'
+    else if (run.status === 'waiting' && run.waitingFor === WAITING_FOR_ANSWER) states[action.key] = 'failed'
     else states[action.key] = 'running'
   }
   return states
