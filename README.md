@@ -10,7 +10,7 @@ bun install
 bun run dev
 ```
 
-Contributing, including the DCO sign-off and which branch to target, is in
+Contributing, including which branch to target, is in
 [`CONTRIBUTING.md`](./CONTRIBUTING.md). Report vulnerabilities as [`SECURITY.md`](./SECURITY.md) says.
 
 ## Licence
