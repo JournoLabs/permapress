@@ -7,7 +7,8 @@ import { publishStateValue } from '~/helpers/persistedSnapshot'
  * has ended or waits for Retry comes from Seed's `describePublishRun` (0.7.13). The step table
  * stays the app's: Seed's phases put `creatingArweaveDataItems` in uploading, where 0077 shows
  * Preparing. Seed still types the actor's context as `any`
- * ("Change request: describe a publish run for display, so hosts stop mapping machine states" §2). Read against @seedprotocol/publish 0.8.1's machine.
+ * ("Change request: describe a publish run for display, so hosts stop mapping machine states" §2). Read against @seedprotocol/publish 0.8.4's machine;
+ * `publishRunSteps.test.ts` fails when Seed adds a working state this table doesn't name.
  */
 
 /** Author-facing run steps (decision 0077). */
@@ -43,8 +44,15 @@ const RUN_STEP_ORDER: Record<string, number> = {
   attestationFailureRecoverableDirectToEas: 2,
   reconcilingAttestations: 2,
   attestationOutcomeUnknown: 2,
+  // Give up (0.8.2) passes through here on its way to failed, or back to the waiting state.
+  checkingGiveUp: 2,
   revokingRetractedProperties: 2,
   retractionFailureRecoverable: 2,
+}
+
+/** Whether the step table names this machine state (one it doesn't reads as Preparing). */
+export function hasPublishRunStep(value: string): boolean {
+  return value in RUN_STEP_ORDER
 }
 
 /** The steps a recoverable failure is saved under, on rows whose snapshot doesn't say. */
