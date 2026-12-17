@@ -215,7 +215,7 @@ that follow branch, `staging` and production. Every commit names its issue (`Ref
 `Completes #N`) or says `Refs: none`; `.githooks/commit-msg` checks it. Statuses, flags, Release
 and the reconcile script are in [`docs/issue-tracking.md`](./docs/issue-tracking.md).
 
-Contributing (sign-off, decision records, which branch a PR targets) is in
+Contributing (decision records, which branch a PR targets) is in
 [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 ## Conventions
