@@ -6,6 +6,7 @@ import {
   UploadTooLargeError,
 } from '@seedprotocol/publish'
 import { PublishUploadChangedError } from '@seedprotocol/sdk'
+import { formatUploadBytes } from '~/helpers/publishCost'
 import {
   formatPublishFailureMessage,
   formatPublishRecordFailure,
@@ -39,14 +40,26 @@ describe('saved publish failures', () => {
     )
   })
 
+  test('account setup failures name no screen the app lacks', () => {
+    for (const errorCode of ['MANAGED_ACCOUNT_NOT_DEPLOYED', 'EXECUTOR_MODULE_NOT_INSTALLED', 'EIP7702_MODULAR_NOT_UPGRADED']) {
+      const line = formatPublishRecordFailure({ errorMessage: developerText, errorCode })
+      expect(line).toMatch(/problem on our side/)
+      expect(line).not.toMatch(/setup,|settings/)
+    }
+  })
+
   test('the upload limits get author lines, saved or live', () => {
     expect(formatPublishRecordFailure({ errorMessage: developerText, errorCode: 'UPLOAD_NEEDS_CONFIRM' })).toMatch(
       /confirm the upload/,
     )
-    expect(formatPublishRecordFailure({ errorMessage: developerText, errorCode: 'UPLOAD_TOO_LARGE' })).toMatch(/100 MiB/)
+    const saved = formatPublishRecordFailure({ errorMessage: developerText, errorCode: 'UPLOAD_TOO_LARGE' })
+    expect(saved).toMatch(/more than one publish can/)
+    expect(saved).not.toMatch(/MiB/)
+    // A live error names the sizes from its own estimate, not a fixed limit.
     const estimate = { uploadBytes: 2 ** 27, maxUploadBytes: 2 ** 26 } as UploadTooLargeError['estimate']
     const live = new UploadTooLargeError(estimate)
-    expect(formatPublishFailureMessage(live)).toMatch(/100 MiB/)
+    expect(formatPublishFailureMessage(live)).toContain(formatUploadBytes(2 ** 26))
+    expect(formatPublishFailureMessage(live)).not.toMatch(/100 MiB/)
     expect(publishFailureTechnicalDetail(live)).toBe(live.message)
   })
 

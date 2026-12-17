@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
 import { useFullScreen } from '~/components/Layout/AppLayout'
 import { InfoPopover } from '~/components/imprint'
+import { appChainProfile } from '~/helpers/chain'
 import { stepForField, type FeedMapStep, type FeedMapStepId } from '~/helpers/feedMapSteps'
 
 export type FeedMapTab = 'setup' | 'items'
@@ -43,7 +44,7 @@ const STEP_INFO: Record<FeedMapStepId, ReactNode> = {
         stops it.
       </p>
       <p>
-        Each post’s text and files are stored on Arweave, and each version gets a record on OP Sepolia, signed for your
+        Each post’s text and files are stored on Arweave, and each version gets a record on {appChainProfile.name}, signed for your
         wallet. <b>Unpublish</b> takes a page off the host; the stored bytes stay.
       </p>
     </>

@@ -1,5 +1,6 @@
-import type { FC, HTMLAttributes, ReactNode } from 'react'
+import type { FC, HTMLAttributes, KeyboardEvent, ReactNode } from 'react'
 import { cn } from '~/lib/utils'
+import { rowKeyActivates } from './rowKey'
 
 type RowProps = {
   className?: string
@@ -20,8 +21,8 @@ const RowRoot: FC<RowProps> = ({ className, children, onClick, ...props }) => {
       onClick={onClick}
       onKeyDown={
         onClick
-          ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
+          ? (e: KeyboardEvent<HTMLDivElement>) => {
+              if (rowKeyActivates(e)) {
                 e.preventDefault()
                 onClick()
               }

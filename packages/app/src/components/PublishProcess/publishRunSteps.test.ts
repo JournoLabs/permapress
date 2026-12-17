@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import type { PublishProcessRecord } from '@seedprotocol/publish'
+import { describePublishRun, publishMachine, type PublishProcessRecord } from '@seedprotocol/publish'
 import { publishCardRun } from '~/helpers/publishCardRun'
 import { isAttestationOutcomeUnknownRecord, publishStatusLabel } from '~/helpers/publishStatus'
 import { workingRuns } from '~/helpers/runHolds'
 import {
   errorStepToLabel,
+  hasPublishRunStep,
   isPublishAwaitingRetry,
   isPublishRunTerminal,
   isRecoverableAttestationRecord,
@@ -14,6 +15,20 @@ import {
 const snapshot = (value: string) => JSON.stringify({ value, status: 'active' })
 
 describe('publish run steps', () => {
+  test("every working state of Seed's publish machine has a step", () => {
+    // Seed types the machine's config loosely; its top-level states are the machine's values.
+    const states = Object.keys((publishMachine as { config: { states: object } }).config.states)
+    expect(states.length).toBeGreaterThan(10)
+    const missing = states.filter(
+      (state) => !describePublishRun(state).terminal && !hasPublishRunStep(state),
+    )
+    expect(missing).toEqual([])
+  })
+
+  test('checking a give-up is part of Attesting', () => {
+    expect(publishRunStepLabel('checkingGiveUp')).toBe('Attesting')
+  })
+
   test('the HTML rewrite after an upload stays on Uploading', () => {
     expect(publishRunStepLabel('uploadingViaBundler')).toBe('Uploading')
     expect(publishRunStepLabel('rewritingHtmlEmbedded')).toBe('Uploading')

@@ -61,7 +61,7 @@ import { UNNAMED } from '@permapress/imprint'
 export function useFeedAuthors({
   ensureSession,
   mayPublish,
-  status: { busy, setBusy, setError },
+  status: { busy, setRunLive, setError },
   map: { mappings, mappingsRef, persistMappings, unassignedAuthor, handleUnassignedAuthor, handleMappingsChange },
   sample: { feedItems, sources },
   pipeline,
@@ -74,7 +74,7 @@ export function useFeedAuthors({
   ensureSession: () => Promise<string | null>
   /** False for support without Turn on: the name is written and the item stays held (0250). */
   mayPublish: boolean
-  status: Pick<FeedMapStatus, 'busy' | 'setBusy' | 'setError'>
+  status: Pick<FeedMapStatus, 'busy' | 'setRunLive' | 'setError'>
   map: {
     mappings: FieldMapping[]
     mappingsRef: { readonly current: FieldMapping[] }
@@ -439,9 +439,9 @@ export function useFeedAuthors({
 
   useEffect(() => {
     if (!authorsLive) return
-    setBusy(true)
-    return () => setBusy(false)
-  }, [authorsLive, setBusy])
+    setRunLive('authors', true)
+    return () => setRunLive('authors', false)
+  }, [authorsLive, setRunLive])
 
   // A page that finds a run it didn't start shows it from what the run kept.
   useEffect(() => {

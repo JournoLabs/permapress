@@ -64,7 +64,7 @@ type Publication = Pick<
  */
 export function useFeedMapPersist({
   ensureSession,
-  status: { setBusy, setError, setStatusNote },
+  status: { setBusy, setRunLive, setError, setStatusNote },
   sample: { feedUrl, sources, feedItems, feedXml, sampleIndex },
   map: { mappings, publishWhen, unassignedAuthor, setUnassignedAuthor, replaceMappings },
   publication: {
@@ -87,7 +87,7 @@ export function useFeedMapPersist({
   onSaved,
 }: {
   ensureSession: () => Promise<string | null>
-  status: Pick<FeedMapStatus, 'setBusy' | 'setError' | 'setStatusNote'>
+  status: Pick<FeedMapStatus, 'setBusy' | 'setRunLive' | 'setError' | 'setStatusNote'>
   sample: {
     feedUrl: string
     sources: SourceNode[]
@@ -152,8 +152,8 @@ export function useFeedMapPersist({
   }, [closeRunId, closeRunUpdated])
 
   useEffect(() => {
-    setBusy(Boolean(closeLive))
-  }, [closeLive, setBusy])
+    setRunLive('close', Boolean(closeLive))
+  }, [closeLive, setRunLive])
 
   // A page that finds a run it didn't start shows it from what the run kept. A live one stays
   // hidden: the chip says where it is, and no dialog opens over whatever the author came to do.

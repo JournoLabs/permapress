@@ -78,10 +78,14 @@ export function usePublishRun(seedLocalId: string, { isStarting = false }: { isS
   const isLive = isStarting || (publishProcess != null && !isPublishRunTerminal(value))
   /**
    * Stop removes the run and leaves its attestation attempt open, which blocks the next Publish
-   * until Seed lets a new run take the attempt over. So no Stop while Retry is the way on.
+   * until Seed lets a new run take the attempt over. So no Stop while Retry is the way on, nor
+   * while Seed reconciles an attempt or checks one before giving up.
    */
   const canStop =
-    !isRecoverable && value !== 'reconcilingAttestations' && (isLive || value === 'failure')
+    !isRecoverable &&
+    value !== 'reconcilingAttestations' &&
+    value !== 'checkingGiveUp' &&
+    (isLive || value === 'failure')
   /** Something to show in the Publish slot: a working run, or one waiting for Retry. */
   const isActive = isLive || latestRecord?.status === 'in_progress' || isRecoverable
   /** Runs shows the current run above history while there is one, and right after it ends. */

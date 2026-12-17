@@ -50,6 +50,7 @@
     "test:feed-map-lookup": "tsx --import ./scripts/test-network-guard.mjs scripts/test-feed-map-lookup.ts",
     "test:feed-map-draft": "tsx --import ./scripts/test-network-guard.mjs scripts/test-feed-map-draft.ts",
     "test:feed-map-first-publish": "tsx --import ./scripts/test-network-guard.mjs scripts/test-feed-map-first-publish.ts",
+    "test:row-key": "bun test --preload ./scripts/test-network-guard.mjs packages/app/src/components/imprint/rowKey.test.ts",
     "test:publish-run-steps": "bun test --preload ./scripts/test-network-guard.mjs packages/app/src/components/PublishProcess/publishRunSteps.test.ts",
     "test:publish-harness": "bun test --preload ./scripts/test-network-guard.mjs packages/app/test/publishHarness.test.ts",
     "test:publish-large": "bun test --preload ./scripts/test-network-guard.mjs packages/app/test/publishLarge.test.ts",

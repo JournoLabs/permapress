@@ -17,6 +17,7 @@ import {
 } from '@seedprotocol/publish'
 import { appChainProfile } from '~/helpers/chain'
 import { PERMAPRESS_ENV, type PermapressEnv } from '~/helpers/features'
+import { uploadConfirmSentence, uploadTooLargeSentence } from '~/helpers/publishCost'
 
 const chainName = appChainProfile.name
 
@@ -42,9 +43,10 @@ const FRIENDLY_BY_CODE: Partial<
     'Could not reach the managed publishing account. Reconnect with the same sign-in method and try again.',
   AUTOMATION_ACCOUNT_FUNDED:
     'Your publishing account holds more than 0.001 ETH, and Auto-publish won’t add its key to an account holding that much. Move the ETH out, then turn it on again.',
-  MANAGED_ACCOUNT_NOT_DEPLOYED: `The managed publishing account is not deployed on ${chainName} yet. Complete wallet setup, then try again.`,
-  EXECUTOR_MODULE_NOT_INSTALLED:
-    'The executor module is not installed on your managed account. Complete modular publishing setup, then try again.',
+  // The app sets the account up as part of Publish (`autoDeployManagedAccount`); there is no
+  // setup screen to send the author to, so these say what Publish again does.
+  MANAGED_ACCOUNT_NOT_DEPLOYED: `Publishing stopped before anything was sent to ${chainName}: your publishing account couldn’t be set up there. Publish again to set it up again. If it stops the same way, this is a problem on our side, not with your post.`,
+  EXECUTOR_MODULE_NOT_INSTALLED: `Publishing stopped before anything was sent to ${chainName}: your publishing account couldn’t be readied to publish. If publishing again stops the same way, this is a problem on our side, not with your post.`,
   // The SDK writes these messages for developers (tx hash, decoded revert, a hardhat hint);
   // they stay in the technical detail.
   PUBLISH_PREFLIGHT_FAILED: `Publishing stopped before anything was sent to ${chainName}: the check beforehand found it would fail. This is a problem on our side, not with your post.`,
@@ -53,9 +55,11 @@ const FRIENDLY_BY_CODE: Partial<
   // `tooLargeLine` picks a more specific line from the message when Seed names one item or a cycle.
   PUBLISH_TOO_LARGE: `Publishing stopped before anything was sent to ${chainName}: this publish is too large for one transaction, and publishing it again will stop the same way.`,
   // The Publish confirm step normally catches these first; they show when its estimate failed.
+  // A saved run has no estimate, so these name no sizes; a live error's lines come from its own
+  // estimate, as the confirm step's do.
   UPLOAD_NEEDS_CONFIRM:
-    'This publish uploads more than 25 MiB and needs your confirmation. Nothing was uploaded. Publish again and confirm the upload.',
-  UPLOAD_TOO_LARGE: 'This publish uploads more than 100 MiB, the limit for one publish. Nothing was uploaded.',
+    'This publish is a large upload and needs your confirmation. Nothing was uploaded. Publish again and confirm the upload.',
+  UPLOAD_TOO_LARGE: 'This publish uploads more than one publish can. Nothing was uploaded.',
   UPLOAD_CHANGED_DURING_PUBLISH:
     'The post changed while it was publishing, so the publish stopped before anything was attested. Publish again to publish the latest version.',
   // These name the seed's local id; the run's Retry is the way on from each.
@@ -69,7 +73,7 @@ const FRIENDLY_BY_CODE: Partial<
   USEROP_REVERTED: `Publishing failed on ${chainName} because of a bug on our side, not a problem with your post.`,
   EIP7702_MODULAR_ACCOUNT_UNAVAILABLE:
     'The in-app modular wallet is not available. Connect or unlock your modular wallet and try again.',
-  EIP7702_MODULAR_NOT_UPGRADED: `Your modular account is not upgraded on ${chainName} yet. Complete the EIP-7702 setup or enable automatic deploy in publish settings, then try again.`,
+  EIP7702_MODULAR_NOT_UPGRADED: `Publishing stopped before anything was sent to ${chainName}: your modular account isn’t upgraded there yet. If publishing again stops the same way, this is a problem on our side, not with your post.`,
   EIP7702_MODULAR_DEPLOY_FAILED: `Deploying the modular account on ${chainName} failed. Check your connection and wallet, then try again.`,
   EIP7702_MODULAR_NOT_CONFIRMED:
     'The modular account deploy did not confirm on-chain in time. Wait a moment and try publishing again.',
@@ -245,11 +249,15 @@ export function formatPublishFailureMessage(error: unknown, options: PublishFail
   if (isHtmlEmbeddedLimit(error)) {
     return FRIENDLY_HTML_EMBEDDED_LIMIT
   }
+  if (error instanceof UploadTooLargeError) {
+    return `${uploadTooLargeSentence(error.estimate)} Nothing was uploaded.`
+  }
+  if (error instanceof UploadNeedsConfirmError) {
+    return `${uploadConfirmSentence(error.estimate)} Nothing was uploaded. Publish again and confirm the upload.`
+  }
   if (
     isEip7702ModularAccountPublishError(error) ||
     isManagedAccountPublishError(error) ||
-    error instanceof UploadNeedsConfirmError ||
-    error instanceof UploadTooLargeError ||
     isPublishGasError(error) ||
     isCodedPublishStateError(error)
   ) {
