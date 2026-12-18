@@ -33,12 +33,12 @@ are decided; they're just not possible yet.
 `@seedprotocol/query` returns the latest `versionUid` on `SeedRecord`. The record panel’s earlier-versions
 rows and every historical `/v/{uid}` index still need the full version list (dates, prior uids).
 
-**The read path exists now; the host doesn't use it.** Query `0.7.13` (pinned by `apps/site`) takes
+**The read path exists now; the host doesn't use it.** Query `0.7.13` (pinned by `apps/reader`) takes
 `getSeed(uid, { include: 'changelog', changelog: { granularity: 'property' } })`, which returns one
 entry per property attestation with `at`, `versionUid`, `property`, `attestationUid`,
 `previousValue` and `nextValue`. The default `'version'` granularity misses `patch` Publishes, so
 [0253](./decisions/0253-a-history-row-is-a-publish.md) uses `'property'`. `siteGetSeed` in
-`apps/site/src/lib/query.ts` doesn't ask for it, `RecordPanel` prints only the head `versionUid`,
+`apps/reader/src/lib/query.ts` doesn't ask for it, `RecordPanel` prints only the head `versionUid`,
 and there is no `/v/` route. Closed by 0252, 0253 and 0257 once they ship.
 
 ### Clearing an image
@@ -208,7 +208,7 @@ Who pays the Ask and the Claim is open question 24, as for Inclusion and Staff.
 
 **Needed by** study 10 §11, study 11 §13
 
-The public tier promises a feed per publication. Today's feeds are network-wide, and `apps/site` has
+The public tier promises a feed per publication. Today's feeds are network-wide, and `apps/reader` has
 no feed route. The public mastheads draw no RSS control; do not add one until this exists.
 
 ### Listing filters on top of `queryBySchema`
@@ -229,10 +229,10 @@ honest site-side filters:
 - revoked seeds omitted ([0081](./decisions/0081-revoked-is-host-404.md)) — **done in query**:
   remote reads exclude revoked attestations by default
 
-Prefer extending `@seedprotocol/query` over filtering a huge `queryBySchema` page in `apps/site`.
+Prefer extending `@seedprotocol/query` over filtering a huge `queryBySchema` page in `apps/reader`.
 `QueryBySchemaOptions` still offers only `limit` and `skip`.
 
-**Phase 1 (site-side):** `apps/site/src/lib/listings.ts` filters posts by publication / author and
+**Phase 1 (site-side):** `apps/reader/src/lib/listings.ts` filters posts by publication / author and
 builds directory rows sorted by latest child seal, over a capped page. Until Inclusion exists the
 archive is the owner’s own posts only. Replace with query helpers when available.
 

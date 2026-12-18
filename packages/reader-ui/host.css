@@ -1,0 +1,40 @@
+/* The host's sheet: everything a public page needs, and nothing the authoring app adds.
+   `apps/reader` imports it; the app's Preview frame loads only this (0188). Fonts ship with the
+   package, so a permanent page depends on no CDN (principle 25). */
+@import 'tailwindcss';
+@import '@permapress/imprint/styles.css';
+@import '@permapress/imprint/theme.css';
+@source "./src";
+
+@font-face {
+  font-family: 'Geist';
+  src: url('./fonts/Geist-Variable.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('./fonts/GeistMono-Variable.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+html {
+  scroll-padding-top: 4rem;
+  min-height: 100%;
+}
+
+html,
+body {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  font-family: var(--font-sans);
+}
+
+body {
+  min-height: 100dvh;
+}

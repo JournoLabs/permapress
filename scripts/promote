@@ -10,11 +10,11 @@
 # 2. Gates (0171): scripts/release-gate --env production, against the commit's bun.lock and
 #    deploy-requires.json and the production API's /health.
 # 3. Prints what changes and asks for a typed y on the terminal. --check stops before this.
-# 4. With scripts/deploy-vercel, builds apps/web and apps/site from the commit with production
+# 4. With scripts/deploy-vercel, builds apps/web and apps/reader from the commit with production
 #    values, deploys both to Vercel without domains, then promotes both. After the web build,
 #    scripts/ensure-chain-schemas.ts registers any Seed schema the app needs that the chain lacks
-#    (only with CHAIN_SETUP_KEY set; without it a missing schema refuses). The site build must
-#    pass scripts/check-site-ssr.mjs, and its deployment must pass scripts/smoke-public-pages.mjs
+#    (only with CHAIN_SETUP_KEY set; without it a missing schema refuses). The Reader build must
+#    pass scripts/check-reader-ssr.mjs, and its deployment must pass scripts/smoke-public-pages.mjs
 #    before either is promoted (0218).
 #    Recorded as a `production` GitHub Deployment.
 # 5. git push origin <sha>:refs/heads/main, without force; then upstream-deployed to permapress-api.
@@ -26,7 +26,7 @@
 # failed gate, or the time running out stops it. Run it as caffeinate -i scripts/promote --wait
 # so the Mac doesn't sleep through the wait.
 #
-# Vercel: the CLI's login, or VERCEL_TOKEN, and the site project's Protection Bypass for
+# Vercel: the CLI's login, or VERCEL_TOKEN, and the Reader project's Protection Bypass for
 # Automation secret, for the smoke test: VERCEL_AUTOMATION_BYPASS_SECRET, else the macOS
 # Keychain item permapress-vercel-bypass. GitHub: gh's login.
 # Exit 0: promoted (or --check: eligible). 2: parked, a gate isn't met yet. 1: refused or failed.
@@ -76,7 +76,7 @@ approve() { # $1: what the deploy still waits on, if anything
   say
 
   [ -r /dev/tty ] || refuse "No terminal to approve on. A person runs promote (0187)."
-  printf 'Deploy %s to production (web and site) and move main%s? Type y: ' "$short" "$1" > /dev/tty
+  printf 'Deploy %s to production (web and Reader) and move main%s? Type y: ' "$short" "$1" > /dev/tty
   read -r answer < /dev/tty
   [ "$answer" = y ] || refuse "Not approved."
   approved=true
@@ -85,7 +85,7 @@ approve() { # $1: what the deploy still waits on, if anything
 for tool in git gh jq node bun npx; do
   command -v "$tool" >/dev/null || refuse "$tool is not on PATH."
 done
-# The smoke test reads the site's deployment URL, which is behind Deployment Protection. The
+# The smoke test reads the Reader's deployment URL, which is behind Deployment Protection. The
 # Keychain value stays in a shell variable, out of the builds' environment; only the smoke test
 # is handed it.
 KEYCHAIN_BYPASS_ITEM=permapress-vercel-bypass
@@ -94,7 +94,7 @@ if ! $check_only; then
   if [ -z "$bypass_secret" ] && command -v security >/dev/null; then
     bypass_secret=$(security find-generic-password -s "$KEYCHAIN_BYPASS_ITEM" -w 2>/dev/null) || bypass_secret=""
   fi
-  [ -n "$bypass_secret" ] || refuse "No Protection Bypass for Automation secret for the site project. Set \
+  [ -n "$bypass_secret" ] || refuse "No Protection Bypass for Automation secret for the Reader project. Set \
 VERCEL_AUTOMATION_BYPASS_SECRET, or add it to the Keychain: security add-generic-password -a \"\$USER\" -s $KEYCHAIN_BYPASS_ITEM -w"
 fi
 
@@ -245,25 +245,25 @@ gh api "repos/$REPO/deployments/$deployment/statuses" -f state=in_progress >/dev
 say "Building web…"
 web_url=$(cd "$work" && "$DEPLOY_VERCEL" web production) \
   || refuse "Web build or upload failed. Production is unchanged."
-# The site's deploy renders its public pages before either is promoted: a site that crashes on
-# render must not reach readers (0218). Exit 3 is that check failing.
-say "Building site…"
-site=0
-site_url=$(cd "$work" && VERCEL_AUTOMATION_BYPASS_SECRET=$bypass_secret "$DEPLOY_VERCEL" site production) || site=$?
-case "$site" in
+# The Reader's deploy renders its public pages before either is promoted: a Reader that crashes
+# on render must not reach readers (0218). Exit 3 is that check failing.
+say "Building Reader…"
+reader=0
+reader_url=$(cd "$work" && VERCEL_AUTOMATION_BYPASS_SECRET=$bypass_secret "$DEPLOY_VERCEL" reader production) || reader=$?
+case "$reader" in
   0) ;;
-  3) refuse "The site's public pages don't render on $site_url. Production is unchanged." ;;
-  *) refuse "Site build or upload failed. Production is unchanged." ;;
+  3) refuse "The Reader's public pages don't render on $reader_url. Production is unchanged." ;;
+  *) refuse "Reader build or upload failed. Production is unchanged." ;;
 esac
 
 (cd "$work" && "$DEPLOY_VERCEL" promote web "$web_url") \
   || refuse "Couldn't promote web ($web_url). Production is unchanged."
-(cd "$work" && "$DEPLOY_VERCEL" promote site "$site_url") \
-  || refuse "Web now runs $short but the site doesn't: promote $site_url by hand, or roll web back with vercel rollback."
+(cd "$work" && "$DEPLOY_VERCEL" promote reader "$reader_url") \
+  || refuse "Web now runs $short but the Reader doesn't: promote $reader_url by hand, or roll web back with vercel rollback."
 
 gh api "repos/$REPO/deployments/$deployment/statuses" -f state=success -f environment_url="$WEB_URL" >/dev/null
 deployment=""
-say "✅ production runs $short, version $version (web $web_url, site $site_url)"
+say "✅ production runs $short, version $version (web $web_url, Reader $reader_url)"
 
 # ---------------------------------------------------------------------------------------------
 # 5. Fast-forward main, then tell permapress-api

@@ -123,7 +123,7 @@ EAS revocation works in `@seedprotocol/publish` and is wired to no UI; attestati
 `revocable: true`. Deletion is settled ([0033](./decisions/0033-deletion-vocabulary.md)); the host
 treats a revoked seed as 404 ([0081](./decisions/0081-revoked-is-host-404.md)). The author-facing
 verb for that 404 is **Unpublish** ([0085](./decisions/0085-publish-unpublish.md)), and it is not
-wired to any UI yet either: the host 404 exists (`apps/site/src/lib/resolve.ts`), the verb does
+wired to any UI yet either: the host 404 exists (`apps/reader/src/lib/resolve.ts`), the verb does
 not. What remains
 open is *Retract* as a withdrawn document the host still shows — a correction, a colophon line —
 and whether that surface is worth building.
@@ -207,8 +207,8 @@ Before the public tier ships, revisit:
 - **Whether “content-addressed” is the right claim.** The render is a function of records plus
   our renderer. The key addresses both, and the principles should say so plainly.
 
-**Still ahead of the code.** `apps/site` has no render key, theme version or hashed stylesheet yet.
-Caching is Phase 1 stale-while-revalidate headers (`apps/site/src/lib/cacheHeaders.ts`), not the
+**Still ahead of the code.** `apps/reader` has no render key, theme version or hashed stylesheet yet.
+Caching is Phase 1 stale-while-revalidate headers (`apps/reader/src/lib/cacheHeaders.ts`), not the
 0049 KV stack. Answer this before that stack is built, not after.
 
 ---

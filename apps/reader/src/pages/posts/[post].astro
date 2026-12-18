@@ -1,0 +1,65 @@
+---
+export const prerender = false
+
+import PublicLayout from '../../layouts/PublicLayout.astro'
+import Masthead from '../../components/public/Masthead.astro'
+import { HostFooter, PostArticle, RecordPanel } from '@permapress/reader-ui'
+import { postAuthors, postBodyUnread, resolveHostPost } from '../../lib/resolve'
+import RecordCopy from '../../components/public/RecordCopy.astro'
+import { readPostHistory } from '../../lib/postHistory'
+import { earlierVersionsShown, postArticleFields, postPath } from '@permapress/imprint'
+import { socialMetaForPost } from '../../lib/socialMeta'
+import {
+  bodyUnreadCacheHeaders,
+  postPageCacheHeaders,
+  negativeCacheHeaders,
+} from '../../lib/cacheHeaders'
+
+const { post: postSeg } = Astro.params
+if (!postSeg) {
+  return new Response(null, { status: 404 })
+}
+
+const postResolved = await resolveHostPost(postSeg)
+if (postResolved.status === 'not_found') {
+  return new Response(null, { status: 404, headers: negativeCacheHeaders() })
+}
+if (postResolved.status === 'redirect') {
+  return Astro.redirect(postResolved.location, 301)
+}
+
+const post = postResolved.seed
+const { title, summary, feature, body, publishedDate, read } = postArticleFields(post)
+
+const [authors, history] = await Promise.all([postAuthors(post), readPostHistory(post)])
+
+// The resolver serves a post here only when it is in no title (0132), so its card names none.
+const social = socialMetaForPost(post, null)
+
+const cache = postBodyUnread(post) ? bodyUnreadCacheHeaders() : postPageCacheHeaders()
+Astro.response.headers.set('Cache-Control', cache['Cache-Control'])
+---
+
+<PublicLayout {...social}>
+  <Masthead variant="host" />
+
+  <PostArticle
+    title={title}
+    summary={summary}
+    feature={feature}
+    body={body}
+    publishedDate={publishedDate}
+    read={read}
+    authors={authors}
+  />
+
+  <RecordPanel
+    post={post}
+    history={history}
+    path={postPath(post)}
+    earlierVersionsShown={earlierVersionsShown(post.data)}
+  />
+  <RecordCopy />
+
+  <HostFooter />
+</PublicLayout>

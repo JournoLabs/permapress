@@ -10,7 +10,7 @@ import {
   type PortfolioCardClip,
   type PortfolioPageSection,
   type PublicationPageCard,
-} from '@permapress/reader'
+} from '@permapress/reader-ui'
 import {
   homePublication,
   orderPortfolioClips,
@@ -31,7 +31,7 @@ import type { ManageModel } from '~/hooks/useManageLivePage'
 
 /**
  * The host's index pages, typeset from what the form holds now (0188). The pages are the ones
- * `apps/site` serves (`@permapress/reader`), and the posts under the head are the ones it lists,
+ * `apps/reader` serves (`@permapress/reader-ui`), and the posts under the head are the ones it lists,
  * read the same way (0189). Only the head is the author's unpublished words.
  */
 

@@ -241,7 +241,7 @@ Edit the build steps in the workflow file to add custom build steps or environme
 
 Staging deploys run outside this repository, in CI the maintainers run, so the deploy's secrets and
 logs stay private (0314). They deploy the head of this repository's `staging` to the staging
-environment: `apps/web` and `apps/site`, on Vercel. Desktop releases above are unaffected.
+environment: `apps/web` and `apps/reader`, on Vercel. Desktop releases above are unaffected.
 
 A deploy runs every 15 minutes, and by hand with a `hotfix/*` branch or a commit. Each run:
 
@@ -265,7 +265,7 @@ Seed package and staging doesn't deploy. That's intended.
 **Vercel**, in both `permapress-web` and `permapress`:
 
 - A custom environment named `staging`. **No branch tracking**: the staging deploy deploys it,
-  after the gate. `vercel.json` in `apps/web` and `apps/site` also turns off Vercel's git deploys
+  after the gate. `vercel.json` in `apps/web` and `apps/reader` also turns off Vercel's git deploys
   for `main` and `staging` (`git.deploymentEnabled`), so neither branch can deploy around CI and
   the gate. Other branches keep their previews.
 - Its env vars: the staging values of everything Production sets. For `permapress-web`, that
@@ -298,7 +298,7 @@ the time limit. `caffeinate -i` keeps the Mac awake while it waits.
 It refuses a commit that isn't on `staging` (or `hotfix/*`), that `main` isn't an ancestor of,
 whose CI jobs didn't all pass, or that never deployed to staging. Then it runs
 `scripts/release-gate --env production` against the production API, prints what changed since
-`main`, and asks for `y`. It builds `apps/web` and `apps/site` from that commit with production
+`main`, and asks for `y`. It builds `apps/web` and `apps/reader` from that commit with production
 values, uploads both without domains, and promotes both only once both are built. It records a
 `production` GitHub Deployment, then fast-forwards `main` with `PROMOTE_SHA` set, which
 `.githooks/pre-push` requires.

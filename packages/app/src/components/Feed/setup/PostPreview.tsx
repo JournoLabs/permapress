@@ -1,6 +1,6 @@
 import { useMemo, type FC } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { Masthead, PostArticle, type PostAuthorSeed } from '@permapress/reader'
+import { Masthead, PostArticle, type PostAuthorSeed } from '@permapress/reader-ui'
 import { UNNAMED, mediaUrl, postArticleFields, publicationPath, type SeedRef } from '@permapress/imprint'
 import { InfoPopover } from '~/components/imprint'
 import type { SamplePreviewModel } from '~/helpers/feedMapSamplePreview'

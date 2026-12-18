@@ -24,7 +24,7 @@
  * Edits and Publishes happen on the manage page (`/portfolios/:id`); this page only creates the
  * items, says what to expect and prints the read-back.
  *
- * Reads from EAS happen in apps/site/scripts/check-portfolio-seed.ts. @seedprotocol/query has run in
+ * Reads from EAS happen in apps/reader/scripts/check-portfolio-seed.ts. @seedprotocol/query has run in
  * the app since Seed 0.7.3 (helpers/hostListings.ts), but the script reads through the site's query
  * setup with its cache off, and the pinned check reads through the site's own portfolioListing: the
  * code the public page runs. An in-page read would stop checking that code.
@@ -267,7 +267,7 @@ const OrderAndChildrenCheck: FC<{ saved: Saved; update: (p: Partial<Saved>) => v
   const command =
     p?.seedUid && allPublished
       ? [
-          'cd apps/site && CHAIN=twin bun scripts/check-portfolio-seed.ts',
+          'cd apps/reader && CHAIN=twin bun scripts/check-portfolio-seed.ts',
           `--portfolio ${p.seedUid}`,
           `--section ${s.seedUid}`,
           `--clips ${(saved.reorderedAt ? [clipC, clipA, clipB] : [clipA, clipB, clipC]).map((l: any) => l.seedUid).join(',')}`,
@@ -430,7 +430,7 @@ const SizesCheck: FC<{ saved: Saved; update: (p: Partial<Saved>) => void }> = ({
         <li>
           <Step>Read it back:</Step>
           {p?.seedUid && (
-            <Command text={`cd apps/site && CHAIN=twin bun scripts/check-portfolio-seed.ts \\\n  --post ${p.seedUid} --html-bytes ${saved.htmlBytes} --audio-bytes ${saved.audioBytes}`} />
+            <Command text={`cd apps/reader && CHAIN=twin bun scripts/check-portfolio-seed.ts \\\n  --post ${p.seedUid} --html-bytes ${saved.htmlBytes} --audio-bytes ${saved.audioBytes}`} />
           )}
         </li>
       </ol>
@@ -643,7 +643,7 @@ const WholePortfolioCheck: FC<{ saved: Saved; update: (p: Partial<Saved>) => voi
   }
   const command = (round2: boolean) => {
     const e = expectation(round2)
-    return e ? `cd apps/site && CHAIN=twin bun scripts/check-portfolio-seed.ts \\\n  --expect '${JSON.stringify(e).replace(/'/g, `'\\''`)}'` : null
+    return e ? `cd apps/reader && CHAIN=twin bun scripts/check-portfolio-seed.ts \\\n  --expect '${JSON.stringify(e).replace(/'/g, `'\\''`)}'` : null
   }
 
   // The second round, as the device holds it now.
@@ -973,7 +973,7 @@ const PinnedPostCheck: FC<{ saved: Saved; update: (p: Partial<Saved>) => void }>
 
   const command =
     pin && portfolioPublished && c?.postVersion
-      ? `cd apps/site && CHAIN=twin bun scripts/check-portfolio-seed.ts --pinned '${JSON.stringify({
+      ? `cd apps/reader && CHAIN=twin bun scripts/check-portfolio-seed.ts --pinned '${JSON.stringify({
           portfolio: anyOf(portfolio)?.seedUid,
           clip: c.seedUid,
           post: p?.seedUid,

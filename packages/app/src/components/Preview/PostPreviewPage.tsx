@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { SeedImage, useItemProperty } from '@seedprotocol/react'
 import { Item, getCorrectId, type IItemProperty } from '@seedprotocol/sdk'
 import { normalizeRelationPropertyValue } from '@seedprotocol/arweave'
-import { HostFooter, HostMasthead, Masthead, PostArticle, type PostAuthorSeed } from '@permapress/reader'
+import { HostFooter, HostMasthead, Masthead, PostArticle, type PostAuthorSeed } from '@permapress/reader-ui'
 import { UNNAMED, postArticleFields, publicationName, seedAccent } from '@permapress/imprint'
 import { useHeadSpecimen } from '~/components/Manage/ManageHead'
 import { useSetPreviewStatus } from '~/components/Preview/PreviewGuest'
@@ -14,7 +14,7 @@ import { relationIds } from '~/helpers/relationIds'
 /**
  * The public post page, typeset from what the editor and Details hold now (0179): the head from
  * the Post's fields, the home title's masthead, the feature from the image property, and the body.
- * It is `apps/site`'s page from the same `@permapress/reader` components, with no record panel.
+ * It is `apps/reader`'s page from the same `@permapress/reader-ui` components, with no record panel.
  */
 
 type Ids = { seedLocalId?: string; seedUid?: string }

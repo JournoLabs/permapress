@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@permapress/imprint/styles.css";
 @import "@permapress/imprint/theme.css";
-@import "@permapress/reader/styles.css";
+@import "@permapress/reader-ui/styles.css";
 
 /* The app ships light (0078) and nothing sets .dark, so `dark:` never applies. Kept so shadcn's
    own `dark:` rules don't follow the OS colour scheme instead. */

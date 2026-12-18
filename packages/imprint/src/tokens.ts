@@ -1,6 +1,6 @@
 /**
  * `styles/tokens.css`'s colours, for what cannot read a CSS variable: the share card's PNG,
- * Thirdweb's theme, SVG presentation attributes. `scripts/test-public-site-lib.ts` keeps the two
+ * Thirdweb's theme, SVG presentation attributes. `scripts/test-reader-lib.ts` keeps the two
  * equal, and `PUB_COLORS` and `NO_SEED_ACCENT` equal to theirs.
  */
 export const TOKEN_HEX = {

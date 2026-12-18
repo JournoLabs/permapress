@@ -105,7 +105,7 @@ interface ImportMetaEnv {
    */
   readonly VITE_MARKETING_ORIGIN?: string
   /**
-   * Origin of the public host that renders published posts (`apps/site`), for View page (0182).
+   * Origin of the public host that renders published posts (`apps/reader`), for View page (0182).
    * `none` turns the link off. Unset: `https://permapress.xyz`, except on a local chain, where
    * there is no host. Desktop shell env `PUBLIC_HOST` wins over this.
    */
