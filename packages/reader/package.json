@@ -3,6 +3,10 @@
   "private": true,
   "license": "MIT",
   "version": "0.0.1",
+  "description": "React components for reading Seed records in PermaPress’s Imprint design: masthead, article, record panel, directory and identity pages.",
+  "repository": { "type": "git", "url": "https://github.com/JournoLabs/permapress.git", "directory": "packages/reader" },
+  "files": ["src", "!src/**/*.test.*", "fonts", "styles.css", "host.css", "CHANGELOG.md", "LICENSE"],
+  "sideEffects": ["*.css"],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
