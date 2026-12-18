@@ -28,7 +28,7 @@ const ACTION = 'font-semibold text-ink-2 no-underline hover:text-ink hover:under
 
 /**
  * The image we hold for the slot: Preview's local one, else the stored image, else a photo's file.
- * A site's icon is contained; everything else covers the slot.
+ * An icon is contained; everything else covers the slot.
  */
 function slotImage(
   clip: PortfolioCardClip,
@@ -92,7 +92,7 @@ export const PortfolioMedia: FC<{
 }> = ({ clip, className, style, small = false }) => {
   const frame = cn('relative block overflow-hidden rounded-2xl', className)
 
-  // A site's own icon, contained in a square at the slot's centre (0210, principle 03).
+  // An icon, contained in a square at the slot's centre (0210, 0318, principle 03).
   if (portfolioClipIsIcon(clip)) {
     const icon = slotImage(clip, 'aspect-square h-full max-w-full overflow-hidden rounded-2xl', undefined, 'contain')
     if (icon) {

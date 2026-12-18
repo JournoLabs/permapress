@@ -1,4 +1,4 @@
-import type { FC, ReactNode } from 'react'
+import type { FC } from 'react'
 import {
   arweaveTxFromMedia,
   changesSinceFirst,
@@ -19,7 +19,6 @@ import {
   type PostPublish,
   type SeedRef,
 } from '@permapress/imprint'
-import Seal from './Seal'
 
 export type RecordPanelPost = SeedRef & {
   timeCreated: number
@@ -80,9 +79,8 @@ const StoredFile: FC<{ label: string; tx: string }> = ({ label, tx }) => (
   <Proof label={label} value={tx} href={gatewayUrlForTx(tx)} shorten={[5, 4]} />
 )
 
-const SectionLabel: FC<{ children: ReactNode }> = ({ children }) => (
-  <div className="record-section font-mono text-[11px] uppercase tracking-[0.04em] text-ink-3">{children}</div>
-)
+/** The hairline between the head and the timeline. The panel's title already reads History (0317). */
+const Divider: FC = () => <div className="record-section" aria-hidden />
 
 function originalPage(data: Record<string, unknown>): { href: string; text: string; host: string } | null {
   const value = data.importUrl ?? data.import_url
@@ -141,7 +139,7 @@ const PublishRow: FC<{ publish: PostPublish; first: boolean; current: boolean; p
   </li>
 )
 
-/** The record, asked for from the dateline (0094): a head, then one timeline (0252). */
+/** The record, asked for from the dateline (0094) and titled History (0317): a head, then one timeline (0252). */
 const RecordPanel: FC<RecordPanelProps> = ({ post, history = [], path, earlierVersionsShown = true }) => {
   const published = formatSealDateTime(postPublishedTimeMs(post.data, post.timeCreated))
   const original = originalPage(post.data)
@@ -158,10 +156,9 @@ const RecordPanel: FC<RecordPanelProps> = ({ post, history = [], path, earlierVe
       <div className="flex items-center justify-between gap-4">
         <h2
           id="record-panel-title"
-          className="flex items-center gap-2 text-[15px] font-bold leading-none tracking-[-0.01em] text-ink"
+          className="text-[15px] font-bold leading-none tracking-[-0.01em] text-ink"
         >
-          <Seal size={15} />
-          Published
+          History
         </h2>
         <button
           type="button"
@@ -207,7 +204,7 @@ const RecordPanel: FC<RecordPanelProps> = ({ post, history = [], path, earlierVe
 
       {history.length > 0 ? (
         <>
-          <SectionLabel>History</SectionLabel>
+          <Divider />
           <ol className="record-timeline m-0 list-none p-0">
             {rows.map((publish, i) => (
               <PublishRow
@@ -328,7 +325,7 @@ const PortfolioPublishRow: FC<{ publish: PortfolioPublish; current: boolean; bel
 )
 
 /**
- * A portfolio's record (0277): the post panel's head, then one row per Publish of the portfolio and
+ * A portfolio's record (0277), opened from History or the dateline (0317): the post panel's head, then one row per Publish of the portfolio and
  * its sections. No version pages: an earlier portfolio is not read yet.
  */
 export const PortfolioRecordPanel: FC<PortfolioRecordPanelProps> = ({
@@ -344,10 +341,9 @@ export const PortfolioRecordPanel: FC<PortfolioRecordPanelProps> = ({
       <div className="flex items-center justify-between gap-4">
         <h2
           id="record-panel-title"
-          className="flex items-center gap-2 text-[15px] font-bold leading-none tracking-[-0.01em] text-ink"
+          className="text-[15px] font-bold leading-none tracking-[-0.01em] text-ink"
         >
-          <Seal size={15} />
-          Published
+          History
         </h2>
         <button
           type="button"
@@ -376,7 +372,7 @@ export const PortfolioRecordPanel: FC<PortfolioRecordPanelProps> = ({
 
       {history.length > 0 ? (
         <>
-          <SectionLabel>History</SectionLabel>
+          <Divider />
           <ol className="record-timeline m-0 list-none p-0">
             {rows.map((publish, i) => (
               <PortfolioPublishRow key={`${publish.at}-${i}`} publish={publish} current={i === 0} below={i < rows.length - 1} />

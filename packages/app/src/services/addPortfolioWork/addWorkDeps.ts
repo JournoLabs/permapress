@@ -1,6 +1,7 @@
 import { readPortfolioClip, writePortfolioClip } from '~/helpers/createPortfolio'
 import { resolveMediaAbsoluteUrl } from '~/helpers/permapressApi'
 import { fetchPortfolioImages, resolvePortfolioUrl, type PortfolioImagesResponse } from '~/helpers/portfolioApi'
+import { platformIconPng } from '~/helpers/platformIcons'
 import { PORTFOLIO_FILE_MAX_BYTES, type FileKind } from '~/helpers/portfolioWork'
 import type { AddWorkDeps, MediaFacts } from '~/services/addPortfolioWork/addPortfolioWorkRun'
 import { runAccess } from '~/services/runs/runAccess'
@@ -92,6 +93,7 @@ export const addWorkDeps: AddWorkDeps = {
   write: writePortfolioClip,
   read: readPortfolioClip,
   measure: measureMedia,
+  platformIcon: platformIconPng,
   trimCopy,
   now: () => new Date().toISOString(),
   maxFileBytes: PORTFOLIO_FILE_MAX_BYTES,

@@ -40,9 +40,9 @@ export type PortfolioPageProps = {
   cover?: ReactNode
   mark?: ReactNode
   /**
-   * The record panel's dates (0277) and which of them the head prints (0278). With it, the dateline
-   * opens `#record-panel`, which the host draws beside the page; with dates set to None it reads
-   * *The record* (0280). Without it, as in Preview, no dateline is printed.
+   * The record panel's dates (0277) and which of them the head prints (0278). With it, History at the
+   * right of the mark row opens `#record-panel`, which the host draws beside the page, and so does the
+   * dateline unless dates are set to None (0317). Without it, as in Preview, neither is printed.
    */
   record?: PortfolioRecordDates
 }
@@ -67,6 +67,37 @@ export type PortfolioHeaderProps = Pick<PortfolioPageProps, 'portfolio' | 'speci
 }
 
 /**
+ * History, at the right of the mark row (0317): the way into the record panel whatever the head's
+ * dates. The word hides below `sm` and stays the button's name. Ink, never seal blue (principle 08).
+ */
+const HistoryButton: FC = () => (
+  <button
+    type="button"
+    className="-mr-2.5 inline-flex min-h-11 min-w-11 items-center justify-center gap-[7px] rounded-lg bg-transparent px-2.5 text-[13.5px] font-semibold text-ink-3 hover:bg-wash hover:text-ink"
+    popoverTarget="record-panel"
+    aria-haspopup="dialog"
+  >
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className="shrink-0"
+    >
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+      <path d="M12 7v5l4 2" />
+    </svg>
+    <span className="max-sm:sr-only">History</span>
+  </button>
+)
+
+/**
  * A portfolio's head: the band (always drawn, 0212), the mark over it, the name and description.
  * `PortfolioPage` draws it; portfolio manage draws it alone above the work (0214).
  */
@@ -86,6 +117,7 @@ export const PortfolioHeader: FC<PortfolioHeaderProps> = ({
   const logo = mediaUrl(portfolio.data.logo)
   // The uid's colour or a sealed family; never the name (0216).
   const accent = seedAccent('portfolio', portfolio)
+  const history = !specimen && record ? <HistoryButton /> : null
 
   return (
     <>
@@ -109,7 +141,14 @@ export const PortfolioHeader: FC<PortfolioHeaderProps> = ({
             imageUrl={logo}
             node={markNode}
             markTool={markTool}
-            actions={actions}
+            actions={
+              actions || history ? (
+                <>
+                  {actions}
+                  {history}
+                </>
+              ) : undefined
+            }
           />
           <h1 className="mt-3.5 flex flex-wrap items-center gap-2 text-balance text-[30px] font-extrabold leading-[1.1] tracking-[-0.025em] text-ink">
             {name}
@@ -117,22 +156,16 @@ export const PortfolioHeader: FC<PortfolioHeaderProps> = ({
           {description ? (
             <p className="mt-1 max-w-[60ch] text-[15px] leading-[1.55] text-ink-2">{description}</p>
           ) : null}
-          {/* The dateline opens the record; with dates set to None it reads "The record" (0280). */}
-          {!specimen && record ? (
+          {/* The dateline opens the record too; with dates set to None there is no line (0317). */}
+          {!specimen && record && record.dates !== 'none' ? (
             <button
               type="button"
               className="mt-2 inline-flex items-center bg-transparent p-0 text-[12.5px] font-normal text-ink-3 hover:underline"
               popoverTarget="record-panel"
               aria-haspopup="dialog"
             >
-              {record.dates === 'none' ? (
-                'The record'
-              ) : (
-                <>
-                  Published {formatSealDate(record.publishedAt)}
-                  {record.dates === 'both' && record.updatedAt ? ` · Updated ${formatSealDate(record.updatedAt)}` : ''}
-                </>
-              )}
+              Published {formatSealDate(record.publishedAt)}
+              {record.dates === 'both' && record.updatedAt ? ` · Updated ${formatSealDate(record.updatedAt)}` : ''}
             </button>
           ) : null}
         </header>

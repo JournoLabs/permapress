@@ -233,11 +233,12 @@ export function portfolioClipFacts(clip: PortfolioClip): string[] {
 }
 
 /**
- * A site's own icon, saved when it had no `og:image` (0210). The probe records its size, and only
- * an icon is stored square on a Site, so a square Site image is drawn contained, not cropped.
+ * An icon as the clip's image: a site's own (0210), one picked in *Change image* (0266) or a
+ * platform's (0318). Only an icon is stored with a size, square at its edge, so a square image is
+ * drawn contained, not cropped. An image clip's size is its file's, so its photo always covers.
  */
 export function portfolioClipIsIcon(clip: Pick<PortfolioClip, 'kind' | 'width' | 'height'>): boolean {
-  return clip.kind === 'site' && clip.width !== '' && clip.width === clip.height
+  return clip.kind !== 'image' && clip.width !== '' && clip.width === clip.height
 }
 
 /** The clip's title, else what it is from (never blank). */

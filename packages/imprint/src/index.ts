@@ -126,6 +126,8 @@ export {
   type PortfolioSection,
 } from './portfolio'
 
+export { PLATFORMS, platformForHost, platformForUrl, type Platform } from './platforms'
+
 export {
   configureMediaRoute,
   gatewayUrlForTx,

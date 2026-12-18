@@ -78,3 +78,14 @@ test('portfolio: a Publish that changed only a clip lists its attestations under
   expect(html).toContain('Tide tables <span class="font-normal text-ink-3">clip</span>')
   expect(html).toContain('>note<')
 })
+
+// 0317: both panels are titled History and print no seal.
+test('both panels are titled History and print no seal', () => {
+  for (const html of [
+    renderToStaticMarkup(<RecordPanel post={post} history={history} path="/posts/a" />),
+    renderToStaticMarkup(<PortfolioRecordPanel portfolio={portfolio} history={portfolioHistory} />),
+  ]) {
+    expect(html).toMatch(/<h2 id="record-panel-title"[^>]*>History<\/h2>/)
+    expect(html).not.toContain('imprint-seal')
+  }
+})
