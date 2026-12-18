@@ -1,6 +1,6 @@
 import { useMemo, type FC } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Masthead } from '@permapress/reader'
+import { Masthead } from '@permapress/reader-ui'
 import { mediaUrl, publicationPath, type SeedRef } from '@permapress/imprint'
 import { Button } from '~/components/ui/button'
 import SectionLabel from '~/components/imprint/SectionLabel'

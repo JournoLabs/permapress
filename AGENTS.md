@@ -6,12 +6,12 @@ Arweave, and each publication is attested on Ethereum via EAS. Bun workspaces.
 | path | what |
 | --- | --- |
 | `packages/app` | The React SPA. Almost all product code lives here. |
-| `packages/imprint` | `@permapress/imprint`: the Imprint tokens (`styles/tokens.css`), paths, slugs, accents, chain profile. Shared by the SPA and the site |
-| `packages/reader` | `@permapress/reader`: React components for public pages (masthead, article, record panel), rendered by `apps/site` |
+| `packages/imprint` | `@permapress/imprint`: the Imprint tokens (`styles/tokens.css`), paths, slugs, accents, chain profile. Shared by the SPA and the Reader |
+| `packages/reader-ui` | `@permapress/reader-ui`: React components for public pages (masthead, article, record panel), rendered by `apps/reader` |
 | `packages/vite-config` | Shared Vite config for the renderers, including the local-twin plugin |
 | `apps/web` | Vite host for the SPA |
 | `apps/desktop` | Electron wrapper |
-| `apps/site` | Astro. Marketing, and the **public web tier**: post, publication and identity pages — see below |
+| `apps/reader` | `@permapress/reader-app`, the Reader. Astro. The **public web tier**: post, publication and identity pages — see below — and, for now, the marketing pages |
 | `prototype/` | Twenty-three design studies and their click-throughs, as standalone HTML documents |
 | `docs/imprint/` | **What those studies decided** |
 
@@ -65,7 +65,8 @@ against open question #2.
 
 ## The public web tier
 
-`apps/site` renders the public post, publication and identity pages as well as the marketing site.
+The Reader, `apps/reader`, renders the public post, publication and identity pages as well as the
+marketing pages.
 Record assembly is `@seedprotocol/query`
 ([0082](./docs/imprint/decisions/0082-public-reads-via-query.md)). Routes use
 `{slug}-{trunc}` ([0083](./docs/imprint/decisions/0083-slug-and-uid-trunc.md),
@@ -74,7 +75,7 @@ Record assembly is `@seedprotocol/query`
 ([0081](./docs/imprint/decisions/0081-revoked-is-host-404.md)).
 
 **HTML caching runs Phase 1 today, not 0049.** Each record page, directory and share image sends a
-URL-keyed `s-maxage` with `stale-while-revalidate` (`apps/site/src/lib/cacheHeaders.ts`): 60 s on
+URL-keyed `s-maxage` with `stale-while-revalidate` (`apps/reader/src/lib/cacheHeaders.ts`): 60 s on
 post pages, 15 s on publication, identity and portfolio pages and the directories, 120 s on 404s,
 300 s on share images. A share image missing an image it names gets the directories' 15 s, and
 `/@{handle}` answers a 404 with 15 s and no stale serve when the API is unavailable. A post page

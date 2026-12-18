@@ -5,7 +5,7 @@ import seedSchema from '../../seedSchema.json'
 setQueryModels(seedSchema.models)
 
 /**
- * The host's lists, read the way `apps/site` reads them (0189): remote EAS through
+ * The host's lists, read the way `apps/reader` reads them (0189): remote EAS through
  * `@seedprotocol/query`, filtered by the same `createListings`.
  *
  * Two differences from the site, both about this being a browser with the SDK running:

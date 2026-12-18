@@ -1,0 +1,46 @@
+---
+export const prerender = false
+
+import PublicLayout from '../../layouts/PublicLayout.astro'
+import Masthead from '../../components/public/Masthead.astro'
+import { DirectoryRow, HostFooter } from '@permapress/reader-ui'
+import DirectoryNav from '../../components/public/DirectoryNav.astro'
+import { publicationDirectory } from '../../lib/listings'
+import { publicationPath } from '@permapress/imprint'
+import { liveIndexCacheHeaders } from '../../lib/cacheHeaders'
+import { serverTiming } from '../../lib/serverTiming'
+
+Astro.response.headers.set('Cache-Control', liveIndexCacheHeaders()['Cache-Control'])
+
+const timing = serverTiming(Astro.url.pathname, Astro.locals.requestStart)
+const rows = await timing.time('directory', publicationDirectory())
+Astro.response.headers.set('Server-Timing', timing.header())
+---
+
+<PublicLayout title="Publications · PermaPress" description="A directory of publications on PermaPress.">
+  <Masthead variant="host" />
+  <main class="mx-auto max-w-[720px] px-5 pb-8 pt-10 sm:px-8">
+    <DirectoryNav current="publications" />
+    <h1 class="text-[27px] font-extrabold tracking-[-0.03em]">Publications</h1>
+    <p class="mt-2 max-w-[52ch] text-[15px] text-ink-2">
+      Titles with at least one published post on this host.
+    </p>
+    <div class="-mx-5 mt-8 border-t border-rule sm:-mx-8">
+      {
+        rows.length === 0 ? (
+          <p class="py-10 text-[14.5px] text-ink-3">No publications with posts yet.</p>
+        ) : (
+          rows.map((row) => (
+            <DirectoryRow
+              kind="publication"
+              seed={row.seed}
+              href={publicationPath(row.seed)}
+              latestChildSeal={row.latestChildSeal}
+            />
+          ))
+        )
+      }
+    </div>
+  </main>
+  <HostFooter />
+</PublicLayout>

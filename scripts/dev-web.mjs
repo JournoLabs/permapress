@@ -548,7 +548,7 @@ async function main() {
     bunBin,
     ['--bun', 'run', 'astro', 'dev', '--host', '127.0.0.1', '--port', String(siteInternalPort)],
     {
-      cwd: path.join(workspaceRoot, 'apps/site'),
+      cwd: path.join(workspaceRoot, 'apps/reader'),
       env: {
         ...process.env,
         ...rootEnv,

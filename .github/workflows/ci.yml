@@ -92,15 +92,15 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         run: bun run build:web
 
-      - name: Build site
+      - name: Build Reader
         if: steps.changes.outputs.code == 'true'
-        run: bun run build:site
+        run: bun run build:reader
 
       # Loads every built page as Vercel's runtime does, which refuses require(esm). Bun and
       # Node 22 allow it, so a CJS dep requiring an ESM-only one builds fine and 500s on Vercel.
-      - name: Check site SSR loads on Vercel's runtime
+      - name: Check Reader SSR loads on Vercel's runtime
         if: steps.changes.outputs.code == 'true'
-        run: bun run check:site-ssr
+        run: bun run check:reader-ssr
 
       - name: Build desktop renderer
         if: steps.changes.outputs.code == 'true'

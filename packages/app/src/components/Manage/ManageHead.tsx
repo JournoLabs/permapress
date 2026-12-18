@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FC, type MouseEvent, typ
 import { SeedImage, useItemProperty } from '@seedprotocol/react'
 import type { IItemProperty } from '@seedprotocol/sdk'
 import { Camera, ImageIcon, Move, Palette, X } from 'lucide-react'
-import { IdentityHeader, PortfolioHeader, PublicationHeader } from '@permapress/reader'
+import { IdentityHeader, PortfolioHeader, PublicationHeader } from '@permapress/reader-ui'
 import {
   COVER_CENTRE,
   MAX_COVER_SCALE,

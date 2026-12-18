@@ -3,7 +3,7 @@ import { stringField } from './seedData'
 
 /**
  * A portfolio as the public page and Preview print it (0198, 0200, 0205). Plain values only:
- * `apps/site` builds these from query records (`portfolioListing`), the authoring app from local
+ * `apps/reader` builds these from query records (`portfolioListing`), the authoring app from local
  * Seed items, and both hand them to the same reader components.
  */
 

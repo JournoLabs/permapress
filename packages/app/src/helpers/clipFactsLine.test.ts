@@ -6,7 +6,7 @@ import { expect, test } from 'bun:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { PORTFOLIO_KINDS, portfolioKindLabel, type PortfolioClip, type PortfolioClipPost } from '@permapress/imprint'
-import { PortfolioPage } from '@permapress/reader'
+import { PortfolioPage } from '@permapress/reader-ui'
 import { clipFactsLine, portfolioClipFromFields, type ClipFieldValues } from './portfolioWork'
 
 const fields: ClipFieldValues = {

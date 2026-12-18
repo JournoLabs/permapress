@@ -167,7 +167,7 @@ function pinKey(seedUid: string, pin: ListedPin): string {
 }
 
 /**
- * The host's lists of sealed records (0082). `apps/site` binds them to its server query; the
+ * The host's lists of sealed records (0082). `apps/reader` binds them to its server query; the
  * authoring app's Preview binds them to the browser's (0188, 0189), so both list the same posts.
  */
 export function createListings({ queryBySchema, getSeeds }: ListingsQuery) {

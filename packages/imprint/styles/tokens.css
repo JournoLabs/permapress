@@ -1,4 +1,4 @@
-/* Imprint reading tokens — shared by apps/site and packages/app.
+/* Imprint reading tokens — shared by apps/reader and packages/app.
    Hosts keep their own @theme / Tailwind wiring and font-face rules. */
 :root {
   --text-chrome: 15px;

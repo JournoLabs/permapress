@@ -1,5 +1,5 @@
 /**
- * @permapress/reader and @permapress/imprint stay publishable: what `bun pm pack` would ship holds
+ * @permapress/reader-ui and @permapress/imprint stay publishable: what `bun pm pack` would ship holds
  * every file their exports, imports and Tailwind sources name, no tests, and imports nothing the
  * package doesn't declare. A package that imports an undeclared one works in this monorepo and
  * breaks once installed from npm.
@@ -26,7 +26,7 @@ type Manifest = {
 
 const PACKAGES: { dir: string; mustShip: string[] }[] = [
   {
-    dir: 'packages/reader',
+    dir: 'packages/reader-ui',
     mustShip: [
       'fonts/Geist-Variable.woff2',
       'fonts/GeistMono-Variable.woff2',

@@ -1,12 +1,12 @@
 /**
  * Renders the public web tier on one deployment and fails if a page is broken, before readers
- * see it (0218). Run by the staging deploy after the site is up, and by scripts/promote between
- * deploying the site and promoting it.
+ * see it (0218). Run by the staging deploy after the Reader is up, and by scripts/promote between
+ * deploying the Reader and promoting it.
  *
  *   node scripts/smoke-public-pages.mjs <origin>
  *
  * Vercel's deployment URLs are behind Deployment Protection, so set
- * VERCEL_AUTOMATION_BYPASS_SECRET (the site project's Protection Bypass for Automation secret).
+ * VERCEL_AUTOMATION_BYPASS_SECRET (the Reader project's Protection Bypass for Automation secret).
  *
  * A status code is not enough. Astro streams the page, so an error thrown while rendering lands
  * in a 200 response as the text "Internal server error", and the document never closes. That is
@@ -28,9 +28,9 @@ if (!origin) {
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET?.trim()
 const headers = bypass ? { 'x-vercel-protection-bypass': bypass } : {}
 // A cold render reads EAS and Arweave; /posts takes a few seconds on a warm instance. Longer than
-// the site's maxDuration (apps/site/astro.config.mjs), so Vercel's timeout is the one we see.
+// the Reader's maxDuration (apps/reader/astro.config.mjs), so Vercel's timeout is the one we see.
 const TIMEOUT_MS = 120_000
-const MAX_DURATION = "the site's maxDuration in apps/site/astro.config.mjs"
+const MAX_DURATION = "the Reader's maxDuration in apps/reader/astro.config.mjs"
 
 /** Same route shapes as scripts/probe-public-pages.ts. */
 const KINDS = [

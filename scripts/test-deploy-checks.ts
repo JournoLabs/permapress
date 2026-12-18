@@ -5,7 +5,9 @@
  * Run: bun scripts/test-deploy-checks.ts  (from repo root)
  */
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const ci = Bun.YAML.parse(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
   jobs: Record<string, { name?: string }>
@@ -42,6 +44,48 @@ for (const file of ['scripts/promote', ...readdirSync('.github/workflows').map((
   for (const m of text.matchAll(/vercel@\d[\w.-]*|prj_\w+|team_\w+/g)) copies.push(`${file}: ${m[0]}`)
 }
 assert.deepEqual(copies, [], `Vercel values outside scripts/deploy-vercel:\n${copies.join('\n')}`)
+
+// deploy-vercel builds the Reader from the folder the tree it deploys has, whatever Root Directory
+// the Vercel project names: staging and production share the project but may build trees from
+// before and after apps/site became apps/reader. A fake npx stands in for the CLI: `pull` writes
+// the project's settings, `build` records them as deploy-vercel left them and fails, so nothing
+// deploys.
+const builtRoot = (app: string, folder: string): string | undefined => {
+  const dir = mkdtempSync(join(tmpdir(), 'deploy-vercel-'))
+  try {
+    mkdirSync(join(dir, 'bin'))
+    mkdirSync(join(dir, 'tree', folder), { recursive: true })
+    const record = join(dir, 'built.json')
+    writeFileSync(
+      join(dir, 'bin', 'npx'),
+      `#!/usr/bin/env bash
+shift 2
+case "$1" in
+  pull) mkdir -p .vercel; printf '%s' '{"projectId":"p","orgId":"o","settings":{"rootDirectory":"apps/site","framework":"astro"}}' > .vercel/project.json ;;
+  build) cp .vercel/project.json "${record}"; exit 1 ;;
+  *) exit 1 ;;
+esac
+`,
+      { mode: 0o755 },
+    )
+    const run = Bun.spawnSync([join(process.cwd(), 'scripts/deploy-vercel'), app, 'staging'], {
+      cwd: join(dir, 'tree'),
+      env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}`, VERCEL_TOKEN: 'test' },
+      stderr: 'pipe',
+      stdout: 'pipe',
+    })
+    assert.notEqual(run.exitCode, 0, 'the fake build fails, so deploy-vercel must stop')
+    if (!existsSync(record)) return undefined
+    const project = JSON.parse(readFileSync(record, 'utf8')) as { settings: { rootDirectory?: string; framework?: string } }
+    assert.equal(project.settings.framework, 'astro', 'other settings are kept')
+    return project.settings.rootDirectory
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+assert.equal(builtRoot('reader', 'apps/reader'), 'apps/reader', 'a tree with apps/reader builds apps/reader')
+assert.equal(builtRoot('reader', 'apps/site'), 'apps/site', 'a tree with only apps/site builds apps/site')
+assert.equal(builtRoot('site', 'apps/reader'), 'apps/reader', '`site` is the old name for `reader`')
 
 // Releases and the main guard run only in a JournoLabs repository, never in a fork. Each job in
 // every workflow but FORK_SAFE starts its `if` with a repository check, or needs a job that does

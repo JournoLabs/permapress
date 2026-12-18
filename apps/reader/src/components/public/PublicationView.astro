@@ -1,0 +1,22 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro'
+import { PublicationPage } from '@permapress/reader-ui'
+import type { PublicationPageData } from '../../lib/recordPages'
+
+interface Props {
+  page: PublicationPageData
+  /** Set when the request isn't the canonical path, as on `/@{handle}`. */
+  canonicalPath?: string
+}
+
+const { page, canonicalPath } = Astro.props
+---
+
+<PublicLayout {...page.social} canonicalPath={canonicalPath}>
+  <PublicationPage
+    publication={page.publication}
+    address={page.address}
+    people={page.people}
+    cards={page.cards}
+  />
+</PublicLayout>

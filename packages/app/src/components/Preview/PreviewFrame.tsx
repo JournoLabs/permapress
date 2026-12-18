@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FC, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { HOST_BODY_CLASS } from '@permapress/reader'
-import hostCss from '@permapress/reader/host.css?inline'
+import { HOST_BODY_CLASS } from '@permapress/reader-ui'
+import hostCss from '@permapress/reader-ui/host.css?inline'
 
 type Props = {
   title: string
@@ -16,7 +16,7 @@ type Props = {
 /**
  * An iframe the page is portalled into, so the host's media queries answer to the frame's width
  * rather than the window's. It carries the host's sheet and body and nothing of the app's: what
- * `apps/site` serves is `@permapress/reader/host.css` around the same components (0188).
+ * `apps/reader` serves is `@permapress/reader-ui/host.css` around the same components (0188).
  */
 const PreviewFrame: FC<Props> = ({ title, onInertClick, onKeyDown, children, className }) => {
   const ref = useRef<HTMLIFrameElement>(null)
