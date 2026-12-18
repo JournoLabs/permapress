@@ -11,6 +11,9 @@ export default defineConfig({
   // scripts/smoke-public-pages.mjs waits longer than this.
   adapter: vercel({ maxDuration: 60 }),
   site: 'https://permapress.xyz',
+  // Built assets under their own folder, so they never share a path with another app's `/_astro`
+  // on the same domain.
+  build: { assets: '_reader' },
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],

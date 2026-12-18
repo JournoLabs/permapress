@@ -79,6 +79,7 @@
     "test:features": "bun --preload ./scripts/test-network-guard.mjs scripts/test-features.ts",
     "test:deploy-checks": "bun --preload ./scripts/test-network-guard.mjs scripts/test-deploy-checks.ts",
     "test:licence": "bun --preload ./scripts/test-network-guard.mjs scripts/test-licence.ts",
+    "test:packages": "bun --preload ./scripts/test-network-guard.mjs scripts/test-packages.ts",
     "test:version": "bun --preload ./scripts/test-network-guard.mjs scripts/test-version.ts",
     "test:sign-in-options": "bun test --preload ./scripts/test-network-guard.mjs packages/app/src/helpers/signInOptions.test.ts",
     "test:tester-features": "bun test --preload ./scripts/test-network-guard.mjs packages/app/src/helpers/testerFeatures.test.ts",

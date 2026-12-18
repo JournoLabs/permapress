@@ -3,6 +3,10 @@
   "private": true,
   "license": "MIT",
   "version": "0.0.1",
+  "description": "PermaPress’s Imprint design tokens, public paths, slugs, accents and chain profile.",
+  "repository": { "type": "git", "url": "https://github.com/JournoLabs/permapress.git", "directory": "packages/imprint" },
+  "files": ["src", "!src/**/*.test.*", "styles", "CHANGELOG.md", "LICENSE"],
+  "sideEffects": ["*.css"],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
