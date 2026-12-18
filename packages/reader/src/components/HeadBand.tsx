@@ -67,12 +67,15 @@ export type HeadMarkRowProps = {
   imageUrl: string | null
   /** The authoring app's local image, drawn in the mark's shape instead of `imageUrl`. */
   node?: ReactNode
-  /** Manage only (0214): `markTool` sits over the mark, `actions` at the right of the row. */
+  /**
+   * `markTool` sits over the mark (manage only, 0214). `actions` sits at the right of the row: manage's
+   * actions, or a portfolio's History (0317).
+   */
   markTool?: ReactNode
   actions?: ReactNode
 }
 
-/** The row under a head's band: the mark, and the manage actions 12px below the band. */
+/** The row under a head's band: the mark, and its actions 12px below the band. */
 export const HeadMarkRow: FC<HeadMarkRowProps> = ({
   kind,
   size,

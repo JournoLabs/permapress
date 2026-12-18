@@ -37,7 +37,7 @@ const PortfolioDatesField: FC<{ seedLocalId: string; seedUid?: string }> = ({ se
           label="Dates under the name"
           inputType="select"
           options={DATES_OPTIONS}
-          subtext="With None, the line under the description reads The record. Either way it opens the record, with every date in it. Takes effect when you publish."
+          subtext="With None, no dates show under the description. Readers open every date from History either way. Takes effect when you publish."
         />
       )}
     </Form>

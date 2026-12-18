@@ -429,10 +429,12 @@ assert.deepEqual(
 )
 assert.deepEqual(portfolioClipFacts({ ...site, outlet: '' }), ['permapress.xyz', 'Founder'], 'the host when no outlet is stored')
 assert.equal(portfolioKindLabel('app'), 'Article')
-// Only a site's square image is its icon, drawn contained; its og:image (no size stored) covers.
+// A square image is an icon, drawn contained; an og:image (no size stored) covers (0210, 0318).
 assert.equal(portfolioClipIsIcon({ ...site, width: '512', height: '512' }), true)
 assert.equal(portfolioClipIsIcon(site), false)
-assert.equal(portfolioClipIsIcon({ ...site, kind: 'image', width: '512', height: '512' }), false)
+assert.equal(portfolioClipIsIcon({ ...site, kind: 'page', width: '512', height: '512' }), true, 'a platform icon on a page')
+assert.equal(portfolioClipIsIcon({ ...site, kind: 'page', width: '1200', height: '630' }), false)
+assert.equal(portfolioClipIsIcon({ ...site, kind: 'image', width: '512', height: '512' }), false, 'a square photo covers')
 
 // A post clip prints the version it pinned (0134), not the post's latest.
 const postClip = listing.featured[1]!

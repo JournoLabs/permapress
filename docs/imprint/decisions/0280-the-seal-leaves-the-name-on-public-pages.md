@@ -1,6 +1,6 @@
 # 0280 — Public pages print no seal beside a name; the record panel and the authoring app keep it
 
-- **Status** — Accepted
+- **Status** — Accepted; the portfolio dateline reading *The record*, its Details subtext and the seal in the record panel's heading are **superseded by [0317](./0317-a-portfolio-opens-its-history-from-the-head.md)**
 - **Date** — 2026-11-06
 - **Argued in** — no study — decided in review, after an exploration of seed marks (not adopted)
 - **Supersedes** — on public pages: the placement of [0005](./README.md) and principle 16 (the mark

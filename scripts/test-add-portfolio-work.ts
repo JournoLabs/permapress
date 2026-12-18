@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { createLockTable, createRuns, type RunStore } from 'durable-runs'
 import { memoryStore } from 'durable-runs/memory'
 import { crashMatrix } from 'durable-runs/testing'
+import { platformForUrl } from '../packages/imprint/src/platforms'
 import type { PortfolioImageCandidate, PortfolioResolveResponse } from '../packages/app/src/helpers/portfolioApi'
 import {
   PORTFOLIO_FILE_MAX_BYTES,
@@ -47,6 +48,8 @@ const recordings: Record<string, Recording> = Object.fromEntries(
 )
 
 const NOW = '2026-10-17T06:00:00.000Z'
+/** Stands in for a rendered platform icon (0318). */
+const ICON_PNG = new Uint8Array([9, 9, 9, 9])
 
 type Harness = {
   deps: AddWorkDeps
@@ -71,6 +74,7 @@ function harness(rec: Recording | null, over: Partial<AddWorkDeps> = {}): Harnes
     measure: async (_blob, kind) => (kind === 'image' ? { width: 72, height: 48 } : kind === 'audio' ? { duration: 761.4 } : {}),
     read: async () => ({ text: {} }),
     trimCopy: (html) => ({ html, dropped: 0 }),
+    platformIcon: async (url) => (platformForUrl(url) ? new Blob([ICON_PNG], { type: 'image/png' }) : null),
     now: () => NOW,
     maxFileBytes: PORTFOLIO_FILE_MAX_BYTES,
     ...over,
@@ -145,6 +149,54 @@ function link(name: string, over: Partial<AddWorkDeps> = {}, copyOnly = false) {
   const { text, copy } = h.writes[0]!.fields
   assert.deepEqual(text, { kind: 'page', outlet: 'nytimes.com' }, 'the facts it could read, and no savedAt')
   assert.equal(copy, undefined)
+}
+
+/* A listed platform the probe can't read arrives with its icon, kept square (0318). */
+function onHost(name: string, url: string): Recording {
+  const rec = recordings[name]!
+  return { ...rec, url, response: { ...rec.response, outlet: new URL(url).hostname.replace(/^www\./, '') } }
+}
+
+{
+  const rec = onHost('page-unreadable', 'https://www.linkedin.com/in/someone')
+  const h = harness(rec)
+  const { result } = await run({ source: 'link', clipId: 'clip-1', url: rec.url, deps: h.deps })
+  assert.equal(result, 'unreadable')
+  assert.deepEqual(h.writes[0]!.fields, {
+    text: { kind: 'page', outlet: 'linkedin.com', width: '512', height: '512' },
+    image: 'data:image/png;base64,CQkJCQ==',
+  }, 'an unreadable LinkedIn profile arrives with LinkedIn’s icon instead of initials')
+}
+
+{
+  const rec = onHost('page-unreadable', 'https://www.linkedin.com/in/someone')
+  const h = harness(rec, { platformIcon: async () => { throw new Error('no canvas') } })
+  await run({ source: 'link', clipId: 'clip-1', url: rec.url, deps: h.deps })
+  assert.deepEqual(h.writes[0]!.fields, { text: { kind: 'page', outlet: 'linkedin.com' } }, 'an icon that fails to draw leaves initials')
+}
+
+{
+  const rec = onHost('page-unreadable', 'https://www.linkedin.com/in/someone')
+  const h = harness(rec)
+  await run({ source: 'link', clipId: 'clip-1', url: rec.url, copyOnly: true, deps: h.deps })
+  assert.deepEqual(h.writes[0]!.fields, { text: {} }, 'Take copy again never swaps the image for an icon')
+}
+
+{
+  const rec = onHost('page-gone', 'https://github.com/someone/gone')
+  const h = harness(rec)
+  await run({ source: 'link', clipId: 'clip-1', url: rec.url, deps: h.deps })
+  assert.equal(h.writes[0]!.fields.image, undefined, 'a page that is gone gets no icon')
+}
+
+{
+  const rec = onHost('page-ok', 'https://someone.medium.com/a-post')
+  const h = harness(rec)
+  await run({ source: 'link', clipId: 'clip-1', url: rec.url, deps: h.deps })
+  const { image, text } = h.writes[0]!.fields
+  // This page names no og:image, so 0266's default is initials; the probe never reaches for the icon.
+  assert.equal(image, undefined, 'a listed page that can be read keeps 0266’s default')
+  assert.equal(text.width, undefined)
 }
 
 {

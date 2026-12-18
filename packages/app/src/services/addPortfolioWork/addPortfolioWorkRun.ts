@@ -34,6 +34,9 @@ export type ClipValues = {
   copy?: string
 }
 
+/** A platform icon's PNG edge (0318); `helpers/platformIcons` renders at this size. */
+export const PLATFORM_ICON_EDGE = 512
+
 export type MediaFacts = { width?: number; height?: number; duration?: number }
 
 export type AddWorkDeps = {
@@ -49,6 +52,11 @@ export type AddWorkDeps = {
   read: (clipId: string) => Promise<ClipValues>
   /** Dimensions or duration where the platform can read them; `{}` where it can't. */
   measure: (blob: Blob, kind: FileKind) => Promise<MediaFacts>
+  /**
+   * The PNG of a link's platform icon (0318), or null when its host isn't in imprint's platform
+   * list. Used when the probe can't read a listed host.
+   */
+  platformIcon: (url: string) => Promise<Blob | null>
   /** Drops images over the cap from a copy; returns the html and how many it dropped. */
   trimCopy: (html: string, maxBytes: number) => { html: string; dropped: number }
   now: () => string
@@ -122,6 +130,18 @@ export async function readResolved(
   if (day) text.datePublished = day
   const write: ClipWrite = { text }
 
+  if (resolved.state === 'unreadable') {
+    // A listed platform we can't read arrives with its icon, not initials (0318).
+    try {
+      const icon = await deps.platformIcon(url)
+      if (icon) {
+        write.image = await blobToDataUrl(icon)
+        text.width = text.height = String(PLATFORM_ICON_EDGE)
+      }
+    } catch {
+      // The row keeps the outlet's initials (0002).
+    }
+  }
   if (resolved.state !== 'ok') return { write, result: resolved.state, droppedImages: 0 }
 
   let droppedImages = 0
@@ -193,7 +213,7 @@ export async function readDroppedFile(file: File, kind: FileKind, deps: AddWorkD
  * else clears the size, as a page's image never had one. An image clip's size is its file's.
  */
 export async function readPickedImage(
-  picked: { candidate: PortfolioImageCandidate; blob: Blob } | null,
+  picked: { candidate: Pick<PortfolioImageCandidate, 'icon' | 'width'>; blob: Blob } | null,
   kind: string,
 ): Promise<ClipWrite> {
   const text: ClipWrite['text'] = {}

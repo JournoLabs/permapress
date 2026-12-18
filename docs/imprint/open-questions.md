@@ -38,6 +38,8 @@ author-side attestation for Leave, the old question 21
 ([0302](./decisions/0302-inclusion-and-staff-are-attestation-pairs.md)).
 Closed in review: how long handles outlast Premium, the old question 48
 ([0303](./decisions/0303-a-handle-costs-ten-dollars-once.md)).
+Closed in review: whether PermaPress draws platform marks, the old question 43
+([0318](./decisions/0318-change-image-offers-platform-icons.md)).
 
 Numbers are never reused. [0072](./decisions/0072-banner-keeps-source-and-focal-point.md) closed an
 older question 15 (the banner crop); today's 15 is a different question. The next free record number
@@ -485,17 +487,6 @@ home is the canonical today (0135), so a post republished from an author's own s
 that site in search. Pointing the tag at the source would help the source and take standing from
 the host. The answer may differ between one-off import and a feed.
 
-### 43. Should PermaPress draw platform marks?
-
-**Raised in review of [0266](./decisions/0266-a-clips-image-is-picked-from-its-page.md), which deferred
-it.** The proposal: a line drawing per known platform (GitHub, LinkedIn, YouTube, Substack and so on),
-in ink on wash at one weight, drawn by the renderer and never attested. It would fill a clip's slot
-when the page offers no image, and could replace the author's photo on a profile page. The cost is
-a set of marks kept current, a list of hosts that get one, and a theme-version change for every
-redraw. The click-through `prototype/permapress-imprint-portfolio-marks-app.html` shows it as
-*Proposed*. Return to it if authors often pick platform logos and those clash with Imprint (blue
-logos against principle 1), or if many links offer nothing to pick.
-
 ### 44. Encrypted posts: what the author marks private, and what a reader is shown
 
 **Raised in review of [0274](./decisions/0274-the-host-never-decrypts.md).** `@seedprotocol/encryption`
@@ -528,8 +519,9 @@ to it if an author asks why hiding a date made the page look newer.
 ### 47. What replaces the seal beside a name?
 
 **Raised in review of [0280](./decisions/0280-the-seal-leaves-the-name-on-public-pages.md).**
-Public pages no longer print the seal beside a name; the record panel and the authoring app still
-do. A seed mark was explored as the replacement: a kernel, a seed in its pod, a sprout, a striped
+Public pages print no seal glyph: not beside a name, and since
+[0317](./decisions/0317-a-portfolio-opens-its-history-from-the-head.md) not in the record panel's
+heading either. The authoring app still does. A seed mark was explored as the replacement: a kernel, a seed in its pod, a sprout, a striped
 sunflower seed and a seed head. None read well at 15px. The seed head with one seed leaving held at
 20px and up. Decide whether a replacement returns to public pages at all (in a colophon line rather
 than beside the name, say), whether it replaces the seal in the app, and what becomes of `--seal`

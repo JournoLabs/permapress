@@ -1,6 +1,6 @@
 # 0266 — A clip's image is picked from what its page offers. PermaPress draws no platform marks
 
-- **Status** — Accepted
+- **Status** — Accepted; *PermaPress draws no platform marks* is **superseded by [0318](./0318-change-image-offers-platform-icons.md)**
 - **Date** — 2026-11-02
 - **Argued in** — no study — proposal and click-through `prototype/permapress-imprint-portfolio-marks-app.html`;
   decided in review
