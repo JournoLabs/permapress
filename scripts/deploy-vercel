@@ -5,7 +5,6 @@
 #
 #   scripts/deploy-vercel <web|reader> <staging|production>     prints the deployment URL
 #   scripts/deploy-vercel promote <web|reader> <url>             gives a production deployment the domains
-#   (`site` is the Reader's old name and does the same as `reader`.)
 #
 # staging builds with the `staging` custom environment's values and deploys with --target=staging,
 # which takes the staging domains at once. production builds with --prod and deploys with
@@ -19,7 +18,7 @@
 # is kept out of the CLI's and the builds' environment. The build's Root Directory is the Reader's
 # folder in the tree being deployed (apps/reader, else apps/site), whatever the project's setting
 # says: staging and production share the project and may build trees from either side of the
-# rename.
+# rename. Drop the apps/site and check-site-ssr.mjs cases once a promote has carried fdca86c5.
 #
 # Vercel: VERCEL_TOKEN, else the CLI's login (production only). VERCEL_ORG_ID defaults to the
 # JournoLabs team, and production always uses that team.
@@ -32,7 +31,7 @@ VERCEL_TEAM=team_iu4Yoz4EqzDuPwUGTxpufgwE # JournoLabs
 VERCEL_PROJECT_WEB=prj_cuHPts7IIzGkcTrMTuTP9amyyWAp # permapress-web (apps/web)
 VERCEL_PROJECT_READER=prj_TBIZbBKXHQ6gJ4lFYHaXsEmWL4k9 # permapress (apps/reader)
 
-usage() { sed -n '6,8{s/^# \{0,1\}//;p;}' "$0" >&2; exit 1; }
+usage() { sed -n '6,7{s/^# \{0,1\}//;p;}' "$0" >&2; exit 1; }
 
 promote_url=""
 if [ "${1:-}" = promote ]; then
@@ -44,7 +43,7 @@ else
 fi
 case "$app" in
   web) export VERCEL_PROJECT_ID=$VERCEL_PROJECT_WEB ;;
-  reader|site) app=reader; export VERCEL_PROJECT_ID=$VERCEL_PROJECT_READER ;;
+  reader) export VERCEL_PROJECT_ID=$VERCEL_PROJECT_READER ;;
   *) usage ;;
 esac
 case "$env" in
