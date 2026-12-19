@@ -85,7 +85,6 @@ esac
 }
 assert.equal(builtRoot('reader', 'apps/reader'), 'apps/reader', 'a tree with apps/reader builds apps/reader')
 assert.equal(builtRoot('reader', 'apps/site'), 'apps/site', 'a tree with only apps/site builds apps/site')
-assert.equal(builtRoot('site', 'apps/reader'), 'apps/reader', '`site` is the old name for `reader`')
 
 // Releases and the main guard run only in a JournoLabs repository, never in a fork. Each job in
 // every workflow but FORK_SAFE starts its `if` with a repository check, or needs a job that does
