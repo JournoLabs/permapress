@@ -5,6 +5,7 @@ import PortfolioView from '../../components/public/PortfolioView.astro'
 import { resolveSlugTrunc } from '../../lib/resolve'
 import { loadPortfolioPage } from '../../lib/recordPages'
 import {
+  applyCache,
   liveIndexCacheHeaders,
   negativeCacheHeaders,
 } from '../../lib/cacheHeaders'
@@ -26,7 +27,7 @@ const page = await loadPortfolioPage(resolved.seed)
 
 // A live index (principle 32, 0054): the clips move without the portfolio's version, so the page
 // is never cached as if that version covered them.
-Astro.response.headers.set('Cache-Control', liveIndexCacheHeaders()['Cache-Control'])
+applyCache(Astro, liveIndexCacheHeaders())
 ---
 
 <PortfolioView page={page} />

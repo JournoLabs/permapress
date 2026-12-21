@@ -13,9 +13,9 @@ import PublicLayout from '../layouts/PublicLayout.astro'
 import Masthead from '../components/public/Masthead.astro'
 import { HostFooter } from '@permapress/reader-ui'
 import { NETWORK_PATH } from '../lib/reserved'
-import { negativeCacheHeaders } from '../lib/cacheHeaders'
+import { applyCache, negativeCacheHeaders } from '../lib/cacheHeaders'
 
-Astro.response.headers.set('Cache-Control', negativeCacheHeaders()['Cache-Control'])
+applyCache(Astro, negativeCacheHeaders())
 ---
 
 <PublicLayout title="Not found · PermaPress">

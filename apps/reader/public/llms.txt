@@ -1,8 +1,8 @@
 # PermaPress
 
-> Truly personal publishing — your content is always yours, from anywhere in space or time.
+> Publishing on permanent, content-addressed records.
 
-PermaPress is an open-source client for [Seed Protocol](https://seedprotocol.io), a decentralized approach for publishing and sharing content. Create and edit content locally in the browser, then publish to IPFS, Arweave, and other decentralized storage networks. Content is indexed on Ethereum via Ethereum Attestation Service (EAS) and visible to all Seed Protocol clients.
+PermaPress publishes posts, publications, identities and portfolios as [Seed Protocol](https://seedprotocol.io) records. Post content and images are stored on Arweave, and each Publish is attested on Ethereum through the Ethereum Attestation Service (EAS), so anyone can check a record against the chain. Drafts and publish runs happen in the browser or the desktop app; the PermaPress API handles billing, Premium's Auto-publish (RSS feed to post) and account email, and the PermaPress host at permapress.xyz renders the public pages from the attested records.
 
 ## Links
 
@@ -14,8 +14,8 @@ PermaPress is an open-source client for [Seed Protocol](https://seedprotocol.io)
 
 ## Key features
 
-- Offline-first editing in the browser
-- Decentralized storage (IPFS, Arweave)
-- Ethereum-native indexing via EAS
-- Open source, no server to trust
-- Filtered, not censored — apps curate; the protocol does not
+- Write wherever you already write, then bring it in, or publish from an RSS feed with Premium's Auto-publish
+- Content and images on Arweave; every Publish attested on Ethereum via EAS
+- Each post page has a record panel listing its Publishes; a new Publish adds a version and earlier ones stay on the record
+- Unpublish takes a page off the PermaPress host; the Arweave copy and its attestation remain
+- Records are Seed Protocol records, readable by any Seed client

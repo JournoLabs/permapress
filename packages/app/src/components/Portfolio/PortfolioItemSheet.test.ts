@@ -48,8 +48,9 @@ mock.module('~/components/Portfolio/ClipImagePicker', () => ({ default: () => nu
 mock.module('~/helpers/portfolioStore', () => ({ portfolioStore: {}, itemValue: () => undefined }))
 mock.module('~/helpers/createPortfolio', () => ({ moveToSection: async () => true, removeFromPortfolio: async () => true }))
 mock.module('~/hooks/usePortfolio', () => ({ useSectionClips: () => ({ clips: [] }) }))
-mock.module('~/services/addPortfolioWork/useAddPortfolioWork', () => ({
-  useAddPortfolioWork: () => ({ takeCopyAgain: async () => 'saved', canFetch: false }),
+mock.module('~/services/addPortfolioWork/useTakeCopy', () => ({
+  savedCopyPath: () => '/copy',
+  useTakeCopy: () => ({ take: async () => {}, fetching: false, canFetch: false }),
 }))
 
 const { createRoot } = await import('react-dom/client')

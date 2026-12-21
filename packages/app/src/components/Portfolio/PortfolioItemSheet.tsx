@@ -1,11 +1,11 @@
-import { FC, ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { FC, useMemo } from 'react'
 import { Form } from 'react-final-form'
 import { Link } from 'react-router'
-import { X } from 'lucide-react'
 import { SeedImage } from '@seedprotocol/react'
 import type { IItem } from '@seedprotocol/sdk'
 import { PORTFOLIO_KINDS } from '@permapress/imprint'
 import FormField from '~/components/Form/FormField'
+import { SheetHeader } from '~/components/Page/ItemSheet'
 import ClipImagePicker from '~/components/Portfolio/ClipImagePicker'
 import { ClipFactsLine, useClipFacts } from '~/components/Portfolio/PortfolioClipRow'
 import {
@@ -23,39 +23,15 @@ import {
   pinnedVersionFact,
 } from '~/helpers/portfolioWork'
 import { moveToSection, removeFromPortfolio } from '~/helpers/createPortfolio'
-import { attempt, failureToast, outcomeToast } from '~/helpers/toast'
+import { attempt, failureToast } from '~/helpers/toast'
 import { sectionLabel } from '~/components/Portfolio/portfolioSectionLabel'
 import { useSectionClips } from '~/hooks/usePortfolio'
-import type { AddWorkResult } from '~/services/addPortfolioWork/addPortfolioWorkRun'
-import { useAddPortfolioWork } from '~/services/addPortfolioWork/useAddPortfolioWork'
-import { motionMs } from '~/helpers/motion'
+import { savedCopyPath, useTakeCopy } from '~/services/addPortfolioWork/useTakeCopy'
 import { buttonVariants, underlineActionClass } from '~/components/ui/button'
 
 const underline = `${underlineActionClass} text-[13px]`
 const pill = buttonVariants({ variant: 'outline', size: 'chip' })
 const blockHeading = 'm-0 text-[12px] font-bold uppercase tracking-[.06em] text-ink-3'
-
-/** The route that reads a clip's saved copy (0199). */
-export function savedCopyPath(portfolio: IItem<any>, clip: IItem<any>): string {
-  return `/portfolios/${listEntryId(portfolio)}/copies/${listEntryId(clip)}`
-}
-
-/**
- * The toast after *Take copy again* (0159). A published clip's earlier copy stays in the record
- * (0199); a draft's is replaced on this device, so the toast doesn't claim it stays.
- */
-export function takeCopyAgainToast(result: AddWorkResult, published: boolean) {
-  if (result === 'saved') {
-    outcomeToast(published ? 'New copy saved. The earlier one stays in the record.' : 'New copy saved.')
-    return
-  }
-  if (result === 'signedOut') {
-    failureToast('Sign in to take a copy. Nothing changed.')
-    return
-  }
-  const why = isFetchOutcome(result) ? fetchOutcomeFact(result) : 'Nothing was kept.'
-  failureToast(`${why} The copy you had is unchanged.`)
-}
 
 const FILE_FIELDS = {
   page: { accept: 'application/pdf,.pdf', acceptLabel: 'a PDF', emptyLabel: 'Drop a PDF…', label: 'PDF of the page' },
@@ -74,93 +50,6 @@ function dateInputValue(raw: string): string {
   const day = raw.trim().slice(0, 10)
   return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : ''
 }
-
-/**
- * What the sheet draws: the selection while there is one, and the last one while the sheet slides
- * out. Worked out during render, so selecting another row replaces the contents in the same frame
- * and the sheet doesn't move.
- */
-export function useSheetPresence<T>(value: T | null): { shown: T | null; closing: boolean; onClosed: () => void } {
-  const [shown, setShown] = useState<T | null>(value)
-  if (value !== null && value !== shown) setShown(value)
-  const onClosed = () => setShown(null)
-  return { shown: value ?? shown, closing: value === null && shown !== null, onClosed }
-}
-
-/**
- * The right-hand paper sheet (0202) on 0098's motion: it slides in from the right, and back out
- * before it unmounts. Not a modal: the rows stay usable beside it.
- */
-export const ItemSheetFrame: FC<{
-  closing: boolean
-  onClosed: () => void
-  /** Escape, unless something inside the sheet (a menu, a select) took it first. */
-  onClose: () => void
-  labelledBy: string
-  children: ReactNode
-}> = ({ closing, onClosed, onClose, labelledBy, children }) => {
-  const ref = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return
-      onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
-  useEffect(() => {
-    if (!closing) return
-    const el = ref.current
-    let done = false
-    const finish = () => {
-      if (done) return
-      done = true
-      onClosed()
-    }
-    const onEnd = (e: TransitionEvent) => {
-      if (e.target === el && e.propertyName === 'transform') finish()
-    }
-    el?.addEventListener('transitionend', onEnd)
-    // Under reduced motion the tokens are 0 and no transition ends.
-    const wide = window.matchMedia('(min-width: 640px)').matches
-    const timer = window.setTimeout(finish, motionMs(wide ? '--motion-sheet-wide' : '--motion-sheet') + 50)
-    return () => {
-      el?.removeEventListener('transitionend', onEnd)
-      window.clearTimeout(timer)
-    }
-    // `onClosed` is a new closure each render; only the start of closing matters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [closing])
-  return (
-    <aside
-      ref={ref}
-      role="dialog"
-      aria-modal={false}
-      aria-labelledby={labelledBy}
-      data-state={closing ? 'closed' : 'open'}
-      inert={closing}
-      className="portfolio-item-sheet fixed inset-y-0 right-0 z-50 w-full overflow-y-auto border-l border-rule bg-paper px-[22px] pt-4 pb-12 min-[1000px]:w-[420px]"
-    >
-      {children}
-    </aside>
-  )
-}
-
-/** The sheet's top line, and its × (0202). */
-export const SheetHeader: FC<{ onClose: () => void; children: ReactNode }> = ({ onClose, children }) => (
-  <div className="mb-3 flex items-center justify-between gap-2.5">
-    {children}
-    <button
-      type="button"
-      onClick={onClose}
-      className="grid size-[30px] place-items-center rounded-full text-ink-3 hover:bg-wash hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-    >
-      <span className="sr-only">Close</span>
-      <X className="size-5" aria-hidden />
-    </button>
-  </div>
-)
 
 type Props = {
   /** The id of the sheet's title, which labels the frame. */
@@ -192,8 +81,7 @@ const PortfolioItemSheet: FC<Props> = ({
   onMoved,
 }) => {
   const facts = useClipFacts(clip)
-  const { takeCopyAgain, canFetch } = useAddPortfolioWork()
-  const [taking, setTaking] = useState(false)
+  const { take: takeCopy, fetching, canFetch } = useTakeCopy(clip.seedLocalId || undefined, facts.url, !!clip.seedUid)
   // The section as the author sees it (date or manual order), for Move up / down.
   const { clips: shown } = useSectionClips(section)
   const clipKey = listEntryId(clip)
@@ -249,7 +137,6 @@ const PortfolioItemSheet: FC<Props> = ({
       : null
   // A page that couldn't be copied: the author gives the title as it ran, and may keep a PDF (0197).
   const noPageCopy = facts.kind === 'page' && !hasCopy
-  const fetching = taking || (!!facts.run && facts.run.step !== 'done')
   // A video and a site are links only (0199, 0210); a post pins a version.
   const canTake =
     canFetch && !!facts.url && facts.kind !== 'video' && facts.kind !== 'site' && facts.kind !== 'post'
@@ -268,16 +155,6 @@ const PortfolioItemSheet: FC<Props> = ({
         : facts.state
           ? `${facts.state}.`
           : 'None.'
-
-  const takeCopy = async () => {
-    if (!clip.seedLocalId || fetching) return
-    setTaking(true)
-    try {
-      takeCopyAgainToast(await takeCopyAgain(clip.seedLocalId, facts.url), !!clip.seedUid)
-    } finally {
-      setTaking(false)
-    }
-  }
 
   const remove = async () => {
     if (await removeFromPortfolio(portfolio, sections, clip)) onClose()

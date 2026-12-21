@@ -1,5 +1,5 @@
 /**
- * Compose the host OG cards from the shipping mark + Geist.
+ * Compose the host OG card (`public/og.png`) from the shipping mark + Geist.
  * Run: bun apps/reader/scripts/generate-og.mjs
  */
 import { mkdir, writeFile, rm } from 'node:fs/promises'
@@ -28,11 +28,11 @@ const face = `
 }
 `
 
-function card({ width, height, stacked }) {
-  const markPx = stacked ? 148 : 68
-  const namePx = stacked ? 56 : 50
-  const linePx = stacked ? 22 : 21
-  const afterLockup = stacked ? 22 : 28
+function card({ width, height }) {
+  const markPx = 68
+  const namePx = 50
+  const linePx = 21
+  const afterLockup = 28
 
   return `<!doctype html>
 <html>
@@ -65,10 +65,10 @@ function card({ width, height, stacked }) {
   }
   .lockup {
     display: flex;
-    flex-direction: ${stacked ? 'column' : 'row'};
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: ${stacked ? '28px' : '18px'};
+    gap: 18px;
   }
   .mark {
     width: ${markPx}px;
@@ -140,16 +140,11 @@ function shot(htmlPath, pngPath, width, height) {
 await mkdir(tmpDir, { recursive: true })
 
 const landscapeHtml = join(tmpDir, 'og.html')
-const squareHtml = join(tmpDir, 'og-square.html')
-await writeFile(landscapeHtml, card({ width: 1200, height: 630, stacked: false }))
-await writeFile(squareHtml, card({ width: 1200, height: 1200, stacked: true }))
+await writeFile(landscapeHtml, card({ width: 1200, height: 630 }))
 
 const landscapeOut = join(publicDir, 'og.png')
-const squareOut = join(publicDir, 'og-square.png')
 
 await shot(`file://${landscapeHtml}`, landscapeOut, 1200, 630)
-await shot(`file://${squareHtml}`, squareOut, 1200, 1200)
 await rm(tmpDir, { recursive: true, force: true })
 
 console.log(`wrote ${landscapeOut}`)
-console.log(`wrote ${squareOut}`)

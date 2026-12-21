@@ -1,4 +1,7 @@
-/** Dispatched on `window` so list rows and other trees can refetch after a publish completes. */
+/**
+ * Dispatched on `window` after any property write, removal or publish, so the publish chip, list
+ * rows and other trees that show a pending diff read it again.
+ */
 export const PUBLISH_PENDING_DIFF_REFRESH_EVENT = 'permapress:publishPendingDiffRefresh'
 
 export type PublishPendingDiffRefreshDetail = {

@@ -72,7 +72,6 @@ mock.module('@seedprotocol/react', () => ({
   SeedImage: () => React.createElement('img', { 'data-seed-image': '' }),
 }))
 mock.module('@seedprotocol/sdk', () => ({ ItemProperty: class {} }))
-mock.module('~/helpers/filePropertyDebugLog', () => ({ logFilePropertyIfUnresolved: () => {} }))
 mock.module('~/hooks/usePropertyWrite', () => ({
   usePropertyWrite: () => ({ write: async () => {}, saveError: null, property: null }),
 }))

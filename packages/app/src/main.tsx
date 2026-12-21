@@ -37,15 +37,12 @@ import TrashPage from '~/pages/TrashPage'
 import PublicationsPage from '~/pages/PublicationsPage'
 import PublicationPage from '~/pages/PublicationPage'
 import PublicationEditPage from '~/pages/PublicationEditPage'
-import PublicationPageLayout from '~/components/Publication/PublicationPageLayout'
 import PortfoliosPage from '~/pages/PortfoliosPage'
 import PortfolioPage from '~/pages/PortfolioPage'
 import PortfolioEditPage from '~/pages/PortfolioEditPage'
 import PortfolioCopyPage, { PortfolioCopiesIndex } from '~/pages/PortfolioCopyPage'
-import PortfolioPageLayout from '~/components/Portfolio/PortfolioPageLayout'
 import IdentityEditPage from './pages/IdentityEditPage'
 import IdentityPage from './pages/IdentityPage'
-import IdentityPageLayout from './components/Identity/IdentityPageLayout'
 import ActivityPage from '~/pages/ActivityPage'
 import ActivityDetailPage from '~/pages/ActivityDetailPage'
 import SettingsPage, { SettingsIndexRedirect } from '~/pages/SettingsPage'
@@ -138,7 +135,7 @@ function buildAppRoutes(): React.ReactElement {
     <>
       <Route path="identities">
         <Route index element={<IdentitiesPage />} />
-        <Route path=":identityId" element={<IdentityPageLayout />}>
+        <Route path=":identityId">
           <Route index element={<IdentityPage />} />
           <Route path="edit" element={<IdentityEditPage />} />
         </Route>
@@ -153,14 +150,14 @@ function buildAppRoutes(): React.ReactElement {
       </Route>
       <Route path="publications">
         <Route index element={<PublicationsPage />} />
-        <Route path=":publicationId" element={<PublicationPageLayout />}>
+        <Route path=":publicationId">
           <Route index element={<PublicationEditPage />} />
           <Route path="edit" element={<PublicationPage />} />
         </Route>
       </Route>
       <Route path="portfolios">
         <Route index element={<PortfoliosPage />} />
-        <Route path=":portfolioId" element={<PortfolioPageLayout />}>
+        <Route path=":portfolioId">
           <Route index element={<PortfolioEditPage />} />
           <Route path="edit" element={<PortfolioPage />} />
           <Route path="copies" element={<PortfolioCopiesIndex />} />

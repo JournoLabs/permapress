@@ -13,6 +13,7 @@ import { resolveHandle } from '../lib/handles'
 import { loadIdentityPage, loadPortfolioPage, loadPublicationPage } from '../lib/recordPages'
 import { DEFAULT_PUBLIC_HOST } from '@permapress/imprint'
 import {
+  applyCache,
   handleUnavailableCacheHeaders,
   liveIndexCacheHeaders,
   negativeCacheHeaders,
@@ -35,7 +36,7 @@ const publication =
 const identity = schema === 'identity' ? await loadIdentityPage(seed) : null
 const portfolio = schema === 'portfolio' ? await loadPortfolioPage(seed) : null
 
-Astro.response.headers.set('Cache-Control', liveIndexCacheHeaders()['Cache-Control'])
+applyCache(Astro, liveIndexCacheHeaders())
 Astro.response.headers.set('Server-Timing', timing.header())
 ---
 

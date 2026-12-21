@@ -1,12 +1,10 @@
 import { ChangeEvent, DragEvent, useRef, useState } from 'react'
-import { requestPublishPendingDiffRefresh } from '~/helpers/requestPublishPendingDiffRefresh'
 
 type FileDropFieldOptions = {
   /** The sentence refusing a file the field won't take; null to take it. */
   refuse: (file: File) => string | null
+  /** Writes the file; the write asks the pending diff to refresh. */
   onFile: (file: File) => void
-  /** The Seed whose pending diff a taken file changes. */
-  seedLocalId?: string
 }
 
 const stop = (e: DragEvent): void => {
@@ -18,7 +16,7 @@ const stop = (e: DragEvent): void => {
  * A file field taking a picked or dropped file: the hidden input, the drop target's handlers and
  * the refusal. FormFieldImage and FormFieldFile draw it (G10-15).
  */
-export function useFileDropField({ refuse, onFile, seedLocalId }: FileDropFieldOptions) {
+export function useFileDropField({ refuse, onFile }: FileDropFieldOptions) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragOver, setDragOver] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -32,7 +30,6 @@ export function useFileDropField({ refuse, onFile, seedLocalId }: FileDropFieldO
     }
     setError(null)
     onFile(file)
-    if (seedLocalId) requestPublishPendingDiffRefresh({ seedLocalId })
   }
 
   const dropProps = {

@@ -1,7 +1,7 @@
 // G10-10: startImageUpload built its placeholder transaction before the FileReader ran and
 // dispatched it from onload, so an edit made during the read threw a mismatched-transaction
 // RangeError. It also read the file twice, and an image that failed to decode left its placeholder.
-import { afterEach, expect, test } from 'bun:test'
+import { afterEach, expect, mock, test } from 'bun:test'
 import { JSDOM } from 'jsdom'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true })
@@ -23,12 +23,18 @@ class StubImage {
 }
 Object.assign(globalThis, { Image: StubImage })
 
+const toasts: string[] = []
+mock.module('~/helpers/toast', () => ({
+  outcomeToast: (t: string) => toasts.push(t),
+  failureToast: (t: string) => toasts.push(t),
+}))
+
 const { Editor } = await import('@tiptap/core')
 const { defaultExtensions } = await import('../extensions')
 const { startImageUpload } = await import('./upload-images')
 
 const editors: any[] = []
-afterEach(() => { editors.splice(0).forEach((e) => e.destroy()); reads = 0 })
+afterEach(() => { editors.splice(0).forEach((e) => e.destroy()); reads = 0; toasts.length = 0 })
 
 const editorWith = (content: string) => {
   const e = new Editor({ element: document.createElement('div'), extensions: defaultExtensions as any[], content, editable: true })
@@ -64,4 +70,21 @@ test('an image that does not decode removes its placeholder', async () => {
   await settle()
   expect(editor.view.dom.querySelector('.img-placeholder')).toBeNull()
   expect(editor.getHTML()).not.toContain('<img')
+})
+
+test('an inserted image says it was added', async () => {
+  const editor = editorWith('<p>one</p>')
+  startImageUpload(png(), editor.view, 4)
+  await settle()
+  expect(editor.getHTML()).toContain('<img src="data:image/png')
+  expect(toasts).toEqual(['Image added.'])
+})
+
+test('an image whose place was deleted while it was read is dropped without a toast', async () => {
+  const editor = editorWith('<p>one</p><p>two</p>')
+  startImageUpload(png(), editor.view, 4)
+  editor.commands.setContent('<p>other</p>')
+  await settle()
+  expect(editor.getHTML()).not.toContain('<img')
+  expect(toasts).toEqual([])
 })

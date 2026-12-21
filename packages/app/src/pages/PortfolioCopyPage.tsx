@@ -1,14 +1,12 @@
-import { FC, useCallback, useState } from 'react'
+import { FC, useCallback } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { getCorrectId } from '@seedprotocol/sdk'
 import { SeedHtml, useItem, useItemProperty } from '@seedprotocol/react'
 import { formatClipDate, portfolioHost, sanitizeHtml, stripLeadingHead } from '@permapress/imprint'
 import PageContainer from '~/components/Page/PageContainer'
-import { takeCopyAgainToast } from '~/components/Portfolio/PortfolioItemSheet'
 import { isFilePropertyValueResolved } from '~/helpers/filePropertyValue'
 import { openExternalUrl } from '~/helpers/openExternalUrl'
-import { useAddPortfolioWork } from '~/services/addPortfolioWork/useAddPortfolioWork'
-import { useAddWorkRun } from '~/services/addPortfolioWork/addPortfolioWorkRuns'
+import { useTakeCopy } from '~/services/addPortfolioWork/useTakeCopy'
 import { underlineActionClass } from '~/components/ui/button'
 
 const action = `${underlineActionClass} text-[13px]`
@@ -33,9 +31,11 @@ const PortfolioCopyPage: FC = () => {
   const title = useText(ids, 'title').value
   const savedAt = useText(ids, 'savedAt').value
   const copy = useText(ids, 'copy')
-  const { takeCopyAgain, canFetch } = useAddPortfolioWork()
-  const run = useAddWorkRun(clip?.seedLocalId || seedLocalId || undefined)
-  const [taking, setTaking] = useState(false)
+  const {
+    take: takeAgain,
+    fetching,
+    canFetch,
+  } = useTakeCopy(clip?.seedLocalId || seedLocalId || undefined, url, !!(clip?.seedUid || seedUid))
 
   const html = isFilePropertyValueResolved('html', copy.value) ? copy.value : ''
   // The copy keeps the page's own title (0119); the layout prints it once, as the reader does.
@@ -45,18 +45,6 @@ const PortfolioCopyPage: FC = () => {
     [title],
   )
   const host = portfolioHost(url)
-  const fetching = taking || (!!run && run.step !== 'done')
-
-  const takeAgain = async () => {
-    const localId = clip?.seedLocalId || seedLocalId
-    if (!localId || !url || fetching) return
-    setTaking(true)
-    try {
-      takeCopyAgainToast(await takeCopyAgain(localId, url), !!(clip?.seedUid || seedUid))
-    } finally {
-      setTaking(false)
-    }
-  }
 
   return (
     <PageContainer>

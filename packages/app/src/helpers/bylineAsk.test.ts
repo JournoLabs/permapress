@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { bylineAskNeeded, publishedWithNoByline, suggestedByline } from './bylineAsk'
+import { bylineAskNeeded, bylineIdForName, publishedWithNoByline, suggestedByline, type CreatedByline } from './bylineAsk'
 
 describe('bylineAskNeeded', () => {
   test('a draft with no authors asks', () => {
@@ -61,5 +61,47 @@ describe('suggestedByline', () => {
     expect(suggestedByline([a, b], 'gone')).toBe('0xa')
     expect(suggestedByline([b], null)).toBe('lb')
     expect(suggestedByline([], 'la')).toBeNull()
+  })
+})
+
+describe('bylineIdForName', () => {
+  /** The name field's submit: create (or reuse) the identity, then save it as the byline. */
+  const submit = async (
+    held: { current: CreatedByline },
+    name: string,
+    create: (n: string) => Promise<{ seedLocalId: string }>,
+    saveAuthors: (ids: string[]) => Promise<void>,
+  ) => saveAuthors([await bylineIdForName(held, name, create)])
+
+  test('a try after a failed save reuses the identity the first try created', async () => {
+    const created: string[] = []
+    const create = async (n: string) => {
+      created.push(n)
+      return { seedLocalId: `local-${created.length}` }
+    }
+    const saved: string[][] = []
+    let refuse = true
+    const saveAuthors = async (ids: string[]) => {
+      saved.push(ids)
+      if (refuse) {
+        refuse = false
+        throw new Error('refused')
+      }
+    }
+    const held: { current: CreatedByline } = { current: null }
+
+    await expect(submit(held, 'Ada', create, saveAuthors)).rejects.toThrow('refused')
+    await submit(held, 'Ada', create, saveAuthors)
+
+    expect(created).toEqual(['Ada'])
+    expect(saved).toEqual([['local-1'], ['local-1']])
+  })
+
+  test('a different name creates its own identity', async () => {
+    let n = 0
+    const create = async () => ({ seedLocalId: `local-${++n}` })
+    const held: { current: CreatedByline } = { current: { name: 'Ada', id: 'local-0' } }
+    expect(await bylineIdForName(held, 'Grace', create)).toBe('local-1')
+    expect(held.current).toEqual({ name: 'Grace', id: 'local-1' })
   })
 })

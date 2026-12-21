@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Re-publish a site (click-through)</title>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783;
+  --line:#7F8D9A; --field:#C5CDD3;
+  --seal:#0F6FDE; --press:#C026D3; --press-2:#A21CAF;
+  --fail:#C5221F;
+  --geist:'Geist Variable','Geist',-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono Variable','Geist Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:var(--geist);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* guide: prototype chrome, not product */
+.guide{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--rule);background:var(--wash);font-size:12.5px;color:var(--ink-2);}
+.guide b{color:var(--ink);margin-right:4px;}
+.guide button{padding:4px 11px;border-radius:9999px;border:1px solid var(--field);background:var(--paper);font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.guide button.on{border-color:var(--ink);color:var(--ink);font-weight:700;}
+.hint{padding:9px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);}
+.hint b{color:var(--ink);}
+
+/* page head (0298: the page takes the whole window) */
+.head{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--rule);}
+.back{font-size:13px;color:var(--ink-2);background:none;border:none;padding:0;}
+.title{font-size:20px;font-weight:800;letter-spacing:-0.02em;margin:0;}
+.head .verbs{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.fact{font-size:12.5px;color:var(--ink-3);margin:0;line-height:1.55;}
+.fact b{color:var(--ink);}
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:700;white-space:nowrap;}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:not-allowed;}
+.btn{display:inline-flex;align-items:center;padding:7px 16px;border-radius:9999px;background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.tabs{display:flex;gap:22px;padding:0 22px;border-bottom:1px solid var(--rule);}
+.tabs span{padding:10px 0;font-size:13.5px;color:var(--ink-2);}
+.tabs span.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink);}
+
+/* three panels */
+.panels{display:grid;grid-template-columns:230px minmax(0,1fr) 380px;min-height:calc(100vh - 140px);}
+.steps{background:var(--wash);border-right:1px solid var(--rule);padding:16px 10px;}
+.step{display:block;width:100%;text-align:left;padding:8px 10px;border:none;border-radius:6px;background:none;}
+.step .n{font-size:13.5px;font-weight:600;}
+.step .s{font-size:12px;color:var(--ink-3);}
+.step.on{background:var(--paper);box-shadow:0 0 0 1px var(--rule);}
+.step.on .n{font-weight:800;}
+.step.dim{opacity:.45;cursor:default;}
+.settings{padding:24px 30px 120px;max-width:44rem;}
+.board{border-left:1px solid var(--rule);background-color:var(--wash);background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:24px 24px;padding:18px;}
+.board .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-2);margin-bottom:10px;}
+.post{background:var(--paper);border:1px solid var(--rule);padding:22px;}
+.post .mast{font-size:12px;font-weight:800;letter-spacing:.02em;border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:16px;}
+.post h4{font-size:21px;line-height:1.2;margin:0 0 6px;letter-spacing:-0.02em;}
+.post .dek{color:var(--ink-2);font-size:14px;margin:0 0 10px;}
+.post .by{font-size:12.5px;color:var(--ink-3);margin-bottom:14px;}
+.post .img{aspect-ratio:16/9;background:var(--rule);border-radius:16px;margin-bottom:14px;}
+.post p{font-size:14px;margin:0 0 10px;}
+
+h3{font-size:15px;margin:0 0 4px;}
+.sec{display:flex;align-items:center;gap:12px;margin:26px 0 10px;}
+.sec h5{margin:0;font-size:13px;font-weight:700;white-space:nowrap;}
+.sec i{flex:1;height:1px;background:var(--ink);opacity:.18;}
+label.f{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;}
+input.t{width:100%;padding:7px 2px;border:none;border-bottom:1px solid var(--field);background:none;font-size:15px;}
+input.t:focus{outline:none;border-bottom:2px solid var(--ink);}
+.help{font-size:12.5px;color:var(--ink-3);margin:6px 0 0;}
+.mono{font-family:var(--mono);font-size:12px;}
+
+/* run steps */
+.run{margin:16px 0;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+.run .r{display:grid;grid-template-columns:20px 170px 1fr;font-size:13px;padding:3px 0;}
+.run .r.todo{color:var(--ink-3);}
+.spin{display:inline-block;width:11px;height:11px;border:1.5px solid var(--field);border-top-color:var(--ink);border-radius:50%;animation:s 1s linear infinite;vertical-align:-1px;}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+/* rows */
+.rows{border-top:1px solid var(--rule);}
+.row{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13.5px;}
+.row.nobox{grid-template-columns:1fr auto;}
+.row .m{font-size:12px;color:var(--ink-3);}
+.row input{accent-color:var(--ink);}
+.counts{display:grid;grid-template-columns:44px 1fr auto;row-gap:4px;font-size:13.5px;margin:10px 0;}
+.counts span:first-child{font-variant-numeric:tabular-nums;text-align:right;padding-right:10px;font-weight:700;}
+.linkish{background:none;border:none;padding:0;font-size:12.5px;font-weight:700;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px;}
+.switch{display:inline-flex;border:1px solid var(--line);border-radius:9999px;overflow:hidden;}
+.switch button{border:none;background:none;padding:5px 13px;font-size:12.5px;font-weight:600;color:var(--ink-2);}
+.switch button.on{background:var(--ink);color:#fff;}
+.para{font-size:13.5px;margin:14px 0 0;max-width:38rem;}
+.cells{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--rule);margin:14px 0;}
+.cells div{padding:10px 12px;border-right:1px solid var(--rule);}
+.cells div:last-child{border-right:none;}
+.cells b{display:block;font-size:20px;font-variant-numeric:tabular-nums;}
+.cells span{font-size:12px;color:var(--ink-3);}
+.card{border:1px solid var(--rule);padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;}
+.card .eb{font-size:11.5px;color:var(--ink-3);grid-column:1;}
+.card .tt{font-weight:700;font-size:13.5px;}
+.card .ss{font-size:13px;color:var(--ink-2);}
+.card .act{grid-column:2;grid-row:1/4;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;font-size:12px;color:var(--ink-3);font-weight:600;padding:6px 8px 6px 0;border-bottom:1px solid var(--rule);}
+td{padding:8px 8px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top;}
+td .m{font-size:12px;color:var(--ink-3);}
+.seal{color:var(--seal);font-size:15px;line-height:1;}
+.failicon{color:var(--fail);}
+.single{max-width:58rem;padding:22px 30px 120px;}
+
+/* dialog */
+.scrim{position:fixed;inset:0;background:rgba(15,20,25,.32);display:flex;align-items:flex-start;justify-content:center;padding-top:8vh;}
+.dialog{background:var(--paper);width:520px;max-width:92vw;padding:22px 24px;border-radius:12px;box-shadow:0 12px 40px rgba(15,20,25,.18);}
+.dialog h2{font-size:18px;margin:0 0 10px;letter-spacing:-0.01em;}
+.dialog p{font-size:13.5px;margin:0 0 10px;}
+.dialog .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);}
+.check input{accent-color:var(--ink);margin-top:3px;}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:13.5px;display:flex;gap:14px;align-items:center;}
+.toast button{background:none;border:none;color:#fff;font-weight:700;text-decoration:underline;}
+</style>
+</head>
+<body>
+<div class="guide" id="guide"><b>Re-publish a site</b></div>
+<div class="hint" id="hint"></div>
+<div id="app"></div>
+
+<script>
+const SITE = 'example.com';
+const PUB = 'Field Notes';
+const posts = [
+  ['Moving the press', 'Nov 28, 2024', '/moving-the-press/'],
+  ['What the archive taught us', 'Oct 3, 2024', '/what-the-archive-taught-us/'],
+  ['Notes on a slow year', 'Jun 12, 2023', '/notes-on-a-slow-year/'],
+  ['A map of the valley', 'Feb 2, 2022', '/a-map-of-the-valley/'],
+  ['First issue', 'Mar 9, 2021', '/first-issue/'],
+];
+
+const steps = [
+  ['Site', SITE + ' · Ghost · linked'],
+  ['Posts found', '214 posts · 205 public'],
+  ['Which posts', '88 posts from 2021 to 2023'],
+  ['Test', 'Tested 3 · 1 didn’t work'],
+  ['Publish', 'Ready'],
+];
+const needs = ['', 'Link the site first', 'Wait for posts to be found', 'Wait for posts to be found', 'Choose posts and test first'];
+
+function stepsCol(active, upTo){
+  return '<nav class="steps">' + steps.map(([n,s],i)=>{
+    const dim = i > upTo;
+    return `<button class="step ${i===active?'on':''} ${dim?'dim':''}" ${dim?'disabled':''}><div class="n">${n}</div><div class="s">${dim? needs[i] : (i<active? s : '')}</div></button>`;
+  }).join('') + '</nav>';
+}
+
+function board(n,m){
+  return `<aside class="board"><div class="lab"><span><b>Preview</b> ⓘ</span><span>‹ Post ${n} of ${m} ›</span></div>
+  <div class="post"><div class="mast">${PUB.toUpperCase()}</div>
+  <h4>Notes on a slow year</h4><p class="dek">What we kept doing when nothing was happening.</p>
+  <div class="by">By Ada Reyes · Jun 12, 2023</div><div class="img"></div>
+  <p>The press ran on Tuesdays that year, and only when someone remembered to oil it.</p>
+  <p>We wrote anyway. Most of it was letters…</p></div></aside>`;
+}
+
+function head(verbs){
+  return `<header class="head"><button class="back">← Back to Auto-publish</button><h1 class="title">${PUB} from ${SITE}</h1><div class="verbs">${verbs}</div></header>
+  <nav class="tabs"><span>Setup</span><span>Items</span><span class="on">Re-publish</span></nav>`;
+}
+
+const rowList = () => '<div class="rows">' + posts.map(([t,d,p])=>
+  `<div class="row nobox"><span>${t}<div class="m">${d} · <span class="mono">${p}</span></div></span><span></span></div>`).join('') + '</div>';
+
+const screens = {
+  link: {
+    name: '1 · Link back',
+    hint: '<b>The link back comes first.</b> Only pages the check accepts are offered. A pass is ink: PermaPress checked it, and nobody can verify that through Seed.',
+    render: () => head('<span class="fact">A Re-publish runs whether Auto-publish is on or off.</span>') +
+      `<div class="panels">${stepsCol(0,0)}<main class="settings">
+        <label class="f">Site</label><input class="t" value="${SITE}">
+        <p class="help">The address of your site, or the part of it you want to re-publish. PermaPress reads only what anyone can read there, and changes nothing.</p>
+        <div class="sec"><h5>Link ${SITE} to your PermaPress page</h5><i></i></div>
+        <p class="fact">Add a link to one of these on your site’s home page or About page, then check. Anyone reading your site can follow it, which is how PermaPress knows the site is yours.</p>
+        <div class="rows" style="margin-top:10px">
+          <div class="row nobox"><span>Your handle<div class="m mono">permapress.xyz/@fieldnotes</div></span><button class="act">Copy</button></div>
+          <div class="row nobox"><span>${PUB}<div class="m mono">permapress.xyz/p/field-notes-3fa9</div></span><button class="act">Copy</button></div>
+          <div class="row nobox"><span>Ada Reyes<div class="m mono">permapress.xyz/i/ada-reyes-71c2</div></span><button class="act">Copy</button></div>
+        </div>
+        <p style="margin-top:14px;display:flex;gap:12px;align-items:center"><button class="act" onclick="state.checked=1;draw()">Check</button>
+          <span class="fact">${state.checked ? 'No link to your PermaPress page on example.com or example.com/about. Checked 2:14 pm. The link can be anywhere on either page, in a menu or the footer.' : ''}</span></p>
+        <p class="fact" style="margin-top:14px">Can’t edit your home or About page? <button class="linkish">Use a phrase in a post instead.</button></p>
+      </main><aside class="board"><div class="lab"><span><b>Preview</b> ⓘ</span></div><p class="fact">A post appears here once posts are found.</p></aside></div>`
+  },
+  discover: {
+    name: '2 · Finding posts',
+    hint: '<b>Discovery and Inspect run on the server.</b> Finding counts what it found, never a total. Reading each post has a known total by then, so it may say 112 of 214.',
+    render: () => head('') +
+      `<div class="panels">${stepsCol(1,1)}<main class="settings">
+        <div class="run">
+          <div class="r"><span>✓</span><span>Linked</span><span class="mono">example.com/about</span></div>
+          <div class="r"><span>✓</span><span>Finding posts</span><span>214 found</span></div>
+          <div class="r"><span><i class="spin"></i></span><span>Reading each post</span><span>112 of 214</span></div>
+        </div>
+        <p class="fact">You can close this. Finding posts carries on, and it’s on the Re-publish tab when you come back.</p>
+        <div class="sec"><h5>Found so far</h5><i></i></div>${rowList()}
+      </main>${board(1,214)}</div>`
+  },
+  found: {
+    name: '3 · Posts found',
+    hint: '<b>Every source tried, and each excluded group by its reason.</b> Excluded rows have no checkbox. <b>Expected more?</b> is always there, with two actions.',
+    render: () => head('') +
+      `<div class="panels">${stepsCol(1,2)}<main class="settings">
+        <h3>Found 214 posts on ${SITE}.</h3>
+        <div class="sec"><h5>Where PermaPress looked</h5><i></i></div>
+        <div class="counts">
+          <span>212</span><span>Ghost’s post sitemap</span><span></span>
+          <span>15</span><span>The feed, page by page · all also in the sitemap</span><span></span>
+          <span>2</span><span>Links from your pages</span><span></span>
+          <span>0</span><span class="mono">example.com/sitemap.xml</span><span></span>
+        </div>
+        <div class="counts">
+          <span>205</span><span>public posts</span><span></span>
+          <span>4</span><span>not public</span><button class="linkish" onclick="state.open=!state.open;draw()">Show</button>
+          <span>2</span><span>looked cut short · you can pick these after a look</span><button class="linkish">Show</button>
+          <span>2</span><span>already on ${PUB}</span><button class="linkish">Show</button>
+          <span>1</span><span>Which items would skip it</span><button class="linkish">Show</button>
+          <span>11</span><span>pages that aren’t posts</span><button class="linkish">Show</button>
+          <span>1</span><span>couldn’t be read</span><button class="linkish">Show</button>
+        </div>
+        ${state.open ? `<div class="sec"><h5>4 not public</h5><i></i></div>
+          <p class="fact">For paying or signed-in readers. PermaPress publishes only public posts for now: everything it publishes, anyone can read.</p>
+          <div class="rows"><div class="row nobox"><span>The members’ letter, March<div class="m">Mar 4, 2024 · <span class="mono">/members-letter-march/</span></div></span><span></span></div>
+          <div class="row nobox"><span>Annual report to subscribers<div class="m">Jan 2, 2024 · <span class="mono">/annual-report/</span></div></span><span></span></div></div>` : ''}
+        <div class="sec"><h5>Expected more?</h5><i></i></div>
+        <p class="fact">PermaPress finds posts through the pages your site lists them on. Add a page that lists them, or paste their addresses.</p>
+        <div style="display:flex;gap:10px;align-items:end;margin-top:10px"><div style="flex:1"><label class="f">Add a page that lists posts</label><input class="t" placeholder="${SITE}/tag/essays"></div><button class="act">Add</button></div>
+        <p style="margin-top:10px"><button class="linkish">Paste post addresses</button></p>
+      </main>${board(3,205)}</div>`
+  },
+  which: {
+    name: '4 · Which posts',
+    hint: '<b>Three presets over one list.</b> Untick a row and the switch moves to Posts I pick. Held names are known before approval, from Inspect and the authors rule.',
+    render: () => {
+      const m = state.mode;
+      const body = m==='all' ? '<p class="fact"><b>205 posts.</b></p>'
+        : m==='range' ? `<div style="display:flex;gap:14px;align-items:end;margin:12px 0"><div><label class="f">From</label><input class="t" value="Jan 1, 2021" style="width:150px"></div><div><label class="f">to</label><input class="t" value="Dec 31, 2023" style="width:150px"></div></div>
+            <p class="fact"><b>88 posts</b> from Mar 9, 2021 to Dec 18, 2023.<br>4 posts have no date on ${SITE}. A date range can’t include them; pick them by hand.</p>`
+        : `<p class="fact"><b>${state.hand?'87':'0'} posts ticked.</b> <button class="linkish">Tick all</button> · <button class="linkish">Clear</button> · 2024 · 2023 · 2022 · 2021</p>${state.hand?'<p class="fact">You changed the selection by hand. Posts from a date range would tick 88.</p>':''}`;
+      const n = m==='all'?205: m==='range'?88 : (state.hand?87:0);
+      return head('') +
+      `<div class="panels">${stepsCol(2,3)}<main class="settings">
+        <div style="display:flex;gap:10px;align-items:center"><span>Publish</span><div class="switch">
+          <button class="${m==='all'?'on':''}" onclick="state.mode='all';state.hand=0;draw()">Every post found</button>
+          <button class="${m==='range'?'on':''}" onclick="state.mode='range';state.hand=0;draw()">Posts from a date range</button>
+          <button class="${m==='pick'?'on':''}" onclick="state.mode='pick';state.hand=0;draw()">Posts I pick</button></div></div>
+        ${body}
+        <div class="rows" style="margin-top:12px">${posts.map(([t,d,p],i)=>{
+          const on = m==='all' || (m==='range' && i>=2) || (m==='pick' && state.hand && i>=3);
+          return `<label class="row"><input type="checkbox" ${on?'checked':''} onchange="state.mode='pick';state.hand=1;draw()"><span>${t}<div class="m">${d} · <span class="mono">${p}</span>${i===3?'<br>Same title as a post you published Oct 2.':''}</div></span><span></span></label>`}).join('')}</div>
+        <p class="fact" style="margin-top:6px">Show all 205</p>
+        <p class="para"><b>${n} posts</b> will be published to ${PUB}, each as its own post, dated as ${SITE} dates it.</p>
+        <p class="para">3 names in these posts aren’t on the authors list (14 posts). For these, <span style="border-bottom:1px solid var(--field);font-weight:600">publish under a new stand-in ▾</span>.</p>
+        <p class="fact">${PUB} publishes a public stand-in for each name, and keeps it until that person claims it. Their posts move to them when they do.<br>M. Ruiz · 9 posts &nbsp; J. Okafor · 4 posts &nbsp; guest · 1 post &nbsp; <button class="linkish">Assign in Setup</button></p>
+        <div class="sec"><h5>Home for these posts</h5><i></i></div>
+        <div class="switch"><button class="${state.home?'':'on'}" onclick="state.home=0;draw()">${SITE} stays home</button><button class="${state.home?'on':''}" onclick="state.home=1;draw()">${PUB} is home</button></div>
+        <p class="fact" style="margin-top:8px">${state.home
+          ? `Search engines are told the PermaPress page is the main copy. Use this if you’re moving off ${SITE}, and point your old addresses here.`
+          : `Each post’s page on PermaPress tells search engines the original on ${SITE} is the main copy. Readers who search find your site; PermaPress keeps the permanent record.`}
+          <br>${state.home ? '' : `This changes ${PUB}: its posts from ${SITE} will name ${SITE} as home. `}You can change this later. Pages follow within a few minutes of the change.</p>
+        <p class="para">Each is public and permanent. Anyone can read it, on PermaPress and on the network it’s stored on. Unpublish takes a page off PermaPress; a copy stays on the network.</p>
+      </main>${board(3,n||205)}</div>`;
+    }
+  },
+  test: {
+    name: '5 · Test',
+    hint: '<b>Only Run test maps a body.</b> Suggestions come from what Inspect observed. Approval waits for one test since the map last changed; a failed test doesn’t block it.',
+    render: () => head('<span class="fact">Tested since the map changed</span><button class="btn" onclick="go(\'approve\')">Publish 88 posts</button>') +
+      `<div class="panels">${stepsCol(3,4)}<main class="settings">
+        <p class="fact">Test the map on a few posts before you publish. A test shows the post exactly as it would publish, and publishes nothing.</p>
+        <div class="sec"><h5>Suggested</h5><i></i></div>
+        <div class="rows">
+          ${[['The oldest','First issue · Mar 9, 2021'],['The newest','Moving the press · Nov 28, 2024'],['The longest','What the archive taught us · about 6,200 words'],['No date','Untitled, 2021'],['By “M. Ruiz”','A map of the valley · a new stand-in']]
+            .map(([a,b])=>`<label class="row"><input type="checkbox"><span><b>${a}</b><div class="m">${b}</div></span><span></span></label>`).join('')}
+        </div>
+        <p style="margin-top:10px"><button class="act">Test 0 posts</button> <span class="fact">or pick any post in the list</span></p>
+        <div class="sec"><h5>Tested since the map changed</h5><i></i></div>
+        <div class="rows">
+          <div class="row nobox"><span>First issue<div class="m">Would publish</div></span><button class="act">Open</button></div>
+          <div class="row nobox"><span>Moving the press<div class="m">Would publish</div></span><button class="act">Open</button></div>
+          <div class="row nobox"><span>What the archive taught us<div class="m">Body came back empty</div></span><button class="act">Open in Setup</button></div>
+        </div>
+      </main>${board(1,88)}</div>`
+  },
+  approve: {
+    name: '6 · Approval',
+    hint: '<b>The one confirm.</b> No cost or duration: the server can’t quote either. The link is checked again on press.',
+    render: () => screens.test.render() + `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true">
+        <h2>Publish 88 posts to ${PUB}?</h2>
+        <p>Each becomes its own public, permanent record on ${PUB}, dated as ${SITE} dates it. They publish one at a time on PermaPress’s server, after any new posts from your feeds, so you can close the app. Each is read and shaped by this Auto-publish’s map when its turn comes.</p>
+        <p><button class="linkish">Show the 88 titles</button></p>
+        <p class="fact">3 new names publish as stand-ins first: M. Ruiz, J. Okafor, guest.<br>${SITE} stays home for search engines. ${PUB} is published first to say so.<br>Each takes ${PUB}’ licence, CC BY 4.0.<br>PermaPress checks the link on ${SITE} again now.</p>
+        <div class="foot"><button class="act" onclick="go('test')">Cancel</button><button class="btn" onclick="go('changed')">Publish 88 posts</button></div>
+        <p class="fact" style="text-align:right;margin-top:8px">Your wallet will ask you to sign this list. Signing costs nothing; it is your approval.</p>
+      </div></div>`
+  },
+  changed: {
+    name: '6b · List changed',
+    hint: '<b>The signature covers one list.</b> If the selection resolves to a different list before the server checks it, the signature is discarded and the author signs the new one.',
+    render: () => screens.test.render() + `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true">
+        <h2>Publish 88 posts to ${PUB}?</h2>
+        <div class="run"><div class="r"><span>✓</span><span>Publishing ${PUB}</span><span>${SITE} stays home</span></div>
+          <div class="r"><span>✓</span><span>Signing the list</span><span>Signed</span></div>
+          <div class="r"><span>✓</span><span>Checking the link</span><span class="mono">example.com/about</span></div>
+          <div class="r"><span class="failicon">✕</span><span>Approving 88 posts</span><span></span></div></div>
+        <p><b>The list changed before it was approved.</b> It’s 89 posts now, not 88. Nothing was approved.</p>
+        <p><button class="linkish">Show what changed</button> <span class="fact">1 added: “Field day”</span></p>
+        <div class="foot"><button class="act" onclick="go('test')">Cancel</button><button class="btn" onclick="go('progress')">Sign 89 posts</button></div>
+      </div></div>`
+  },
+  progress: {
+    name: '7 · Publishing',
+    hint: '<b>Only observed numbers:</b> done of total and the time of the last publish. Waiting its turn has no queue position: the server starts each post only when its turn comes.',
+    render: () => progressPage(state.paused ? 'paused' : 'running')
+  },
+  cancelled: {
+    name: '8 · Cancelled',
+    hint: '<b>Cancel is final on the server,</b> so the app holds it for 4 seconds with Undo. What published stays published.',
+    render: () => progressPage('cancelled') + '<div class="toast">Cancelled the Re-publish. 54 posts won’t publish. <button onclick="go(\'progress\')">Undo</button></div>'
+  },
+  done: {
+    name: '9 · Finished',
+    hint: '<b>Finished.</b> The publication sorts by original dates (0108). Another batch can be approved from Settings, which sends the Re-publish back to Publishing.',
+    render: () => progressPage('done')
+  },
+};
+
+function progressPage(mode){
+  const line = {
+    running: `<p style="margin:0"><b>Publishing</b> · 34 of 88 published · last published 3:44 pm</p><p class="fact">New posts from your feeds publish first, so this slows while they do.</p>`,
+    paused: `<p style="margin:0"><b>Paused</b> · 34 of 88 published. Nothing else publishes until you resume.</p>`,
+    cancelled: `<p style="margin:0"><b>Cancelled</b> Dec 10, 4:02 pm · 34 of 88 published. 54 weren’t published.</p>`,
+    done: `<p style="margin:0"><b>Finished</b> Dec 11, 8:40 am · 87 published (1 by Auto-publish) · 1 didn’t publish</p>
+           <p class="fact">${PUB} lists them by their original dates. <button class="linkish">View publication ↗</button></p>`,
+  }[mode];
+  const verbs = mode==='running' ? `<button class="act">Settings</button><button class="act" onclick="state.paused=1;draw()">Pause</button><button class="act" onclick="go('cancelled')">More ▾</button>`
+    : mode==='paused' ? `<button class="act">Settings</button><button class="btn" onclick="state.paused=0;draw()">Resume</button><button class="act" onclick="go('cancelled')">More ▾</button>`
+    : mode==='cancelled' ? `<button class="act">Start a new Re-publish with these 54</button>` : `<button class="act">Settings</button>`;
+  const c = mode==='done' ? [87,0,0,1] : [34, mode==='cancelled'?0:53, 0, 1];
+  const retry = mode==='paused' ? '<span class="fact">Resume to try again.</span>' : '<button class="act">Try again</button>';
+  return head(verbs) + `<main class="single">${line}
+    <div class="cells" style="grid-template-columns:repeat(4,1fr)">${['Published','Waiting its turn','Waiting for you',"Didn’t publish"].map((w,i)=>`<div><b>${c[i]}</b><span>${w}</span></div>`).join('')}</div>
+    <div class="sec"><h5>Needs you</h5><i></i></div>
+    <p class="fact" style="margin-bottom:10px">Nothing here publishes until you say so.</p>
+    <div class="card"><span class="eb">Stopped at Publish</span><span class="tt">The second press</span><span class="ss">The page is gone from ${SITE} (404). Nothing was attested, so trying again starts clean.</span>${retry}</div>
+    <div class="sec"><h5>All posts</h5><i></i></div>
+    <table><thead><tr><th>Post</th><th>Outcome</th><th>Byline</th><th>Processed</th></tr></thead><tbody>
+      ${mode==='running'?`<tr><td>Notes on a slow year<div class="m mono">/notes-on-a-slow-year/</div></td><td><i class="spin"></i> Publishing…</td><td>—</td><td>3:44 pm</td></tr>
+      <tr><td>A walk to the mill<div class="m mono">/a-walk-to-the-mill/</div></td><td>Waiting its turn</td><td>—</td><td>—</td></tr>`:''}
+      <tr><td>What the winter kept<div class="m mono">/what-the-winter-kept/</div></td><td><span class="seal">⯃</span> Published<div class="m">Live on ${PUB} · <button class="linkish">View page ↗</button></div></td><td>Ada Reyes</td><td>3:42 pm</td></tr>
+      <tr><td>Field day<div class="m mono">/field-day/</div></td><td>Already published<div class="m">by Auto-publish on Dec 11 · <button class="linkish">View page ↗</button></div></td><td>Ada Reyes</td><td>3:41 pm</td></tr>
+      <tr><td>The second press<div class="m mono">/the-second-press/</div></td><td>Didn’t publish<div class="m">The page is gone from ${SITE} (404).</div></td><td>—</td><td>3:40 pm</td></tr>
+    </tbody></table></main>`;
+}
+
+const state = { home:0, screen:'link', open:0, mode:'range', hand:0, paused:0, checked:0 };
+function go(s){ state.screen=s; draw(); }
+function draw(){
+  const s = screens[state.screen];
+  document.getElementById('hint').innerHTML = s.hint;
+  document.getElementById('app').innerHTML = s.render();
+  document.querySelectorAll('#guide button').forEach(b=>b.classList.toggle('on', b.dataset.k===state.screen));
+}
+const g = document.getElementById('guide');
+Object.entries(screens).forEach(([k,s])=>{ const b=document.createElement('button'); b.textContent=s.name; b.dataset.k=k; b.onclick=()=>{state.paused=0;go(k)}; g.appendChild(b); });
+draw();
+</script>
+</body>
+</html>

@@ -3,18 +3,13 @@
 import { expect, mock, test } from 'bun:test'
 
 const none = () => null
-mock.module('@seedprotocol/react', () => ({
-  useItem: none,
-  useItems: none,
-  useItemProperty: none,
-  useCreateItemProperty: none,
-}))
+mock.module('@seedprotocol/react', () => ({ useItems: none }))
 mock.module('~/helpers/trash', () => ({ useTrashItems: none, isInTrash: none }))
-mock.module('~/helpers/propertySave', () => ({ formatSaveFailureMessage: none, setAndSave: none }))
+mock.module('~/helpers/propertySave', () => ({ formatSaveFailureMessage: none }))
 mock.module('~/contexts/PublishPendingDiffContext', () => ({ usePublishPendingDiffContextOptional: none }))
 mock.module('~/components/PublishProcess/UnpublishedChangeDot', () => ({ UnpublishedChangeDot: none }))
-mock.module('~/helpers/requestPublishPendingDiffRefresh', () => ({ requestPublishPendingDiffRefresh: none }))
 mock.module('~/components/Publication/PublicationLogoThumbnail', () => ({ default: none }))
+mock.module('~/hooks/useSavePostProperty', () => ({ useSavePostProperty: none }))
 
 const { storedPublicationIs } = await import('./SelectPublication')
 

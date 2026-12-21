@@ -6,7 +6,7 @@ import { PORTFOLIO_DATES } from '@permapress/imprint'
 import EarlierVersionsField from '~/components/Form/EarlierVersionsField'
 import FormField from '~/components/Form/FormField'
 import NameFields from '~/components/Form/NameFields'
-import { SheetHeader } from '~/components/Portfolio/PortfolioItemSheet'
+import { SheetHeader } from '~/components/Page/ItemSheet'
 
 const DATES_OPTIONS = [
   { value: 'both', label: 'Published and updated' },

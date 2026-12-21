@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type FC } from 'react'
 import { Link } from 'react-router'
-import { ItemSheetFrame, SheetHeader, useSheetPresence } from '~/components/Portfolio/PortfolioItemSheet'
+import { ItemSheetFrame, SheetHeader, useSheetPresence } from '~/components/Page/ItemSheet'
 import { Button, underlineActionClass } from '~/components/ui/button'
 import {
   buyHandle,
@@ -317,15 +317,6 @@ export const HandleSheet: FC<{
 }> = ({ intent, handles, onClose, onRetire }) => {
   const sheet = useSheetPresence(intent)
   const titleId = useId()
-  const open = !!intent
-  useEffect(() => {
-    const root = document.documentElement
-    if (open) root.dataset.itemSheet = 'open'
-    else delete root.dataset.itemSheet
-    return () => {
-      delete root.dataset.itemSheet
-    }
-  }, [open])
   if (!sheet.shown) return null
   return (
     <ItemSheetFrame closing={sheet.closing} onClosed={sheet.onClosed} onClose={onClose} labelledBy={titleId}>

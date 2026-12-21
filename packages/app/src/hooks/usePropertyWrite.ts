@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getPropertySchema, ItemProperty, type IItemProperty } from '@seedprotocol/sdk'
 import { useCreateItemProperty, useItem, useItemProperty } from '@seedprotocol/react'
-import { usePublishPendingDiffContextOptional } from '~/contexts/PublishPendingDiffContext'
 import { formatSaveFailureMessage, setAndSave, type SavableProperty } from '~/helpers/propertySave'
+import { requestPublishPendingDiffRefresh } from '~/helpers/requestPublishPendingDiffRefresh'
 import seedSchema from '../../seedSchema.json'
 
-type PropertyRecordSchema = {
+export type PropertyRecordSchema = {
   dataType?: unknown
   ref?: unknown
   refValueType?: unknown
@@ -25,6 +25,39 @@ async function resolvePropertyRecordSchema(
   const models = (seedSchema as { models?: Array<{ name?: string; properties?: PropertyRecordSchema[] }> }).models ?? []
   const model = models.find((m) => m.name === modelName)
   return model?.properties?.find((p) => (p as { name?: string }).name === propertyName)
+}
+
+type CreateItemProperty = ReturnType<typeof useCreateItemProperty>['create']
+
+/**
+ * Creates the property row on an item that doesn't have it (a field added in a later schema) and
+ * returns it, not yet saved. `create` already holds the value, so assigning it would write
+ * nothing; `setAndSave` writes it through `setValue`. Pass `schemaCache` to look the record schema
+ * up once per hook.
+ */
+export async function createPropertyRow(
+  create: CreateItemProperty,
+  {
+    modelName,
+    propertyName,
+    seedLocalId,
+    seedUid,
+    value,
+  }: { modelName: string; propertyName: string; seedLocalId?: string; seedUid?: string; value: unknown },
+  schemaCache?: { current: PropertyRecordSchema | undefined },
+): Promise<SavableProperty | null> {
+  const propertyRecordSchema =
+    schemaCache?.current ?? await resolvePropertyRecordSchema(modelName, propertyName)
+  if (schemaCache) schemaCache.current = propertyRecordSchema
+  const created = create({
+    propertyName,
+    modelName,
+    seedLocalId: seedLocalId || undefined,
+    seedUid,
+    propertyValue: value,
+    propertyRecordSchema,
+  })
+  return (created as SavableProperty | null | undefined) ?? null
 }
 
 export type PropertyWriteOptions = {
@@ -58,22 +91,21 @@ export function usePropertyWrite({
   seedUid,
   onRefused,
 }: PropertyWriteOptions): PropertyWrite {
-  const publishPendingCtx = usePublishPendingDiffContextOptional()
   const pendingDiffRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const propertyRecordSchemaRef = useRef<PropertyRecordSchema | undefined>(undefined)
   const onRefusedRef = useRef(onRefused)
   onRefusedRef.current = onRefused
 
+  /** Typing writes on every change, so the pending diff is asked once the writes pause. */
   const schedulePublishPendingDiffRefresh = useCallback(() => {
-    if (!publishPendingCtx?.refreshPendingDiff) return
     if (pendingDiffRefreshTimerRef.current) {
       clearTimeout(pendingDiffRefreshTimerRef.current)
     }
     pendingDiffRefreshTimerRef.current = setTimeout(() => {
       pendingDiffRefreshTimerRef.current = null
-      void publishPendingCtx.refreshPendingDiff()
+      requestPublishPendingDiffRefresh(seedLocalId ? { seedLocalId } : undefined)
     }, 500)
-  }, [publishPendingCtx])
+  }, [seedLocalId])
 
   useEffect(() => {
     return () => {
@@ -151,30 +183,24 @@ export function usePropertyWrite({
     }
     if (item && (seedLocalId || seedUid)) {
       try {
-        const propertyRecordSchema =
-          propertyRecordSchemaRef.current ??
-          await resolvePropertyRecordSchema(modelName, propertyName)
-        propertyRecordSchemaRef.current = propertyRecordSchema
-        const created = createItemProperty({
-          propertyName,
-          modelName,
-          seedLocalId: seedLocalId || undefined,
-          seedUid,
-          propertyValue: newValue,
-          propertyRecordSchema,
-        })
+        const created = await createPropertyRow(
+          createItemProperty,
+          { modelName, propertyName, seedLocalId, seedUid, value: newValue },
+          propertyRecordSchemaRef,
+        )
         if (created) {
           releaseCreated()
           createdPropertyRef.current = created as { value: string }
-          createdHeldRef.current = ItemProperty.retain(created as IItemProperty<any>)
-          // `create` already holds the value, so assigning it would write nothing; `setValue` writes
-          // it once the property's definition and seed are known.
-          void saveTo(created as SavableProperty, newValue)
+          createdHeldRef.current = ItemProperty.retain(created as unknown as IItemProperty<any>)
+          void saveTo(created, newValue)
+          schedulePublishPendingDiffRefresh()
         }
-      } catch {
-        // ignore
+      } catch (e) {
+        // Nothing was created, so there is nothing for `onRefused` to roll back.
+        console.warn(`Couldn’t create ${modelName}.${propertyName}`, e)
+        ++saveSeqRef.current
+        setSaveError(formatSaveFailureMessage(e))
       }
-      schedulePublishPendingDiffRefresh()
     }
   }, [
     createItemProperty,

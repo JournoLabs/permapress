@@ -4,7 +4,8 @@
  *
  *   bun scripts/seed-sdk-local.mjs link              # build sibling SDK, rewrite deps, bun install
  *   bun scripts/seed-sdk-local.mjs unlink [version]  # pin every @seedprotocol dep to one version
- *   bun scripts/seed-sdk-local.mjs check             # exit 1 if any package.json has link:@seedprotocol
+ *   bun scripts/seed-sdk-local.mjs check             # exit 1 on a link:@seedprotocol dep, specs that
+ *                                                    # differ, or a bun.lock resolving one at two versions
  *   bun scripts/seed-sdk-local.mjs set <version>     # `unlink <version>` here and in permapress-api
  *
  * Managed deps are discovered, not listed: every @seedprotocol/* entry in any
@@ -30,6 +31,7 @@ import {
 import { dirname, join, relative, resolve } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
+import { readSeedPins } from './release-gate/lockPins.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const rootDir = join(__dirname, '..')
@@ -91,10 +93,6 @@ function findSeedDeps() {
     }
   }
   return hits
-}
-
-function findLinkDeps() {
-  return findSeedDeps().filter((dep) => isLink(dep.value))
 }
 
 /** Map of @seedprotocol package name → directory under the sibling SDK. */
@@ -256,18 +254,69 @@ function setDeps(file, values) {
   writeJson(abs, pkg)
 }
 
+/**
+ * Every non-link @seedprotocol spec must be the same string: two versions in the
+ * page give two client registries, and the unconfigured one falls back to its
+ * defaults without an error. Links are left to the link check.
+ * @param {Array<{ file: string, pkg: string, value: string }>} deps
+ * @returns {Map<string, Array<{ file: string, pkg: string }>>} spec → deps, empty when they agree
+ */
+export function specMismatches(deps) {
+  /** @type {Map<string, Array<{ file: string, pkg: string }>>} */
+  const bySpec = new Map()
+  for (const { file, pkg, value } of deps) {
+    if (isLink(value)) continue
+    bySpec.set(value, [...(bySpec.get(value) ?? []), { file, pkg }])
+  }
+  return bySpec.size > 1 ? bySpec : new Map()
+}
+
+/**
+ * Packages bun.lock resolves at more than one version (links aside).
+ * @param {Array<{ name: string, version: string }>} pins from readSeedPins
+ * @returns {Map<string, string[]>} name → versions
+ */
+export function lockMismatches(pins) {
+  /** @type {Map<string, Set<string>>} */
+  const byName = new Map()
+  for (const { name, version } of pins) {
+    if (version.startsWith('link:')) continue
+    byName.set(name, (byName.get(name) ?? new Set()).add(version))
+  }
+  return new Map(
+    [...byName].filter(([, versions]) => versions.size > 1).map(([name, versions]) => [name, [...versions].sort()]),
+  )
+}
+
 function cmdCheck() {
-  const hits = findLinkDeps()
-  if (hits.length === 0) {
-    console.log('[seed-sdk] OK — no link:@seedprotocol deps')
-    return
+  const deps = findSeedDeps()
+  let failed = false
+
+  const links = deps.filter((dep) => isLink(dep.value))
+  if (links.length > 0) {
+    failed = true
+    console.error('[seed-sdk] Found link:@seedprotocol deps (run: bun run seed-sdk:unlink):')
+    for (const hit of links) console.error(`  ${hit.file}: ${hit.pkg} = ${hit.value}`)
   }
-  console.error('[seed-sdk] Found link:@seedprotocol deps:')
-  for (const hit of hits) {
-    console.error(`  ${hit.file}: ${hit.pkg} = ${hit.value}`)
+
+  const specs = specMismatches(deps)
+  if (specs.size > 0) {
+    failed = true
+    console.error('[seed-sdk] @seedprotocol specs differ; pin them together with bun run seed-sdk:set <version>:')
+    for (const [spec, hits] of specs) {
+      console.error(`  ${spec}: ${hits.map((h) => `${h.file} ${h.pkg}`).join(', ')}`)
+    }
   }
-  console.error('[seed-sdk] Run: bun run seed-sdk:unlink')
-  process.exit(1)
+
+  const resolved = lockMismatches(readSeedPins(readFileSync(join(rootDir, 'bun.lock'), 'utf8')))
+  if (resolved.size > 0) {
+    failed = true
+    console.error('[seed-sdk] bun.lock resolves @seedprotocol packages at more than one version:')
+    for (const [name, versions] of resolved) console.error(`  ${name}: ${versions.join(', ')}`)
+  }
+
+  if (failed) process.exit(1)
+  console.log('[seed-sdk] OK: no links, one spec, one resolved version per package')
 }
 
 function cmdLink() {
@@ -382,12 +431,14 @@ async function cmdSet(requested) {
   console.log('   docker compose up -d --force-recreate feed-ingest feed-publish seed-gateway-proxy')
 }
 
-const [cmd, arg] = process.argv.slice(2)
-if (cmd === 'link') cmdLink()
-else if (cmd === 'unlink') await cmdUnlink(arg)
-else if (cmd === 'check') cmdCheck()
-else if (cmd === 'set') await cmdSet(arg)
-else {
-  console.error('Usage: bun scripts/seed-sdk-local.mjs <link|unlink [version]|check|set <version>>')
-  process.exit(1)
+if (import.meta.main) {
+  const [cmd, arg] = process.argv.slice(2)
+  if (cmd === 'link') cmdLink()
+  else if (cmd === 'unlink') await cmdUnlink(arg)
+  else if (cmd === 'check') cmdCheck()
+  else if (cmd === 'set') await cmdSet(arg)
+  else {
+    console.error('Usage: bun scripts/seed-sdk-local.mjs <link|unlink [version]|check|set <version>>')
+    process.exit(1)
+  }
 }

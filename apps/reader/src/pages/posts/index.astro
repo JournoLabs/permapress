@@ -6,10 +6,10 @@ import Masthead from '../../components/public/Masthead.astro'
 import { HostFooter, ReaderCard } from '@permapress/reader-ui'
 import DirectoryNav from '../../components/public/DirectoryNav.astro'
 import { postDirectory } from '../../lib/listings'
-import { liveIndexCacheHeaders } from '../../lib/cacheHeaders'
+import { applyCache, liveIndexCacheHeaders } from '../../lib/cacheHeaders'
 import { serverTiming } from '../../lib/serverTiming'
 
-Astro.response.headers.set('Cache-Control', liveIndexCacheHeaders()['Cache-Control'])
+applyCache(Astro, liveIndexCacheHeaders())
 
 const timing = serverTiming(Astro.url.pathname, Astro.locals.requestStart)
 const cards = await timing.time('directory', postDirectory())

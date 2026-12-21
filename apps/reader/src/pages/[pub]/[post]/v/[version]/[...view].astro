@@ -15,7 +15,12 @@ import {
   seedAccent,
 } from '@permapress/imprint'
 import { socialMetaForPost } from '../../../../../lib/socialMeta'
-import { negativeCacheHeaders, postPageCacheHeaders } from '../../../../../lib/cacheHeaders'
+import {
+  applyCache,
+  bodyUnreadCacheHeaders,
+  negativeCacheHeaders,
+  postPageCacheHeaders,
+} from '../../../../../lib/cacheHeaders'
 
 const { pub, post: postSeg, version, view: rest } = Astro.params
 const notFound = () => new Response(null, { status: 404, headers: negativeCacheHeaders() })
@@ -33,13 +38,15 @@ if (postResolved.status === 'redirect') return Astro.redirect(`${postResolved.lo
 
 const post = postResolved.seed
 if (!earlierVersionsShown(post.data, publication.data)) return notFound()
-const history = await readPostHistory(post)
+const { history, failed } = await readPostHistory(post)
+// EAS didn't answer, so whether this version exists is unknown: not a 404 to keep for minutes.
+if (failed) return new Response(null, { status: 503, headers: bodyUnreadCacheHeaders() })
 const view = await readPostVersion(post, history, version, rest === 'changes')
 if (!view) return notFound()
 
 const authors = await postAuthors(post)
 const path = postPath(post, publication)
-Astro.response.headers.set('Cache-Control', postPageCacheHeaders()['Cache-Control'])
+applyCache(Astro, postPageCacheHeaders())
 ---
 
 <PublicLayout {...socialMetaForPost(post, publication)} canonicalPath={path}>

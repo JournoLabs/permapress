@@ -8,7 +8,8 @@ import FormField from '~/components/Form/FormField'
 import ArrivingRow from '~/components/Page/ArrivingRow'
 import PortfolioClipRow, { ClipTitle } from '~/components/Portfolio/PortfolioClipRow'
 import PortfolioDetailsSheet from '~/components/Portfolio/PortfolioDetailsSheet'
-import PortfolioItemSheet, { ItemSheetFrame, useSheetPresence } from '~/components/Portfolio/PortfolioItemSheet'
+import { ItemSheetFrame, useSheetPresence } from '~/components/Page/ItemSheet'
+import PortfolioItemSheet from '~/components/Portfolio/PortfolioItemSheet'
 import YourPostsPicker from '~/components/Portfolio/YourPostsPicker'
 import { itemText, sectionLabel } from '~/components/Portfolio/portfolioSectionLabel'
 import { onPerfRender, usePerfTrace, usePerfWhy } from '~/helpers/perfProfile'
@@ -840,15 +841,6 @@ const PortfolioManage: FC<{
   )
   const sheet = useSheetPresence(content)
   const sheetTitleId = useId()
-  const sheetOpen = !!content
-  useEffect(() => {
-    const root = document.documentElement
-    if (sheetOpen) root.dataset.itemSheet = 'open'
-    else delete root.dataset.itemSheet
-    return () => {
-      delete root.dataset.itemSheet
-    }
-  }, [sheetOpen])
 
   const select = (clip: IItem<any>) => {
     onCloseDetails()

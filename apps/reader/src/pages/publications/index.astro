@@ -7,10 +7,10 @@ import { DirectoryRow, HostFooter } from '@permapress/reader-ui'
 import DirectoryNav from '../../components/public/DirectoryNav.astro'
 import { publicationDirectory } from '../../lib/listings'
 import { publicationPath } from '@permapress/imprint'
-import { liveIndexCacheHeaders } from '../../lib/cacheHeaders'
+import { applyCache, liveIndexCacheHeaders } from '../../lib/cacheHeaders'
 import { serverTiming } from '../../lib/serverTiming'
 
-Astro.response.headers.set('Cache-Control', liveIndexCacheHeaders()['Cache-Control'])
+applyCache(Astro, liveIndexCacheHeaders())
 
 const timing = serverTiming(Astro.url.pathname, Astro.locals.requestStart)
 const rows = await timing.time('directory', publicationDirectory())
