@@ -284,7 +284,7 @@ Production deploys from a machine that holds the production credentials, never f
 person runs it; starting it is the approval:
 
 ```bash
-scripts/promote            # the head of origin/staging
+scripts/promote            # the head of staging on the remote for this repository (0324)
 scripts/promote <commit>   # a commit on staging, or on a hotfix/* branch
 scripts/promote --check    # eligibility and gates only; agents may run this
 caffeinate -i scripts/promote --wait   # approve now, deploy once CI, staging and the gate pass
@@ -294,6 +294,12 @@ caffeinate -i scripts/promote --wait   # approve now, deploy once CI, staging an
 staging deployment every 30 s and re-runs a parked gate every 2 min, for up to 120 minutes by
 default, and deploys without asking again. It stops on a failed required CI job, a failed gate or
 the time limit. `caffeinate -i` keeps the Mac awake while it waits.
+
+Promote uses the clone's one remote whose URL is this repository, whatever it is called, and
+refuses when this checkout's `scripts/promote`, `scripts/deploy-vercel` or `scripts/version`
+differ from both that remote's `staging` and the commit (0324). Before asking for `y` it tries the
+push to `main` with `--dry-run`, so a `pre-push` hook that would refuse it stops promote before the
+deploy.
 
 It refuses a commit that isn't on `staging` (or `hotfix/*`), that `main` isn't an ancestor of,
 whose CI jobs didn't all pass, or that never deployed to staging. Then it runs

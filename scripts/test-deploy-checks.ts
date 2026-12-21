@@ -1,7 +1,8 @@
 /**
  * The check names that scripts/promote and the workflows wait on are CI job names (0171). A
  * renamed job otherwise leaves promote's --wait and the staging gate waiting on a check that
- * never runs. Also checks that only scripts/deploy-vercel names the Vercel CLI and project ids.
+ * never runs. Also checks that only scripts/deploy-vercel names the Vercel CLI and project ids,
+ * and that promote finds this repository's remote by URL rather than assuming origin (0324).
  * Run: bun scripts/test-deploy-checks.ts  (from repo root)
  */
 import assert from 'node:assert/strict'
@@ -126,5 +127,49 @@ for (const file of readdirSync('.github/workflows').filter((f) => /\.ya?ml$/.tes
   for (const id of Object.keys(wf.jobs)) if (!guarded(id)) unguarded.push(`${file}: ${id}`)
 }
 assert.deepEqual(unguarded, [], `jobs that would run in a fork:\n${unguarded.join('\n')}`)
+
+// promote reads and pushes the remote whose URL is this repository, whatever the clone calls it
+// (0324). Its public_remote function runs here against remotes in a temp repo; nothing is fetched.
+const promoteFn = promote.match(/^public_remote\(\) \{\n[\s\S]*?\n\}\n/m)?.[0]
+assert.ok(promoteFn, 'scripts/promote has no public_remote function')
+const pickRemote = (remotes: Record<string, string>): { code: number; out: string; err: string } => {
+  const dir = mkdtempSync(join(tmpdir(), 'promote-remote-'))
+  try {
+    Bun.spawnSync(['git', 'init', '-q'], { cwd: dir })
+    for (const [name, url] of Object.entries(remotes)) Bun.spawnSync(['git', 'remote', 'add', name, url], { cwd: dir })
+    const r = Bun.spawnSync(
+      ['bash', '-c', `set -euo pipefail; say() { printf '%s\\n' "$*"; }\n${promoteFn}\npublic_remote JournoLabs/permapress`],
+      { cwd: dir, stdout: 'pipe', stderr: 'pipe' },
+    )
+    return { code: r.exitCode ?? -1, out: r.stdout.toString().trim(), err: r.stderr.toString() }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+assert.deepEqual(pickRemote({ origin: 'git@github.com:JournoLabs/permapress.git' }).out, 'origin')
+for (const url of [
+  'https://github.com/JournoLabs/permapress',
+  'https://github.com/journolabs/PermaPress.git/',
+  'ssh://git@github.com/JournoLabs/permapress.git',
+]) {
+  const r = pickRemote({ origin: 'git@github.com:someone/fork.git', upstream: url })
+  assert.deepEqual([url, r.code, r.out], [url, 0, 'upstream'])
+}
+for (const remotes of [
+  { origin: 'git@github.com:JournoLabs/permapress-api.git' },
+  { origin: 'git@github.com:JournoLabs/permapress-extras.git' },
+  { origin: 'git@github.com:someone/JournoLabs/permapress-x.git' },
+  {},
+]) {
+  const r = pickRemote(remotes)
+  assert.deepEqual([remotes, r.code], [remotes, 1])
+  assert.match(r.err, /No remote of this clone is JournoLabs\/permapress/)
+}
+const two = pickRemote({ a: 'git@github.com:JournoLabs/permapress.git', b: 'https://github.com/JournoLabs/permapress' })
+assert.equal(two.code, 1)
+assert.match(two.err, /Two remotes/)
+// Every git call goes to that remote, never to whatever origin is.
+const named = promote.split('\n').filter((l) => !l.trimStart().startsWith('#') && /\borigin\b(?!\})/.test(l.replace(/API_ORIGIN|api-origin/g, '')))
+assert.deepEqual(named, [], `scripts/promote names origin:\n${named.join('\n')}`)
 
 console.log(`ok: ${requiredChecks.length} required checks and ${queried.length} queried check names are CI jobs`)
