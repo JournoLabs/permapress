@@ -2,12 +2,20 @@
 // Astro renders this for any 404 whose body is empty — router misses and the record misses in
 // [pub], posts, identities and portfolios alike. Revoked seeds land here too (0081), so the copy
 // is a host response: it never claims the record is gone from the network.
-export const prerender = true
+//
+// Rendered by the function, not prerendered. For a prerendered 404 Astro fetches `/404.html` from
+// the request's origin, which the function sees as localhost because it doesn't trust the Host
+// header, so every record miss answered 500. A page's own headers win over the ones set here, so
+// a route that sends a shorter cache with its 404 keeps it; router misses get the negative cache.
+export const prerender = false
 
 import PublicLayout from '../layouts/PublicLayout.astro'
 import Masthead from '../components/public/Masthead.astro'
 import { HostFooter } from '@permapress/reader-ui'
 import { NETWORK_PATH } from '../lib/reserved'
+import { negativeCacheHeaders } from '../lib/cacheHeaders'
+
+Astro.response.headers.set('Cache-Control', negativeCacheHeaders()['Cache-Control'])
 ---
 
 <PublicLayout title="Not found · PermaPress">

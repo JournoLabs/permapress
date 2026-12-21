@@ -9,6 +9,12 @@
  * `createRequire(import.meta.url)('…')`, so a package reached only that way (`@seedprotocol/eas`
  * 0.7.9 → undici) is left out of the function and the route 500s on its first request.
  *
+ * It also requests paths no record answers. A page that returns an empty 404 gets Astro's 404
+ * page, and when that page is prerendered Astro fetches it from the request's own origin. The
+ * function doesn't trust the Host header, so that origin is localhost, the fetch fails and the
+ * path answers 500. The probe runs the function on a plain socket, as Vercel does, with fetch
+ * refused, and expects each path to answer 404 with the Not found page and the negative cache.
+ *
  * Run after `bun run build:reader` (or `vercel build`):
  *   bun run check:reader-ssr [path/to/.vercel/output]
  * With no path it uses .vercel/output, then apps/reader/.vercel/output.
@@ -96,7 +102,43 @@ for (const file of readdirSync(serverDir, { recursive: true })) {
   }
 }
 
-if (failed.length > 0 || unresolved.length > 0) {
+// Paths no record answers, each reaching a different server-rendered route, and one no route matches.
+const MISSES = ['/abc', '/nonexistent-page', '/abc-12345678x', '/abc/def', '/abc/def/v/ghi', '/posts/abc', '/identities/abc', '/a/b/c']
+const NEGATIVE_CACHE = 'public, s-maxage=120, stale-while-revalidate=600'
+const missProbe = `
+import { createServer, request } from 'node:http'
+globalThis.fetch = async (input) => { throw new TypeError('fetch refused in check-reader-ssr: ' + String(input?.url ?? input)) }
+const { default: handler } = await import(${JSON.stringify(pathToFileURL(join(funcDir, handler)).href)})
+// A handler that throws is a 500 on Vercel.
+const server = createServer((req, res) => handler(req, res).catch(() => { res.statusCode = 500; res.end() }))
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
+const { port } = server.address()
+const get = (path) => new Promise((ok, fail) => {
+  const req = request({ host: '127.0.0.1', port, path, headers: { host: 'permapress.xyz', 'x-forwarded-host': 'permapress.xyz', 'x-forwarded-proto': 'https' } }, (res) => {
+    let body = ''
+    res.setEncoding('utf8')
+    res.on('data', (chunk) => { body += chunk })
+    res.on('end', () => ok({ path, status: res.statusCode, cache: res.headers['cache-control'] ?? null, notFoundPage: body.includes('Not found') }))
+  })
+  req.on('error', fail)
+  req.end()
+})
+const results = []
+for (const path of ${JSON.stringify(MISSES)}) results.push(await get(path))
+server.close()
+process.stdout.write('\\n@@MISSES@@' + JSON.stringify(results))
+process.exit(0)
+`
+const missOut = execFileSync(process.execPath, ['--no-experimental-require-module', '--input-type=module', '-e', missProbe], {
+  cwd: funcDir,
+  encoding: 'utf8',
+  stdio: ['ignore', 'pipe', 'ignore'],
+})
+const misses = JSON.parse(missOut.slice(missOut.lastIndexOf('@@MISSES@@') + '@@MISSES@@'.length)).filter(
+  (r) => r.status !== 404 || r.cache !== NEGATIVE_CACHE || !r.notFoundPage,
+)
+
+if (failed.length > 0 || unresolved.length > 0 || misses.length > 0) {
   for (const { module, error } of failed) {
     console.error(`✗ ${relative(funcDir, new URL(module).pathname)}\n  ${error.split('\n')[0].replaceAll(funcDir + '/', '')}`)
   }
@@ -112,8 +154,17 @@ if (failed.length > 0 || unresolved.length > 0) {
         'statically from the Reader so Vercel traces it (see apps/reader/src/lib/query.ts).',
     )
   }
+  for (const { path, status, cache, notFoundPage } of misses) {
+    console.error(`✗ ${path}\n  answered ${status}, Cache-Control ${cache ?? 'unset'}${notFoundPage ? '' : ', without the Not found page'}`)
+  }
+  if (misses.length > 0) {
+    console.error(
+      `\n${misses.length} of ${MISSES.length} unknown paths don't answer 404 with the Not found page and ` +
+        `Cache-Control: ${NEGATIVE_CACHE}.`,
+    )
+  }
   process.exit(1)
 }
 console.log(
-  `✓ ${pages.length} pages and the entry load with require(esm) refused, and runtime requires resolve (${relative(process.cwd(), funcDir)})`,
+  `✓ ${pages.length} pages and the entry load with require(esm) refused, runtime requires resolve, and ${MISSES.length} unknown paths answer 404 (${relative(process.cwd(), funcDir)})`,
 )
