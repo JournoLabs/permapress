@@ -1,8 +1,10 @@
 // A portfolio's history reads every listed seed's changelog in one getSeeds (0296), and a failed
-// read is an empty history (0277).
+// read is an empty history (0277). A failed post history is flagged, so its pages take the short,
+// no-stale cache headers instead of being kept as a post with no history or a missing version.
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import type { PortfolioListing } from '@permapress/imprint'
 import type { GetSeedResult, SeedRecord } from './query'
+import { bodyUnreadCacheHeaders, postCacheHeaders, postPageCacheHeaders } from './cacheHeaders'
 
 const uid = (c: string) => `0x${c.repeat(64)}`
 const PORTFOLIO = uid('a')
@@ -23,11 +25,14 @@ const change = (at: number, property: string, nextValue: unknown) => ({
 
 const records = new Map<string, GetSeedResult>()
 const calls: { uids: readonly string[]; options: unknown }[] = []
+const seedCalls: string[] = []
 let fail = false
 
 mock.module('./query', () => ({
-  siteGetSeed: async () => {
-    throw new Error('the portfolio history reads with getSeeds only')
+  siteGetSeed: async (uid: string) => {
+    seedCalls.push(uid)
+    if (fail) throw new Error('indexer down')
+    return records.get(uid) ?? null
   },
   siteGetSeeds: async (uids: readonly string[], options: unknown) => {
     calls.push({ uids, options })
@@ -36,7 +41,7 @@ mock.module('./query', () => ({
   },
 }))
 
-const { readPortfolioHistory } = await import('./postHistory')
+const { readPortfolioHistory, readPostHistory } = await import('./postHistory')
 
 const portfolio = { seedUid: PORTFOLIO, timeCreated: 100, data: {} } as unknown as SeedRecord
 const listing = {
@@ -49,6 +54,7 @@ const record = (seedUid: string, changelog: ReturnType<typeof change>[]) =>
 beforeEach(() => {
   records.clear()
   calls.length = 0
+  seedCalls.length = 0
   fail = false
   records.set(PORTFOLIO, record(PORTFOLIO, [change(100, 'sections', [SECTION])]))
   records.set(SECTION, record(SECTION, [change(99, 'clips', [CLIP])]))
@@ -59,6 +65,7 @@ describe('readPortfolioHistory', () => {
   test('reads the portfolio, its sections and its clips in one getSeeds, and a clip edit is a row', async () => {
     const history = await readPortfolioHistory(portfolio, listing)
     expect(calls).toHaveLength(1)
+    expect(seedCalls).toEqual([])
     expect(calls[0]!.uids).toEqual([PORTFOLIO, SECTION, CLIP])
     expect(calls[0]!.options).toMatchObject({ include: 'changelog', changelog: { granularity: 'property' } })
     expect(history.map((p) => p.label)).toEqual(['Edited “Tide tables”', 'First sealed'])
@@ -74,5 +81,33 @@ describe('readPortfolioHistory', () => {
   test('a failed read is an empty history', async () => {
     fail = true
     expect(await readPortfolioHistory(portfolio, listing)).toEqual([])
+  })
+})
+
+const POST = uid('e')
+const post = { seedUid: POST, timeCreated: 100, data: {} } as unknown as SeedRecord
+
+describe('readPostHistory', () => {
+  test('a read that succeeds is not failed, even with no Publishes', async () => {
+    records.set(POST, record(POST, []))
+    expect(await readPostHistory(post)).toEqual({ history: [], failed: false })
+  })
+
+  test('a failed read is an empty history flagged as failed', async () => {
+    fail = true
+    expect(await readPostHistory(post)).toEqual({ history: [], failed: true })
+  })
+})
+
+describe('postCacheHeaders', () => {
+  test('a post read in full is cached for 60 s with a stale serve', () => {
+    expect(postCacheHeaders({ bodyUnread: false, historyFailed: false })).toEqual(postPageCacheHeaders())
+    expect(postPageCacheHeaders()['Cache-Control']).toBe('public, s-maxage=60, stale-while-revalidate=86400')
+  })
+
+  test('a failed history read gets 15 s and no stale serve, as an unread body does', () => {
+    expect(postCacheHeaders({ bodyUnread: false, historyFailed: true })).toEqual(bodyUnreadCacheHeaders())
+    expect(postCacheHeaders({ bodyUnread: true, historyFailed: false })).toEqual(bodyUnreadCacheHeaders())
+    expect(bodyUnreadCacheHeaders()['Cache-Control']).toBe('public, s-maxage=15')
   })
 })

@@ -8,9 +8,13 @@ target=$(printf '%s' "$input" | jq -r '.tool_input.file_path // .tool_input.note
 [ -z "$target" ] && exit 0
 
 project=$(cd "${CLAUDE_PROJECT_DIR:-$PWD}" && pwd -P)
-api=$(cd "$project/.." && pwd -P)/permapress-api
+# In a worktree under .claude/worktrees, $project is the worktree. The API clone sits beside the
+# main checkout, and the memory folder is keyed by the main checkout's path.
+common=$(git -C "$project" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo "$project/.git")
+main=$(cd "$(dirname "$common")" && pwd -P)
+api=$(cd "$main/.." && pwd -P)/permapress-api
 # Claude Code names a project's folder after its path, with every / as -.
-memory="$HOME/.claude/projects/$(printf '%s' "$project" | tr '/' '-')/memory"
+memory="$HOME/.claude/projects/$(printf '%s' "$main" | tr '/' '-')/memory"
 
 case "$target" in /*) ;; *) target="$project/$target" ;; esac
 

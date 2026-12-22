@@ -1,10 +1,9 @@
-import { FC, useEffect, useMemo } from 'react'
+import { FC, useMemo } from 'react'
 import { useItemProperty, SeedImage } from '@seedprotocol/react'
 import type { IItem } from '@seedprotocol/sdk'
 import { relationIds } from '~/helpers/relationIds'
 import { Mark } from '~/components/imprint'
 import SeedListRow, { RowDate, RowMeta, SeedRowState, seedRowTime, useListRowItem } from '~/components/Page/SeedListRow'
-import { logFilePropertyIfUnresolved } from '~/helpers/filePropertyDebugLog'
 import { UNNAMED } from '@permapress/imprint'
 
 type Props = {
@@ -16,22 +15,10 @@ const PostListItem: FC<Props> = ({ item }) => {
   const post = useListRowItem('Post', item)
   const postLocalId = post.seedLocalId
 
-  const { property: featureImageProperty, isLoading: isFeatureImageLoading } = useItemProperty({
+  const { property: featureImageProperty } = useItemProperty({
     propertyName: 'featureImage',
     seedLocalId: postLocalId,
   })
-
-  // Only posts that have a featureImage row: no property means no image, not a failure.
-  useEffect(() => {
-    if (!featureImageProperty) return
-    logFilePropertyIfUnresolved({
-      where: 'PostListItem',
-      kind: 'image',
-      property: featureImageProperty,
-      isLoading: isFeatureImageLoading,
-      extra: { title: (post as { title?: string }).title },
-    })
-  }, [featureImageProperty, featureImageProperty?.value, isFeatureImageLoading, post])
   const authorCount = useMemo(
     () => relationIds((post as { authors?: unknown }).authors).length,
     [post],

@@ -7,9 +7,9 @@ import { DirectoryRow, HostFooter } from '@permapress/reader-ui'
 import DirectoryNav from '../../components/public/DirectoryNav.astro'
 import { identityDirectory } from '../../lib/listings'
 import { identityPath } from '@permapress/imprint'
-import { liveIndexCacheHeaders } from '../../lib/cacheHeaders'
+import { applyCache, liveIndexCacheHeaders } from '../../lib/cacheHeaders'
 
-Astro.response.headers.set('Cache-Control', liveIndexCacheHeaders()['Cache-Control'])
+applyCache(Astro, liveIndexCacheHeaders())
 
 const rows = await identityDirectory()
 ---

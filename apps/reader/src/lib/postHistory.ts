@@ -14,9 +14,10 @@ type PropertyEntry = Extract<NonNullable<GetSeedResult['changelog']>[number], { 
 /**
  * A post's Publishes, newest first (0253), with the Arweave transaction of each body and feature
  * image. EAS only: the Html and Image seeds name their transactions, so no body is read. A failed
- * read is an empty history, and the panel prints the head without it.
+ * read is an empty history with `failed` set: the panel prints the head without it, and the page
+ * takes the short cache headers rather than being kept as a post with no history.
  */
-export async function readPostHistory(post: SeedRecord): Promise<PostPublish[]> {
+export async function readPostHistory(post: SeedRecord): Promise<{ history: PostPublish[]; failed: boolean }> {
   try {
     const record = await siteGetSeed(post.seedUid, {
       include: 'changelog',
@@ -33,10 +34,13 @@ export async function readPostHistory(post: SeedRecord): Promise<PostPublish[]> 
       const seed = uid ? storage.get(uid) : null
       return seed ? arweaveTxFromMedia(seed.data) : null
     }
-    return history.map((p) => ({ ...p, bodyTx: txOf(p.htmlSeedUid), featureTx: txOf(p.featureSeedUid) }))
+    return {
+      history: history.map((p) => ({ ...p, bodyTx: txOf(p.htmlSeedUid), featureTx: txOf(p.featureSeedUid) })),
+      failed: false,
+    }
   } catch (err) {
     console.warn('post history read failed', post.seedUid, err)
-    return []
+    return { history: [], failed: true }
   }
 }
 

@@ -9,7 +9,6 @@ import { useItem, useItemProperty, } from '@seedprotocol/react'
 import debug from 'debug'
 import { archiveBody, normalizeFragment } from '@permapress/imprint'
 import { featureImageFromSrc, } from '~/helpers/image'
-import { logFilePropertyIfUnresolved, } from '~/helpers/filePropertyDebugLog'
 import { isFilePropertyValueResolved, } from '~/helpers/filePropertyValue'
 import { postArchiveForSave, } from '~/helpers/postArchive'
 
@@ -146,16 +145,7 @@ const TipTap: FC<TipTapProps> = ({ postId, editable = false }) => {
     editor.commands.setContent(editorBody)
     loadedHtmlRef.current = editorBody
     setIsPostLoaded(true)
-    // A new post has no html row yet; only a row that didn't resolve is worth a warning.
-    if (!postHtmlProperty) return
-    logFilePropertyIfUnresolved({
-      where: 'TipTap',
-      kind: 'html',
-      property: postHtmlProperty,
-      reason: 'editor opened without a resolved html body',
-      extra: { htmlContent: typeof htmlContent === 'string' ? htmlContent.slice(0, 120) : typeof htmlContent },
-    })
-  }, [isPostLoading, editor, post, isPostLoaded, isHtmlSettled, editorBody, htmlContent, postHtmlProperty])
+  }, [isPostLoading, editor, post, isPostLoaded, isHtmlSettled, editorBody])
 
   // A body that resolves after the editor opened replaces it, unless the author has typed since.
   useEffect(() => {
@@ -165,20 +155,11 @@ const TipTap: FC<TipTapProps> = ({ postId, editable = false }) => {
       loadedHtmlRef.current = editorBody
       return
     }
-    if (userEditedRef.current) {
-      logFilePropertyIfUnresolved({
-        where: 'TipTap',
-        kind: 'html',
-        property: postHtmlProperty,
-        reason: 'html resolved after the author started editing; kept the author\'s edits',
-        force: true,
-        extra: { lateLength: editorBody.length },
-      })
-      return
-    }
+    // Late html never replaces the author's edits.
+    if (userEditedRef.current) return
     editor.commands.setContent(editorBody)
     loadedHtmlRef.current = editorBody
-  }, [editor, isPostLoaded, editorBody, postHtmlProperty])
+  }, [editor, isPostLoaded, editorBody])
 
   const showLoading = !isPostLoaded
 

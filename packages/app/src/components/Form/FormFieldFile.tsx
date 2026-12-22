@@ -72,7 +72,6 @@ export const FormFieldFile: FC<FileUploadProps> = ({
       input.onChange(file.name)
       void onFile(file)
     },
-    seedLocalId: itemProperty?.seedLocalId,
   })
 
   const hasFile = picked != null || itemProperty?.value != null

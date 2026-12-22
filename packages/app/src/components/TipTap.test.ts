@@ -96,7 +96,6 @@ mock.module('~/components/Editor/ui/editor/index', () => ({
 mock.module('~/components/Editor/ui/editor/bubble-menu', () => ({ EditorBubbleMenu: () => null }))
 mock.module('~/components/Editor/ui/editor/extensions/image-resizer', () => ({ ImageResizer: () => null }))
 mock.module('~/helpers/image', () => ({ featureImageFromSrc: async () => undefined }))
-mock.module('~/helpers/filePropertyDebugLog', () => ({ logFilePropertyIfUnresolved: () => {} }))
 // A save writes the body as html, so the property comes back with the author's own edits.
 mock.module('~/helpers/postArchive', () => ({
   postArchiveForSave: async (_fields: unknown, body: string) => body,

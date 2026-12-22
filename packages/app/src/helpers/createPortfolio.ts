@@ -93,7 +93,7 @@ async function createPortfolioUntimed(): Promise<{ seedLocalId: string }> {
   } catch (err) {
     // No portfolio lists the section, so take it out again. If that fails too, the sweep finds it.
     await findItem('PortfolioSection', sectionLocalId)
-      .then((section) => (section as SoftDeletable | undefined)?.destroy?.())
+      .then(softDelete)
       .catch((cleanup) => console.warn('Removing the new portfolio’s section failed', cleanup))
     throw err
   }
@@ -133,6 +133,32 @@ export async function createPortfolioClip(
 }
 
 /**
+ * Soft-deletes a loaded item (Seed's `destroy`). Throws when the value has no `destroy`, so a
+ * delete is never skipped without an error.
+ */
+export async function softDelete(item: unknown): Promise<void> {
+  const destroy = (item as { destroy?: unknown } | null | undefined)?.destroy
+  if (typeof destroy !== 'function') {
+    const id = (item as ListItem | null | undefined)?.seedLocalId ?? 'item'
+    throw new Error(`${id} has no destroy`)
+  }
+  await destroy.call(item)
+}
+
+/**
+ * The `kept` tail of a removal's Undo toast: soft-deletes what the removal took out that was
+ * never published. `label` names it in the warning when that fails.
+ */
+function settleAfterUndo(
+  removal: { settle: (softDelete: (item: ListItem) => Promise<void>) => Promise<boolean> },
+  label: string,
+): () => void {
+  return () => {
+    void removal.settle(softDelete).catch((err) => console.warn(`Removing the unpublished ${label} failed`, err))
+  }
+}
+
+/**
  * Remove from portfolio (0205, principle 20): the clip leaves its sections and Featured at once,
  * and a toast offers Undo for 6 s. When the toast closes without Undo, a clip that was never
  * published is soft-deleted; a published one is left as it is, never Unpublished. Returns false
@@ -141,7 +167,7 @@ export async function createPortfolioClip(
 export async function removeFromPortfolio(
   portfolio: ListItem,
   sections: readonly ListItem[],
-  clip: ListItem & { destroy?: () => Promise<void> },
+  clip: ListItem,
 ): Promise<boolean> {
   let removal: Awaited<ReturnType<typeof removeClipFromPortfolio>>
   try {
@@ -155,13 +181,7 @@ export async function removeFromPortfolio(
     text: 'Removed from portfolio.',
     undo: removal.undo,
     undoFailed: 'Couldn’t put it back. Add it again from Add work.',
-    kept: () => {
-      void removal
-        .settle(async (item) => {
-          await (item as { destroy?: () => Promise<void> }).destroy?.()
-        })
-        .catch((err) => console.warn('Removing the unpublished clip failed', err))
-    },
+    kept: settleAfterUndo(removal, 'clip'),
   })
   return true
 }
@@ -285,8 +305,6 @@ export async function portfolioClipPosts(sections: readonly ListItem[]): Promise
   return clips.flatMap((clip) => relationIds(itemValue(clip, 'post') ?? itemValue(clip, 'postId')))
 }
 
-type SoftDeletable = ListItem & { destroy?: () => Promise<void> }
-
 /**
  * Remove section (0200): its clips move to a neighbour, with Undo (principle 20). A section that
  * was never published is soft-deleted when the toast closes without Undo.
@@ -294,7 +312,7 @@ type SoftDeletable = ListItem & { destroy?: () => Promise<void> }
 export async function removePortfolioSection(
   portfolio: ListItem,
   sections: readonly ListItem[],
-  section: SoftDeletable,
+  section: ListItem,
   names: { section: string; neighbour: (neighbour: ListItem) => string },
 ): Promise<ListItem | null> {
   let result: Awaited<ReturnType<typeof removeSectionFromPortfolio>>
@@ -314,13 +332,7 @@ export async function removePortfolioSection(
       : `Removed ${names.section}.`,
     undo: removal.undo,
     undoFailed: 'Couldn’t put the section back. Its items are in the section next to it.',
-    kept: () => {
-      void removal
-        .settle(async (item) => {
-          await (item as SoftDeletable).destroy?.()
-        })
-        .catch((err) => console.warn('Removing the unpublished section failed', err))
-    },
+    kept: settleAfterUndo(removal, 'section'),
   })
   return removal.neighbour
 }
@@ -420,7 +432,7 @@ export function sweepOrphanedDrafts(): Promise<number> {
       PORTFOLIO_LIST_STORAGE_NAMES.featured,
     ])
     const clips = await orphansOf('PortfolioClip', clipIds)
-    for (const draft of clips) await (draft as SoftDeletable).destroy?.()
+    for (const draft of clips) await softDelete(draft)
     // Sections are only counted for now: a swept section can't be restored from Trash, so this
     // logs what it would remove until the rule has been checked on devices with old portfolios.
     const sectionIds = await namedInStoredLists(['sections', PORTFOLIO_LIST_STORAGE_NAMES.sections])

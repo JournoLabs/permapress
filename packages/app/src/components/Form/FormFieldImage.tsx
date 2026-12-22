@@ -1,4 +1,4 @@
-import { FC, useCallback, useEffect } from 'react'
+import { FC, useCallback } from 'react'
 import { ItemProperty } from '@seedprotocol/sdk'
 import { Camera } from 'lucide-react'
 import { SeedImage } from '@seedprotocol/react'
@@ -6,7 +6,6 @@ import { FieldInputProps } from 'react-final-form'
 import { clearProperty } from '~/helpers/propertySave'
 import { cn } from '~/lib/utils'
 import { buttonVariants } from '~/components/ui/button'
-import { logFilePropertyIfUnresolved } from '~/helpers/filePropertyDebugLog'
 import { useFileDropField } from '~/hooks/useFileDropField'
 
 const MAX_BYTES = 10 * 1024 * 1024
@@ -49,22 +48,7 @@ export const FormFieldImage: FC<ImageUploadProps> = ({
       input.onChange(blobUrl)
       void onFile(file, blobUrl)
     },
-    seedLocalId: itemProperty?.seedLocalId,
   })
-
-  useEffect(() => {
-    if (!itemProperty) return
-    logFilePropertyIfUnresolved({
-      where: 'FormFieldImage',
-      kind: 'image',
-      property: itemProperty,
-      extra: {
-        formValue: typeof input.value === 'string' ? input.value.slice(0, 120) : typeof input.value,
-        itemPropertyValue: itemProperty.value,
-        itemPropertyRefResolvedValue: itemProperty.refResolvedValue,
-      },
-    })
-  }, [itemProperty, itemProperty?.value, input.value])
 
   /** Remove (0202): the field shows empty at once; a refused removal puts the image back. */
   const handleRemove = useCallback(async () => {

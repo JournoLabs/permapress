@@ -2,10 +2,10 @@ import { ChevronDown, Check, X } from 'lucide-react'
 import { useCallback, useState, useMemo, type FC } from 'react'
 import { Field, FieldInputProps } from 'react-final-form'
 import { type IItem } from '@seedprotocol/sdk'
-import { useItem, useItems, useItemProperty, useCreateItemProperty } from '@seedprotocol/react'
+import { useItems } from '@seedprotocol/react'
 
 import { useTrashItems, isInTrash } from '~/helpers/trash'
-import { formatSaveFailureMessage, setAndSave, type SavableProperty } from '~/helpers/propertySave'
+import { formatSaveFailureMessage } from '~/helpers/propertySave'
 import {
   Command,
   CommandEmpty,
@@ -21,9 +21,9 @@ import {
 } from '~/components/ui/popover'
 import { usePublishPendingDiffContextOptional } from '~/contexts/PublishPendingDiffContext'
 import { UnpublishedChangeDot } from '~/components/PublishProcess/UnpublishedChangeDot'
-import { requestPublishPendingDiffRefresh } from '~/helpers/requestPublishPendingDiffRefresh'
 import PublicationLogoThumbnail from '~/components/Publication/PublicationLogoThumbnail'
 import { UNNAMED } from '@permapress/imprint'
+import { useSavePostProperty } from '~/hooks/useSavePostProperty'
 
 /**
  * Whether a post's stored `publication` names this title. A post that chose a draft stored its local
@@ -44,19 +44,11 @@ type Props = {
 const SelectPublication: FC<Props> = ({ postSeedLocalId, postSeedUid }) => {
   const publishPendingCtx = usePublishPendingDiffContextOptional()
 
-  const { item: post } = useItem({
-    modelName: 'Post',
-    seedLocalId: postSeedLocalId,
-    seedUid: postSeedUid ?? undefined,
-  })
-
-  const { property: publicationProperty } = useItemProperty({
+  const { save: persistPublication } = useSavePostProperty({
     propertyName: 'publication',
-    seedLocalId: postSeedLocalId,
-    seedUid: postSeedUid ?? undefined,
+    postId: postSeedLocalId,
+    postUid: postSeedUid ?? undefined,
   })
-
-  const { create: createItemProperty } = useCreateItemProperty()
 
   const [open, setOpen] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -78,18 +70,7 @@ const SelectPublication: FC<Props> = ({ postSeedLocalId, postSeedUid }) => {
       input.onChange(publicationId)
 
       try {
-        if (publicationProperty) {
-          await setAndSave(publicationProperty as unknown as SavableProperty, publicationId)
-        } else if (post && (postSeedLocalId || postSeedUid)) {
-          const created = createItemProperty({
-            propertyName: 'publication',
-            modelName: 'Post',
-            seedLocalId: postSeedLocalId || undefined,
-            seedUid: postSeedUid ?? undefined,
-            propertyValue: publicationId,
-          })
-          if (created) await setAndSave(created as unknown as SavableProperty, publicationId)
-        }
+        await persistPublication(publicationId)
       } catch (e) {
         // The SDK put the value back; the picker follows it (0159: the reason stays under the field).
         console.warn('Couldn’t save Post.publication', e)
@@ -98,10 +79,8 @@ const SelectPublication: FC<Props> = ({ postSeedLocalId, postSeedUid }) => {
         return
       }
       setSaveError(null)
-
-      requestPublishPendingDiffRefresh({ seedLocalId: postSeedLocalId })
     },
-    [publicationProperty, createItemProperty, post, postSeedLocalId, postSeedUid],
+    [persistPublication],
   )
 
   const getSelectedPublication = useCallback(

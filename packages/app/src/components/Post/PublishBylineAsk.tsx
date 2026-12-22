@@ -1,13 +1,20 @@
-import { FC, useMemo, useState } from 'react'
+import { FC, useMemo, useRef, useState } from 'react'
 import type { IItem } from '@seedprotocol/sdk'
 import { useItems } from '@seedprotocol/react'
 import { Button, underlineActionClass } from '~/components/ui/button'
 import IdentityAvatar from '~/components/Identity/IdentityAvatar'
-import { bylineId, readLastByline, suggestedByline, writeLastByline } from '~/helpers/bylineAsk'
+import {
+  bylineId,
+  bylineIdForName,
+  readLastByline,
+  suggestedByline,
+  writeLastByline,
+  type CreatedByline,
+} from '~/helpers/bylineAsk'
 import { createIdentity } from '~/helpers/createIdentity'
 import { formatSaveFailureMessage } from '~/helpers/propertySave'
 import { useTrashItems, isInTrash } from '~/helpers/trash'
-import { useSavePostAuthors } from '~/hooks/useSavePostAuthors'
+import { useSavePostProperty } from '~/hooks/useSavePostProperty'
 import { UNNAMED } from '@permapress/imprint'
 
 type Props = {
@@ -42,7 +49,7 @@ const PublishBylineAsk: FC<Props> = ({ postId, postUid, publicationName, onPubli
     [identities, trash],
   )
 
-  const { saveAuthors } = useSavePostAuthors({ postId, postUid })
+  const { save: saveAuthors } = useSavePostProperty({ propertyName: 'authors', postId, postUid })
 
   const [chosenStep, setStep] = useState<Step | null>(null)
   const step: Step = chosenStep ?? (mine.length > 0 ? 'ask' : 'new')
@@ -54,9 +61,12 @@ const PublishBylineAsk: FC<Props> = ({ postId, postUid, publicationName, onPubli
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** The identity the name field created, so a try after a failed save doesn't make another. */
+  const createdByline = useRef<CreatedByline>(null)
 
   const go = (next: Step, nextFrom: 'ask' | 'none' = 'ask', nextName = '') => {
     setError(null)
+    createdByline.current = null
     setFrom(nextFrom)
     if (next === 'new') setName(nextName)
     setStep(next)
@@ -141,7 +151,9 @@ const PublishBylineAsk: FC<Props> = ({ postId, postUid, publicationName, onPubli
         onSubmit={(e) => {
           e.preventDefault()
           if (!typed || busy) return
-          void publishAs(async () => [(await createIdentity({ displayName: typed })).seedLocalId])
+          void publishAs(async () => [
+            await bylineIdForName(createdByline, typed, (displayName) => createIdentity({ displayName })),
+          ])
         }}
       >
         <h2 id="byline-ask-h" className="m-0 mb-0.5 text-[16px] font-extrabold tracking-[-0.02em] text-ink">

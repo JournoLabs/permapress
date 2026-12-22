@@ -22,11 +22,7 @@ import {
 import RecordCopy from '../../components/public/RecordCopy.astro'
 import { readPostHistory } from '../../lib/postHistory'
 import { socialMetaForPost } from '../../lib/socialMeta'
-import {
-  bodyUnreadCacheHeaders,
-  postPageCacheHeaders,
-  negativeCacheHeaders,
-} from '../../lib/cacheHeaders'
+import { applyCache, negativeCacheHeaders, postCacheHeaders } from '../../lib/cacheHeaders'
 import { serverTiming } from '../../lib/serverTiming'
 
 const { pub, post: postSeg } = Astro.params
@@ -60,15 +56,14 @@ const accent = seedAccent('publication', publication)
 const logo = mediaUrl(publication.data.logo)
 const pubHref = publicationPath(publication)
 
-const [authors, history] = await Promise.all([
+const [authors, { history, failed: historyFailed }] = await Promise.all([
   timing.time('authors', postAuthors(post)),
   timing.time('history', readPostHistory(post)),
 ])
 
 const social = socialMetaForPost(post, publication)
 
-const cache = postBodyUnread(post) ? bodyUnreadCacheHeaders() : postPageCacheHeaders()
-Astro.response.headers.set('Cache-Control', cache['Cache-Control'])
+applyCache(Astro, postCacheHeaders({ bodyUnread: postBodyUnread(post), historyFailed }))
 Astro.response.headers.set('Server-Timing', timing.header())
 ---
 

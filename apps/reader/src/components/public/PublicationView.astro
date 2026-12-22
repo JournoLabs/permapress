@@ -12,7 +12,7 @@ interface Props {
 const { page, canonicalPath } = Astro.props
 ---
 
-<PublicLayout {...page.social} canonicalPath={canonicalPath}>
+<PublicLayout {...page.social} canonicalPath={canonicalPath} seedUid={page.publication.seedUid}>
   <PublicationPage
     publication={page.publication}
     address={page.address}

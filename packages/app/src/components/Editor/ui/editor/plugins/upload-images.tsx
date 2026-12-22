@@ -102,6 +102,7 @@ export function startImageUpload (file: File, view: EditorView, pos: number,) {
         .replaceWith(found.from, found.from, node,)
         .setMeta(uploadKey, { remove : { id, }, },)
       view.dispatch(transaction,)
+      outcomeToast('Image added.',)
     },)
   },)
 }
@@ -145,7 +146,6 @@ const decodeImage = async (dataUrl: string,): Promise<string | null> => {
       image.onerror = () => reject(new Error('Image did not load',),)
       image.src = dataUrl
     },)
-    outcomeToast('Image uploaded successfully.',)
     return dataUrl
   } catch (err) {
     return couldNotRead(err,)

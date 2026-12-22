@@ -1,4 +1,5 @@
 {
+  "archive-migration": { "on": ["development", "preview", "staging"], "api": ["archive-migration"], "decision": "0320" },
   "handles": { "on": ["development", "preview", "staging"], "testers": ["production"], "api": ["handles"], "decision": "0281" },
   "authors-one-at-a-time": { "on": ["development", "preview", "staging"], "decision": "0294" },
   "owner-removes-key": { "on": ["development", "preview", "staging"], "api": ["keys-to-remove"], "decision": "0301" },

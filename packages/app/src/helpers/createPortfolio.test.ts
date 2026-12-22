@@ -52,7 +52,7 @@ mock.module('~/helpers/toast', () => ({
   undoAfterToast: () => {},
 }))
 
-const { createPortfolio, sweepOrphanedDrafts } = await import('./createPortfolio')
+const { createPortfolio, softDelete, sweepOrphanedDrafts } = await import('./createPortfolio')
 
 afterEach(() => {
   destroyed.length = 0
@@ -69,6 +69,20 @@ test('a portfolio create that fails removes the section it made first', async ()
 
 test('a portfolio create that lands keeps its section', async () => {
   expect(await createPortfolio()).toEqual({ seedLocalId: 'p1' })
+  expect(destroyed).toEqual([])
+})
+
+test('softDelete throws for a value without destroy, and calls it otherwise', async () => {
+  await expect(softDelete({ seedLocalId: 'bare' })).rejects.toThrow('bare has no destroy')
+  await expect(softDelete(undefined)).rejects.toThrow('has no destroy')
+  await softDelete(draft('d1'))
+  expect(destroyed).toEqual(['d1'])
+})
+
+// Runs before the sweep that succeeds: a finished sweep is kept for the page load, a failed one isn't.
+test('the sweep still finishes when an orphan has no destroy', async () => {
+  drafts = { PortfolioClip: [{ seedLocalId: 'clip-bare', createdAt: 0 } as never, draft('clip-orphan')] }
+  expect(await sweepOrphanedDrafts()).toBe(0)
   expect(destroyed).toEqual([])
 })
 

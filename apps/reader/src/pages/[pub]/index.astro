@@ -6,6 +6,7 @@ import { resolvePublicationSegment } from '../../lib/resolve'
 import { loadPublicationPage } from '../../lib/recordPages'
 import { DEFAULT_PUBLIC_HOST } from '@permapress/imprint'
 import {
+  applyCache,
   liveIndexCacheHeaders,
   negativeCacheHeaders,
 } from '../../lib/cacheHeaders'
@@ -34,7 +35,7 @@ if (resolved.status === 'redirect') {
 const host = Astro.site ? new URL(Astro.site).host : DEFAULT_PUBLIC_HOST
 const page = await loadPublicationPage(resolved.seed, { host, time: timing.time })
 
-Astro.response.headers.set('Cache-Control', liveIndexCacheHeaders()['Cache-Control'])
+applyCache(Astro, liveIndexCacheHeaders())
 Astro.response.headers.set('Server-Timing', timing.header())
 ---
 

@@ -58,7 +58,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: "Reject local seed-sdk link: deps"
+      - name: "One version for every @seedprotocol package, no link: deps"
         if: steps.changes.outputs.code == 'true'
         run: bun run seed-sdk:check
 

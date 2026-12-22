@@ -27,7 +27,7 @@ import { UnpublishedChangeDot } from '~/components/PublishProcess/UnpublishedCha
 import { relationIds } from '~/helpers/relationIds'
 import { publishedWithNoByline } from '~/helpers/bylineAsk'
 import { hasPublishedAnchorForPatch } from '~/helpers/easAttestationUrl'
-import { useSavePostAuthors } from '~/hooks/useSavePostAuthors'
+import { useSavePostProperty } from '~/hooks/useSavePostProperty'
 
 const logger = debug('permaPress:components:SelectIdentities')
 
@@ -39,7 +39,7 @@ interface SelectIdentitiesProps {
 const SelectIdentities: React.FC<SelectIdentitiesProps> = ({ postId, postUid }) => {
   const publishPendingCtx = usePublishPendingDiffContextOptional()
 
-  const { saveAuthors: persistAuthors } = useSavePostAuthors({ postId, postUid })
+  const { save: persistAuthors } = useSavePostProperty({ propertyName: 'authors', postId, postUid })
 
   const [open, setOpen] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)

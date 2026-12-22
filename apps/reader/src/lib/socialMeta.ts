@@ -10,7 +10,7 @@ import {
 import type { SeedRecord } from './query'
 import { shareImagePath, type ShareImageKind } from './og/path'
 
-/** The host's default card (`scripts/generate-og.mjs` writes it): every layout that falls back to it reads this. */
+/** The host's default card (`apps/reader/scripts/generate-og.mjs` writes it): every layout that falls back to it reads this. */
 export const HOST_CARD = {
   image: '/og.png',
   imageAlt: 'PermaPress — An escape hatch for walled gardens',
@@ -18,6 +18,16 @@ export const HOST_CARD = {
   imageHeight: 1260,
   imageType: 'image/png',
 } as const
+
+const SEED_UID = /^0x[0-9a-f]{64}$/i
+
+/**
+ * The page's own seed uid for `<meta name="permapress:seed-uid">`: a Re-publish link-back check
+ * reads it to tell which identity or publication a link names. Null unless 0x and 64 hex digits.
+ */
+export function seedUidMeta(uid: string): string | null {
+  return SEED_UID.test(uid) ? uid.toLowerCase() : null
+}
 
 export type SocialMeta = {
   title: string

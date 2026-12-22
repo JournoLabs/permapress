@@ -69,3 +69,22 @@ export function suggestedByline(identities: BylineCandidate[], last: string | nu
   const pick = hit ?? identities[0]
   return pick ? bylineId(pick) : null
 }
+
+/** The identity the name field created for `name`, kept across tries of the save after it. */
+export type CreatedByline = { name: string; id: string } | null
+
+/**
+ * The id to save as the byline for a typed name: the identity an earlier try created for the same
+ * name, else a new one. A save that fails after the create leaves `held` set, so trying again saves
+ * that identity instead of creating a second of the same name.
+ */
+export async function bylineIdForName(
+  held: { current: CreatedByline },
+  name: string,
+  create: (displayName: string) => Promise<{ seedLocalId: string }>,
+): Promise<string> {
+  if (held.current?.name === name) return held.current.id
+  const { seedLocalId } = await create(name)
+  held.current = { name, id: seedLocalId }
+  return seedLocalId
+}

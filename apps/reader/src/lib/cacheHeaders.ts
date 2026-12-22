@@ -1,5 +1,11 @@
 /** CDN cache headers — Phase 1 honest SWR, not the full 0049 KV stack. */
 type CacheHeaders = { 'Cache-Control': string }
+
+/** Sets a page's `Cache-Control` from one of the helpers below. */
+export function applyCache(astro: { response: { headers: Headers } }, cache: CacheHeaders): void {
+  astro.response.headers.set('Cache-Control', cache['Cache-Control'])
+}
+
 export function liveIndexCacheHeaders(): CacheHeaders {
   return {
     'Cache-Control': 'public, s-maxage=15, stale-while-revalidate=86400',
@@ -13,13 +19,20 @@ export function postPageCacheHeaders(): CacheHeaders {
 }
 
 /**
- * A post whose body no gateway served yet, so the page prints its transaction URL. No stale serve:
- * a day of SWR kept such a render up long after the gateways had the body.
+ * A post whose body no gateway served yet, so the page prints its transaction URL, or whose
+ * history EAS didn't answer for, so the record panel prints the head alone (and a `/v/{version}`
+ * page answers 503). No stale serve: a day of SWR kept such a render up long after the gateways
+ * had the body.
  */
 export function bodyUnreadCacheHeaders(): CacheHeaders {
   return {
     'Cache-Control': 'public, s-maxage=15',
   }
+}
+
+/** A post page: the short headers while its body or its history is unread, else 60 s. */
+export function postCacheHeaders(read: { bodyUnread: boolean; historyFailed: boolean }): CacheHeaders {
+  return read.bodyUnread || read.historyFailed ? bodyUnreadCacheHeaders() : postPageCacheHeaders()
 }
 
 export function negativeCacheHeaders(): CacheHeaders {

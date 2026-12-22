@@ -37,10 +37,12 @@ Record pages cache assembled Seed records through `@seedprotocol/query`'s `CACHE
 Vercel, `CACHE_DIR` defaults to a folder under `/tmp`, since the function directory is read-only;
 set `CACHE_ENABLED=false` to turn the cache off.
 
-Every server-rendered request logs `timing <path> …` lines to the runtime logs, and record pages
-and directories send a `Server-Timing` header: each data step as it finishes, then `response=`
-when the page's Response exists and `body=` when its last byte has left, with `blocked` (time the
-event loop couldn't run), heap and the function instance (`#1` is a cold start). A CDN hit
+Every server-rendered request logs `timing <path> …` lines to the runtime logs and, apart from
+a redirect, sends a `Server-Timing` header with `response=` when the page's Response exists and
+`body=` when its last byte has left, with `blocked` (time the event loop couldn't run), heap and the
+function instance (`#1` is a cold start). Publication pages, post pages under a publication,
+`/@{handle}` pages and the posts and publications directories also send each data step as it
+finishes. A CDN hit
 replays the header of the miss that rendered it, so read it beside `x-vercel-cache: MISS`; add a
 fresh query string to force one. With `SITE_PROFILE_TOKEN` set, this saves a V8 profile of one
 render, which Chrome DevTools' Performance panel or VS Code opens; the summary is also logged as

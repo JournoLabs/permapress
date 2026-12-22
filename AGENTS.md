@@ -80,7 +80,9 @@ post pages, 15 s on publication, identity and portfolio pages and the directorie
 300 s on share images. A share image missing an image it names gets the directories' 15 s, and
 `/@{handle}` answers a 404 with 15 s and no stale serve when the API is unavailable. A post page
 whose body no gateway served yet gets 15 s and no stale serve;
-Query reads that body again on its next read, cached or not.
+Query reads that body again on its next read, cached or not. When EAS doesn't answer for a
+post's history, its post page gets the same 15 s and no stale serve, and its `/v/{version}` pages
+answer 503 with those headers rather than a 404.
 There is no probe, no render key and no KV store. Query's item cache checks EAS before it
 reuses an assembled record, so a fresh render reads the current head, but a cached page does not:
 a new version, a masthead change or an Unpublish reaches it after up to its `s-maxage` plus one
@@ -225,7 +227,8 @@ Contributing (decision records, which branch a PR targets) is in
 - Match the surrounding file's idiom, naming and comment density.
 - Prefer editing an existing file over adding one.
 - `type-check` covers the app, `apps/web`, the Vite configs (`tsconfig.node.json`), `scripts/*.ts`
-  and the app's `*.test.ts` files (`tsconfig.test.json`); `lint` covers the same `.ts` files. The
+  and the `*.test.ts(x)` files of the app, `packages/imprint`, `packages/reader-ui` and `apps/reader`
+  (`tsconfig.test.json`, under the root's loose settings); `lint` covers the same `.ts` files. The
   `.mjs` and `.js` scripts are neither type-checked nor linted.
 - Tests are the `test:*` scripts in `package.json`; CI runs every one. Each loads
   `scripts/test-network-guard.mjs`, which blocks any host that isn't loopback or in

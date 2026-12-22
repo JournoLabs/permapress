@@ -9,11 +9,7 @@ import RecordCopy from '../../components/public/RecordCopy.astro'
 import { readPostHistory } from '../../lib/postHistory'
 import { earlierVersionsShown, postArticleFields, postPath } from '@permapress/imprint'
 import { socialMetaForPost } from '../../lib/socialMeta'
-import {
-  bodyUnreadCacheHeaders,
-  postPageCacheHeaders,
-  negativeCacheHeaders,
-} from '../../lib/cacheHeaders'
+import { applyCache, negativeCacheHeaders, postCacheHeaders } from '../../lib/cacheHeaders'
 
 const { post: postSeg } = Astro.params
 if (!postSeg) {
@@ -31,13 +27,12 @@ if (postResolved.status === 'redirect') {
 const post = postResolved.seed
 const { title, summary, feature, body, publishedDate, read } = postArticleFields(post)
 
-const [authors, history] = await Promise.all([postAuthors(post), readPostHistory(post)])
+const [authors, { history, failed: historyFailed }] = await Promise.all([postAuthors(post), readPostHistory(post)])
 
 // The resolver serves a post here only when it is in no title (0132), so its card names none.
 const social = socialMetaForPost(post, null)
 
-const cache = postBodyUnread(post) ? bodyUnreadCacheHeaders() : postPageCacheHeaders()
-Astro.response.headers.set('Cache-Control', cache['Cache-Control'])
+applyCache(Astro, postCacheHeaders({ bodyUnread: postBodyUnread(post), historyFailed }))
 ---
 
 <PublicLayout {...social}>

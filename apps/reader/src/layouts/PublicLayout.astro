@@ -2,7 +2,7 @@
 import '@permapress/reader-ui/host.css'
 import { HOST_BODY_CLASS } from '@permapress/reader-ui'
 import { DEFAULT_PUBLIC_HOST } from '@permapress/imprint'
-import { HOST_CARD } from '../lib/socialMeta'
+import { HOST_CARD, seedUidMeta } from '../lib/socialMeta'
 import { mediaReadBaseUrls } from '../lib/mediaGateways'
 
 interface Props {
@@ -19,6 +19,8 @@ interface Props {
   imageType?: string
   /** A page that points search at another: a post's version page names the post (0253). */
   canonicalPath?: string
+  /** The identity or publication this page is, named in the head for Re-publish's link-back. */
+  seedUid?: string
 }
 
 /** The route answers 404 from this attempt on without probing, so the retry stops before it. */
@@ -35,6 +37,7 @@ const {
   imageHeight,
   imageType,
   canonicalPath,
+  seedUid,
 } = Astro.props
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') || `https://${DEFAULT_PUBLIC_HOST}`
@@ -46,6 +49,7 @@ const isHostDefault = image === HOST_CARD.image
 const width = imageWidth ?? (isHostDefault ? HOST_CARD.imageWidth : undefined)
 const height = imageHeight ?? (isHostDefault ? HOST_CARD.imageHeight : undefined)
 const type = imageType ?? (isHostDefault ? HOST_CARD.imageType : undefined)
+const seedUidContent = seedUid ? seedUidMeta(seedUid) : null
 ---
 
 <!doctype html>
@@ -72,6 +76,7 @@ const type = imageType ?? (isHostDefault ? HOST_CARD.imageType : undefined)
     {description ? <meta name="twitter:description" content={description} /> : null}
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={imageAlt} />
+    {seedUidContent ? <meta name="permapress:seed-uid" content={seedUidContent} /> : null}
     <!--
       0239: the site picks a gateway from where it runs, not where the reader is. When a
       `/media/{tx}` load fails here, ask the route for the next gateway that has it. Covers what

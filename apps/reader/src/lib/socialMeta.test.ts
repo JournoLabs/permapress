@@ -3,8 +3,13 @@ import type { SeedRecord } from './query'
 
 // Set at build by astro.config.mjs; Bun reads import.meta.env from the process.
 process.env.THEME_VERSION = '0123456789ab'
-const { socialMetaForIdentity, socialMetaForPortfolio, socialMetaForPost, socialMetaForPublication } =
-  await import('./socialMeta')
+const {
+  seedUidMeta,
+  socialMetaForIdentity,
+  socialMetaForPortfolio,
+  socialMetaForPost,
+  socialMetaForPublication,
+} = await import('./socialMeta')
 
 const seed = (schemaName: string, data: Record<string, unknown>): SeedRecord => ({
   seedUid: '0x6a3f1c90b2e44d7a8f05c3e19d2b7a6e40c8f1d3925e7b0a4c6d81f2e3b5a970',
@@ -54,5 +59,22 @@ describe('share cards (0206)', () => {
   test('a post keeps its own image', () => {
     const meta = socialMetaForPost(seed('post', { title: 'A post' }), null)
     expect(meta.image).toBe('/og.png')
+  })
+})
+
+describe('seedUidMeta', () => {
+  const uid = '0x6A3F1C90B2E44D7A8F05C3E19D2B7A6E40C8F1D3925E7B0A4C6D81F2E3B5A970'
+
+  test('is the lowercase uid for 0x and 64 hex digits', () => {
+    expect(seedUidMeta(uid)).toBe(uid.toLowerCase())
+  })
+
+  test('is null for anything else', () => {
+    expect(seedUidMeta('')).toBeNull()
+    expect(seedUidMeta(uid.slice(0, -1))).toBeNull()
+    expect(seedUidMeta(uid + '0')).toBeNull()
+    expect(seedUidMeta(uid.slice(2))).toBeNull()
+    expect(seedUidMeta('0x' + 'g'.repeat(64))).toBeNull()
+    expect(seedUidMeta(' ' + uid)).toBeNull()
   })
 })
