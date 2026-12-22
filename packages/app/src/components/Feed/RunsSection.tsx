@@ -10,6 +10,7 @@ import { dayjs } from '~/helpers'
 import type { FeedItemRunResponse, FeedPipelineResponse } from '~/helpers/autoPublishApi'
 import {
   checkAgainFact,
+  itemsRuns,
   nextCheckAt,
   queuePlaces,
   runPageUrl,
@@ -91,6 +92,10 @@ const RunsSection: FC<Props> = ({
   const checkBlockedUntil = pipeline?.enabled ? nextCheckAt(pipeline) : null
   const places = queuePlaces(runs)
   const holding = (pipeline?.unassignedAuthor ?? 'hold') === 'hold'
+  // A Re-publish's runs are listed on its tab; here only those waiting on the author (plan 4).
+  const { needsYou } = itemsRuns(runs)
+  const waiting = new Set(needsYou.map((run) => run.id))
+  const listed = runs.filter((run) => run.migrationId == null || waiting.has(run.id))
   return (
   <section>
     <SectionLabel
@@ -120,7 +125,7 @@ const RunsSection: FC<Props> = ({
     >
       Runs
     </SectionLabel>
-    {runs.length === 0 ? (
+    {listed.length === 0 ? (
       <p className="text-[12.5px] text-ink-3">
         {runsEmptyCopy({
           pipelineEnabled: Boolean(pipeline?.enabled),
@@ -131,7 +136,7 @@ const RunsSection: FC<Props> = ({
       </p>
     ) : (
       <ul className="m-0 list-none p-0">
-        {runs.map((run, index) => {
+        {listed.map((run, index) => {
           const row = runRowState(run, Boolean(pipeline?.enabled), {
             queuePlace: places.get(run.id),
             isAssigned: isAuthorAssigned,
@@ -157,6 +162,9 @@ const RunsSection: FC<Props> = ({
                 ) : null}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                {row.eyebrow ? (
+                  <span className="text-[11.5px] font-semibold tracking-tight text-ink-3">{row.eyebrow}</span>
+                ) : null}
                 <span className="text-sm font-bold tracking-tight text-ink">
                   {run.itemTitle || run.itemKey}
                 </span>

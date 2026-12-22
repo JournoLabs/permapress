@@ -1,11 +1,13 @@
 import { useCallback, useRef, useState } from 'react'
 import {
   buildResolvedSourceNodes,
+  rssItemToSources,
   rssXmlToSources,
   type FieldMapping,
   type SourceNode,
 } from '@seedprotocol/mapping'
 import { previewFeed, resolveFeedUrl } from '~/helpers/autoPublishApi'
+import { getSample } from '~/helpers/republishApi'
 import {
   enrichResolvedSources,
   mappingGapFacts,
@@ -62,9 +64,20 @@ export function useFeedSample({
   sourcesRef.current = sources
   const [resolveFacts, setResolveFacts] = useState<ResolveFact[]>([])
   const sampleUrlRef = useRef('')
+  /**
+   * A pipeline with no feed takes its sample from its Re-publish's posts (plan 4): one post at a
+   * time, `index` of `count` in the server's order.
+   */
+  const [republishSample, setRepublishSample] = useState<{
+    migrationId: number
+    index: number
+    count: number
+    candidateId: number
+  } | null>(null)
 
   /** loadPipeline starts from no sample. */
   const reset = useCallback(() => {
+    setRepublishSample(null)
     setSources([])
     setFeedItems([])
     setFeedXml('')
@@ -146,6 +159,7 @@ export function useFeedSample({
       )
       // Written with the result, not before enrich: until then the old sample stays whole.
       const showFeed = () => {
+        setRepublishSample(null)
         setFeedItems(items)
         setFeedXml(preview.xml)
         setChannelTitle(preview.channelTitle)
@@ -171,6 +185,51 @@ export function useFeedSample({
       }
     },
     [commitEnrichResult, enrichSampleItem, onSampleMapped, setStatusNote],
+  )
+
+  const loadRepublishSample = useCallback(
+    async (
+      token: string,
+      migrationId: number,
+      index: number,
+      opts?: { keepMappings?: boolean; existingMappings?: FieldMapping[] },
+    ) => {
+      const found = await getSample(token, migrationId, index)
+      const items = [rssItemToSources(found.rawItem)]
+      const result = await enrichSampleItem(token, items[0]!, opts)
+      setFeedItems(items)
+      setFeedXml('')
+      setChannelTitle(null)
+      setSampleIndex(0)
+      sampleUrlRef.current = ''
+      setRepublishSample({ migrationId, index: found.index, count: found.count, candidateId: found.candidateId })
+      commitEnrichResult(result)
+      const title = sampleItemTitle(items[0] ?? [])
+      setStatusNote(
+        [
+          found.count > 1 ? `Sample · ${title} · ${found.index + 1} of ${found.count}.` : `Sample · ${title}.`,
+          ...result.facts.map((f) => f.message),
+          ...result.gaps,
+        ].join(' '),
+      )
+    },
+    [commitEnrichResult, enrichSampleItem, setStatusNote],
+  )
+
+  /** The arrows over a Re-publish sample: the next or previous found post, keeping the map. */
+  const stepRepublishSample = useCallback(
+    async (delta: number) => {
+      const current = republishSample
+      if (!current || current.count < 2) return
+      await withSession('Sign in to billing to change the sample item.', async (token) => {
+        const next = (current.index + delta + current.count) % current.count
+        await loadRepublishSample(token, current.migrationId, next, {
+          keepMappings: true,
+          existingMappings: getMappings(),
+        })
+      })
+    },
+    [getMappings, loadRepublishSample, republishSample, withSession],
   )
 
   const selectSampleIndex = useCallback(
@@ -231,6 +290,9 @@ export function useFeedSample({
     sourcesRef,
     resolveFacts,
     loadSampleForUrl,
+    republishSample,
+    loadRepublishSample,
+    stepRepublishSample,
     selectSampleIndex,
     handlePreview,
     reset,

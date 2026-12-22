@@ -117,7 +117,8 @@ export function updateSupportAccess(
 /** Where PermaPress email goes and which emails are on (0221). Address is the Stripe customer's. */
 export type NotificationsResponse = {
   address: string | null
-  preferences: { supportChanges: boolean; supportRequests: boolean }
+  /** `republish`: when a Re-publish finishes, or the server pauses it. Absent on older servers. */
+  preferences: { supportChanges: boolean; supportRequests: boolean; republish?: boolean }
 }
 
 export function fetchNotifications(token: string): Promise<NotificationsResponse> {

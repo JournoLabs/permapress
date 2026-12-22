@@ -40,6 +40,8 @@ Closed in review: how long handles outlast Premium, the old question 48
 ([0303](./decisions/0303-a-handle-costs-ten-dollars-once.md)).
 Closed in review: whether PermaPress draws platform marks, the old question 43
 ([0318](./decisions/0318-change-image-offers-platform-icons.md)).
+Closed in review: whether an imported post's `rel=canonical` points at its source, the old question
+42 ([0334](./decisions/0334-a-publication-names-its-posts-home.md)).
 
 Numbers are never reused. [0072](./decisions/0072-banner-keeps-source-and-focal-point.md) closed an
 older question 15 (the banner crop); today's 15 is a different question. The next free record number
@@ -479,13 +481,6 @@ answered, 0149's *to publish a missed item, the author publishes it by hand* has
 archive work will take a screenshot at publish. For an author's own site that is the author's page;
 a mapped feed can point anywhere. This is question 34's legal question at a different size. Until
 someone with standing answers, the panel shows no screenshot to readers.
-
-### 42. Should an imported post's `rel=canonical` point at its source?
-
-**Raised in review of [0256](./decisions/0256-the-original-page-is-the-authors-citation.md).** The
-home is the canonical today (0135), so a post republished from an author's own site competes with
-that site in search. Pointing the tag at the source would help the source and take standing from
-the host. The answer may differ between one-off import and a feed.
 
 ### 44. Encrypted posts: what the author marks private, and what a reader is shown
 

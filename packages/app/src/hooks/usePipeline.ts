@@ -73,7 +73,7 @@ export function usePipeline({
     await withSession('Sign in to billing to pause the pipeline.', async (token) => {
       // PUT replaces the pipeline. Pausing sends When too, or an older API clears it.
       const saved = await upsertFeedPipeline(token, pipeline.id, {
-        feedUrl: pipeline.feedUrl,
+        feedUrl: pipeline.feedUrl ?? '',
         mappingDocument: pipeline.mappingDocument,
         publishWhen: parsePublishWhen(pipeline.publishWhen),
         publicationName,

@@ -32,6 +32,8 @@ type Props = {
   children?: ReactNode
   /** In Setup (0298) the step's heading names the section, so the section draws no label. */
   inStep?: boolean
+  /** P9: under a loaded feed, the way to the posts older than it, on the Re-publish tab. */
+  onRepublishEarlier?: () => void
 }
 
 /** Feed (0139): the feed URL, Load sample, and which item is the sample. */
@@ -49,6 +51,7 @@ const FeedSection: FC<Props> = ({
   resolveFacts,
   children,
   inStep = false,
+  onRepublishEarlier,
 }) => (
   <section>
     {inStep ? null : <SectionLabel>Feed</SectionLabel>}
@@ -165,6 +168,16 @@ const FeedSection: FC<Props> = ({
           </li>
         ))}
       </ul>
+    ) : null}
+    {onRepublishEarlier && feedItems.length > 0 ? (
+      <p className="mt-2 text-[12.5px] text-ink-3">
+        The feed lists its {feedItems.length} newest {feedItems.length === 1 ? 'item' : 'items'}. Anything older isn’t
+        in it:{' '}
+        <button type="button" className={underlineActionClass} onClick={onRepublishEarlier}>
+          re-publish earlier posts
+        </button>
+        , or bring one in by its URL.
+      </p>
     ) : null}
     {children}
   </section>

@@ -1,8 +1,8 @@
 import { type FC, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router'
-import { type FieldMapping } from '@seedprotocol/mapping'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
+import { rssItemToSources, type FieldMapping } from '@seedprotocol/mapping'
 import PageContainer from '~/components/Page/PageContainer'
-import { UNNAMED, shortenHex } from '@permapress/imprint'
+import { UNNAMED, shortenHex, type CanonicalHome } from '@permapress/imprint'
 import PageHeader from '~/components/Page/PageHeader'
 import FeedMapMore from '~/components/Feed/FeedMapMore'
 import CommitRow from '~/components/Feed/CommitRow'
@@ -20,6 +20,8 @@ import PostPreview from '~/components/Feed/setup/PostPreview'
 import WhichItemsStep from '~/components/Feed/setup/WhichItemsStep'
 import SetupLayout, { type FeedMapTab } from '~/components/Feed/setup/SetupLayout'
 import SupportBanner from '~/components/Feed/SupportBanner'
+import RepublishTab from '~/components/Republish/RepublishTab'
+import { siteOfFeed } from '~/components/Republish/RepublishStart'
 import WhenSection from '~/components/Feed/WhenSection'
 import { useBillingSession } from '~/billing/BillingSessionContext'
 import { useSupportSession } from '~/support/SupportSessionContext'
@@ -41,6 +43,7 @@ import {
 import { canShowPersistActions } from '~/helpers/feedMapFirstPublish'
 import {
   DELETE_BUSY_FACT,
+  DELETE_REPUBLISH_FACT,
   feedMapDescription,
   feedMapTitle,
   pipelineStatusLine,
@@ -68,6 +71,12 @@ import { usePremiumEntitlement } from '~/hooks/usePremiumEntitlement'
 import { usePublicationChoice } from '~/hooks/usePublicationChoice'
 import { useSampleGuest } from '~/hooks/useSampleGuest'
 import { useAutomationHold } from '~/hooks/useRunHold'
+import { useRepublish } from '~/hooks/useRepublish'
+import { isInspected, sampleIndexOf, tabLabel } from '~/helpers/republishView'
+import type { TestResult } from '~/helpers/republishApi'
+import { composeFeedMapTestPlan } from '~/helpers/feedMapTestPlan'
+import { POST_FEED_MAP_TARGETS } from '~/helpers/postFeedMapTargets'
+import { parseUnassignedAuthor } from '~/helpers/unassignedAuthor'
 import { settingsPath } from '~/pages/settingsTabs'
 
 /**
@@ -221,10 +230,13 @@ const FeedMapPage: FC = () => {
     onToggleAssembleBlock: map.handleToggleAssembleBlock,
   })
 
-  // After Save or Turn on: the draft is a pipeline now, and the URL says which.
+  // After Save or Turn on: the draft is a pipeline now, and the URL says which. A saved map makes
+  // earlier tests stale, so the Re-publish's tests are read again (declared below).
+  const rereadRepublish = useRef<(() => Promise<void>) | null>(null)
   const onSaved = useCallback(
     (savedId: number | undefined, previousId: number | undefined) => {
       clearDraft()
+      void rereadRepublish.current?.()
       if (savedId && savedId !== previousId) {
         keepAcrossRoute()
         navigate(`/auto-publish/${savedId}`, { replace: true })
@@ -263,7 +275,77 @@ const FeedMapPage: FC = () => {
 
   // Behind its flag, Setup is steps, one step's settings and the post (0298).
   const redesign = useFeature('auto-publish-redesign')
-  const [tab, setTab] = useState<FeedMapTab>('setup')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [tab, setTabState] = useState<FeedMapTab>('setup')
+  // The Re-publish tab (plan 4): the redesign only, never in support mode (calls 1 and 11).
+  const republishOn = useFeature('archive-migration') && redesign && !support.active && routePipelineId != null
+  const republish = useRepublish({ pipelineId: routePipelineId ?? null, enabled: republishOn })
+  rereadRepublish.current = republish.reread
+  // `?tab=republish` opens it; the flags settle after the first render.
+  const wantsRepublish = searchParams.get('tab') === 'republish'
+  useEffect(() => {
+    if (republishOn && wantsRepublish) setTabState('republish')
+  }, [republishOn, wantsRepublish])
+  // Home for the Re-publish's posts, chosen on Which posts and written by the confirm (P12).
+  const [republishHome, setRepublishHome] = useState<CanonicalHome>('source')
+  // A pipeline with no feed shapes its map from the Re-publish's posts (plan 4).
+  const feedless = Boolean(republishOn && pipeline && !pipeline.feedUrl)
+  const republishReady = republish.migration && isInspected(republish.migration) ? republish.migration.id : null
+  const loadedRepublishSample = useRef<number | null>(null)
+  useEffect(() => {
+    if (!feedless || republishReady == null || loadedRepublishSample.current === republishReady) return
+    loadedRepublishSample.current = republishReady
+    const saved = pipeline?.mappingDocument.mappings ?? []
+    void status.withSession('Sign in to billing to load a sample.', async (token) => {
+      await sample.loadRepublishSample(token, republishReady, 0, {
+        keepMappings: saved.length > 0,
+        existingMappings: saved,
+      })
+    })
+  }, [feedless, pipeline, republishReady, sample, status])
+  /** Test's Open in Setup: Shape the post, with that post as the sample. */
+  const openInSetup = (candidateId: number) => {
+    const m = republish.migration
+    const index = sampleIndexOf(republish.candidates, candidateId)
+    setTabState('setup')
+    setChosenStep('shape')
+    if (!m || index == null) return
+    void status.withSession('Sign in to billing to load a sample.', async (token) => {
+      await sample.loadRepublishSample(token, m.id, index, {
+        keepMappings: true,
+        existingMappings: map.mappingsRef.current,
+      })
+    })
+  }
+  /** A test's result in 0123's guest: the item the map read, through the map as it is now. */
+  const openTestResult = (result: TestResult) => {
+    const itemSources = rssItemToSources(result.rawItem)
+    const mappings = map.mappingsRef.current
+    const model = composeSamplePreview(itemSources, mappings, POST_FEED_MAP_TARGETS)
+    const plan = composeFeedMapTestPlan({
+      sources: itemSources,
+      mappings,
+      sampleXml: JSON.stringify(result.rawItem, null, 2),
+      publishWhen: map.publishWhen,
+      preview: model,
+      held: result.run.status === 'held' ? (result.run.error ?? '') : null,
+    })
+    guest.openTestPlan(model, plan)
+  }
+  const setTab = (next: FeedMapTab) => {
+    setTabState(next)
+    if ((next === 'republish') !== wantsRepublish) {
+      setSearchParams(
+        (params) => {
+          const out = new URLSearchParams(params)
+          if (next === 'republish') out.set('tab', 'republish')
+          else out.delete('tab')
+          return out
+        },
+        { replace: true },
+      )
+    }
+  }
   const [chosenStep, setChosenStep] = useState<FeedMapStepId | null>(null)
   // The post the map makes from the sample item, as the guest composes it; it follows the map.
   const previewModel = useMemo(
@@ -425,7 +507,13 @@ const FeedMapPage: FC = () => {
     support.active || !(pipeline || hasDraftWork) ? undefined : (
       <FeedMapMore
         verb={pipeline ? 'Delete' : 'Delete draft'}
-        busyFact={runs.runs.some((run) => isRunInFlight(run)) ? DELETE_BUSY_FACT : null}
+        busyFact={
+          pipeline?.republish && (pipeline.republish.status === 'running' || pipeline.republish.status === 'paused')
+            ? DELETE_REPUBLISH_FACT
+            : runs.runs.some((run) => isRunInFlight(run))
+              ? DELETE_BUSY_FACT
+              : null
+        }
         disabled={busy}
         onDelete={handleDelete}
       />
@@ -540,8 +628,14 @@ const FeedMapPage: FC = () => {
           onSelectSample={(index) => void sample.selectSampleIndex(index)}
           resolveFacts={sample.resolveFacts}
           inStep
+          onRepublishEarlier={republishOn && !sample.republishSample ? () => setTab('republish') : undefined}
         >
-          {sources.length === 0 && pipeline ? (
+          {feedless ? (
+            <p className="mt-2 text-[12.5px] text-ink-3">
+              This site has no feed. Setup shapes the post from the posts the Re-publish found.
+            </p>
+          ) : null}
+          {sources.length === 0 && pipeline && !feedless ? (
             <p className="mt-2 text-[12.5px] text-ink-3">
               {needsPremium ? premiumNeededFact : 'Reload the feed to restore the map.'}
             </p>
@@ -597,10 +691,57 @@ const FeedMapPage: FC = () => {
           }
           title={feedMapTitle({ channelTitle: sample.channelTitle, feedUrl })}
           description={supportChangedFact(pipeline?.supportChangedAt) || undefined}
-          verbs={hasPublication && sources.length > 0 ? <div className="[&>div]:mt-0 [&>div]:border-0 [&>div]:pt-0">{commitRow}</div> : null}
+          verbs={tab !== 'republish' && hasPublication && sources.length > 0 ? <div className="[&>div]:mt-0 [&>div]:border-0 [&>div]:pt-0">{commitRow}</div> : null}
           more={more}
           tab={tab}
           onTab={setTab}
+          republish={
+            republishOn && pipeline
+              ? {
+                  label: tabLabel(republish.migration),
+                  content: (
+                    <RepublishTab
+                      r={republish}
+                      feedSite={siteOfFeed(pipeline.feedUrl)}
+                      publicationName={publication.displayName || UNNAMED.Publication}
+                      publication={
+                        publication.selectedPublication?.seedUid
+                          ? {
+                              seedUid: publication.selectedPublication.seedUid,
+                              data: publication.selectedPublication as unknown as Record<string, unknown>,
+                            }
+                          : null
+                      }
+                      unassignedDefault={parseUnassignedAuthor(pipeline)}
+                      onOpenTest={openTestResult}
+                      onOpenInSetup={openInSetup}
+                      onAssignInSetup={() => {
+                        setTab('setup')
+                        setChosenStep('authors')
+                      }}
+                      retryingRunId={runs.retryingRunId}
+                      onRetryRun={(runId) => void runs.handleRetryRun(runId).then(() => republish.reread())}
+                      pipelineEnabled={Boolean(pipeline.enabled)}
+                      onGoToSetup={() => setTab('setup')}
+                      onSetUpKey={() =>
+                        void status.withSession('Sign in to billing to set up the key.', async (token) => {
+                          await pipe.ensureAutomationEnrolled(token)
+                        })
+                      }
+                      home={republishHome}
+                      onHome={setRepublishHome}
+                      onStart={(sourceUrl) =>
+                        republish.create({
+                          sourceUrl,
+                          publicationSeedUid: pipeline.publicationSeedUid,
+                          pipelineId: pipeline.id,
+                        })
+                      }
+                    />
+                  ),
+                }
+              : undefined
+          }
           itemsWaiting={authors.heldItemCount}
           steps={steps}
           current={step}
@@ -615,11 +756,27 @@ const FeedMapPage: FC = () => {
             <PostPreview
               model={previewModel}
               itemTitle={sources.length > 0 ? sampleItemTitle(feedItems[sample.sampleIndex] ?? sources) : ''}
-              itemIndex={sample.sampleIndex}
-              itemCount={itemCount}
+              itemIndex={sample.republishSample ? sample.republishSample.index : sample.sampleIndex}
+              itemCount={sample.republishSample ? sample.republishSample.count : itemCount}
               busy={busy}
-              onPrev={feedItems.length > 1 ? () => void sample.selectSampleIndex((sample.sampleIndex - 1 + feedItems.length) % feedItems.length) : undefined}
-              onNext={feedItems.length > 1 ? () => void sample.selectSampleIndex((sample.sampleIndex + 1) % feedItems.length) : undefined}
+              onPrev={
+                sample.republishSample
+                  ? sample.republishSample.count > 1
+                    ? () => void sample.stepRepublishSample(-1)
+                    : undefined
+                  : feedItems.length > 1
+                    ? () => void sample.selectSampleIndex((sample.sampleIndex - 1 + feedItems.length) % feedItems.length)
+                    : undefined
+              }
+              onNext={
+                sample.republishSample
+                  ? sample.republishSample.count > 1
+                    ? () => void sample.stepRepublishSample(1)
+                    : undefined
+                  : feedItems.length > 1
+                    ? () => void sample.selectSampleIndex((sample.sampleIndex + 1) % feedItems.length)
+                    : undefined
+              }
               publicationName={publication.displayName || UNNAMED.Publication}
               publicationAccent={publication.accent}
               publication={publication.selectedPublication}

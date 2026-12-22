@@ -13,6 +13,8 @@ import FeedPipelineListItem, {
   FeedMapDraftListItem,
 } from '~/components/Feed/FeedPipelineListItem'
 import { Button, underlineActionClass } from '~/components/ui/button'
+import { RepublishSiteDialog } from '~/components/Republish/RepublishStart'
+import { useFeature } from '~/helpers/features'
 import { useBillingSession } from '~/billing/BillingSessionContext'
 import {
   draftDeleteKey,
@@ -92,6 +94,20 @@ const AutoPublishPage: FC = () => {
   )
 
   const drafts = useMemo(() => listFeedMapDrafts(walletLower), [walletLower])
+
+  // Re-publish a site (plan 4): the redesign only, beside Map a feed (call 1).
+  const archiveMigration = useFeature('archive-migration')
+  const redesign = useFeature('auto-publish-redesign')
+  const republishOn = archiveMigration && redesign
+  const [republishOpen, setRepublishOpen] = useState(false)
+  // Only a published title can take a Re-publish: the server checks its attestation.
+  const republishPublications = useMemo(
+    () =>
+      publicationRows
+        .filter((p): p is PublicationRow & { seedUid: string } => Boolean(p.seedUid))
+        .map((p) => ({ seedUid: p.seedUid, name: p.name?.trim() || shortenHex(p.seedUid) })),
+    [publicationRows],
+  )
 
   const [pipelines, setPipelines] = useState<FeedPipelineResponse[] | null>(null)
   const [loading, setLoading] = useState(true)
@@ -185,14 +201,23 @@ const AutoPublishPage: FC = () => {
   // Drafts are local, so they stay listed when the pipelines read fails.
   const hasRows = listRows.length > 0
 
-  const createButton = (
-    <Button
-      type="button"
-      variant={hasPipelines ? 'outline' : 'default'}
-      onClick={handleCreateFeedMap}
-    >
-      Map a feed
+  const republishButton = republishOn ? (
+    <Button type="button" variant="outline" onClick={() => setRepublishOpen(true)}>
+      Re-publish a site
     </Button>
+  ) : null
+
+  const createButton = (
+    <div className="flex flex-wrap items-center gap-2">
+      {republishButton}
+      <Button
+        type="button"
+        variant={hasPipelines ? 'outline' : 'default'}
+        onClick={handleCreateFeedMap}
+      >
+        Map a feed
+      </Button>
+    </div>
   )
 
   return (
@@ -252,13 +277,16 @@ const AutoPublishPage: FC = () => {
             title="No feeds yet."
             lede="Point a publication at an RSS feed and map its fields to posts. Turn on starts the pipeline."
           >
-            <Button
-              type="button"
-              onClick={handleCreateFeedMap}
-              size="verb"
-            >
-              Map a feed
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                onClick={handleCreateFeedMap}
+                size="verb"
+              >
+                Map a feed
+              </Button>
+              {republishButton}
+            </div>
           </EmptyList>
         ) : null}
         {/* The grant isn't per feed, and the feed map page was the only way to this verb (0158). */}
@@ -293,6 +321,14 @@ const AutoPublishPage: FC = () => {
           </p>
         ) : null}
       </div>
+      {republishOn ? (
+        <RepublishSiteDialog
+          open={republishOpen}
+          onOpenChange={setRepublishOpen}
+          publications={republishPublications}
+          noPublications="Publish a publication first: a Re-publish publishes into one."
+        />
+      ) : null}
     </PageContainer>
   )
 }
