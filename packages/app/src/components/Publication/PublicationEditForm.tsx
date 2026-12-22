@@ -2,6 +2,7 @@ import { FC } from 'react'
 import { useItem } from '@seedprotocol/react'
 import { getCorrectId } from '@seedprotocol/sdk'
 import EarlierVersionsField from '~/components/Form/EarlierVersionsField'
+import { PublicationCanonicalHomeField } from '~/components/Form/CanonicalHomeField'
 import NameFields from '~/components/Form/NameFields'
 
 interface Props {
@@ -45,6 +46,12 @@ const PublicationEditForm: FC<Props> = ({ publicationId }) => {
       <div className="mt-8 pb-16">
         <EarlierVersionsField
           model="Publication"
+          seedLocalId={publication.seedLocalId}
+          seedUid={publication.seedUid}
+        />
+      </div>
+      <div className="pb-16">
+        <PublicationCanonicalHomeField
           seedLocalId={publication.seedLocalId}
           seedUid={publication.seedUid}
         />

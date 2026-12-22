@@ -49,6 +49,7 @@ import SettingsPage, { SettingsIndexRedirect } from '~/pages/SettingsPage'
 import SupportRequestPage from '~/pages/SupportRequestPage'
 import AutoPublishPage from '~/pages/AutoPublishPage'
 import FeedMapPage from '~/pages/FeedMapPage'
+import RepublishPage from '~/pages/RepublishPage'
 import NotFoundPage from '~/pages/NotFoundPage'
 import RouteErrorPage from '~/pages/RouteErrorPage'
 import { redirectLegacyHashRoutes } from '~/helpers/redirectLegacyHashRoutes'
@@ -169,6 +170,7 @@ function buildAppRoutes(): React.ReactElement {
         <Route index element={<AutoPublishPage />} />
         <Route path="new" element={<FeedMapPage />} />
         <Route path="draft/:draftId" element={<FeedMapPage />} />
+        <Route path="republish/:migrationId" element={<RepublishPage />} />
         <Route path=":pipelineId" element={<FeedMapPage />} />
       </Route>
       <Route path="activity" element={<ActivityPage />} />

@@ -453,6 +453,7 @@ assert.deepEqual(
     retryFact: null,
     heldAuthor: null,
     canCancel: true,
+    eyebrow: null,
   },
 )
 assert.deepEqual(runRowState({ status: 'publishing', error: null }, true), {
@@ -463,6 +464,7 @@ assert.deepEqual(runRowState({ status: 'publishing', error: null }, true), {
   retryFact: null,
   heldAuthor: null,
   canCancel: false,
+  eyebrow: null,
 })
 {
   const places = queuePlaces([

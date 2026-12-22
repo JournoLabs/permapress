@@ -19,6 +19,11 @@ interface Props {
   imageType?: string
   /** A page that points search at another: a post's version page names the post (0253). */
   canonicalPath?: string
+  /**
+   * An absolute canonical that wins over `canonicalPath`: a post whose title says its original
+   * site stays home names that page (P12).
+   */
+  canonicalUrl?: string
   /** The identity or publication this page is, named in the head for Re-publish's link-back. */
   seedUid?: string
 }
@@ -37,11 +42,12 @@ const {
   imageHeight,
   imageType,
   canonicalPath,
+  canonicalUrl,
   seedUid,
 } = Astro.props
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') || `https://${DEFAULT_PUBLIC_HOST}`
-const canonical = new URL(canonicalPath ?? Astro.url.pathname, siteUrl).toString()
+const canonical = canonicalUrl ?? new URL(canonicalPath ?? Astro.url.pathname, siteUrl).toString()
 const ogImage = new URL(image, `${siteUrl}/`).toString()
 
 /** Host default card — keep known dimensions when callers omit them. */

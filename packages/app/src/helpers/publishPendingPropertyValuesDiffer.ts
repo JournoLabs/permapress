@@ -167,6 +167,18 @@ export function countPendingPublishValueChanges(
   }>,
   baselineValues?: Record<string, string>,
 ): number {
+  return pendingPublishValueChangeNames(pendingProperties, baselineValues).length
+}
+
+/** The properties `countPendingPublishValueChanges` counts, by name. */
+export function pendingPublishValueChangeNames(
+  pendingProperties: Array<{
+    propertyName: string
+    currentValue: string | null
+    previousPublishedValue: string | null
+  }>,
+  baselineValues?: Record<string, string>,
+): string[] {
   return pendingProperties.filter((p) => {
     if (p.previousPublishedValue != null) {
       return publishPendingPropertyValuesDiffer(
@@ -182,5 +194,5 @@ export function countPendingPublishValueChanges(
       )
     }
     return publishPendingPropertyValuesDiffer(p.currentValue, null, p.propertyName)
-  }).length
+  }).map((p) => p.propertyName)
 }

@@ -6,7 +6,7 @@ import { InfoPopover } from '~/components/imprint'
 import { appChainProfile } from '~/helpers/chain'
 import { stepForField, type FeedMapStep, type FeedMapStepId } from '~/helpers/feedMapSteps'
 
-export type FeedMapTab = 'setup' | 'items'
+export type FeedMapTab = 'setup' | 'items' | 'republish'
 
 /** What to do in each step, behind the ⓘ beside its name. */
 const STEP_INFO: Record<FeedMapStepId, ReactNode> = {
@@ -81,6 +81,8 @@ type Props = {
   settings: ReactNode
   preview: ReactNode
   items: ReactNode
+  /** The Re-publish tab (plan 4): its label and what it holds. Absent, there is no third tab. */
+  republish?: { label: string; content: ReactNode }
 }
 
 /**
@@ -103,6 +105,7 @@ const SetupLayout: FC<Props> = ({
   settings,
   preview,
   items,
+  republish,
 }) => {
   useFullScreen()
   const step = steps.find((s) => s.id === current) ?? steps[0]!
@@ -188,6 +191,16 @@ const SetupLayout: FC<Props> = ({
               <span className="ml-1.5 rounded-full bg-ink px-1.5 py-px text-[11px] font-bold text-white">{itemsWaiting}</span>
             ) : null}
           </button>
+          {republish ? (
+            <button
+              type="button"
+              className={tabClass(tab === 'republish')}
+              aria-current={tab === 'republish' ? 'page' : undefined}
+              onClick={() => onTab('republish')}
+            >
+              {republish.label}
+            </button>
+          ) : null}
         </nav>
         <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">{verbs}</div>
         {more}
@@ -195,6 +208,8 @@ const SetupLayout: FC<Props> = ({
 
       {tab === 'items' ? (
         <div className="mx-auto w-full max-w-4xl px-6 py-8">{items}</div>
+      ) : tab === 'republish' && republish ? (
+        <div className="flex min-h-0 flex-1 flex-col">{republish.content}</div>
       ) : (
         <div
           ref={panels}

@@ -1,3 +1,4 @@
+import type { MigrationStatus, PausedReason } from '~/helpers/republishApi'
 import type { MappingDocument } from '@seedprotocol/mapping'
 import type { LookupEntry } from '~/helpers/feedMapLookup'
 import type { UnassignedAuthorMode } from '~/helpers/unassignedAuthor'
@@ -9,7 +10,8 @@ export type { MappingDocument }
 export type FeedPipelineResponse = {
   id: number
   publicationSeedUid: string
-  feedUrl: string
+  /** Null for a Re-publish's pipeline on a site with no feed. */
+  feedUrl: string | null
   mappingDocument: MappingDocument
   publishWhen?: PublishWhen
   enabled: boolean
@@ -36,6 +38,8 @@ export type FeedPipelineResponse = {
   turnedOffAt?: string | null
   /** When PermaPress support last changed it (0219); null if support never has. */
   supportChangedAt?: string | null
+  /** The newest Re-publish on it that isn't done, cancelled or failed; null when none. */
+  republish?: { id: number; status: MigrationStatus; pausedReason: PausedReason | null } | null
 }
 
 export type FeedPipelineWriteBody = {
@@ -64,6 +68,8 @@ export type FeedItemRunResponse = {
   queuedAt?: string | null
   /** When the publish worker claimed the run (0263). */
   publishingAt?: string | null
+  /** The Re-publish this run publishes a post of; null for a feed's run. */
+  migrationId?: number | null
 }
 
 export type FeedPreviewResponse = {

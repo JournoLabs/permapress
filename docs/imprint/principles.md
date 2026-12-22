@@ -444,9 +444,12 @@ lives on the pipeline, not in the map document. A miss writes no run.
 item at a time or several under one confirm.**
 *Already in the feed* lists items with no run. Review opens the plan guest with Publish; the
 saved map applies, When does not, the wallet signs. The result is a *by hand* run, so
-Auto-publish never publishes that item again. Older than the feed’s window is Bring-in.
+Auto-publish never publishes that item again. Older than the feed’s window is Bring-in. A
+Re-publish is the one way posts already there publish in bulk, and only through its signed approval.
 `Review` · [`0149`](./decisions/0149-off-means-missed.md),
-[`0176`](./decisions/0176-earlier-items-are-published-by-hand.md)
+[`0176`](./decisions/0176-earlier-items-are-published-by-hand.md),
+[`0320`](./decisions/0320-a-re-publish-publishes-only-posts-the-author-signed-for.md),
+[`0332`](./decisions/0332-the-feeds-closing-fact-points-to-re-publish.md)
 
 **79 — A byline is a person the author chose. A name nobody chose waits.**
 The authors lookup lists every name the feed holds, one row per name; a resemblance is a suggestion,

@@ -117,6 +117,8 @@ export function useFeedMapPersist({
   walletLower: string
   onSaved: (savedId: number | undefined, previousId: number | undefined) => void
 }) {
+  // A Re-publish's pipeline on a site with no feed: its map saves without one, and stays off (plan 4).
+  const feedless = Boolean(pipeline && !pipeline.feedUrl)
   const [confirmIntent, setConfirmIntent] = useState<FeedMapPersistIntent | null>(null)
   const [confirmCopyState, setConfirmCopyState] = useState<FeedMapConfirmCopy | null>(null)
   // A press that couldn't start a run: no session, so nothing is journaled.
@@ -244,7 +246,7 @@ export function useFeedMapPersist({
   const finishPersist = useCallback(
     async (intent: FeedMapPersistIntent, records: FeedMapPublishRecord[], shown = false) => {
       const typedUrl = feedUrl.trim()
-      if (!typedUrl) {
+      if (!typedUrl && !(feedless && intent === 'save')) {
         setError('Enter an RSS feed URL.')
         return
       }
@@ -307,6 +309,7 @@ export function useFeedMapPersist({
       confirmCopyState,
       draftId,
       ensureSession,
+      feedless,
       feedUrl,
       mappings,
       pipeline?.id,
@@ -456,7 +459,7 @@ export function useFeedMapPersist({
     (intent: FeedMapPersistIntent, unassignedFact: string | null) => {
       setError(null)
       setStatusNote(null)
-      if (!feedUrl.trim()) {
+      if (!feedUrl.trim() && !(feedless && intent === 'save')) {
         setError('Enter an RSS feed URL.')
         return
       }
@@ -475,6 +478,7 @@ export function useFeedMapPersist({
       setConfirmCopyState(copy)
     },
     [
+      feedless,
       feedUrl,
       finishPersist,
       publicationName,
