@@ -22,17 +22,6 @@ interface ImportMetaEnv {
    * Server-only.
    */
   readonly SITE_PROFILE_TOKEN?: string
-  /** Origin of your Baserow instance, no trailing slash (e.g. https://baserow.example.com). */
-  readonly BASEROW_API_URL: string
-  /** Database token with Create on the beta signups table. Server-only. */
-  readonly BASEROW_DATABASE_TOKEN: string
-  /** Numeric table id from the Baserow URL or API docs. */
-  readonly BASEROW_BETA_TABLE_ID: string
-  /**
-   * Optional HMAC secret for beta-form fill tokens. When unset, the Baserow
-   * database token is used. Server-only.
-   */
-  readonly BETA_SIGNUP_SECRET?: string
 }
 
 declare namespace App {

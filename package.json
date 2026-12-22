@@ -131,7 +131,6 @@
     "test:reader-resolve": "bun test --preload ./scripts/test-network-guard.mjs apps/reader/src/lib/resolve.test.ts",
     "test:reader-portfolio-history": "bun test --preload ./scripts/test-network-guard.mjs apps/reader/src/lib/postHistory.test.ts",
     "test:reader-handles": "bun test --preload ./scripts/test-network-guard.mjs apps/reader/src/lib/handles.test.ts",
-    "test:reader-beta": "bun test --preload ./scripts/test-network-guard.mjs apps/reader/src/lib/marketing/betaSignupGuard.test.ts apps/reader/src/lib/marketing/betaSignupRateLimit.test.ts apps/reader/src/lib/marketing/betaSignupHandler.test.ts",
     "test:reader-social": "bun test --preload ./scripts/test-network-guard.mjs apps/reader/src/lib/socialMeta.test.ts",
     "test:reader-timing": "bun test --preload ./scripts/test-network-guard.mjs apps/reader/src/lib/serverTiming.test.ts apps/reader/src/lib/cpuProfile.test.ts",
     "test:reader-media": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/media.test.ts apps/reader/src/lib/mediaGateways.test.ts",

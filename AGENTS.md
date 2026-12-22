@@ -11,7 +11,7 @@ Arweave, and each publication is attested on Ethereum via EAS. Bun workspaces.
 | `packages/vite-config` | Shared Vite config for the renderers, including the local-twin plugin |
 | `apps/web` | Vite host for the SPA |
 | `apps/desktop` | Electron wrapper |
-| `apps/reader` | `@permapress/reader-app`, the Reader. Astro. The **public web tier**: post, publication and identity pages — see below — and, for now, the marketing pages |
+| `apps/reader` | `@permapress/reader-app`, the Reader. Astro. The **public web tier**: post, publication and identity pages — see below |
 | `prototype/` | Twenty-three design studies and their click-throughs, as standalone HTML documents |
 | `docs/imprint/` | **What those studies decided** |
 
@@ -32,9 +32,11 @@ prototypes as authoritative — three values have already drifted between studie
 - **[`docs/imprint/schema-gaps.md`](./docs/imprint/schema-gaps.md)** — fields the design needs that the
   model doesn't have.
 
-Imprint binds the authoring app and every page that shows someone's records. Marketing pages (today
-the homepage: `MarketingLayout.astro`, `marketing.css`) have their own design and none of the rules
-below bind them ([0311](./docs/imprint/decisions/0311-marketing-has-its-own-design.md)).
+Imprint binds the authoring app and every page that shows someone's records. The site's
+pages (the homepage and the other pages about PermaPress) live outside this repository, in an app in
+front of the Reader ([0337](./docs/imprint/decisions/0337-the-site-is-its-own-app-in-front-of-the-reader.md)).
+They have their own design and none of the rules below bind them
+([0311](./docs/imprint/decisions/0311-marketing-has-its-own-design.md)).
 
 **If a principle blocks you, that is a decision to make and record — not a decision to route around.**
 Add a new record in `decisions/`, mark the old one superseded. Never edit an accepted record in place.
@@ -65,8 +67,9 @@ against open question #2.
 
 ## The public web tier
 
-The Reader, `apps/reader`, renders the public post, publication and identity pages as well as the
-marketing pages.
+The Reader, `apps/reader`, renders the public post, publication and identity pages. On
+`permapress.xyz` it sits behind the site, which passes it every path that isn't a site page and
+doesn't cache ([0337](./docs/imprint/decisions/0337-the-site-is-its-own-app-in-front-of-the-reader.md)).
 Record assembly is `@seedprotocol/query`
 ([0082](./docs/imprint/decisions/0082-public-reads-via-query.md)). Routes use
 `{slug}-{trunc}` ([0083](./docs/imprint/decisions/0083-slug-and-uid-trunc.md),
