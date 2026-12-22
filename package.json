@@ -167,8 +167,10 @@
     "test:portfolio-item-sheet": "bun test --preload ./scripts/test-network-guard.mjs packages/app/src/components/Portfolio/PortfolioItemSheet.test.ts",
     "test:clip-image-picker": "bun test --preload ./scripts/test-network-guard.mjs packages/app/src/components/Portfolio/ClipImagePicker.test.ts",
     "test:seed-sdk-check": "bun test --preload ./scripts/test-network-guard.mjs scripts/seed-sdk-check.test.ts",
+    "test:main-guard": "bun test --preload ./scripts/test-network-guard.mjs scripts/main-guard.test.ts",
     "test:release-gate": "(cd scripts/release-gate && bun install --frozen-lockfile) && node --import ./scripts/test-network-guard.mjs scripts/test-release-gate.mjs",
     "live:publish-large": "bun scripts/live-publish-large.ts",
+    "test:check": "node --import ./scripts/test-network-guard.mjs scripts/test-check.mjs",
     "test:network-guard": "node --import ./scripts/test-network-guard.mjs scripts/test-network-guard-check.mjs"
   },
   "dependencies": {
