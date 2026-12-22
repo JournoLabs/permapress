@@ -71,7 +71,7 @@ function discoverRoutes(): { route: string; kind: string }[] {
   const pubs = curl(`${origin}/publications`, true).html
   const idents = curl(`${origin}/identities`, true).html
   const found: { route: string; kind: string }[] = [
-    { route: '/', kind: 'marketing' },
+    { route: '/', kind: 'home' },
     { route: '/posts', kind: 'index' },
     { route: '/publications', kind: 'index' },
     { route: '/identities', kind: 'index' },

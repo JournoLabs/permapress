@@ -1,12 +1,31 @@
-# The Reader and the app: deployment
+# The Reader
 
-Two Vercel projects from the same GitHub monorepo.
+An example reader of [Seed Protocol](https://seedprotocol.io) content: an Astro app that renders
+posts, publications, identities and portfolios on demand from their records. The components come from
+[`@permapress/reader-ui`](../../packages/reader-ui) and the records from `@seedprotocol/query`. It
+runs alone (`bun run dev:reader` from the repository root), and its home page is the network page.
+
+These parts are PermaPress's own, and are what a fork would replace:
+
+- **Handles.** `/@{handle}` asks permapress-api which page a handle opens
+  ([0281](../../docs/imprint/decisions/0281-a-handle-is-a-short-address-the-account-holds.md)).
+- **Media.** `/media/{tx}` tries PermaPress's gateway before the public ones
+  ([0239](../../docs/imprint/decisions/0239-media-is-served-through-the-host.md)).
+- **Header and footer links.** `APPLY_LINK`, `PRODUCT_LINKS` and `COMPANY_LINKS` in
+  `packages/reader-ui/src/components/HostFooter.tsx`. The company links and **Apply for the beta**
+  point at pages the Reader doesn't have, which the site in front of it on `permapress.xyz` serves
+  ([0337](../../docs/imprint/decisions/0337-the-site-is-its-own-app-in-front-of-the-reader.md)).
+- **Hosting.** The Vercel adapter in `astro.config.mjs`, and the CDN cache headers in
+  `src/lib/cacheHeaders.ts`.
+
+The rest of this file covers deploying and running the Reader and the app, two Vercel projects built
+from this repository.
 
 ## Projects
 
 | Project | Root Directory | Build Command | Output Directory | Domain |
 |---------|----------------|---------------|------------------|--------|
-| Reader | `apps/reader` | `bun run build` | `dist` | `permapress.xyz` |
+| Reader | `apps/reader` | `bun run build` | `dist` | Its own host, behind `permapress.xyz` (0337) |
 | App | `apps/web` | `cd ../.. && bun install && bun run build:web` | `dist` | `app.permapress.xyz` |
 
 For the **app** project, set the Vercel **Root Directory** to `apps/web`. Use a build command that installs from the monorepo root so workspace packages resolve.
@@ -23,15 +42,7 @@ setting only keeps the dashboard in step.
 |----------|---------|---------|
 | `SEED_GATEWAY_READ_URL` | `https://api.permapress.xyz/api/seed-gateway` | Our gateway's read base. `/media/{tx}` tries it before the public gateways, so an upload that hasn't settled still loads ([0239](../../docs/imprint/decisions/0239-media-is-served-through-the-host.md)). Staging uses `api.staging.permapress.xyz`. Server-only |
 | `PERMAPRESS_API_URL` | `https://api.permapress.xyz` | permapress-api's origin. `/@{handle}` asks it which page the handle opens ([0281](../../docs/imprint/decisions/0281-a-handle-is-a-short-address-the-account-holds.md)); an answer that doesn't come within 2 s is a 404. Unset: the origin of `SEED_GATEWAY_READ_URL`, so neither environment needs it set. Server-only |
-| `BASEROW_API_URL` | `https://baserow.example.com` | Origin of your self-hosted Baserow (no trailing slash) |
-| `BASEROW_DATABASE_TOKEN` | *(secret)* | Database token with **Create** on the beta signups table |
-| `BASEROW_BETA_TABLE_ID` | `123` | Numeric id of the beta signups table |
-| `BETA_SIGNUP_SECRET` | *(optional)* | HMAC secret for form fill tokens; defaults to the Baserow database token |
 | `SITE_PROFILE_TOKEN` | *(optional)* | Turns on `?profile=<token>` CPU profiles of a request; see below. Unset: the parameter is ignored. Takes effect on the next deploy. Server-only |
-
-Baserow field names must be exactly `Email`, `Platform`, and `What you publish`. `Platform` options must match the homepage select. These three vars are server-only — never prefix them with `PUBLIC_`.
-
-Local dev: put Baserow vars in `apps/reader/.env`.
 
 Record pages cache assembled Seed records through `@seedprotocol/query`'s `CACHE_*` variables. On
 Vercel, `CACHE_DIR` defaults to a folder under `/tmp`, since the function directory is read-only;
@@ -51,20 +62,6 @@ render, which Chrome DevTools' Performance panel or VS Code opens; the summary i
 ```bash
 curl -s -D - -o posts.cpuprofile "https://permapress.xyz/posts?profile=$SITE_PROFILE_TOKEN"
 ```
-
-### Beta signup spam controls
-
-`POST /api/beta-signup` rejects direct API abuse (Origin/Referer allowlist), drops honeypot hits and obvious garbage, and enforces a short minimum fill time via `GET /api/beta-signup-challenge`. The handler also rate-limits to **5 POSTs per IP per hour** in-process (best-effort on serverless).
-
-For durable edge rate limiting across all instances, add a Vercel Firewall rule on the **Reader** project:
-
-1. Project → **Firewall** → **Configure** → **+ New Rule**
-2. **If:** Request Path **Equals** `/api/beta-signup` (optionally OR `/api/beta-signup-challenge`)
-3. **And:** Request Method **Equals** `POST` (for the signup path)
-4. **Then:** **Rate Limit** — Fixed Window, **5** requests / **60 minutes**, key **IP**, action **Default (429)**
-5. Save and **Apply**
-
-WAF rules take effect without a redeploy. The in-app limit remains as a backup.
 
 ### App project
 
@@ -94,15 +91,10 @@ git diff HEAD^ HEAD --quiet -- apps/web packages packages/app apps/desktop
 
 Adjust paths to taste; the goal is to avoid redeploying both on every commit.
 
-## DNS cutover
-
-1. Point `permapress.xyz` (and `www`) to the **site** Vercel project.
-2. Add `app.permapress.xyz` to the **app** Vercel project.
-
 ## Local development
 
 ```bash
-bun run dev:web            # site + app
+bun run dev:web            # Reader + app
 bun run dev:web:billing    # also stripe listen → Django webhooks
 bun run dev:web:seed-sdk   # build ../seed-protocol-sdk, link: local packages, then dev:web
 ```
@@ -115,11 +107,11 @@ git config core.hooksPath .githooks
 
 After local SDK work: `bun run seed-sdk:unlink` restores versioned `@seedprotocol` deps before you commit.
 
-Starts the Astro site and Vite app behind a Host-routed **HTTPS** proxy (same public port as `VITE_PORT` / `PORT` / `5173`). Billing is **same-origin** on the app host: Vite proxies `/api/auth` and `/api/billing` to Django (`PERMAPRESS_API_ORIGIN`, default `http://127.0.0.1:8000`).
+Starts the Reader and the Vite app behind a Host-routed **HTTPS** proxy (same public port as `VITE_PORT` / `PORT` / `5173`). Billing is **same-origin** on the app host: Vite proxies `/api/auth` and `/api/billing` to Django (`PERMAPRESS_API_ORIGIN`, default `http://127.0.0.1:8000`).
 
 | Host | Serves |
 |------|--------|
-| `https://local.permapress.xyz:<port>` | Astro site |
+| `https://local.permapress.xyz:<port>` | Reader |
 | `https://app.local.permapress.xyz:<port>` | Vite SPA (+ billing API proxy) |
 
 `dev:web:billing` runs Stripe CLI `listen` forwarding to Django’s `/api/webhooks/stripe`. Set `VITE_BILLING_ENABLED=1` in the root `.env`.
@@ -134,16 +126,16 @@ Reader only (no proxy): `bun run dev:reader` → `http://localhost:4321`.
 
 ## Routing notes
 
-- **Site** (`permapress.xyz`): Astro hybrid — marketing `/` is prerendered; public record pages
-  (`/publications`, `/identities`, `/posts`, `/posts/{post}`, `/{pub}`, `/{pub}/{post}`, `/identities/{id}`) render
-  on demand via `@seedprotocol/query` (decision 0082).
+- **Reader**: every page renders on demand via `@seedprotocol/query` (decision 0082): `/network`,
+  `/publications`, `/posts`, `/identities`, `/posts/{post}`, `/{pub}`, `/{pub}/{post}`,
+  `/identities/{id}`, `/portfolios/{id}` and `/@{handle}`. `/` and `/read` render `/network`.
 - **App** (`app.permapress.xyz`): Vite SPA with browser history routing (`/posts`, not `/#/posts`).
 - Legacy hash bookmarks on the app (`/#/posts`) redirect to path URLs on load.
 - Desktop Electron keeps hash routing unchanged.
 
 ### Local `@seedprotocol/query`
 
-The site expects `@seedprotocol/query` resolved the same way as other Seed packages (local monorepo
+The Reader expects `@seedprotocol/query` resolved the same way as other Seed packages (local monorepo
 link until published). Symlink before `dev` / `build`:
 
 ```bash
