@@ -70,14 +70,16 @@ export function useFeedMapRoute({
         setPipeline(existing)
         if (existing) {
           setPublicationSeedUid(existing.publicationSeedUid)
-          setFeedUrl(existing.feedUrl)
+          // A Re-publish's pipeline on a site with no feed has none (plan 4).
+          const existingFeedUrl = existing.feedUrl?.trim() ?? ''
+          setFeedUrl(existingFeedUrl)
           setMappings(existing.mappingDocument.mappings)
           setPublishWhen(parsePublishWhen(existing.publishWhen))
           setUnassignedAuthor(parseUnassignedAuthor(existing))
           // The sample needs Premium; without it the page shows the saved settings alone.
-          if (existing.feedUrl.trim() && isPremiumRef.current !== false) {
+          if (existingFeedUrl && isPremiumRef.current !== false) {
             try {
-              await loadSampleForUrl(token, existing.feedUrl.trim(), {
+              await loadSampleForUrl(token, existingFeedUrl, {
                 keepMappings: true,
                 existingMappings: existing.mappingDocument.mappings,
               })

@@ -12,6 +12,7 @@ import {
 } from '../../lib/resolve'
 import {
   earlierVersionsShown,
+  postCanonicalUrl,
   mediaUrl,
   postArticleFields,
   postPath,
@@ -62,12 +63,14 @@ const [authors, { history, failed: historyFailed }] = await Promise.all([
 ])
 
 const social = socialMetaForPost(post, publication)
+// The title may name the post's original page as its home (P12); '' keeps this page's own.
+const canonicalUrl = postCanonicalUrl({ post: post.data, publication: publication.data, hostUrl: '' }) || undefined
 
 applyCache(Astro, postCacheHeaders({ bodyUnread: postBodyUnread(post), historyFailed }))
 Astro.response.headers.set('Server-Timing', timing.header())
 ---
 
-<PublicLayout {...social}>
+<PublicLayout {...social} canonicalUrl={canonicalUrl}>
   <Masthead
     variant="publication"
     publicationName={pubName}

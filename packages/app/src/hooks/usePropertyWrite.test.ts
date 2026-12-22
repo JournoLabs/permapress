@@ -114,3 +114,42 @@ test('a created property is saved and asks a refresh', async () => {
   expect(refreshes).toEqual([{ seedLocalId: 'seed-1' }])
   expect(latest!.saveError).toBeNull()
 })
+
+test('saved() waits for the save to land and answers its refusal', async () => {
+  console.warn = () => {}
+  let release: () => void = () => {}
+  stored = {
+    value: '',
+    propertyRecordSchema: {},
+    save: () =>
+      new Promise<void>((_, reject) => {
+        release = () => reject(Object.assign(new Error('no'), { name: 'OwnershipError' }))
+      }),
+  }
+  await render()
+  let answer: string | null | undefined
+  let pending: Promise<string | null> | null = null
+  await act(async () => {
+    pending = latest!.saved('publication')
+    await wait(10)
+  })
+  pending!.then((a) => (answer = a))
+  await wait(10)
+  expect(answer).toBeUndefined()
+  await act(async () => {
+    release()
+    await wait(10)
+  })
+  expect(answer).toBe('Couldn’t save that: the wallet you’re signed in with doesn’t own this. Nothing was saved.')
+})
+
+test('saved() answers null once the save lands', async () => {
+  stored = { value: '', propertyRecordSchema: {}, save: async () => {} }
+  await render()
+  let answer: string | null | undefined
+  await act(async () => {
+    answer = await latest!.saved('source')
+  })
+  expect(answer).toBeNull()
+  expect(stored.value).toBe('source')
+})

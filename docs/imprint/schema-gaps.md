@@ -21,6 +21,7 @@ are decided; they're just not possible yet.
 | `coverImage` on network identities | [0186](./decisions/0186-a-banner-comes-from-the-seed.md) — the banner comes from the seed, not the feed |
 | `bannerStyle` on Identity, Publication and Portfolio | Schema v4, optional text next to `coverImage`; [0203](./decisions/0203-an-empty-banner-is-drawn-from-the-seed.md), [0204](./decisions/0204-banner-styles-differ-by-kind.md), [0212](./decisions/0212-portfolio-banner-styles.md). No schema enum: absent, unknown or another kind's value renders `tint` |
 | `coverFocal` on Identity, Publication and Portfolio | Schema v8, optional text `x y scale` next to `coverImage`; [0072](./decisions/0072-banner-keeps-source-and-focal-point.md), [0279](./decisions/0279-cover-focal-is-sealed-text.md). Absent or unreadable is the centre at 1 |
+| `canonicalHome` on Publication | Schema v9, optional text; [0334](./decisions/0334-a-publication-names-its-posts-home.md). `source` makes each post's `importUrl` its canonical; absent or anything else keeps the PermaPress page |
 
 ---
 

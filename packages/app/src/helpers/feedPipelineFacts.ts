@@ -90,6 +90,8 @@ export function deleteFailedFact(title: string, why: string): string {
 }
 
 export const DELETE_BUSY_FACT = 'A post is publishing. You can delete this once it finishes.'
+/** The server refuses the delete while a Re-publish on it is running or paused (UX). */
+export const DELETE_REPUBLISH_FACT = 'A Re-publish is running from this Auto-publish. Cancel it on the Re-publish tab first.'
 
 export const AUTOMATION_STILL_CONNECTED_FACT =
   'Publish automation is still connected for this account. It can’t publish anything without a mapped feed.'

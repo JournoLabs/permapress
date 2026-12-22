@@ -8,6 +8,7 @@ import {
 } from '~/helpers/billingApi'
 import { SettingFact, SettingRow, SettingRows } from '~/components/ui/switch'
 import { useSwitchSave } from './useSwitchSave'
+import { useFeature } from '~/helpers/features'
 
 type Preferences = NotificationsResponse['preferences']
 
@@ -20,6 +21,7 @@ const NotificationsSection: FC = () => {
   const [address, setAddress] = useState<string | null>(null)
   const [preferences, setPreferences] = useState<Preferences | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const republishOn = useFeature('archive-migration')
 
   useEffect(() => {
     setError(null)
@@ -129,6 +131,21 @@ const NotificationsSection: FC = () => {
               })
             }
           />
+          {republishOn && preferences.republish !== undefined ? (
+            <SettingRow
+              label="Re-publish"
+              sentence="When a Re-publish finishes, or stops because the Auto-publish key isn't active."
+              checked={preferences.republish}
+              onCheckedChange={(next) =>
+                void flip({
+                  key: 'republish',
+                  next,
+                  label: 'Re-publish',
+                  done: next ? 'Re-publish emails on.' : 'Re-publish emails off.',
+                })
+              }
+            />
+          ) : null}
           <SettingFact
             label="Premium ended"
             sentence="An email listing the Auto-publish feeds turned off when Premium ends."

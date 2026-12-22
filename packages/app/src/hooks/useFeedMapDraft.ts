@@ -162,7 +162,7 @@ export function useFeedMapDraft({
     unsavedFeedMapParts(
       { ...page, mappings, publishWhen, unassignedAuthor },
       {
-        feedUrl: pipeline.feedUrl,
+        feedUrl: pipeline.feedUrl ?? '',
         publicationSeedUid: pipeline.publicationSeedUid,
         mappings: pipeline.mappingDocument.mappings,
         publishWhen: parsePublishWhen(pipeline.publishWhen),

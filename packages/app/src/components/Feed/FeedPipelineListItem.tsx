@@ -11,7 +11,14 @@ import {
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
 import type { FeedPipelineResponse } from '~/helpers/autoPublishApi'
-import { isKeyExposed, isPremiumEnded, KEY_EXPOSED_FACT, PREMIUM_ENDED_LIST_FACT } from '~/helpers/feedPipelineFacts'
+import { tabLabel } from '~/helpers/republishView'
+import {
+  DELETE_REPUBLISH_FACT,
+  isKeyExposed,
+  isPremiumEnded,
+  KEY_EXPOSED_FACT,
+  PREMIUM_ENDED_LIST_FACT,
+} from '~/helpers/feedPipelineFacts'
 import { cn } from '~/lib/utils'
 
 type Props = {
@@ -58,12 +65,14 @@ const PendingState: FC = () => (
 )
 
 /** The standard row More (0097, 0158): Edit, a rule, then the delete, named for what it deletes. */
-const RowMore: FC<{ noun: string; href: string; verb: string; onDelete: () => void }> = ({
-  noun,
-  href,
-  verb,
-  onDelete,
-}) => (
+const RowMore: FC<{
+  noun: string
+  href: string
+  verb: string
+  onDelete: () => void
+  /** Why the delete is drawn disabled, in place of the verb's action. */
+  deleteFact?: string | null
+}> = ({ noun, href, verb, onDelete, deleteFact }) => (
   <Row.Menu>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -86,11 +95,15 @@ const RowMore: FC<{ noun: string; href: string; verb: string; onDelete: () => vo
         <DropdownMenuSeparator />
         <DropdownMenuItem
           destructive
-          className="flex items-center px-4 py-2 cursor-pointer"
+          className="flex items-start px-4 py-2 cursor-pointer"
+          disabled={Boolean(deleteFact)}
           onSelect={onDelete}
         >
-          <TrashIcon className="mr-3 h-5 w-5" aria-hidden />
-          {verb}
+          <TrashIcon className="mt-0.5 mr-3 h-5 w-5" aria-hidden />
+          <span className="flex flex-col gap-0.5">
+            <span>{verb}</span>
+            {deleteFact ? <span className="text-[11px] font-normal text-ink-3">{deleteFact}</span> : null}
+          </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -159,6 +172,7 @@ const FeedPipelineListItem: FC<Props> = ({
   const accent = accentProp ?? resolveAccent('publication', { seedUid: pipeline.publicationSeedUid })
   const premiumEnded = isPremiumEnded(pipeline)
   const keyExposed = isKeyExposed(pipeline)
+  const republishGoing = pipeline.republish?.status === 'running' || pipeline.republish?.status === 'paused'
 
   return (
     <Row
@@ -175,9 +189,17 @@ const FeedPipelineListItem: FC<Props> = ({
         titleClassName={cn(!publicationName?.trim() && 'text-ink-3', pending && PENDING_TITLE)}
         meta={
           <>
-            <span className="truncate font-mono text-[12.5px]">
-              {truncateUrl(pipeline.feedUrl)}
-            </span>
+            {pipeline.feedUrl ? (
+              <span className="truncate font-mono text-[12.5px]">{truncateUrl(pipeline.feedUrl)}</span>
+            ) : (
+              <span>No feed</span>
+            )}
+            {republishGoing ? (
+              <>
+                <span aria-hidden>·</span>
+                <span className="whitespace-nowrap text-ink-3">{tabLabel(pipeline.republish)}</span>
+              </>
+            ) : null}
             {keyExposed ? (
               <>
                 <span aria-hidden>·</span>
@@ -221,7 +243,13 @@ const FeedPipelineListItem: FC<Props> = ({
               <StateFact>Paused</StateFact>
             )}
           </State>
-          <RowMore noun="auto-publish" href={href} verb="Delete" onDelete={onDelete} />
+          <RowMore
+            noun="auto-publish"
+            href={href}
+            verb="Delete"
+            onDelete={onDelete}
+            deleteFact={republishGoing ? DELETE_REPUBLISH_FACT : null}
+          />
         </Row.State>
       )}
     </Row>

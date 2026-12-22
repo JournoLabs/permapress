@@ -174,6 +174,8 @@ export {
   type PortfolioDates,
 } from './earlierVersions'
 
+export { canonicalHomeOf, postCanonicalUrl, type CanonicalHome } from './canonicalHome'
+
 export {
   changesSinceFirst,
   findPublish,

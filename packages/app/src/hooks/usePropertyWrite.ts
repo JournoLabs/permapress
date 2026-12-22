@@ -76,6 +76,11 @@ export type PropertyWrite = {
   createdPropertyRef: React.MutableRefObject<{ value: string } | null>
   /** Saves a value, creating the property first when the item has none (a field added in a later schema). */
   write: (value: string | File) => Promise<void>
+  /**
+   * Saves like `write`, but resolves once the save has landed: null, or the refusal as a sentence.
+   * For a step that must not go on until the value is stored.
+   */
+  saved: (value: string | File) => Promise<string | null>
   /** The last save's refusal, as a sentence (0159), or null. */
   saveError: string | null
 }
@@ -143,16 +148,19 @@ export function usePropertyWrite({
    * Saves and reports the outcome (0159). The SDK rolls a refused value back; `onRefused` lets the
    * caller's input follow it.
    */
-  const saveTo = useCallback(async (property: SavableProperty, value: unknown) => {
+  const saveTo = useCallback(async (property: SavableProperty, value: unknown): Promise<string | null> => {
     const seq = ++saveSeqRef.current
     try {
       await setAndSave(property, value)
       if (seq === saveSeqRef.current) setSaveError(null)
+      return null
     } catch (e) {
       console.warn(`Couldn’t save ${modelName}.${propertyName}`, e)
-      if (seq !== saveSeqRef.current) return
-      setSaveError(formatSaveFailureMessage(e))
+      const sentence = formatSaveFailureMessage(e)
+      if (seq !== saveSeqRef.current) return sentence
+      setSaveError(sentence)
       onRefusedRef.current?.(property, value)
+      return sentence
     }
   }, [modelName, propertyName])
 
@@ -174,12 +182,13 @@ export function usePropertyWrite({
   }, [hasPersistedEffectiveProperty, releaseCreated])
   useEffect(() => releaseCreated, [seedLocalId, seedUid, releaseCreated])
 
-  const write = useCallback(async (newValue: string | File) => {
+  /** Starts the save; `wait` resolves once it lands. The form fields don't wait (one write per pause). */
+  const run = useCallback(async (newValue: string | File, wait: boolean): Promise<string | null> => {
     const propToUse = (hasPersistedEffectiveProperty ? effectiveProperty : null) ?? createdPropertyRef.current
     if (propToUse) {
-      void saveTo(propToUse as SavableProperty, newValue)
+      const landed = saveTo(propToUse as SavableProperty, newValue)
       schedulePublishPendingDiffRefresh()
-      return
+      return wait ? landed : null
     }
     if (item && (seedLocalId || seedUid)) {
       try {
@@ -192,16 +201,20 @@ export function usePropertyWrite({
           releaseCreated()
           createdPropertyRef.current = created as { value: string }
           createdHeldRef.current = ItemProperty.retain(created as unknown as IItemProperty<any>)
-          void saveTo(created, newValue)
+          const landed = saveTo(created, newValue)
           schedulePublishPendingDiffRefresh()
+          return wait ? landed : null
         }
       } catch (e) {
         // Nothing was created, so there is nothing for `onRefused` to roll back.
         console.warn(`Couldn’t create ${modelName}.${propertyName}`, e)
         ++saveSeqRef.current
-        setSaveError(formatSaveFailureMessage(e))
+        const sentence = formatSaveFailureMessage(e)
+        setSaveError(sentence)
+        return sentence
       }
     }
+    return wait ? `Couldn’t load this ${modelName} to save it.` : null
   }, [
     createItemProperty,
     effectiveProperty,
@@ -216,5 +229,10 @@ export function usePropertyWrite({
     seedUid,
   ])
 
-  return { property: effectiveProperty, createdPropertyRef, write, saveError }
+  const write = useCallback(async (newValue: string | File) => {
+    await run(newValue, false)
+  }, [run])
+  const saved = useCallback((newValue: string | File) => run(newValue, true), [run])
+
+  return { property: effectiveProperty, createdPropertyRef, write, saved, saveError }
 }

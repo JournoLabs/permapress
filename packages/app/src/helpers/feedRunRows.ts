@@ -53,6 +53,8 @@ export type RunRowState = {
   heldAuthor: string | null
   /** Queued and not started: Cancel takes it out of the queue (0248). */
   canCancel: boolean
+  /** Over the title: *From the Re-publish* for a run a Re-publish made (plan 4). */
+  eyebrow: string | null
 }
 
 /** A queued run's place in this feed's line: 1-based, of how many are queued (0248). */
@@ -94,6 +96,30 @@ export function isRunInFlight(
 
 /** How one run reads in Runs (0153, 0248). */
 export function runRowState(
+  run: { status: string; error: string | null; heldAuthor?: string | null; migrationId?: number | null },
+  pipelineEnabled: boolean,
+  context: Parameters<typeof baseRunRowState>[2] = {},
+): RunRowState {
+  return { ...baseRunRowState(run, pipelineEnabled, context), eyebrow: run.migrationId != null ? 'From the Re-publish' : null }
+}
+
+const NEEDS_YOU = new Set(['held', 'failed'])
+
+/**
+ * Items (0299) and the Re-publish's runs: *Needs you* is every held or failed run, the
+ * Re-publish's included, oldest first, so the author has one place to look; *All items* stays
+ * the feed's. A Re-publish's runs are listed on its own tab.
+ */
+export function itemsRuns<T extends { id: number; status: string; createdAt: string; migrationId?: number | null }>(
+  runs: readonly T[],
+): { needsYou: T[]; allItems: T[] } {
+  const needsYou = runs
+    .filter((r) => NEEDS_YOU.has(r.status))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id - b.id)
+  return { needsYou, allItems: runs.filter((r) => r.migrationId == null) }
+}
+
+function baseRunRowState(
   run: { status: string; error: string | null; heldAuthor?: string | null },
   pipelineEnabled: boolean,
   context: {
@@ -103,14 +129,14 @@ export function runRowState(
     /** The saved 0184 sentence is Hold. Off Hold, an author-held row offers Try again too. */
     holding?: boolean
   } = {},
-): RunRowState {
+): Omit<RunRowState, 'eyebrow'> {
   const detail = run.error?.trim() || null
   const plain = { canRetry: false, retryFact: null, heldAuthor: null, canCancel: false }
   const retryable = (
     kind: 'failed' | 'held',
     label: string,
     retryDetail: string | null = detail,
-  ): RunRowState => ({
+  ): Omit<RunRowState, 'eyebrow'> => ({
     kind,
     label,
     detail: retryDetail,
