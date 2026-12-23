@@ -1,7 +1,8 @@
 /**
- * The pre-landing check: type-check, lint, then every `test:*` script in package.json, as CI's
- * Tests job runs them. A new `test:*` script is picked up without editing this file. CI's builds
- * and the site SSR check stay in CI.
+ * The pre-landing check: type-check, lint and every `test:*` script in package.json. A new `test:*`
+ * script is picked up without editing this file. CI's Tests step runs it with --tests, which leaves
+ * out type-check and lint, since they have jobs of their own. The builds and the Reader SSR check
+ * run only in CI.
  *
  * Steps run side by side in SLOTS slots. The scripts that are one `bun test` with the network guard
  * run as a single `bun test --parallel`, which takes BATCH_SLOTS of them; every other script is a
@@ -11,6 +12,7 @@
  * listed at the end.
  *
  *   bun run check
+ *   node scripts/check.mjs --tests
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -22,6 +24,13 @@ const BATCH = /^bun test --preload \.\/scripts\/test-network-guard\.mjs((?: \S+\
 // Bun 1.3.14's --parallel gives each file a fresh global scope without running the preload in it, so
 // the network guard is off and nothing says so. 1.4.5 runs it for every file.
 const BATCH_MIN_BUN = [1, 4, 5]
+
+const args = process.argv.slice(2)
+if (args.some((a) => a !== '--tests')) {
+  console.error('usage: check.mjs [--tests]')
+  process.exit(2)
+}
+const testsOnly = args.includes('--tests')
 
 // The package.json of the folder it runs in: `bun run` starts it at the repo root.
 const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))
@@ -35,7 +44,7 @@ function canBatch() {
 }
 
 const script = (name) => ({ name, slots: 1, args: ['run', name] })
-const single = ['type-check', 'lint'].map(script)
+const single = (testsOnly ? [] : ['type-check', 'lint']).map(script)
 const batched = new Map() // test file -> the scripts that name it
 let batchedScripts = 0
 const batching = canBatch()
@@ -59,15 +68,18 @@ const batch = {
   // bun test leaves out a file it can't match and still exits 0.
   incomplete: (output) => !output.includes(` across ${batched.size} file`),
 }
-const steps = batched.size > 0 ? [single[0], batch, ...single.slice(1)] : single
+const steps = batched.size > 0 ? [...single.slice(0, 1), batch, ...single.slice(1)] : single
 
 /** The scripts whose files have a failed test in the batch's output, or the batch itself. */
 function batchFailures(output) {
   const names = new Set()
   let file = ''
+  // In GitHub Actions bun starts each file's name with ::group::.
   // eslint-disable-next-line no-control-regex
   for (const line of output.replace(/\x1b\[[0-9;]*m/g, '').split('\n')) {
-    file = line.match(/^(?:\.\/)?(\S+\.test\.tsx?):$/)?.[1] ?? file
+    // Every failure again, after the last file.
+    if (/^\d+ tests failed:$/.test(line)) break
+    file = line.match(/^(?:::group::)?(?:\.\/)?(\S+\.test\.tsx?):$/)?.[1] ?? file
     if (line.startsWith('(fail)')) for (const name of batched.get(file) ?? []) names.add(name)
   }
   return names.size > 0 ? [...names] : [batch.name]
@@ -126,6 +138,7 @@ await new Promise((done) => {
 
 const total = single.length + batchedScripts
 if (failed.length > 0) {
+  if (process.env.GITHUB_ACTIONS) console.log(`::error::Failed: ${failed.join(', ')}`)
   console.error(`\ncheck: ${failed.length} of ${total} failed: ${failed.join(', ')}`)
   process.exit(1)
 }

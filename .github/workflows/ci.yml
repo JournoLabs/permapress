@@ -17,7 +17,7 @@ permissions:
   checks: read
 
 env:
-  BUN_VERSION: '1.3.14'
+  BUN_VERSION: '1.4.5'
   # Vercel's function runtime; tsx test scripts run on it too.
   NODE_VERSION: '22'
 
@@ -73,20 +73,11 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         run: bun install --frozen-lockfile
 
-      # Runs every `test:*` script in package.json, so a new one is picked up without editing this file.
+      # Runs every `test:*` script in package.json, several at once, and prints the output of those that
+      # fail. A new one is picked up without editing this file.
       - name: Tests
         if: steps.changes.outputs.code == 'true'
-        run: |
-          failed=()
-          for script in $(node -p 'Object.keys(require("./package.json").scripts).filter(k => k.startsWith("test:")).join("\n")'); do
-            echo "::group::$script"
-            if ! bun run "$script"; then failed+=("$script"); fi
-            echo "::endgroup::"
-          done
-          if [ ${#failed[@]} -gt 0 ]; then
-            echo "::error::Failed: ${failed[*]}"
-            exit 1
-          fi
+        run: node scripts/check.mjs --tests
 
       - name: Build web
         if: steps.changes.outputs.code == 'true'

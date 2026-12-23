@@ -14,12 +14,13 @@ Object.assign(globalThis, {
 
 // jsdom loads no images; this one decodes unless its src is marked bad.
 let reads = 0
+let decodes = 0
 const realRead = w.FileReader.prototype.readAsDataURL
 w.FileReader.prototype.readAsDataURL = function (this: any, blob: Blob) { reads++; return realRead.call(this, blob) }
 class StubImage {
   onload: (() => void) | null = null
   onerror: (() => void) | null = null
-  set src(value: string) { setTimeout(() => (value.includes('image/x-bad') ? this.onerror?.() : this.onload?.()), 5) }
+  set src(value: string) { setTimeout(() => { decodes++; if (value.includes('image/x-bad')) this.onerror?.(); else this.onload?.() }, 5) }
 }
 Object.assign(globalThis, { Image: StubImage })
 
@@ -34,14 +35,18 @@ const { defaultExtensions } = await import('../extensions')
 const { startImageUpload } = await import('./upload-images')
 
 const editors: any[] = []
-afterEach(() => { editors.splice(0).forEach((e) => e.destroy()); reads = 0; toasts.length = 0 })
+afterEach(() => { editors.splice(0).forEach((e) => e.destroy()); reads = 0; decodes = 0; toasts.length = 0 })
 
 const editorWith = (content: string) => {
   const e = new Editor({ element: document.createElement('div'), extensions: defaultExtensions as any[], content, editable: true })
   editors.push(e)
   return e
 }
-const settle = () => new Promise((resolve) => setTimeout(resolve, 50))
+// Until the upload has decoded its image and acted on it. A fixed wait is too short on a busy machine.
+const settle = async () => {
+  for (const end = Date.now() + 4000; decodes === 0 && Date.now() < end;) await Bun.sleep(5)
+  await Bun.sleep(5)
+}
 const png = (type = 'image/png') => new w.File(['png-bytes'], 'a.png', { type })
 
 test('typing while the file is read neither throws nor loses the image', async () => {
