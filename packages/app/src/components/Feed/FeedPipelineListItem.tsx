@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
 import type { FeedPipelineResponse } from '~/helpers/autoPublishApi'
-import { tabLabel } from '~/helpers/republishView'
+import { republishBlocksDelete, tabLabel } from '~/helpers/republishView'
 import {
   DELETE_REPUBLISH_FACT,
   isKeyExposed,
@@ -248,7 +248,7 @@ const FeedPipelineListItem: FC<Props> = ({
             href={href}
             verb="Delete"
             onDelete={onDelete}
-            deleteFact={republishGoing ? DELETE_REPUBLISH_FACT : null}
+            deleteFact={republishBlocksDelete(pipeline.republish) ? DELETE_REPUBLISH_FACT : null}
           />
         </Row.State>
       )}

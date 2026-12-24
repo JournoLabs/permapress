@@ -1,21 +1,15 @@
 import { useEffect, useState, type FC } from 'react'
-import { ArrowUpRight, ChevronDown } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { Seal } from '~/components/imprint'
 import SectionLabel from '~/components/imprint/SectionLabel'
+import RepublishMore from '~/components/Republish/RepublishMore'
 import { Button, underlineActionClass } from '~/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '~/components/ui/dropdown-menu'
 import type { FeedItemRunResponse } from '~/helpers/autoPublishApi'
 import { runRowState } from '~/helpers/feedRunRows'
 import { openExternalUrl } from '~/helpers/openExternalUrl'
 import { publicHostOrigin } from '~/helpers/publicHost'
 import type { Candidate, Migration } from '~/helpers/republishApi'
-import { candidateOutcome, formatDay, postRows, progressCells, statusLine } from '~/helpers/republishView'
-import { delayedCommitToast } from '~/helpers/toast'
+import { candidateOutcome, formatDay, isUnfinished, postRows, progressCells, statusLine } from '~/helpers/republishView'
 import { useRevokedSeeds } from '~/hooks/useRevokedSeeds'
 
 type Props = {
@@ -35,7 +29,9 @@ type Props = {
   onDecide: () => void
   pause: () => Promise<unknown>
   resume: () => Promise<unknown>
-  cancel: () => Promise<unknown>
+  /** Cancel's Undo window is open, or it is being sent. */
+  cancelling: boolean
+  onCancel: () => void
   /** Reopens the steps, for the next batch. */
   onSettings: () => void
   /** After a cancel: a new Re-publish of the same site with the posts that weren't published. */
@@ -62,7 +58,8 @@ const ProgressView: FC<Props> = ({
   onDecide,
   pause,
   resume,
-  cancel,
+  cancelling,
+  onCancel,
   onSettings,
   onStartNew,
   pipelineEnabled,
@@ -74,32 +71,14 @@ const ProgressView: FC<Props> = ({
     const t = setInterval(() => setNow(new Date()), 60_000)
     return () => clearInterval(t)
   }, [])
-  // Cancel is a delayed commit: the row reads as cancelling while the Undo window is open.
-  const [cancelling, setCancelling] = useState(false)
 
   const publishingTitle = candidates.find((c) => c.run?.status === 'publishing')?.title
   const status = statusLine(m, now, { publishingTitle })
   const cells = progressCells(m.progress)
   const paused = m.status === 'paused'
-  const live = m.status === 'running' || paused
   const revoked = useRevokedSeeds(candidates.flatMap((c) => candidateOutcome(c, publicationName)?.seedUid ?? []))
   const rows = postRows(candidates, publicationName, publicHostOrigin, revoked)
   const notPublished = rows.filter((r) => !r.published)
-
-  const onCancel = () => {
-    setCancelling(true)
-    delayedCommitToast({
-      text: `Cancelling the Re-publish of ${m.site}.`,
-      commit: async () => {
-        try {
-          await cancel()
-        } finally {
-          setCancelling(false)
-        }
-      },
-      undone: () => setCancelling(false),
-    })
-  }
 
   const needsYou = waiting.map((run) => ({
     run,
@@ -166,19 +145,7 @@ const ProgressView: FC<Props> = ({
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onSettings}>
             Settings
           </Button>
-          {live ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button type="button" variant="outline" size="sm" disabled={busy || cancelling}>
-                  More
-                  <ChevronDown className="ml-0.5 size-3.5" aria-hidden />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuItem onSelect={onCancel}>Cancel the Re-publish</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null}
+          {isUnfinished(m) ? <RepublishMore disabled={busy || cancelling} onCancel={onCancel} /> : null}
         </div>
       </div>
 

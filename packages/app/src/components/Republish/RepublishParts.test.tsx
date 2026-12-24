@@ -76,7 +76,8 @@ const progressView = (m: Partial<Migration>, candidates: Candidate[], assigned: 
       onDecide={() => undefined}
       pause={async () => undefined}
       resume={async () => undefined}
-      cancel={async () => undefined}
+      cancelling={false}
+      onCancel={() => undefined}
       onSettings={() => undefined}
       pipelineEnabled={false}
     />,

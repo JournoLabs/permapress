@@ -8,6 +8,7 @@ import {
   homeLine,
   needsYouRuns,
   postRows,
+  republishBlocksDelete,
   progressCells,
   sameTitleFacts,
   sampleIndexOf,
@@ -18,6 +19,7 @@ import {
   testSuggestions,
 } from './republishView'
 import { batch, candidate, migration, progress } from './republishTestData'
+import type { Migration } from './republishApi'
 
 const NOW = new Date('2026-12-10T16:00:00Z')
 
@@ -27,6 +29,26 @@ test('tab mode is steps before any approval and progress after', () => {
   expect(tabMode(migration({ status: 'ready' }))).toBe('steps')
   expect(tabMode(migration({ status: 'running', approvedCount: 88 }))).toBe('progress')
   expect(tabMode(migration({ status: 'cancelled', approvedCount: 4 }))).toBe('progress')
+})
+
+test('one cancelled before any approval is back at the start, and says nothing was published', () => {
+  const m = migration({ status: 'cancelled', cancelledAt: '2026-12-10T15:44:00Z' })
+  expect(tabMode(m)).toBe('start')
+  expect(statusLine(m, NOW).line).toBe('Cancelled Dec 10, 3:44 pm. Nothing was published.')
+})
+
+test('a Re-publish in any unfinished state blocks deleting its Auto-publish (0341)', () => {
+  const on = (status: Migration['status']) => ({ id: 3, status, pausedReason: null })
+  for (const status of ['verifying', 'discovering', 'inspecting', 'ready', 'running', 'paused'] as const) {
+    expect(republishBlocksDelete(on(status))).toBe(true)
+    // Started on the page, after its Auto-publish was read.
+    expect(republishBlocksDelete(null, [migration({ status })])).toBe(true)
+  }
+  expect(republishBlocksDelete(null)).toBe(false)
+  expect(republishBlocksDelete(undefined, [migration({ status: 'done' })])).toBe(false)
+  // Cancelled on the tab, before the Auto-publish is read again.
+  expect(republishBlocksDelete(on('ready'), [migration({ status: 'cancelled' })])).toBe(false)
+  expect(republishBlocksDelete(on('ready'), [migration({ id: 2, status: 'cancelled' })])).toBe(true)
 })
 
 test('the tab label says Publishing or Paused while one is in progress', () => {

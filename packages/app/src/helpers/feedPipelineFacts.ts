@@ -80,9 +80,12 @@ export function deletedToast({ wasOn }: { wasOn: boolean }): string {
   return `Deleted. ${wasOn ? 'It no longer checks the feed. ' : ''}Posts it already published stay published.`
 }
 
-/** The server's 409: the list doesn't load runs, so it learns when the window closes (0158). */
-export function deleteRefusedFact(title: string): string {
-  return `Couldn’t delete ${title}: a post is publishing. Try again when it finishes. Nothing changed.`
+/**
+ * The server's 409, in its own sentence: a post is publishing, or a Re-publish is unfinished
+ * (0341). The list doesn't load runs, so it learns when the window closes (0158).
+ */
+export function deleteRefusedFact(title: string, reason: string): string {
+  return deleteFailedFact(title, reason.replace(/^A /, 'a '))
 }
 
 export function deleteFailedFact(title: string, why: string): string {
@@ -90,8 +93,8 @@ export function deleteFailedFact(title: string, why: string): string {
 }
 
 export const DELETE_BUSY_FACT = 'A post is publishing. You can delete this once it finishes.'
-/** The server refuses the delete while a Re-publish on it is running or paused (UX). */
-export const DELETE_REPUBLISH_FACT = 'A Re-publish is running from this Auto-publish. Cancel it on the Re-publish tab first.'
+/** The server refuses the delete until a Re-publish on it is done, cancelled or failed (0341). */
+export const DELETE_REPUBLISH_FACT = 'A Re-publish is using this Auto-publish. Cancel it on the Re-publish tab first.'
 
 export const AUTOMATION_STILL_CONNECTED_FACT =
   'Publish automation is still connected for this account. It can’t publish anything without a mapped feed.'
