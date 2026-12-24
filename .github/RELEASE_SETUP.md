@@ -237,13 +237,14 @@ Edit the build steps in the workflow file to add custom build steps or environme
 - Monitor the Actions logs for any security issues
 - Consider using environment-specific secrets for different deployment stages
 
-## Staging deploys (decisions 0172, 0314)
+## Staging deploys (decisions 0172, 0314, 0338)
 
 Staging deploys run outside this repository, in CI the maintainers run, so the deploy's secrets and
 logs stay private (0314). They deploy the head of this repository's `staging` to the staging
 environment: `apps/web` and `apps/reader`, on Vercel. Desktop releases above are unaffected.
 
-A deploy runs every 15 minutes, and by hand with a `hotfix/*` branch or a commit. Each run:
+A maintainer starts a deploy by hand, for `staging`, a `hotfix/*` branch or a commit. A schedule is
+the fallback: it is set to every 15 minutes, but GitHub runs it hours apart (0338). Each run:
 
 1. Takes the head of `staging` (or the given ref). A scheduled run skips a commit that's already on
    staging.

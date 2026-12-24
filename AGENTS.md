@@ -126,9 +126,12 @@ content-addressed, so a transaction already read is never re-fetched and never r
 [0172](./docs/imprint/decisions/0172-main-is-production.md) applies here and in `permapress-api`.
 
 - **Base work on `staging` and merge into `staging`.** Feature branches and worktrees branch from
-  `staging` and merge back into it. The head of `staging` deploys to staging within 15 minutes of
-  passing CI ([0314](./docs/imprint/decisions/0314-staging-deploys-run-outside-the-public-repository.md)),
-  and the commit's `staging` deployment record shows that it did.
+  `staging` and merge back into it. Once CI passes, a maintainer starts the
+  staging deploy of its head
+  ([0314](./docs/imprint/decisions/0314-staging-deploys-run-outside-the-public-repository.md)). A
+  schedule is the fallback, and can take hours
+  ([0338](./docs/imprint/decisions/0338-a-staging-deploy-is-dispatched-and-the-schedule-is-a-fallback.md)).
+  The commit's `staging` deployment record shows that it is there.
 - **`main` is the commit production runs. Never commit, merge or push to it.** Only
   `scripts/promote` moves it ([0187](./docs/imprint/decisions/0187-promote-runs-off-github.md)), by
   fast-forward, to a commit already on `staging` that is deployed to staging, passes
