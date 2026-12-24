@@ -88,7 +88,9 @@ export const RepublishStart: FC<{
   feedSite: string
   onStart: (sourceUrl: string) => Promise<unknown>
   busy: boolean
-}> = ({ feedSite, onStart, busy }) => {
+  /** The last Re-publish's end, when it was cancelled before anything was approved. */
+  endedFact?: string
+}> = ({ feedSite, onStart, busy, endedFact }) => {
   const [site, setSite] = useState(feedSite)
   const [refusal, setRefusal] = useState<{ text: string; existing: number | null } | null>(null)
   const start = async () => {
@@ -101,6 +103,7 @@ export const RepublishStart: FC<{
   }
   return (
     <div className="mx-auto w-full max-w-2xl px-6 py-10">
+      {endedFact ? <p className="m-0 mb-5 text-[13.5px] font-semibold text-ink">{endedFact}</p> : null}
       <p className="m-0 text-[15px] leading-snug text-ink">
         Auto-publish publishes what arrives while it’s on. To publish your earlier posts from {feedSite || 'your site'},
         re-publish them.

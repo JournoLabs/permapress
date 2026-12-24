@@ -77,7 +77,7 @@ export function startDeletePipeline({
         const refused = err instanceof ApiError && err.status === 409
         throw new Error(
           refused
-            ? deleteRefusedFact(title)
+            ? deleteRefusedFact(title, err.message)
             : deleteFailedFact(title, formatPublishFailureMessage(err)),
         )
       }

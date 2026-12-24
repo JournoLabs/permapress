@@ -1,6 +1,6 @@
 # 0336 — Re-publish is a tab on the Auto-publish page
 
-- **Status** — Accepted
+- **Status** — Accepted. **The Delete clause superseded by [0341](./0341-an-unfinished-re-publish-blocks-delete.md).**
 - **Date** — 2026-12-19
 - **Argued in** — no study — decided in review
 - **Supersedes** — —

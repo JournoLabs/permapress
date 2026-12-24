@@ -11,6 +11,7 @@ import ApproveDialog from '~/components/Republish/ApproveDialog'
 import FoundStep from '~/components/Republish/FoundStep'
 import ProgressView from '~/components/Republish/ProgressView'
 import { Button } from '~/components/ui/button'
+import RepublishMore, { useCancelRepublish } from '~/components/Republish/RepublishMore'
 import { RepublishStart } from '~/components/Republish/RepublishStart'
 import RepublishSteps, { STEP_NAMES } from '~/components/Republish/RepublishSteps'
 import SiteStep from '~/components/Republish/SiteStep'
@@ -23,8 +24,10 @@ import {
   blockerFact,
   isInspected,
   isLinked,
+  isUnfinished,
   needsYouRuns,
   sameTitleFacts,
+  statusLine,
   stepSummaries,
   tabMode,
   type StepKey,
@@ -122,6 +125,7 @@ const RepublishTab: FC<Props> = ({
   // is linked and read, and again after each saved change.
   const [batch, setBatch] = useState<ApprovalBatch | null>(null)
   const [confirming, setConfirming] = useState(false)
+  const { cancelling, onCancel } = useCancelRepublish(m, r.cancel)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const selectedCount = m?.selectionCounts.selected ?? 0
   const peekApproval = r.peekApproval
@@ -150,8 +154,11 @@ const RepublishTab: FC<Props> = ({
   }
   const mode = tabMode(m)
   if (mode === 'start' || !m || !summaries) {
+    const endedFact = m ? statusLine(m, new Date()).line : undefined
     return onStart ? (
-      <RepublishStart feedSite={feedSite} onStart={onStart} busy={r.busy} />
+      <RepublishStart feedSite={feedSite || (m?.site ?? '')} onStart={onStart} busy={r.busy} endedFact={endedFact} />
+    ) : endedFact ? (
+      <p className="px-6 py-10 text-[13.5px] font-semibold text-ink">{endedFact}</p>
     ) : (
       <p className="px-6 py-10 text-[13px] text-ink-3" role="alert">
         {r.error ?? 'This Re-publish isn’t there any more.'}
@@ -172,7 +179,7 @@ const RepublishTab: FC<Props> = ({
         <Button
           type="button"
           size="verb"
-          disabled={r.busy || selection.saving || Boolean(fact) || verbCount === 0}
+          disabled={r.busy || cancelling || selection.saving || Boolean(fact) || verbCount === 0}
           aria-describedby={fact ? 'republish-verb-fact' : undefined}
           onClick={() => setConfirming(true)}
         >
@@ -227,7 +234,8 @@ const RepublishTab: FC<Props> = ({
           onDecide={() => onAssignInSetup?.()}
           pause={r.pause}
           resume={r.resume}
-          cancel={r.cancel}
+          cancelling={cancelling}
+          onCancel={onCancel}
           onSettings={() => setSettingsOpen(true)}
           onStartNew={onStart ? () => void onStart(m.sourceUrl) : undefined}
           pipelineEnabled={pipelineEnabled}
@@ -302,14 +310,16 @@ const RepublishTab: FC<Props> = ({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {verb || mode === 'progress' ? (
+      {verb || mode === 'progress' || isUnfinished(m) ? (
         <div className="flex flex-wrap items-center justify-end gap-3 border-b border-line px-6 py-2.5">
           {mode === 'progress' ? (
             <Button type="button" variant="outline" size="sm" className="mr-auto" onClick={() => setSettingsOpen(false)}>
               Back to progress
             </Button>
           ) : null}
+          {cancelling ? <p className="m-0 text-[12.5px] text-ink-3">Cancelling…</p> : null}
           {verb}
+          {isUnfinished(m) ? <RepublishMore disabled={r.busy || cancelling} onCancel={onCancel} /> : null}
         </div>
       ) : null}
       {confirm}

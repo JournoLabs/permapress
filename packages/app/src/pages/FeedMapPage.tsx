@@ -72,7 +72,7 @@ import { usePublicationChoice } from '~/hooks/usePublicationChoice'
 import { useSampleGuest } from '~/hooks/useSampleGuest'
 import { useAutomationHold } from '~/hooks/useRunHold'
 import { useRepublish } from '~/hooks/useRepublish'
-import { isInspected, sampleIndexOf, tabLabel } from '~/helpers/republishView'
+import { isInspected, republishBlocksDelete, sampleIndexOf, tabLabel } from '~/helpers/republishView'
 import type { TestResult } from '~/helpers/republishApi'
 import { composeFeedMapTestPlan } from '~/helpers/feedMapTestPlan'
 import { testAnswer } from '~/helpers/testAnswer'
@@ -509,7 +509,7 @@ const FeedMapPage: FC = () => {
       <FeedMapMore
         verb={pipeline ? 'Delete' : 'Delete draft'}
         busyFact={
-          pipeline?.republish && (pipeline.republish.status === 'running' || pipeline.republish.status === 'paused')
+          republishBlocksDelete(pipeline?.republish, republish.migrations)
             ? DELETE_REPUBLISH_FACT
             : runs.runs.some((run) => isRunInFlight(run))
               ? DELETE_BUSY_FACT

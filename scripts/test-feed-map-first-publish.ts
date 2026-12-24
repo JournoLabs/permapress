@@ -683,8 +683,12 @@ assert.equal(
   )
   assert.equal(deletedToast({ wasOn: false }), 'Deleted. Posts it already published stay published.')
   assert.equal(
-    deleteRefusedFact('Field Notes'),
+    deleteRefusedFact('Field Notes', 'A post is publishing. Try again when it finishes.'),
     'Couldn’t delete Field Notes: a post is publishing. Try again when it finishes. Nothing changed.',
+  )
+  assert.equal(
+    deleteRefusedFact('Field Notes', 'A Re-publish is using this feed. Cancel it first.'),
+    'Couldn’t delete Field Notes: a Re-publish is using this feed. Cancel it first. Nothing changed.',
   )
   assert.equal(
     deleteFailedFact('Field Notes', 'The API is down.'),

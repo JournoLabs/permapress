@@ -22,8 +22,26 @@ import {
 export type TabMode = 'start' | 'steps' | 'progress'
 
 export function tabMode(m: Migration | null): TabMode {
-  if (!m) return 'start'
+  // Cancelled with nothing approved: no posts to report on, and its steps lead nowhere.
+  if (!m || (m.status === 'cancelled' && m.approvedCount === 0)) return 'start'
   return m.approvedCount > 0 ? 'progress' : 'steps'
+}
+
+/** It hasn't ended: it can be cancelled, and its Auto-publish can't be deleted (0341). */
+export const isUnfinished = (m: Pick<Migration, 'status'>) =>
+  m.status !== 'done' && m.status !== 'cancelled' && m.status !== 'failed'
+
+/**
+ * Whether a Re-publish blocks deleting its Auto-publish (0341). `republish` is the pipeline's
+ * unfinished one as the pipeline was last read; `migrations` are the page's own reads, which know
+ * first that one was started or cancelled there.
+ */
+export function republishBlocksDelete(
+  republish: { id: number } | null | undefined,
+  migrations: Pick<Migration, 'id' | 'status'>[] = [],
+): boolean {
+  if (migrations.some(isUnfinished)) return true
+  return republish != null && !migrations.some((m) => m.id === republish.id)
 }
 
 export function tabLabel(m: Pick<Migration, 'status'> | null | undefined): string {
@@ -203,6 +221,7 @@ export function statusLine(
   if (m.status === 'cancelled') {
     const left = Math.max(0, approved - published)
     const head = m.cancelledAt ? `Cancelled ${formatDayTime(m.cancelledAt)}` : 'Cancelled'
+    if (!approved) return { line: `${head}. Nothing was published.` }
     const tail = left ? ` ${left} ${left === 1 ? "wasn't" : "weren't"} published.` : ''
     return { line: `${head} · ${of}.${tail}` }
   }
