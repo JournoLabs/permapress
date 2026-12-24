@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useBillingSession } from '~/billing/BillingSessionContext'
 import { decodeJwtPayloadSub } from '~/helpers/jwtPayload'
 import * as api from '~/helpers/republishApi'
@@ -23,7 +23,6 @@ import { isInspected } from '~/helpers/republishView'
 const FAST = new Set<Migration['status']>(['verifying', 'discovering', 'inspecting'])
 const FAST_MS = 3_000
 const SLOW_MS = 15_000
-const SELECTION_DEBOUNCE_MS = 600
 
 export function pollDelay(m: Migration | null): number | null {
   if (!m) return null
@@ -41,6 +40,8 @@ export function pickMigration(list: Migration[]): Migration | null {
   return sorted.find((m) => m.status !== 'cancelled' && m.status !== 'failed') ?? sorted[0] ?? null
 }
 
+const errorMessage = (err: unknown) => (err instanceof Error ? err.message : String(err))
+
 const countsKey = (m: Migration) => JSON.stringify([m.counts, m.approvedCount, m.progress])
 
 export type UseRepublish = ReturnType<typeof useRepublish>
@@ -57,10 +58,13 @@ export function useRepublish({
 }) {
   const { ensureSession, token, sessionAddress } = useBillingSession()
   const [migration, setMigration] = useState<Migration | null>(null)
+  const [listed, setListed] = useState<Migration[]>([])
   const [candidates, setCandidates] = useState<Candidate[]>([])
   const [tests, setTests] = useState<MigrationTest[]>([])
   const [loading, setLoading] = useState(enabled)
+  // An action's failure stays until the next action: a poll that reads fine doesn't clear it.
   const [error, setError] = useState<string | null>(null)
+  const [readError, setReadError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const readKey = useRef<string | null>(null)
   const alive = useRef(true)
@@ -136,11 +140,15 @@ export function useRepublish({
       if (!token) return
       let m: Migration | null = null
       if (migrationId != null) m = await api.getMigration(token, migrationId)
-      else if (pipelineId != null) m = pickMigration(await api.listMigrations(token, pipelineId))
+      else if (pipelineId != null) {
+        const list = await api.listMigrations(token, pipelineId)
+        if (alive.current) setListed(list)
+        m = pickMigration(list)
+      }
       await adopt(m, token, force)
-      setError(null)
+      setReadError(null)
     } catch (err) {
-      if (alive.current) setError(err instanceof Error ? err.message : String(err))
+      if (alive.current) setReadError(errorMessage(err))
     } finally {
       if (alive.current) setLoading(false)
     }
@@ -190,13 +198,55 @@ export function useRepublish({
         await adopt(m, token, force)
         return m
       } catch (err) {
-        if (alive.current) setError(err instanceof Error ? err.message : String(err))
+        if (alive.current) setError(errorMessage(err))
         throw err
       } finally {
         if (alive.current) setBusy(false)
       }
     },
     [adopt, session],
+  )
+
+  /** Runs a call that answers with something else, then reads the Re-publish again. Never throws. */
+  const perform = useCallback(
+    async (call: (token: string) => Promise<unknown>): Promise<void> => {
+      setBusy(true)
+      setError(null)
+      try {
+        await call(await session())
+        await reread()
+      } catch (err) {
+        if (alive.current) setError(errorMessage(err))
+      } finally {
+        if (alive.current) setBusy(false)
+      }
+    },
+    [reread, session],
+  )
+
+  /** Try again, one run at a time. One failure is said as it came; of several, how many and the first. */
+  const [retryingRunId, setRetryingRunId] = useState<number | null>(null)
+  const retryRuns = useCallback(
+    (runIds: number[], retryRun: (token: string, runId: number) => Promise<unknown>) =>
+      perform(async (token) => {
+        const failures: string[] = []
+        try {
+          for (const runId of runIds) {
+            if (alive.current) setRetryingRunId(runId)
+            await retryRun(token, runId).catch((err) => failures.push(errorMessage(err)))
+          }
+        } finally {
+          if (alive.current) setRetryingRunId(null)
+        }
+        if (failures.length === 0) return
+        if (failures.length < runIds.length) await reread()
+        throw new Error(
+          runIds.length === 1
+            ? failures[0]
+            : `${failures.length} of ${runIds.length} posts couldn't be tried again. ${failures[0]}`,
+        )
+      }),
+    [perform, reread],
   )
 
   const create = useCallback(
@@ -221,22 +271,10 @@ export function useRepublish({
   const resume = useCallback(() => act((token) => api.resume(token, need())), [act, need])
   const cancel = useCallback(() => act((token) => api.cancel(token, need())), [act, need])
 
-  // Selection writes on change, debounced (call 4). The last write wins; its answer re-reads the
-  // candidates, whose `selected` the server set.
-  const pendingSelection = useRef<number | undefined>(undefined)
-  const [selectionSaving, setSelectionSaving] = useState(false)
-  useEffect(() => () => window.clearTimeout(pendingSelection.current), [])
-  const setSelection = useCallback(
-    (body: SelectionBody) => {
-      window.clearTimeout(pendingSelection.current)
-      setSelectionSaving(true)
-      pendingSelection.current = window.setTimeout(() => {
-        void act((token) => api.putSelection(token, need(), body), true)
-          .catch(() => undefined)
-          .finally(() => alive.current && setSelectionSaving(false))
-      }, SELECTION_DEBOUNCE_MS)
-    },
-    [act, need],
+  /** Writes the selection and reads the candidates again, whose `selected` the server set. */
+  const saveSelection = useCallback(
+    (id: number, body: SelectionBody) => act((token) => api.putSelection(token, id, body), true),
+    [act],
   )
 
   /** Runs each test in turn, like any Run test, and returns them as they ran. */
@@ -256,7 +294,7 @@ export function useRepublish({
         const done = await api.listTests(token, mid)
         if (alive.current) setTests(done)
       } catch (err) {
-        if (alive.current) setError(err instanceof Error ? err.message : String(err))
+        if (alive.current) setError(errorMessage(err))
       } finally {
         if (alive.current) setBusy(false)
       }
@@ -287,21 +325,30 @@ export function useRepublish({
     [adopt, need, session],
   )
 
+  /** Every Re-publish of the pipeline, the open one as last read: Items holds runs of them all. */
+  const migrations = useMemo(
+    () => (migration ? [migration, ...listed.filter((m) => m.id !== migration.id)] : listed),
+    [listed, migration],
+  )
+
   return {
     migration,
+    migrations,
     candidates,
     tests,
     loading,
-    error,
+    error: error ?? readError,
     busy,
-    selectionSaving,
+    retryingRunId,
     wallet,
     refresh,
     reread,
+    perform,
+    retryRuns,
     create,
     verify,
     addSources,
-    setSelection,
+    saveSelection,
     test,
     pause,
     resume,

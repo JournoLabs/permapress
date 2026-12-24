@@ -1,6 +1,7 @@
 import type { FieldMapping, MappingDocument } from '@seedprotocol/mapping'
 import type { PublishWhen } from '~/helpers/feedMapWhen'
 import { lookupEntriesOf, swapLookupRefs } from '~/helpers/feedMapLookup'
+import { recordName } from '~/helpers/recordName'
 import type { UnassignedAuthor } from '~/helpers/unassignedAuthor'
 import { UNNAMED } from '@permapress/imprint'
 
@@ -64,10 +65,6 @@ export type FeedMapConfirmRun = {
   hidden: boolean
   /** What a parked run needs from the author. */
   waitingOn?: string
-}
-
-export function recordName(row: FeedMapNamedSeed, fallback: string): string {
-  return row.displayName?.trim() || row.name?.trim() || fallback
 }
 
 export function listUnsealedRecords(input: {

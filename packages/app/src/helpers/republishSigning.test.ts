@@ -9,6 +9,7 @@ import {
   initialSigning,
   needsTitlePublish,
   pressPlan,
+  runApproval,
   runTitleStep,
   signingReducer,
   signingVerb,
@@ -30,7 +31,7 @@ const signed = (): SigningState =>
 test('a fresh confirm publishes, and pressing it asks the wallet', () => {
   const s = initialSigning(batch())
   expect(signingVerb(s, at('14:35'))).toBe('Publish 88 posts')
-  expect(pressPlan(s, { now: at('14:35'), needsTitle: false, connected: WALLET, wallet: WALLET })).toEqual({ kind: 'sign' })
+  expect(pressPlan(s, { now: at('14:35'), needsTitle: false, connected: WALLET, wallet: WALLET })).toEqual({ kind: 'sign', fresh: false })
   expect(signed()).toMatchObject({ step: 'check', signature: '0xsig' })
 })
 
@@ -56,7 +57,9 @@ test('list_changed asks for a fresh signature and lists what changed', () => {
   expect(next.batch.count).toBe(89)
   expect(next.issuedAt).toBe('2026-12-10T14:36:00Z')
   expect(signingVerb(next, at('14:37'))).toBe('Sign 89 posts')
-  expect(pressPlan(next, { now: at('14:37'), needsTitle: false, connected: WALLET, wallet: WALLET })).toEqual({ kind: 'sign' })
+  expect(pressPlan(next, { now: at('14:37'), needsTitle: false, connected: WALLET, wallet: WALLET })).toEqual({ kind: 'sign', fresh: true })
+  // The title step comes first and hands the same need on.
+  expect(pressPlan(next, { now: at('14:37'), needsTitle: true, connected: WALLET, wallet: WALLET })).toEqual({ kind: 'title', fresh: true })
 })
 
 test('link_gone keeps the signature for 30 minutes from Issued, then asks again', () => {
@@ -69,7 +72,7 @@ test('link_gone keeps the signature for 30 minutes from Issued, then asks again'
   expect(pressPlan(s, { now: at('15:01'), needsTitle: false, connected: WALLET, wallet: WALLET })).toEqual({ kind: 'resend' })
   expect(canResend(s, at('15:02'))).toBe(false)
   expect(signingVerb(s, at('15:02'))).toBe('Sign and approve')
-  expect(pressPlan(s, { now: at('15:02'), needsTitle: false, connected: WALLET, wallet: WALLET })).toEqual({ kind: 'sign' })
+  expect(pressPlan(s, { now: at('15:02'), needsTitle: false, connected: WALLET, wallet: WALLET })).toEqual({ kind: 'sign', fresh: false })
   expect(refusalSentence(e, migration())).toBe(
     "The link to your PermaPress page isn't on ghost.test any more. Put it back, then approve.",
   )
@@ -80,7 +83,9 @@ test('link_unchecked keeps the signature like link_gone', () => {
   const s = signingReducer(signed(), { type: 'refused', error: e })
   expect(s).toMatchObject({ step: 'check', signature: '0xsig' })
   expect(signingVerb(s, at('14:40'))).toBe('Check and approve')
-  expect(refusalSentence(e, migration(), { batch: s.batch })).toBe(
+  // A newer read of the same list doesn't move the deadline: it is the kept signature's.
+  const reread = signingReducer(s, { type: 'batch', batch: batch({ issuedAt: '2026-12-10T14:40:00Z' }) })
+  expect(refusalSentence(e, migration(), { batch: reread.batch, issuedAt: reread.issuedAt })).toBe(
     "ghost.test didn't answer in time. Your signature works until 3:01 pm.",
   )
 })
@@ -140,6 +145,7 @@ test('a title already set to the choice skips the title step', () => {
   const declined = signingReducer(signingReducer(titled, { type: 'title-published' }), { type: 'declined' })
   expect(pressPlan(declined, { now: at('14:35'), needsTitle: needsTitlePublish('source', 'source'), connected: WALLET, wallet: WALLET })).toEqual({
     kind: 'sign',
+    fresh: false,
   })
   expect(signingReducer(declined, { type: 'pressed', needsTitle: false }).step).toBe('sign')
 })
@@ -232,4 +238,162 @@ test("the title step refuses a title with other unpublished edits, and saves not
   const own = titleDeps({ otherEdits: async () => ['canonicalHome'] })
   await runTitleStep('Field Notes', own.deps)
   expect(own.calls).toEqual(['save', 'publish'])
+})
+
+/** A run of the steps against a server whose batch is issued when it is read. */
+function approval(start: SigningState, over: Partial<Parameters<typeof runApproval>[1]> = {}, clock = { now: at('14:35') }) {
+  const calls: string[] = []
+  const state = { current: start }
+  const fresh = () =>
+    batch({
+      message: `Issued: ${clock.now.toISOString().replace('.000', '')}`,
+      issuedAt: clock.now.toISOString().replace('.000', ''),
+    })
+  const deps: Parameters<typeof runApproval>[1] = {
+    now: () => clock.now,
+    connected: WALLET,
+    wallet: WALLET,
+    needsTitle: false,
+    candidates: [],
+    dispatch: (action) => {
+      state.current = signingReducer(state.current, action)
+    },
+    signIn: async () => void calls.push('signIn'),
+    enroll: async () => void calls.push('enroll'),
+    publishTitle: async () => void calls.push('title'),
+    readApproval: async () => {
+      calls.push('read')
+      return fresh()
+    },
+    signMessage: async (message) => {
+      calls.push(`sign ${message.match(/Issued: (\S+)/)![1]}`)
+      return '0xnew'
+    },
+    approve: async (body) => {
+      calls.push(`approve ${body.signature}`)
+      return { created: true }
+    },
+    ...over,
+  }
+  return { calls, state, clock, run: () => runApproval(state.current, deps) }
+}
+const refuse = (state: SigningState, code: string, extra = {}) =>
+  signingReducer(state, { type: 'refused', error: new RepublishRefusal(code, 409, code, extra) })
+
+test('the ordinary approval asks for one signature, over the list shown', async () => {
+  const a = approval(initialSigning(batch()))
+  expect(await a.run()).toEqual({ approved: true })
+  expect(a.calls).toEqual(['signIn', 'sign 2026-12-10T14:31:07Z', 'approve 0xnew'])
+  expect(a.state.current).toMatchObject({ step: 'done', created: true })
+})
+
+test('an expired signature is replaced by one over a fresh batch, whatever is awaited first', async () => {
+  for (const wait of [0, 5]) {
+    const a = approval(refuse(signed(), 'signature_expired'), {
+      signIn: () => new Promise((done) => (wait ? setTimeout(done, wait) : done())),
+    })
+    await a.run()
+    expect(a.calls).toEqual(['read', 'sign 2026-12-10T14:35:00Z', 'approve 0xnew'])
+  }
+})
+
+test('a confirm left open past 30 minutes reads the batch again before the wallet is asked', async () => {
+  const a = approval(initialSigning(batch()), {}, { now: at('15:10') })
+  await a.run()
+  expect(a.calls).toEqual(['signIn', 'read', 'sign 2026-12-10T15:10:00Z', 'approve 0xnew'])
+})
+
+test('a batch that expires while the title publishes is read again', async () => {
+  const clock = { now: at('14:50') }
+  const a = approval(
+    initialSigning(batch()),
+    {
+      needsTitle: true,
+      publishTitle: async () => {
+        clock.now = at('15:05')
+      },
+    },
+    clock,
+  )
+  await a.run()
+  expect(a.calls).toEqual(['signIn', 'read', 'sign 2026-12-10T15:05:00Z', 'approve 0xnew'])
+})
+
+test('a reread that finds another list says so and signs nothing', async () => {
+  const a = approval(
+    initialSigning(batch()),
+    {
+      candidates: [candidate(3, { title: 'Field day' })],
+      readApproval: async () => batch({ count: 89, listHash: 'f'.repeat(64), candidateIds: [1, 2, 3], issuedAt: '2026-12-10T15:10:00Z' }),
+    },
+    { now: at('15:10') },
+  )
+  expect(await a.run()).toEqual({ approved: false })
+  expect(a.calls).toEqual(['signIn'])
+  expect(a.state.current.refusal?.code).toBe('list_changed')
+  expect(a.state.current.changed).toMatchObject({ count: 89, added: [{ id: 3 }], removed: [] })
+  expect(signingVerb(a.state.current, at('15:10'))).toBe('Sign 89 posts')
+})
+
+test('the key is set up once: a later press reads that it is active', async () => {
+  let approvals = 0
+  const a = approval(initialSigning(batch({ blockers: ['grant_inactive'] })), {
+    approve: async () => {
+      if (approvals++ === 0) throw new RepublishRefusal('busy', 503, 'link_unchecked', {})
+      return { created: true }
+    },
+  })
+  await a.run()
+  expect(a.calls).toEqual(['signIn', 'enroll', 'read', 'sign 2026-12-10T14:35:00Z'])
+  a.calls.length = 0
+  await a.run()
+  expect(a.calls).toEqual(['signIn'])
+  expect(a.state.current.step).toBe('done')
+})
+
+test('a grant_inactive refusal sets the key up on the next press, and the kept signature is sent', async () => {
+  const a = approval(refuse(signed(), 'grant_inactive'))
+  await a.run()
+  expect(a.calls).toEqual(['signIn', 'enroll', 'read', 'approve 0xsig'])
+})
+
+test('a kept signature that runs out before it is sent is signed again', async () => {
+  const clock = { now: at('15:00') }
+  const a = approval(
+    refuse(signed(), 'link_gone'),
+    {
+      signIn: async () => {
+        clock.now = at('15:03')
+      },
+    },
+    clock,
+  )
+  await a.run()
+  expect(a.calls).toEqual(['read', 'sign 2026-12-10T15:03:00Z', 'approve 0xnew'])
+})
+
+test('another wallet connected runs no step', async () => {
+  const a = approval(initialSigning(batch()), { connected: null })
+  expect(await a.run()).toEqual({ approved: false, switchTo: 'Switch to 0xAbCd…Ef01 in your wallet to sign.' })
+  expect(a.calls).toEqual([])
+  expect(a.state.current.step).toBe('idle')
+})
+
+test('a declined signature and a failed step end the run with the verb back', async () => {
+  const declined = approval(initialSigning(batch()), {
+    signMessage: async () => {
+      throw Object.assign(new Error('User rejected the request.'), { code: 4001 })
+    },
+  })
+  expect(await declined.run()).toEqual({ approved: false })
+  expect(declined.state.current).toMatchObject({ step: 'idle', note: "You didn't sign. Nothing was approved." })
+  const failed = approval(initialSigning(batch()), {
+    needsTitle: true,
+    publishTitle: async () => {
+      throw new Error('No funds')
+    },
+  })
+  await failed.run()
+  expect(failed.calls).toEqual(['signIn'])
+  expect(failed.state.current).toMatchObject({ step: 'idle', note: 'No funds' })
 })

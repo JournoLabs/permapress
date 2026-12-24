@@ -3,27 +3,22 @@ import { useItems } from '@seedprotocol/react'
 import {
   canonicalHomeOf,
   DEFAULT_PUBLIC_HOST,
-  identityPath,
   publicationPath,
   type CanonicalHome,
   type SeedRef,
 } from '@permapress/imprint'
-import { useBillingSession } from '~/billing/BillingSessionContext'
 import ApproveDialog from '~/components/Republish/ApproveDialog'
 import FoundStep from '~/components/Republish/FoundStep'
 import ProgressView from '~/components/Republish/ProgressView'
 import { Button } from '~/components/ui/button'
 import { RepublishStart } from '~/components/Republish/RepublishStart'
 import RepublishSteps, { STEP_NAMES } from '~/components/Republish/RepublishSteps'
-import SiteStep, { type LinkablePage } from '~/components/Republish/SiteStep'
+import SiteStep from '~/components/Republish/SiteStep'
 import TestStep from '~/components/Republish/TestStep'
 import WhichPostsStep from '~/components/Republish/WhichPostsStep'
-import { useFeature } from '~/helpers/features'
-import { fetchHandles } from '~/helpers/handlesApi'
-import { liveHandles } from '~/helpers/handles'
 import { publicHostOrigin } from '~/helpers/publicHost'
 import type { ApprovalBatch, Candidate, Migration, TestResult } from '~/helpers/republishApi'
-import { HOLD_UNASSIGNED, parseUnassignedAuthor, type UnassignedAuthor } from '~/helpers/unassignedAuthor'
+import { HOLD_UNASSIGNED, type UnassignedAuthor } from '~/helpers/unassignedAuthor'
 import {
   blockerFact,
   isInspected,
@@ -36,6 +31,7 @@ import {
 } from '~/helpers/republishView'
 import { useOwnedIdentityRows } from '~/hooks/useOwnedIdentityRows'
 import type { UseRepublish } from '~/hooks/useRepublish'
+import { useRepublishSelection } from '~/hooks/useRepublishSelection'
 
 type Props = {
   r: UseRepublish
@@ -55,8 +51,9 @@ type Props = {
   /** Home for these posts, held by the page for the approval confirm. */
   home: CanonicalHome
   onHome: (home: CanonicalHome) => void
-  retryingRunId?: number | null
-  onRetryRun?: (runId: number) => void
+  onRetryRuns?: (runIds: number[]) => void
+  /** A held name with an entry now: its post offers Try again (0248). */
+  isAuthorAssigned?: (name: string) => boolean
   pipelineEnabled?: boolean
   onGoToSetup?: () => void
   onSetUpKey?: () => void
@@ -78,50 +75,6 @@ function useSameTitles(candidates: Candidate[]) {
 }
 
 const HOST = publicHostOrigin ?? `https://${DEFAULT_PUBLIC_HOST}`
-
-/**
- * The pages the link-back check accepts (UX §1): the wallet's published identities, this
- * publication, and a handle that opens either. A page that isn't published isn't offered.
- */
-function useLinkablePages(publication: SeedRef | null | undefined, publicationName: string): LinkablePage[] {
-  const identities = useOwnedIdentityRows()
-  const handlesOn = useFeature('handles')
-  const { ensureSession } = useBillingSession()
-  const [handles, setHandles] = useState<{ handle: string; seedUid: string }[]>([])
-  useEffect(() => {
-    if (!handlesOn) return
-    let alive = true
-    void (async () => {
-      const token = await ensureSession()
-      if (!token) return
-      const list = await fetchHandles(token).catch(() => null)
-      if (alive && list) setHandles(liveHandles(list))
-    })()
-    return () => {
-      alive = false
-    }
-  }, [ensureSession, handlesOn])
-
-  return useMemo(() => {
-    const published = identities.rows.filter((row) => row.seedUid)
-    const uids = new Set<string>([...published.map((row) => row.seedUid!), ...(publication ? [publication.seedUid] : [])])
-    const pages: LinkablePage[] = handles
-      .filter((h) => uids.has(h.seedUid))
-      .map((h) => ({ key: `@${h.handle}`, label: '', url: `${HOST}/@${h.handle}` }))
-    if (publication) {
-      pages.push({ key: publication.seedUid, label: publicationName, url: `${HOST}${publicationPath(publication)}` })
-    }
-    for (const row of published) {
-      const owned = identities.owned.find((o) => o.seedUid === row.seedUid)
-      pages.push({
-        key: row.seedUid!,
-        label: owned?.name ?? '',
-        url: `${HOST}${identityPath({ seedUid: row.seedUid!, data: row as unknown as Record<string, unknown> })}`,
-      })
-    }
-    return pages
-  }, [handles, identities, publication, publicationName])
-}
 
 /** The step the tab opens on: the first one waiting on the author or the server. */
 function firstStep(m: Migration): StepKey {
@@ -147,19 +100,23 @@ const RepublishTab: FC<Props> = ({
   onAssignInSetup,
   home,
   onHome,
-  retryingRunId = null,
-  onRetryRun,
+  onRetryRuns,
+  isAuthorAssigned,
   pipelineEnabled = true,
   onGoToSetup,
   onSetUpKey,
 }) => {
-  const pages = useLinkablePages(publication, publicationName)
   const identities = useOwnedIdentityRows()
   const sameTitles = useSameTitles(r.candidates)
   const [chosen, setChosen] = useState<StepKey | null>(null)
   const m = r.migration
   const summaries = useMemo(() => (m ? stepSummaries(m, r.tests) : null), [m, r.tests])
-  const selected = useMemo(() => new Set(r.candidates.filter((c) => c.selected).map((c) => c.id)), [r.candidates])
+  const selection = useRepublishSelection({
+    m,
+    candidates: r.candidates,
+    save: r.saveSelection,
+    unassignedDefault,
+  })
 
   // The batch (call 4) names the count, the limit and what blocks the verb: read it once the site
   // is linked and read, and again after each saved change.
@@ -176,7 +133,7 @@ const RepublishTab: FC<Props> = ({
   const ready = m != null && isLinked(m) && isInspected(m) && m.status !== 'cancelled' && m.status !== 'failed'
   const testsKey = r.tests.length
   useEffect(() => {
-    if (!ready || r.selectionSaving) return
+    if (!ready || selection.saving) return
     let alive = true
     // A read the session can't make (the account changed) keeps the batch shown.
     peekApproval()
@@ -185,7 +142,7 @@ const RepublishTab: FC<Props> = ({
     return () => {
       alive = false
     }
-  }, [ready, peekApproval, r.selectionSaving, selectedCount, testsKey, m?.approvedCount, m?.status])
+  }, [ready, peekApproval, selection.saving, selectedCount, testsKey, m?.approvedCount, m?.status])
   const remaining = batch?.limits.remaining ?? null
 
   if (r.loading && !m) {
@@ -215,7 +172,7 @@ const RepublishTab: FC<Props> = ({
         <Button
           type="button"
           size="verb"
-          disabled={r.busy || Boolean(fact) || verbCount === 0}
+          disabled={r.busy || selection.saving || Boolean(fact) || verbCount === 0}
           aria-describedby={fact ? 'republish-verb-fact' : undefined}
           onClick={() => setConfirming(true)}
         >
@@ -262,9 +219,11 @@ const RepublishTab: FC<Props> = ({
           publicationName={publicationName}
           publicationUrl={publication ? `${HOST}${publicationPath(publication)}` : null}
           waiting={waiting}
+          isAuthorAssigned={isAuthorAssigned}
+          holding={unassignedDefault.mode === 'hold'}
           busy={r.busy}
-          retryingRunId={retryingRunId}
-          onRetry={(runId) => onRetryRun?.(runId)}
+          retryingRunId={r.retryingRunId}
+          onRetry={(runIds) => onRetryRuns?.(runIds)}
           onDecide={() => onAssignInSetup?.()}
           pause={r.pause}
           resume={r.resume}
@@ -287,23 +246,18 @@ const RepublishTab: FC<Props> = ({
   const want = chosen ?? firstStep(m)
   const step = summaries[want].open ? want : firstStep(m)
 
-  const pick = (candidateId: number, on: boolean) => {
-    const ids = new Set(selected)
-    if (on) ids.add(candidateId)
-    else ids.delete(candidateId)
-    r.setSelection({ mode: 'manual', picked: [...ids] })
-  }
-
-  const unassigned: UnassignedAuthor = m.unassignedAuthor
-    ? parseUnassignedAuthor({
-        unassignedAuthor: m.unassignedAuthor,
-        unassignedAuthorRef: m.unassignedAuthorRef,
-        unassignedAuthorName: m.unassignedAuthorName,
-      })
-    : unassignedDefault
-
   let body: ReactNode = null
-  if (step === 'site') body = <SiteStep m={m} pages={pages} busy={r.busy} onCheck={() => void r.verify().catch(() => undefined)} />
+  if (step === 'site')
+    body = (
+      <SiteStep
+        m={m}
+        identities={identities}
+        publication={publication}
+        publicationName={publicationName}
+        busy={r.busy}
+        onCheck={() => void r.verify().catch(() => undefined)}
+      />
+    )
   else if (step === 'found')
     body = (
       <FoundStep
@@ -311,8 +265,8 @@ const RepublishTab: FC<Props> = ({
         candidates={r.candidates}
         publicationName={publicationName}
         busy={r.busy}
-        selected={selected}
-        onPick={pick}
+        selected={selection.selected}
+        onPick={(id, on) => selection.tick([id], on)}
         onAddSources={r.addSources}
         onRetry={() => void r.verify().catch(() => undefined)}
       />
@@ -324,8 +278,7 @@ const RepublishTab: FC<Props> = ({
         candidates={r.candidates}
         publicationName={publicationName}
         busy={r.busy}
-        onSelection={r.setSelection}
-        unassigned={unassigned}
+        selection={selection}
         identities={identities.owned}
         remaining={remaining}
         home={home}

@@ -9,7 +9,8 @@ import type { ImportPostFailedStep, } from '~/types/machines'
 
 
 type FormValues = {
-  importUrl: string
+  /** Undefined once emptied: react-final-form's default parse. */
+  importUrl?: string
 }
 
 // What a failed import says, by the step it stopped at. Nothing is created before the last step.
@@ -36,14 +37,15 @@ const PostImportPage: FC = () => {
   }, [importedPostId, pathname, navigate,])
 
   const handleSubmit = ({ importUrl, }: FormValues,): FormValues | void => {
-    if (!importUrl) {
+    const url = importUrl?.trim()
+    if (!url) {
       return {
-        importUrl : 'Required',
+        importUrl : 'Enter the address of the post.',
       }
     }
 
     // The importedPostId effect above opens the editor on success
-    void importPost(importUrl,)
+    void importPost(url,)
   }
 
   return (
@@ -72,21 +74,28 @@ const PostImportPage: FC = () => {
                   >
                     <Field
                       name={'importUrl'}
-                      required
                     >
                       {
-                        ( {input,}, ) => (
-                          <input
-                            className="imprint-field"
-                            {...input}
-                          />
+                        ( {input, meta,}, ) => (
+                          <>
+                            <input
+                              className="imprint-field"
+                              {...input}
+                            />
+                            {
+                              meta.submitError && !meta.dirtySinceLastSubmit && (
+                                <p className={'mt-1.5 mb-0 text-[12.5px] text-ink-2'} role={'alert'}>
+                                  {meta.submitError}
+                                </p>
+                              )
+                            }
+                          </>
                         )
                       }
                     </Field>
 
                     <button
                       className={buttonVariants({ size: 'verb', className: 'mt-5 mb-8' })}
-                      onClick={handleSubmit}
                     >
                       {isLoading ? 'Importing ...' : 'Import'}
                     </button>

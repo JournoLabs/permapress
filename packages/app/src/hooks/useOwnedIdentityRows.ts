@@ -1,9 +1,8 @@
 import { useMemo } from 'react'
-import { useItems } from '@seedprotocol/react'
 import { UNNAMED } from '@permapress/imprint'
 import type { IItem } from '@seedprotocol/sdk'
-import { recordName } from '~/helpers/feedMapFirstPublish'
-import { isInTrash, useTrashItems } from '~/helpers/trash'
+import { recordName } from '~/helpers/recordName'
+import { useOwnedItems } from '~/hooks/useOwnedList'
 import { useSupportSession } from '~/support/SupportSessionContext'
 
 export type IdentityRow = IItem<any> & {
@@ -38,13 +37,13 @@ const NO_ITEMS: readonly unknown[] = []
 
 /**
  * Identities this wallet owns, out of the trash: the items (`rows`, for publishing) and the
- * picker's view of them (`owned`). One query for both. In support mode, the owner's identities
- * read from the network instead (0219): a staff browser has none of them locally.
+ * picker's view of them (`owned`). One query for both; empty until Trash has answered. In support
+ * mode, the owner's identities read from the network instead (0219): a staff browser has none of
+ * them locally, and its Trash isn't the owner's.
  */
 export function useOwnedIdentityRows(): { rows: IdentityRow[]; owned: OwnedIdentity[] } {
   const support = useSupportSession()
-  const trash = useTrashItems()
-  const { items } = useItems({ modelName: 'Identity', includeEas: true, addressFilter: 'owned' })
+  const { items } = useOwnedItems('Identity')
   const source = (support.active ? support.records?.identities : items) ?? NO_ITEMS
   const all = source as unknown as IdentityRow[]
   // useItems returns a new array when a listed seed is published (Seed 0.7.9), but not when a
@@ -52,12 +51,11 @@ export function useOwnedIdentityRows(): { rows: IdentityRow[]; owned: OwnedIdent
   const fields = all.map((row) => [row.displayName, row.name].join('\u0000')).join('\u0001')
   return useMemo(
     () => {
-      const rows = all.filter((row) => !isInTrash('Identity', row, trash))
-      const owned = rows.map(toOwned).filter((row): row is OwnedIdentity => row !== null)
-      return { rows, owned }
+      const owned = all.map(toOwned).filter((row): row is OwnedIdentity => row !== null)
+      return { rows: all, owned }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [source, fields, trash],
+    [source, fields],
   )
 }
 

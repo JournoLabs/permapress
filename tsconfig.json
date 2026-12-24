@@ -12,5 +12,5 @@
     }
   },
   "include": ["packages/app/src", "apps/desktop/electron"],
-  "exclude": ["packages/app/src/**/*.test.ts"]
+  "exclude": ["packages/app/src/**/*.test.ts", "packages/app/src/**/*.test.tsx"]
 }

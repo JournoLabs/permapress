@@ -16,6 +16,7 @@ import {
   runPageUrl,
   runRowState,
   runsEmptyCopy,
+  type RunRepublish,
 } from '~/helpers/feedRunRows'
 import { createIdentity } from '~/helpers/createIdentity'
 import { suggestIdentityFor } from '~/helpers/feedMapLookup'
@@ -27,6 +28,8 @@ import { cn } from '~/lib/utils'
 type Props = {
   runs: FeedItemRunResponse[]
   pipeline: FeedPipelineResponse | null
+  /** The pipeline's Re-publishes, which their own runs answer to; empty until read. */
+  republishes: readonly (RunRepublish & { id: number })[]
   /** Unpublished time by seed uid, for sealed runs (useRevokedSeeds). */
   revokedRuns: ReadonlyMap<string, number>
   /** A sealed run that arrived after the list loaded; its View page link fades in. */
@@ -64,6 +67,7 @@ type Props = {
 const RunsSection: FC<Props> = ({
   runs,
   pipeline,
+  republishes,
   revokedRuns,
   runArrived,
   checking,
@@ -141,6 +145,7 @@ const RunsSection: FC<Props> = ({
             queuePlace: places.get(run.id),
             isAssigned: isAuthorAssigned,
             holding,
+            republish: republishes.find((r) => r.id === run.migrationId),
           })
           const cancelling = cancellingRunId === run.id
           const retrying = retryingRunId === run.id

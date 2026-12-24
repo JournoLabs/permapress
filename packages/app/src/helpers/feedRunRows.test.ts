@@ -1,7 +1,7 @@
 // Items and the Re-publish's runs (UX *What sharing the pipeline means*, 0299).
 import { expect, test } from 'bun:test'
 import type { FeedItemRunResponse } from './autoPublishApi'
-import { itemsRuns, runRowState } from './feedRunRows'
+import { itemsRuns, runPageUrl, runRowState } from './feedRunRows'
 
 const run = (id: number, over: Partial<FeedItemRunResponse> = {}): FeedItemRunResponse => ({
   id,
@@ -34,4 +34,74 @@ test('All items leaves Re-publish runs out', () => {
     run(4, { status: 'failed' }),
   ])
   expect(allItems.map((r) => r.id)).toEqual([1, 4])
+})
+
+const failed = run(6, { status: 'failed', error: 'The page is gone.', migrationId: 3 })
+const held = run(7, { status: 'held', error: 'Waiting on a name.', heldAuthor: 'M. Ruiz', migrationId: 3 })
+const running = { status: 'running', unassignedAuthor: null } as const
+
+test("a Re-publish's failed run is tried again with Auto-publish off, as the API allows", () => {
+  expect(runRowState(failed, false, { republish: running })).toMatchObject({ canRetry: true, retryFact: null })
+  expect(runRowState(failed, false, { republish: { ...running, status: 'done' } }).canRetry).toBe(true)
+  // A feed's own run still waits for Turn on.
+  expect(runRowState(run(8, { status: 'failed' }), false)).toMatchObject({ canRetry: false, retryFact: 'Turn on to try again.' })
+})
+
+test("a held Re-publish run offers Try again once its name is assigned, with Auto-publish off", () => {
+  expect(runRowState(held, false, { republish: running, holding: true })).toMatchObject({
+    heldAuthor: 'M. Ruiz',
+    canRetry: false,
+    retryFact: null,
+  })
+  expect(runRowState(held, false, { republish: running, holding: true, isAssigned: () => true })).toMatchObject({
+    heldAuthor: null,
+    canRetry: true,
+    detail: 'M. Ruiz is assigned now.',
+  })
+})
+
+test('a paused or cancelled Re-publish offers no retry, on or off', () => {
+  for (const on of [true, false]) {
+    for (const r of [failed, held]) {
+      expect(runRowState(r, on, { republish: { ...running, status: 'paused' } })).toMatchObject({
+        canRetry: false,
+        retryFact: 'Resume to try again.',
+      })
+      expect(runRowState(r, on, { republish: { ...running, status: 'cancelled' } })).toMatchObject({
+        canRetry: false,
+        heldAuthor: null,
+        retryFact: 'This Re-publish was cancelled.',
+      })
+    }
+  }
+})
+
+test("a Re-publish not read yet offers no retry it can't vouch for", () => {
+  expect(runRowState(failed, true)).toMatchObject({ canRetry: false, retryFact: null })
+})
+
+test("a held Re-publish run follows the Re-publish's own rule for the name, else the pipeline's", () => {
+  const own = (unassignedAuthor: 'hold' | 'name_only' | null) => ({ status: 'running', unassignedAuthor }) as const
+  expect(runRowState(held, true, { republish: own('name_only'), holding: true }).canRetry).toBe(true)
+  expect(runRowState(held, true, { republish: own('hold'), holding: false }).heldAuthor).toBe('M. Ruiz')
+  expect(runRowState(held, true, { republish: own(null), holding: false }).canRetry).toBe(true)
+})
+
+test('a run support has to check offers no retry, whatever its feed or Re-publish is doing', () => {
+  const unmatched = { status: 'failed', error: 'What landed can’t be matched to this item.', needsCheck: true }
+  const fact = 'Support needs to check this before it can be tried again.'
+  for (const enabled of [true, false]) {
+    expect(runRowState(unmatched, enabled)).toMatchObject({ kind: 'failed', canRetry: false, retryFact: fact })
+  }
+  for (const status of ['running', 'paused', 'cancelled'] as const) {
+    const republish = { status, unassignedAuthor: null }
+    expect(runRowState({ ...unmatched, migrationId: 3 }, true, { republish })).toMatchObject({ canRetry: false, retryFact: fact })
+  }
+  expect(runRowState({ ...unmatched, needsCheck: false }, true).canRetry).toBe(true)
+})
+
+test('an unpublished post has no page link', () => {
+  const sealed = run(9, { seedUid: `0x${'ab'.repeat(32)}`, migrationId: 3 })
+  expect(runPageUrl(sealed, 'https://permapress.xyz')).toContain('/posts/item-9-')
+  expect(runPageUrl(sealed, 'https://permapress.xyz', true)).toBeNull()
 })

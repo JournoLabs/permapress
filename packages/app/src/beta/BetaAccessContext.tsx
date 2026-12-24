@@ -24,7 +24,6 @@ export type BetaAccessValue = {
   checking: boolean
   error: string | null
   redeem: (code: string) => Promise<boolean>
-  clearAccess: () => void
 }
 
 const unlockedPassthrough: BetaAccessValue = {
@@ -33,7 +32,6 @@ const unlockedPassthrough: BetaAccessValue = {
   checking: false,
   error: null,
   redeem: async () => true,
-  clearAccess: () => {},
 }
 
 const BetaAccessContext = createContext<BetaAccessValue>(unlockedPassthrough)
@@ -106,12 +104,6 @@ export function BetaAccessProvider({ children }: { children: ReactNode }) {
     [gateEnabled],
   )
 
-  const clearAccess = useCallback(() => {
-    clearBetaToken()
-    setUnlocked(!gateEnabled)
-    setError(null)
-  }, [gateEnabled])
-
   const value = useMemo(
     (): BetaAccessValue => ({
       gateEnabled,
@@ -119,9 +111,8 @@ export function BetaAccessProvider({ children }: { children: ReactNode }) {
       checking,
       error,
       redeem,
-      clearAccess,
     }),
-    [gateEnabled, unlocked, checking, error, redeem, clearAccess],
+    [gateEnabled, unlocked, checking, error, redeem],
   )
 
   return <BetaAccessContext.Provider value={value}>{children}</BetaAccessContext.Provider>

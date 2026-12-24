@@ -8,10 +8,11 @@
  * - Tagging main, which triggers the GitHub Actions release
  *
  * Desktop releases come only from main, the commit production runs (0172). A version bump is an
- * ordinary commit: merge it into staging and promote it. Then `tag` tags origin/main.
+ * ordinary commit: merge it into staging and promote it. Then `tag` tags main
+ * on the clone's remote for this repository (0339).
  */
 
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import { readFileSync, writeFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -19,6 +20,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const rootDir = join(__dirname, '..');
+const PUBLIC_REPO = 'JournoLabs/permapress';
 
 // Parse command line arguments
 const args = process.argv.slice(2);
@@ -37,7 +39,7 @@ Commands:
   minor     - Create a minor release (0.1.0 -> 0.2.0)
   major     - Create a major release (0.1.0 -> 1.0.0)
   version   - Set a specific version (e.g., 1.2.3)
-  tag       - Tag origin/main with the version it carries, and push that tag
+  tag       - Tag the public main with the version it carries, and push that tag
 
 Examples:
   node scripts/release.js patch
@@ -82,31 +84,44 @@ function updateVersion(newVersion) {
   console.log(`✅ Updated version to ${newVersion} in package.json and apps/desktop/package.json`);
 }
 
-// Tag origin/main with the version in its package.json, and push only that tag.
+// Tag the public repository's main with the version in its package.json, and push only that tag.
 function tagMain() {
-  execSync('git fetch --quiet origin', { stdio: 'inherit' });
-  const sha = execSync('git rev-parse origin/main', { encoding: 'utf8' }).trim();
-  const mainVersion = JSON.parse(execSync('git show origin/main:package.json', { encoding: 'utf8' })).version;
-  const desktopVersion = JSON.parse(
-    execSync('git show origin/main:apps/desktop/package.json', { encoding: 'utf8' }),
-  ).version;
+  // The remote for this repository, whatever this clone calls it (0324, 0339).
+  const remote = execFileSync(join(__dirname, 'public-remote'), [PUBLIC_REPO], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+  }).trim();
+  const main = `${remote}/main`;
+  const git = (...gitArgs) => execFileSync('git', gitArgs, { encoding: 'utf8' }).trim();
+
+  execFileSync('git', ['fetch', '--quiet', remote], { stdio: 'inherit' });
+  const sha = git('rev-parse', `refs/remotes/${main}`);
+  const mainVersion = JSON.parse(git('show', `${sha}:package.json`)).version;
+  const desktopVersion = JSON.parse(git('show', `${sha}:apps/desktop/package.json`)).version;
   if (desktopVersion !== mainVersion) {
     console.error(
-      `❌ origin/main has ${mainVersion} in package.json but ${desktopVersion} in apps/desktop/package.json. Bump with this script on staging and promote it first.`,
+      `❌ ${main} has ${mainVersion} in package.json but ${desktopVersion} in apps/desktop/package.json. Bump with this script on staging and promote it first.`,
     );
     process.exit(1);
   }
   const tagName = `v${mainVersion}`;
 
-  const existing = execSync(`git ls-remote --tags origin refs/tags/${tagName}`, { encoding: 'utf8' }).trim();
-  if (existing) {
+  if (git('ls-remote', '--tags', remote, `refs/tags/${tagName}`)) {
     console.error(`❌ ${tagName} is already released. Bump the version on staging and promote it first.`);
     process.exit(1);
   }
 
-  execSync(`git tag -a ${tagName} ${sha} -m "Release ${tagName}"`);
-  execSync(`git push origin refs/tags/${tagName}`, { stdio: 'inherit' });
-  console.log(`✅ Tagged origin/main (${sha.slice(0, 7)}) as ${tagName}`);
+  // The push, tried first: a pre-push hook that refuses it must not leave a local tag behind.
+  try {
+    execFileSync('git', ['push', '--dry-run', '--quiet', remote, `${sha}:refs/tags/${tagName}`], { stdio: 'inherit' });
+  } catch {
+    console.error(`❌ Can't push ${tagName} to ${remote} from this clone, so nothing was tagged.`);
+    process.exit(1);
+  }
+
+  git('tag', '-a', tagName, sha, '-m', `Release ${tagName}`);
+  execFileSync('git', ['push', remote, `refs/tags/${tagName}`], { stdio: 'inherit' });
+  console.log(`✅ Tagged ${main} (${sha.slice(0, 7)}) as ${tagName}`);
 }
 
 // Main execution

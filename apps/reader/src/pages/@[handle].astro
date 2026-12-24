@@ -40,6 +40,6 @@ applyCache(Astro, liveIndexCacheHeaders())
 Astro.response.headers.set('Server-Timing', timing.header())
 ---
 
-{publication && <PublicationView page={publication} canonicalPath={publication.canonicalPath} />}
-{identity && <IdentityView page={identity} canonicalPath={identity.canonicalPath} />}
-{portfolio && <PortfolioView page={portfolio} canonicalPath={portfolio.canonicalPath} />}
+{publication && <PublicationView page={publication} />}
+{identity && <IdentityView page={identity} />}
+{portfolio && <PortfolioView page={portfolio} />}

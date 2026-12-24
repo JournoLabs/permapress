@@ -23,15 +23,18 @@ export type HandlesData = {
   signIn: () => Promise<string | null>
 }
 
-/** The wallet’s handles from permapress-api, once there is a session to ask with. */
-export function useHandles(): HandlesData {
+/**
+ * The wallet’s handles from permapress-api, once there is a session to ask with. It never opens
+ * one itself. `enabled` is false where the handles flag may be off, and nothing is read.
+ */
+export function useHandles({ enabled = true }: { enabled?: boolean } = {}): HandlesData {
   const account = useActiveAccount()
   const { token, status, error: billingError, ensureSession } = useBillingSession()
   const [list, setList] = useState<HandlesList | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(async (): Promise<HandlesList | null> => {
-    if (!token) return null
+    if (!enabled || !token) return null
     try {
       const next = await fetchHandles(token)
       setList(next)
@@ -42,7 +45,7 @@ export function useHandles(): HandlesData {
       setError('Couldn’t load your handles. Reload to try again.')
       return null
     }
-  }, [token])
+  }, [enabled, token])
 
   useEffect(() => {
     setList(null)

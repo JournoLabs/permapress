@@ -70,7 +70,7 @@ applyCache(Astro, postCacheHeaders({ bodyUnread: postBodyUnread(post), historyFa
 Astro.response.headers.set('Server-Timing', timing.header())
 ---
 
-<PublicLayout {...social} canonicalUrl={canonicalUrl}>
+<PublicLayout {...social} canonicalPath={postPath(post, publication)} canonicalUrl={canonicalUrl}>
   <Masthead
     variant="publication"
     publicationName={pubName}

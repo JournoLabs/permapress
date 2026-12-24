@@ -2,13 +2,14 @@
  * The check names that scripts/promote and the workflows wait on are CI job names (0171). A
  * renamed job otherwise leaves promote's --wait and the staging gate waiting on a check that
  * never runs. Also checks that only scripts/deploy-vercel names the Vercel CLI and project ids,
- * and that promote finds this repository's remote by URL rather than assuming origin (0324).
+ * and that promote and release.js find this repository's remote by URL rather than assuming origin
+ * (0324, 0339).
  * Run: bun scripts/test-deploy-checks.ts  (from repo root)
  */
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 
 const ci = Bun.YAML.parse(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
   jobs: Record<string, { name?: string }>
@@ -128,19 +129,15 @@ for (const file of readdirSync('.github/workflows').filter((f) => /\.ya?ml$/.tes
 }
 assert.deepEqual(unguarded, [], `jobs that would run in a fork:\n${unguarded.join('\n')}`)
 
-// promote reads and pushes the remote whose URL is this repository, whatever the clone calls it
-// (0324). Its public_remote function runs here against remotes in a temp repo; nothing is fetched.
-const promoteFn = promote.match(/^public_remote\(\) \{\n[\s\S]*?\n\}\n/m)?.[0]
-assert.ok(promoteFn, 'scripts/promote has no public_remote function')
+// promote and release.js read and push the remote whose URL is this repository, whatever the clone
+// calls it (0324, 0339). scripts/public-remote runs here in a temp repo; nothing is fetched.
+const PUBLIC_REMOTE = resolve('scripts/public-remote')
 const pickRemote = (remotes: Record<string, string>): { code: number; out: string; err: string } => {
   const dir = mkdtempSync(join(tmpdir(), 'promote-remote-'))
   try {
     Bun.spawnSync(['git', 'init', '-q'], { cwd: dir })
     for (const [name, url] of Object.entries(remotes)) Bun.spawnSync(['git', 'remote', 'add', name, url], { cwd: dir })
-    const r = Bun.spawnSync(
-      ['bash', '-c', `set -euo pipefail; say() { printf '%s\\n' "$*"; }\n${promoteFn}\npublic_remote JournoLabs/permapress`],
-      { cwd: dir, stdout: 'pipe', stderr: 'pipe' },
-    )
+    const r = Bun.spawnSync([PUBLIC_REMOTE, 'JournoLabs/permapress'], { cwd: dir, stdout: 'pipe', stderr: 'pipe' })
     return { code: r.exitCode ?? -1, out: r.stdout.toString().trim(), err: r.stderr.toString() }
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -168,8 +165,64 @@ for (const remotes of [
 const two = pickRemote({ a: 'git@github.com:JournoLabs/permapress.git', b: 'https://github.com/JournoLabs/permapress' })
 assert.equal(two.code, 1)
 assert.match(two.err, /Two remotes/)
-// Every git call goes to that remote, never to whatever origin is.
+// Every git call in promote goes to that remote, never to whatever origin is.
+assert.match(promote, /^remote=\$\("\$PUBLIC_REMOTE" "\$REPO"\)/m, 'promote finds its remote with scripts/public-remote')
+assert.match(promote, /^DEPLOY_SCRIPTS=\(.*scripts\/public-remote\b.*\)/m, 'promote checks that scripts/public-remote is reviewed')
 const named = promote.split('\n').filter((l) => !l.trimStart().startsWith('#') && /\borigin\b(?!\})/.test(l.replace(/API_ORIGIN|api-origin/g, '')))
 assert.deepEqual(named, [], `scripts/promote names origin:\n${named.join('\n')}`)
 
-console.log(`ok: ${requiredChecks.length} required checks and ${queried.length} queried check names are CI jobs`)
+// release.js tag, against local repositories: it tags the public one's main under any remote name,
+// and a push the clone's hook refuses leaves no tag anywhere.
+const releaseDir = mkdtempSync(join(tmpdir(), 'release-tag-'))
+try {
+  const env = {
+    ...process.env,
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_CONFIG_SYSTEM: '/dev/null',
+    GIT_AUTHOR_NAME: 't',
+    GIT_AUTHOR_EMAIL: 't@example.com',
+    GIT_COMMITTER_NAME: 't',
+    GIT_COMMITTER_EMAIL: 't@example.com',
+  }
+  const publicRepo = join(releaseDir, 'JournoLabs/permapress.git')
+  const otherRepo = join(releaseDir, 'someone/other.git')
+  const clone = join(releaseDir, 'clone')
+  const git = (cwd: string, ...args: string[]): string => {
+    const r = Bun.spawnSync(['git', ...args], { cwd, env, stdout: 'pipe', stderr: 'pipe' })
+    assert.equal(r.exitCode, 0, `git ${args.join(' ')}: ${r.stderr}`)
+    return r.stdout.toString().trim()
+  }
+  const tag = (): { code: number; err: string } => {
+    const r = Bun.spawnSync(['node', resolve('scripts/release.js'), 'tag'], { cwd: clone, env, stdout: 'pipe', stderr: 'pipe' })
+    return { code: r.exitCode ?? -1, err: r.stderr.toString() }
+  }
+  for (const dir of [publicRepo, otherRepo, join(clone, 'apps/desktop')]) mkdirSync(dir, { recursive: true })
+  git(publicRepo, 'init', '-q', '--bare')
+  git(otherRepo, 'init', '-q', '--bare')
+  git(clone, 'init', '-q', '-b', 'main')
+  for (const file of ['package.json', 'apps/desktop/package.json']) writeFileSync(join(clone, file), '{"version":"9.8.7"}')
+  git(clone, 'add', '.')
+  git(clone, 'commit', '-q', '-m', 'release')
+  git(clone, 'remote', 'add', 'origin', otherRepo)
+  git(clone, 'remote', 'add', 'upstream', publicRepo)
+  git(clone, 'push', '-q', 'upstream', 'main')
+
+  const hook = join(clone, '.git/hooks/pre-push')
+  mkdirSync(join(clone, '.git/hooks'), { recursive: true })
+  writeFileSync(hook, '#!/bin/sh\nexit 1\n', { mode: 0o755 })
+  const refused = tag()
+  assert.equal(refused.code, 1)
+  assert.match(refused.err, /nothing was tagged/)
+  assert.deepEqual([git(clone, 'tag'), git(publicRepo, 'tag')], ['', ''])
+
+  rmSync(hook)
+  const tagged = tag()
+  assert.equal(tagged.code, 0, tagged.err)
+  assert.equal(git(publicRepo, 'rev-parse', 'v9.8.7^{commit}'), git(clone, 'rev-parse', 'main'))
+  assert.equal(git(otherRepo, 'tag'), '', 'origin gets no tag')
+  assert.match(tag().err, /already released/)
+} finally {
+  rmSync(releaseDir, { recursive: true, force: true })
+}
+
+console.log(`ok:${requiredChecks.length} required checks and ${queried.length} queried check names are CI jobs`)
