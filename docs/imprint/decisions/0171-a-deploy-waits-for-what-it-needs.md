@@ -1,6 +1,6 @@
 # 0171 — A repo merges when it likes; a deploy goes live only once what it needs is live
 
-- **Status** — Accepted; the `main` clauses (*merge to `main` at any time*, *`main` may be ahead of production*) are **superseded by [0172](./0172-main-is-production.md)** (`main` is production; work lands on `staging`). The gates stand.
+- **Status** — Accepted; the `main` clauses (*merge to `main` at any time*, *`main` may be ahead of production*) are **superseded by [0172](./0172-main-is-production.md)** (`main` is production; work lands on `staging`); the 15-minute re-check of a parked staging deploy by [0338](./0338-a-staging-deploy-is-dispatched-and-the-schedule-is-a-fallback.md). The gates stand.
 - **Date** — 2026-10-06
 - **Argued in** — no study — decided in review, with the SDK developer
 - **Supersedes** — —
