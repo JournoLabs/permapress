@@ -9,6 +9,7 @@ import {
   wellUrl,
 } from '~/helpers/feedMapSources'
 import { itemMatchesWhen, type PublishWhen } from '~/helpers/feedMapWhen'
+import { ANSWER_LABEL, type TestAnswer } from '~/helpers/testAnswer'
 
 export type SampleGuestMode = 'test' | 'extract'
 export type SampleGuestView = 'plan' | 'page' | 'html' | 'sample'
@@ -54,6 +55,8 @@ export type FeedMapTestPlan = {
   skipped?: boolean
   /** The server's dry run would hold this item (0232). */
   held?: boolean
+  /** The server couldn't read or map this item. */
+  failed?: boolean
   attestations: FeedMapTestPlanRow[]
   arweave: FeedMapTestPlanRow[]
   sampleXml: string | null
@@ -108,11 +111,14 @@ export function composeFeedMapTestPlan(input: {
   publishWhen?: PublishWhen | null
   /** The Page view's model for the same sample and map, so the plan doesn't map it again. */
   preview?: SamplePreviewModel
-  /** The held sentence when the server's dry run of this item held it (0232). */
-  held?: string | null
+  /** What the server's dry run said of this item (0232). */
+  answer?: TestAnswer
 }): FeedMapTestPlan {
   const titleHint = sampleItemTitle(input.sources)
-  if (!itemMatchesWhen(input.publishWhen, input.sources)) {
+  // Re-publish's tests don't check When on the server, so the browser's check stands beside its
+  // answer. An item the server couldn't read is a failure whatever this copy of it says.
+  const kind = input.answer?.kind
+  if (kind === 'skip' || (kind !== 'fail' && !itemMatchesWhen(input.publishWhen, input.sources))) {
     return {
       title: titleHint,
       heading: 'Publish preview',
@@ -123,12 +129,13 @@ export function composeFeedMapTestPlan(input: {
       sampleXml: input.sampleXml?.trim() || null,
     }
   }
-  if (input.held != null) {
+  if (kind === 'hold' || kind === 'fail') {
+    const reason = input.answer?.reason
     return {
       title: titleHint,
       heading: 'Publish preview',
-      summary: input.held.trim() ? `Would hold. ${input.held.trim()}` : 'Would hold.',
-      held: true,
+      summary: [`${ANSWER_LABEL[kind]}.`, reason?.trim()].filter(Boolean).join(' '),
+      ...(kind === 'hold' ? { held: true } : { failed: true }),
       attestations: [],
       arweave: [],
       sampleXml: input.sampleXml?.trim() || null,

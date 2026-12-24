@@ -5,13 +5,11 @@ import type { IdentityPageData } from '../../lib/recordPages'
 
 interface Props {
   page: IdentityPageData
-  /** Set when the request isn't the canonical path, as on `/@{handle}`. */
-  canonicalPath?: string
 }
 
-const { page, canonicalPath } = Astro.props
+const { page } = Astro.props
 ---
 
-<PublicLayout {...page.social} canonicalPath={canonicalPath} seedUid={page.identity.seedUid}>
+<PublicLayout {...page.social} canonicalPath={page.canonicalPath} seedUid={page.identity.seedUid}>
   <IdentityPage identity={page.identity} publications={page.publications} cards={page.cards} />
 </PublicLayout>

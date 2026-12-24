@@ -1,5 +1,7 @@
 import { shortenHex, type CanonicalHome } from '@permapress/imprint'
 import type { FeedItemRunResponse } from '~/helpers/autoPublishApi'
+import { runPageUrl } from '~/helpers/feedRunRows'
+import { testAnswer } from '~/helpers/testAnswer'
 import {
   RepublishRefusal,
   type ApprovalBatch,
@@ -60,7 +62,7 @@ export const isLinked = (m: Migration) => m.linkBack.state === 'passed'
 export const isInspected = (m: Migration) =>
   m.status !== 'verifying' && m.status !== 'discovering' && m.status !== 'inspecting' && m.status !== 'failed'
 
-const testWorked = (t: MigrationTest) => !t.run.error && t.run.status !== 'failed'
+const testWorked = (t: MigrationTest) => testAnswer(t).kind !== 'fail'
 
 export type StepKey = 'site' | 'found' | 'which' | 'test' | 'publish'
 export type StepSummary = { fact: string; open: boolean }
@@ -219,7 +221,7 @@ export function progressCells(p: Progress): { label: string; count: number }[] {
 }
 
 export type Outcome = {
-  label: 'Published' | 'Publishing…' | 'Waiting its turn' | 'Waiting for you' | "Didn't publish" | 'Already published'
+  label: 'Published' | 'Publishing…' | 'Waiting its turn' | 'Waiting for you' | "Didn't publish" | 'Already published' | 'Unpublished'
   /** Only a published post is a record anyone can check: only it is seal blue (0100). */
   tone: 'seal' | 'ink' | 'muted'
   sentence?: string
@@ -265,6 +267,45 @@ export function candidateOutcome(c: Candidate, publicationName: string): Outcome
   }
   if (c.state === 'approved' || c.state === 'queued') return { label: 'Waiting its turn', tone: 'muted' }
   return null
+}
+
+export type PostRow = {
+  c: Candidate
+  outcome: Outcome
+  /** It was published, by this Re-publish or another run, whether or not it is still up. */
+  published: boolean
+  pageUrl: string | null
+}
+
+/**
+ * All posts: each approved post with its outcome and, while it is up, its page. An unpublished post
+ * has no page (0081) and no seal. `revoked` is when each seed was unpublished, in unix seconds.
+ */
+export function postRows(
+  candidates: Candidate[],
+  publicationName: string,
+  hostOrigin: string | null,
+  revoked: ReadonlyMap<string, number>,
+): PostRow[] {
+  return candidates.flatMap((c) => {
+    const outcome = candidateOutcome(c, publicationName)
+    if (!outcome) return []
+    const seedUid = outcome.seedUid ?? null
+    const revokedAt = seedUid ? revoked.get(seedUid) : undefined
+    // An *Already published* post has no run of its own: the one that sealed it stands in.
+    const run = c.run ?? { status: seedUid ? 'sealed' : '', seedUid, itemTitle: c.title }
+    return [
+      {
+        c,
+        outcome:
+          revokedAt == null
+            ? outcome
+            : { label: 'Unpublished', tone: 'muted', sentence: formatDayYear(new Date(revokedAt * 1000).toISOString()) },
+        published: outcome.label === 'Published' || outcome.label === 'Already published',
+        pageUrl: runPageUrl(run, hostOrigin, revokedAt != null),
+      },
+    ]
+  })
 }
 
 export type TestSuggestion = { label: string; detail: string; candidate: Candidate }
@@ -313,7 +354,8 @@ export const signatureUntil = (issuedAt: string) => new Date(Date.parse(issuedAt
 export function refusalSentence(
   e: RepublishRefusal,
   m: Migration,
-  ctx: { batch?: ApprovalBatch; wallet?: string } = {},
+  /** `issuedAt` is the kept signature's, which a newer read of the batch doesn't move. */
+  ctx: { batch?: ApprovalBatch; issuedAt?: string; wallet?: string } = {},
 ): string {
   const { batch } = ctx
   switch (e.code) {
@@ -331,8 +373,8 @@ export function refusalSentence(
     case 'link_gone':
       return `The link to your PermaPress page isn't on ${m.site} any more. Put it back, then approve.`
     case 'link_unchecked':
-      return batch
-        ? `${m.site} didn't answer in time. Your signature works until ${formatTime(signatureUntil(batch.issuedAt).toISOString())}.`
+      return ctx.issuedAt
+        ? `${m.site} didn't answer in time. Your signature works until ${formatTime(signatureUntil(ctx.issuedAt).toISOString())}.`
         : `${m.site} didn't answer in time. Try again in a minute.`
     case 'signature_expired':
       return 'Your signature is more than 30 minutes old. Sign again.'

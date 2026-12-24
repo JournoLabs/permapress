@@ -195,7 +195,7 @@ const SamplePageGuest: FC<Props> = ({
                   {plan?.summary ?? TEST_PLAN_SUMMARY}
                 </p>
 
-                {plan?.skipped || plan?.held ? null : (
+                {plan?.skipped || plan?.held || plan?.failed ? null : (
                   <>
                     <PlanSection title="Attestations" rows={plan?.attestations ?? []} />
                     <PlanSection

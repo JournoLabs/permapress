@@ -3,12 +3,17 @@ import { Check, X } from 'lucide-react'
 import { Button, underlineActionClass } from '~/components/ui/button'
 import type { Candidate, MigrationTest, TestResult } from '~/helpers/republishApi'
 import { testSuggestions } from '~/helpers/republishView'
+import { ANSWER_LABEL, testAnswer } from '~/helpers/testAnswer'
 
 /** What a test run says, in the step's words (UX §4). */
-function testOutcome(t: { status: string; error: string | null }): { worked: boolean; text: string } {
-  if (t.status === 'held') return { worked: true, text: t.error ? `Would wait for you: ${t.error}` : 'Would wait for you' }
-  if (t.error || t.status === 'failed') return { worked: false, text: t.error || 'Didn’t work' }
-  return { worked: true, text: 'Would publish' }
+function testOutcome(run: MigrationTest['run']): { worked: boolean; fixInSetup: boolean; text: string } {
+  const { kind, reason } = testAnswer({ run })
+  return {
+    worked: kind !== 'fail',
+    // A failed read and an empty field are the map's; a held name is decided under Authors.
+    fixInSetup: kind === 'fail' || (kind === 'hold' && !run.heldAuthor?.trim()),
+    text: reason ? `${ANSWER_LABEL[kind]}: ${reason}` : ANSWER_LABEL[kind],
+  }
 }
 
 type Props = {
@@ -55,9 +60,9 @@ const TestStep: FC<Props> = ({ candidates, tests, busy, onTest, onOpen, onOpenIn
         return (
           <li key={t.run.id} className="flex items-baseline gap-3 border-t border-line py-2 text-[13px] first:border-t-0">
             {outcome.worked ? (
-              <Check className="size-3.5 shrink-0 self-center text-ink" aria-label="Worked" />
+              <Check className="size-3.5 shrink-0 self-center text-ink" aria-hidden />
             ) : (
-              <X className="size-3.5 shrink-0 self-center text-ink" aria-label="Didn’t work" />
+              <X className="size-3.5 shrink-0 self-center text-ink" aria-hidden />
             )}
             <span className="min-w-0 flex-1 truncate">{c?.title || t.run.itemTitle || 'Untitled'}</span>
             <span className="max-w-[18rem] shrink-0 truncate text-[12.5px] text-ink-3">{outcome.text}</span>
@@ -66,7 +71,7 @@ const TestStep: FC<Props> = ({ candidates, tests, busy, onTest, onOpen, onOpenIn
                 Open
               </button>
             ) : null}
-            {!outcome.worked && t.candidateId != null && onOpenInSetup ? (
+            {outcome.fixInSetup && t.candidateId != null && onOpenInSetup ? (
               <button type="button" className={underlineActionClass} onClick={() => onOpenInSetup(t.candidateId!)}>
                 Open in Setup
               </button>

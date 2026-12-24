@@ -1,6 +1,5 @@
 import { useEffect, useState, type FC } from 'react'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
-import { publicPostUrl } from '@permapress/imprint'
 import { Seal } from '~/components/imprint'
 import SectionLabel from '~/components/imprint/SectionLabel'
 import { Button, underlineActionClass } from '~/components/ui/button'
@@ -11,11 +10,13 @@ import {
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
 import type { FeedItemRunResponse } from '~/helpers/autoPublishApi'
+import { runRowState } from '~/helpers/feedRunRows'
 import { openExternalUrl } from '~/helpers/openExternalUrl'
 import { publicHostOrigin } from '~/helpers/publicHost'
 import type { Candidate, Migration } from '~/helpers/republishApi'
-import { candidateOutcome, formatDay, progressCells, statusLine } from '~/helpers/republishView'
+import { candidateOutcome, formatDay, postRows, progressCells, statusLine } from '~/helpers/republishView'
 import { delayedCommitToast } from '~/helpers/toast'
+import { useRevokedSeeds } from '~/hooks/useRevokedSeeds'
 
 type Props = {
   m: Migration
@@ -25,9 +26,12 @@ type Props = {
   publicationUrl: string | null
   /** This Re-publish's held and failed runs, from the pipeline's Runs (0299's cards). */
   waiting: FeedItemRunResponse[]
+  isAuthorAssigned?: (name: string) => boolean
+  /** The pipeline holds a name nobody assigned; the Re-publish's own rule comes first. */
+  holding: boolean
   busy: boolean
   retryingRunId: number | null
-  onRetry: (runId: number) => void
+  onRetry: (runIds: number[]) => void
   onDecide: () => void
   pause: () => Promise<unknown>
   resume: () => Promise<unknown>
@@ -50,6 +54,8 @@ const ProgressView: FC<Props> = ({
   publicationName,
   publicationUrl,
   waiting,
+  isAuthorAssigned,
+  holding,
   busy,
   retryingRunId,
   onRetry,
@@ -76,10 +82,9 @@ const ProgressView: FC<Props> = ({
   const cells = progressCells(m.progress)
   const paused = m.status === 'paused'
   const live = m.status === 'running' || paused
-  const rows = candidates
-    .map((c) => ({ c, outcome: candidateOutcome(c, publicationName) }))
-    .filter((r): r is { c: Candidate; outcome: NonNullable<typeof r.outcome> } => r.outcome != null)
-  const notPublished = rows.filter((r) => r.outcome.label !== 'Published' && r.outcome.label !== 'Already published')
+  const revoked = useRevokedSeeds(candidates.flatMap((c) => candidateOutcome(c, publicationName)?.seedUid ?? []))
+  const rows = postRows(candidates, publicationName, publicHostOrigin, revoked)
+  const notPublished = rows.filter((r) => !r.published)
 
   const onCancel = () => {
     setCancelling(true)
@@ -96,7 +101,11 @@ const ProgressView: FC<Props> = ({
     })
   }
 
-  const failedCount = waiting.filter((r) => r.status === 'failed').length
+  const needsYou = waiting.map((run) => ({
+    run,
+    row: runRowState(run, pipelineEnabled, { republish: m, isAssigned: isAuthorAssigned, holding }),
+  }))
+  const failed = needsYou.filter(({ row }) => row.kind === 'failed' && row.canRetry).map(({ run }) => run.id)
 
   return (
     <div className="max-w-3xl text-[13.5px] text-ink">
@@ -198,14 +207,14 @@ const ProgressView: FC<Props> = ({
         <section className="mt-6">
           <SectionLabel
             aside={
-              failedCount > 1 && !paused ? (
+              failed.length > 1 ? (
                 <span className="text-[12.5px] text-ink-3">
-                  {failedCount} didn’t publish ·{' '}
+                  {failed.length} didn’t publish ·{' '}
                   <button
                     type="button"
                     className={underlineActionClass}
                     disabled={busy}
-                    onClick={() => waiting.filter((r) => r.status === 'failed').forEach((r) => onRetry(r.id))}
+                    onClick={() => onRetry(failed)}
                   >
                     Try again
                   </button>
@@ -217,8 +226,7 @@ const ProgressView: FC<Props> = ({
           </SectionLabel>
           <p className="m-0 text-[12.5px] text-ink-3">Nothing here publishes until you say so.</p>
           <ul className="mt-2 list-none p-0">
-            {waiting.map((run) => {
-              const heldName = run.status === 'held' ? run.heldAuthor?.trim() : null
+            {needsYou.map(({ run, row }) => {
               return (
                 <li key={run.id} className="flex flex-wrap items-baseline gap-3 border-b border-rule py-2.5">
                   <div className="min-w-0 flex-1">
@@ -227,26 +235,26 @@ const ProgressView: FC<Props> = ({
                     </span>
                     <span className="block font-bold tracking-tight">{run.itemTitle || run.itemKey}</span>
                     <span className="block text-[12.5px] text-ink-3">
-                      {run.error || (heldName ? `"${heldName}" isn't on the authors list.` : '')}
+                      {row.detail || (row.heldAuthor ? `"${row.heldAuthor}" isn't on the authors list.` : '')}
                     </span>
                   </div>
-                  {paused ? (
-                    <span className="text-[12.5px] text-ink-3">Resume to try again.</span>
-                  ) : heldName ? (
+                  {row.retryFact ? (
+                    <span className="text-[12.5px] text-ink-3">{row.retryFact}</span>
+                  ) : row.heldAuthor ? (
                     <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onDecide}>
                       Decide who this is
                     </Button>
-                  ) : (
+                  ) : row.canRetry ? (
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       disabled={busy || retryingRunId === run.id}
-                      onClick={() => onRetry(run.id)}
+                      onClick={() => onRetry([run.id])}
                     >
                       {retryingRunId === run.id ? 'Trying again…' : 'Try again'}
                     </Button>
-                  )}
+                  ) : null}
                 </li>
               )
             })}
@@ -266,10 +274,7 @@ const ProgressView: FC<Props> = ({
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ c, outcome }) => {
-              const pageUrl = outcome.seedUid
-                ? publicPostUrl({ seedUid: outcome.seedUid, data: { title: c.title } }, null, publicHostOrigin)
-                : null
+            {rows.map(({ c, outcome, pageUrl }) => {
               const processed = c.run?.createdAt ?? null
               return (
                 <tr key={c.id} className="border-t border-rule align-baseline">

@@ -1,5 +1,5 @@
 import type { CanonicalHome } from '@permapress/imprint'
-import type { ApprovalBatch, Candidate, RepublishRefusal } from '~/helpers/republishApi'
+import { RepublishRefusal, type ApprovalBatch, type Candidate } from '~/helpers/republishApi'
 import { signatureUntil, switchWalletSentence } from '~/helpers/republishView'
 
 /**
@@ -34,6 +34,8 @@ export type SigningAction =
   /** `resend` is `pressPlan`'s answer: the kept signature still counts. */
   | { type: 'pressed'; needsTitle: boolean; resend?: boolean }
   | { type: 'title-published' }
+  /** The kept signature ran out before it was sent. */
+  | { type: 'sign-again' }
   | { type: 'signed'; signature: string; message: string; issuedAt: string }
   | { type: 'declined' }
   | { type: 'approved'; created: boolean }
@@ -80,11 +82,17 @@ export function approvalBody(
   }
 }
 
-export type PressPlan = { kind: 'switch'; sentence: string } | { kind: 'title' } | { kind: 'sign' } | { kind: 'resend' }
+/** `fresh`: the batch shown can't be signed as it is, so it is read again first. */
+export type PressPlan =
+  | { kind: 'switch'; sentence: string }
+  | { kind: 'title'; fresh: boolean }
+  | { kind: 'sign'; fresh: boolean }
+  | { kind: 'resend' }
 
 /**
  * What the press does first. A connected account other than the signed-in wallet is never asked
- * to sign: the confirm says which wallet to switch to.
+ * to sign: the confirm says which wallet to switch to. Decided before `pressed`, which clears the
+ * refusal it reads.
  */
 export function pressPlan(
   state: SigningState,
@@ -94,8 +102,109 @@ export function pressPlan(
   if (!ctx.connected || ctx.connected.toLowerCase() !== ctx.wallet.toLowerCase()) {
     return { kind: 'switch', sentence: switchWalletSentence(ctx.wallet) }
   }
-  if (ctx.needsTitle) return { kind: 'title' }
-  return canResend(state, ctx.now) ? { kind: 'resend' } : { kind: 'sign' }
+  const fresh = Boolean(state.changed) || state.refusal?.code === 'signature_expired'
+  if (ctx.needsTitle) return { kind: 'title', fresh }
+  return canResend(state, ctx.now) ? { kind: 'resend' } : { kind: 'sign', fresh }
+}
+
+type ApprovalBody = NonNullable<ReturnType<typeof approvalBody>>
+
+// A batch this close to its 30 minutes is read again: the author still has to answer the wallet.
+const SIGNING_ROOM_MS = 2 * 60 * 1000
+
+/** A wallet that refuses the prompt answers with EIP-1193's 4001 or says so in words. */
+function isDeclined(e: unknown): boolean {
+  const err = e as { code?: unknown; message?: unknown } | null
+  if (err?.code === 4001 || err?.code === 'ACTION_REJECTED') return true
+  return typeof err?.message === 'string' && /reject|denied|declin|cancel/i.test(err.message)
+}
+
+/** The refusal the server would give for a list other than the one the confirm shows. */
+function listChanged(shown: ApprovalBatch, now: ApprovalBatch): RepublishRefusal {
+  return new RepublishRefusal('The list changed', 409, 'list_changed', {
+    count: now.count,
+    listHash: now.listHash,
+    added: now.candidateIds.filter((id) => !shown.candidateIds.includes(id)),
+    removed: shown.candidateIds.filter((id) => !now.candidateIds.includes(id)),
+  })
+}
+
+/**
+ * One press of the confirm's verb, from the state it shows: sign in, set up the key, publish the
+ * title, sign the list and send it. It follows its own state through the reducer, so nothing here
+ * waits on a render. Signing in, the key and the title step take time, so the batch's age is
+ * checked last, before the wallet is asked; a list the author hasn't seen is never signed.
+ */
+export async function runApproval(
+  start: SigningState,
+  deps: {
+    now: () => Date
+    connected: string | null | undefined
+    wallet: string | null
+    needsTitle: boolean
+    /** Names the posts a changed list added or removed. */
+    candidates: Candidate[]
+    dispatch: (action: SigningAction) => void
+    signIn: () => Promise<void>
+    enroll: () => Promise<void>
+    publishTitle: () => Promise<void>
+    readApproval: () => Promise<ApprovalBatch>
+    signMessage: (message: string) => Promise<string>
+    approve: (body: ApprovalBody) => Promise<{ created: boolean }>
+  },
+): Promise<{ approved: boolean; switchTo?: string }> {
+  let state = start
+  const send = (action: SigningAction) => {
+    state = signingReducer(state, action)
+    deps.dispatch(action)
+  }
+  const plan = pressPlan(state, {
+    now: deps.now(),
+    needsTitle: deps.needsTitle,
+    connected: deps.connected,
+    wallet: deps.wallet,
+  })
+  if (plan.kind === 'switch') return { approved: false, switchTo: plan.sentence }
+  const needsKey = state.batch.blockers.includes('grant_inactive') || state.refusal?.code === 'grant_inactive'
+  send({ type: 'pressed', needsTitle: plan.kind === 'title', resend: plan.kind === 'resend' })
+  try {
+    await deps.signIn()
+    if (needsKey) await deps.enroll()
+    if (plan.kind === 'title') {
+      await deps.publishTitle()
+      send({ type: 'title-published' })
+    }
+    const resend = plan.kind === 'resend' && canResend(state, deps.now())
+    if (plan.kind === 'resend' && !resend) send({ type: 'sign-again' })
+    const old = deps.now().getTime() > signatureUntil(state.batch.issuedAt).getTime() - SIGNING_ROOM_MS
+    // After the key is set up the batch still says it isn't, and the next press would set it up again.
+    if (needsKey || (plan.kind !== 'resend' && plan.fresh) || (!resend && old)) {
+      const batch = await deps.readApproval()
+      if (batch.listHash !== state.batch.listHash && !state.changed) throw listChanged(state.batch, batch)
+      send({ type: 'batch', batch })
+    }
+    let body = resend ? approvalBody(state) : null
+    if (!body) {
+      const { count, listHash, message, issuedAt } = state.batch
+      let signature: string
+      try {
+        signature = await deps.signMessage(message)
+      } catch (e) {
+        if (!isDeclined(e)) throw e
+        send({ type: 'declined' })
+        return { approved: false }
+      }
+      send({ type: 'signed', signature, message, issuedAt })
+      body = { expectedCount: count, listHash, message, signature }
+    }
+    const { created } = await deps.approve(body)
+    send({ type: 'approved', created })
+    return { approved: true }
+  } catch (e) {
+    if (e instanceof RepublishRefusal) send({ type: 'refused', error: e, candidates: deps.candidates })
+    else send({ type: 'failed', message: e instanceof Error ? e.message : String(e) })
+    return { approved: false }
+  }
 }
 
 export type SessionRead = { kind: 'token'; token: string } | { kind: 'skip' } | { kind: 'ensure' }
@@ -182,6 +291,7 @@ export function signingReducer(state: SigningState, action: SigningAction): Sign
         note: undefined,
       }
     case 'title-published':
+    case 'sign-again':
       return { ...state, step: 'sign' }
     case 'signed':
       return {

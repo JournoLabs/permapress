@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 import {
   formatSealDate,
+  identityBio,
   identityName,
   identityAvatarUrl,
   mediaUrl,
@@ -35,14 +36,12 @@ const DirectoryRow: FC<DirectoryRowProps> = ({
     kind === 'publication'
       ? mediaUrl(seed.data.logo)
       : identityAvatarUrl(seed.data)
-  const address =
-    kind === 'publication'
-      ? stringField(seed.data, 'slug') || href.replace(/^\//, '')
-      : ''
+  // The path, not the sealed slug, which is a 404 without its uid suffix (0083).
+  const address = kind === 'publication' ? href.replace(/^\//, '') : ''
   const description =
     kind === 'publication'
       ? stringField(seed.data, 'description')
-      : stringField(seed.data, 'profile')
+      : identityBio(seed.data)
   const fact = latestChildSeal ? formatSealDate(latestChildSeal) : ''
 
   return (

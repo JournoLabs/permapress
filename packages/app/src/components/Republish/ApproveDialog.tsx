@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState, type FC } from 'react'
+import { useEffect, useReducer, useState, type FC } from 'react'
 import { Check, CircleX } from 'lucide-react'
 import { useActiveAccount } from 'thirdweb/react'
 import type { Account } from 'thirdweb/wallets'
@@ -11,16 +11,14 @@ import { enrollAutomation } from '~/helpers/enrollAutomation'
 import { findItem } from '~/helpers/portfolioStore'
 import { pendingPublishValueChangeNames } from '~/helpers/publishPendingPropertyValuesDiffer'
 import { ensurePublishValueBaseline } from '~/helpers/publishValueBaseline'
-import { RepublishRefusal, type ApprovalBatch, type Candidate, type Migration } from '~/helpers/republishApi'
+import type { ApprovalBatch, Candidate, Migration } from '~/helpers/republishApi'
 import {
-  approvalBody,
   canResend,
   initialSigning,
-  pressPlan,
+  runApproval,
   runTitleStep,
   signingReducer,
   signingVerb,
-  type SigningState,
   type SigningStep,
 } from '~/helpers/republishSigning'
 import { formatTime, homeLine, refusalSentence, signatureUntil } from '~/helpers/republishView'
@@ -28,13 +26,6 @@ import { startFeedMapRecordPublish, waitForPublishSeedUid } from '~/helpers/star
 import { usePropertyWrite } from '~/hooks/usePropertyWrite'
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
-
-/** A wallet that refuses the prompt answers with EIP-1193's 4001 or says so in words. */
-function isDeclined(e: unknown): boolean {
-  const err = e as { code?: unknown; message?: unknown } | null
-  if (err?.code === 4001 || err?.code === 'ACTION_REJECTED') return true
-  return typeof err?.message === 'string' && /reject|denied|declin|cancel/i.test(err.message)
-}
 
 type Props = {
   open: boolean
@@ -153,63 +144,35 @@ const ApproveDialog: FC<Props> = (props) => {
     })
   }
 
-  // Each run of the steps reads the state it starts from; a ref keeps the latest for the awaits.
-  const stateRef = useRef<SigningState>(state)
-  stateRef.current = state
-
   const press = async () => {
     setSwitchFact(null)
-    const plan = pressPlan(stateRef.current, {
-      now: new Date(),
-      needsTitle,
+    setTitleRan(false)
+    let session: string | null = null
+    const { approved, switchTo } = await runApproval(state, {
+      now: () => new Date(),
       connected: account?.address,
       wallet,
-    })
-    if (plan.kind === 'switch' || !account) {
-      setSwitchFact(plan.kind === 'switch' ? plan.sentence : null)
-      return
-    }
-    setTitleRan(plan.kind === 'title')
-    dispatch({ type: 'pressed', needsTitle: plan.kind === 'title', resend: plan.kind === 'resend' })
-    try {
-      const session = token ?? (await ensureSession())
-      if (!session) throw new Error('Sign in under Premium first.')
-      if (grantFirst) await enrollAutomation(session)
-      if (plan.kind === 'title') {
-        await publishTitle(account)
+      needsTitle,
+      candidates,
+      dispatch,
+      signIn: async () => {
+        session = token ?? (await ensureSession())
+        if (!session) throw new Error('Sign in under Premium first.')
+      },
+      enroll: async () => {
+        await enrollAutomation(session!)
+      },
+      publishTitle: async () => {
+        setTitleRan(true)
+        await publishTitle(account!)
         props.onTitlePublished(home)
-        dispatch({ type: 'title-published' })
-      }
-      const current = stateRef.current
-      // A resend sends the kept signature with the message it is over (never a newer read's).
-      let body = plan.kind === 'resend' ? approvalBody(current) : null
-      if (!body) {
-        let batch = current.batch
-        // A fresh list after a refusal: sign the batch the server builds now.
-        if (current.changed || current.refusal?.code === 'signature_expired') {
-          batch = await props.readApproval()
-          dispatch({ type: 'batch', batch })
-        }
-        let signature: string
-        try {
-          signature = await account.signMessage({ message: batch.message })
-        } catch (e) {
-          if (isDeclined(e)) {
-            dispatch({ type: 'declined' })
-            return
-          }
-          throw e
-        }
-        dispatch({ type: 'signed', signature, message: batch.message, issuedAt: batch.issuedAt })
-        body = { expectedCount: batch.count, listHash: batch.listHash, message: batch.message, signature }
-      }
-      const res = await props.approve(body)
-      dispatch({ type: 'approved', created: res.created })
-      props.onApproved()
-    } catch (e) {
-      if (e instanceof RepublishRefusal) dispatch({ type: 'refused', error: e, candidates })
-      else dispatch({ type: 'failed', message: e instanceof Error ? e.message : String(e) })
-    }
+      },
+      readApproval: props.readApproval,
+      signMessage: (message) => account!.signMessage({ message }),
+      approve: props.approve,
+    })
+    if (switchTo) setSwitchFact(switchTo)
+    if (approved) props.onApproved()
   }
 
   const homeShort = home === 'source' ? `${m.site} stays home.` : `${publicationName} is home.`
@@ -225,7 +188,7 @@ const ApproveDialog: FC<Props> = (props) => {
   const at = STEPS.findIndex((s) => s.key === state.step)
   const showSteps = state.step !== 'idle' && state.step !== 'done'
   const refusalLine = state.refusal
-    ? refusalSentence(state.refusal, m, { batch: state.batch, wallet: wallet ?? undefined })
+    ? refusalSentence(state.refusal, m, { batch: state.batch, issuedAt: state.issuedAt, wallet: wallet ?? undefined })
     : null
   const verb = grantFirst && !state.refusal ? 'Set up and publish' : signingVerb(state, now)
 

@@ -68,6 +68,8 @@ export type FeedItemRunResponse = {
   queuedAt?: string | null
   /** When the publish worker claimed the run (0263). */
   publishingAt?: string | null
+  /** Something landed that the server can't match to the item: no retry until staff settle it. */
+  needsCheck?: boolean
   /** The Re-publish this run publishes a post of; null for a feed's run. */
   migrationId?: number | null
 }

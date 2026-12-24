@@ -5,8 +5,8 @@
 #   scripts/promote [--check] [--wait[=<minutes>]] [<commit>]     default commit: <remote>/staging
 #
 # <remote> is this clone's one remote whose URL is JournoLabs/permapress, whatever its name (0324).
-# This checkout's scripts/promote, scripts/deploy-vercel and scripts/version must match
-# <remote>/staging's or the commit's, because they are what deploys.
+# This checkout's scripts/promote, scripts/deploy-vercel, scripts/version and scripts/public-remote
+# must match <remote>/staging's or the commit's, because they are what deploys (0339).
 #
 # 1. Eligible: on <remote>/staging (or a <remote>/hotfix/* branch), which GitHub's compare
 #    confirms; <remote>/main is its ancestor; a dry-run push of it to main passes this clone's
@@ -45,6 +45,7 @@ WEB_URL=https://app.permapress.xyz
 # checkout it runs in, so a commit from before the script still deploys.
 DEPLOY_VERCEL=$(cd "$(dirname "$0")" && pwd)/deploy-vercel
 VERSION=$(cd "$(dirname "$0")" && pwd)/version
+PUBLIC_REMOTE=$(cd "$(dirname "$0")" && pwd)/public-remote
 
 REQUIRED_CHECKS=("Install, test, build" "Typecheck" "Lint") # .github/workflows/ci.yml
 
@@ -103,23 +104,7 @@ if ! $check_only; then
 VERCEL_AUTOMATION_BYPASS_SECRET, or add it to the Keychain: security add-generic-password -a \"\$USER\" -s $KEYCHAIN_BYPASS_ITEM -w"
 fi
 
-# The one remote whose URL is $1 (owner/name): ssh or https, any case, .git optional.
-public_remote() {
-  local want name url found=""
-  want=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
-  for name in $(git remote); do
-    url=$(git remote get-url "$name" | tr '[:upper:]' '[:lower:]' | sed -E 's#/+$##; s#\.git$##')
-    case "$url" in
-      */"$want" | *:"$want")
-        [ -z "$found" ] || { say "❌ Two remotes are $1: $found and $name." >&2; return 1; }
-        found=$name ;;
-    esac
-  done
-  [ -n "$found" ] || { say "❌ No remote of this clone is $1." >&2; return 1; }
-  say "$found"
-}
-
-remote=$(public_remote "$REPO") || exit 1
+remote=$("$PUBLIC_REMOTE" "$REPO") || exit 1
 git fetch --quiet "$remote"
 target=${target:-$remote/staging}
 sha=$(git rev-parse --verify --quiet "$target^{commit}") || refuse "Unknown commit: $target"
@@ -128,7 +113,7 @@ say "Promoting $short ($(git log -1 --format=%s "$sha")) from $remote"
 say
 
 # What deploys is this checkout's copy of these, so it must be a reviewed one.
-DEPLOY_SCRIPTS=(scripts/promote scripts/deploy-vercel scripts/version)
+DEPLOY_SCRIPTS=(scripts/promote scripts/deploy-vercel scripts/version scripts/public-remote)
 (cd "$(dirname "$0")/.." \
   && { git diff --quiet "$remote/staging" -- "${DEPLOY_SCRIPTS[@]}" || git diff --quiet "$sha" -- "${DEPLOY_SCRIPTS[@]}"; }) \
   || refuse "This checkout's ${DEPLOY_SCRIPTS[*]} differ from both $remote/staging's and $short's. Run promote from a checkout that matches one."

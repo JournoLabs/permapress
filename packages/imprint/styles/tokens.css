@@ -304,14 +304,14 @@
   box-shadow: none;
   transform: translateX(100%);
   transition:
-    transform 500ms ease-in-out,
-    overlay 500ms ease-in-out allow-discrete,
-    display 500ms ease-in-out allow-discrete;
+    transform var(--motion-sheet) var(--motion-sheet-ease),
+    overlay var(--motion-sheet) var(--motion-sheet-ease) allow-discrete,
+    display var(--motion-sheet) var(--motion-sheet-ease) allow-discrete;
 }
 
 @media (min-width: 640px) {
   .record-panel {
-    transition-duration: 700ms;
+    transition-duration: var(--motion-sheet-wide);
   }
 }
 
@@ -330,14 +330,14 @@
   background: color-mix(in srgb, var(--ink) 40%, transparent);
   opacity: 0;
   transition:
-    opacity 500ms ease-in-out,
-    overlay 500ms ease-in-out allow-discrete,
-    display 500ms ease-in-out allow-discrete;
+    opacity var(--motion-sheet) var(--motion-sheet-ease),
+    overlay var(--motion-sheet) var(--motion-sheet-ease) allow-discrete,
+    display var(--motion-sheet) var(--motion-sheet-ease) allow-discrete;
 }
 
 @media (min-width: 640px) {
   .record-panel::backdrop {
-    transition-duration: 700ms;
+    transition-duration: var(--motion-sheet-wide);
   }
 }
 

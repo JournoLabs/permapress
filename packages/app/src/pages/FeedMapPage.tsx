@@ -75,6 +75,7 @@ import { useRepublish } from '~/hooks/useRepublish'
 import { isInspected, sampleIndexOf, tabLabel } from '~/helpers/republishView'
 import type { TestResult } from '~/helpers/republishApi'
 import { composeFeedMapTestPlan } from '~/helpers/feedMapTestPlan'
+import { testAnswer } from '~/helpers/testAnswer'
 import { POST_FEED_MAP_TARGETS } from '~/helpers/postFeedMapTargets'
 import { parseUnassignedAuthor } from '~/helpers/unassignedAuthor'
 import { settingsPath } from '~/pages/settingsTabs'
@@ -328,7 +329,7 @@ const FeedMapPage: FC = () => {
       sampleXml: JSON.stringify(result.rawItem, null, 2),
       publishWhen: map.publishWhen,
       preview: model,
-      held: result.run.status === 'held' ? (result.run.error ?? '') : null,
+      answer: testAnswer(result),
     })
     guest.openTestPlan(model, plan)
   }
@@ -550,6 +551,7 @@ const FeedMapPage: FC = () => {
     <RunsSection
       runs={runs.runs}
       pipeline={pipeline}
+      republishes={republish.migrations}
       revokedRuns={runs.revokedRuns}
       runArrived={runs.runArrived}
       checking={runs.checking}
@@ -719,15 +721,11 @@ const FeedMapPage: FC = () => {
                         setTab('setup')
                         setChosenStep('authors')
                       }}
-                      retryingRunId={runs.retryingRunId}
-                      onRetryRun={(runId) => void runs.handleRetryRun(runId).then(() => republish.reread())}
+                      isAuthorAssigned={authors.isAuthorAssigned}
+                      onRetryRuns={(runIds) => void republish.retryRuns(runIds, runs.retryRun)}
                       pipelineEnabled={Boolean(pipeline.enabled)}
                       onGoToSetup={() => setTab('setup')}
-                      onSetUpKey={() =>
-                        void status.withSession('Sign in to billing to set up the key.', async (token) => {
-                          await pipe.ensureAutomationEnrolled(token)
-                        })
-                      }
+                      onSetUpKey={() => void republish.perform(pipe.ensureAutomationEnrolled)}
                       home={republishHome}
                       onHome={setRepublishHome}
                       onStart={(sourceUrl) =>

@@ -1,30 +1,10 @@
-import { useEffect, useState, type FC } from 'react'
-import { hostAddress } from '@permapress/imprint'
+import { useState, type FC } from 'react'
+import { hostAddress, type SeedRef } from '@permapress/imprint'
+import CopyButton from '~/components/Republish/CopyButton'
+import LinkablePages, { type OwnedIdentityRows } from '~/components/Republish/LinkablePages'
 import { Button, underlineActionClass } from '~/components/ui/button'
 import type { Migration } from '~/helpers/republishApi'
 import { formatDayTime, formatDay, formatTime } from '~/helpers/republishView'
-
-/** A page the link-back check accepts: the wallet's identity, this title, or a handle to either. */
-export type LinkablePage = { key: string; label: string; url: string }
-
-const CopyButton: FC<{ text: string; label: string }> = ({ text, label }) => {
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return
-    const t = window.setTimeout(() => setCopied(false), 2000)
-    return () => window.clearTimeout(t)
-  }, [copied])
-  return (
-    <button
-      type="button"
-      className={underlineActionClass}
-      aria-label={`Copy ${label}`}
-      onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true))}
-    >
-      {copied ? 'Copied' : 'Copy'}
-    </button>
-  )
-}
 
 /** A subdomain or a path: a link on the rest of the domain doesn't count for it. */
 function narrowScope(m: Migration): boolean {
@@ -47,10 +27,12 @@ const joinOr = (items: string[]) =>
  */
 const SiteStep: FC<{
   m: Migration
-  pages: LinkablePage[]
+  identities: OwnedIdentityRows
+  publication?: SeedRef | null
+  publicationName: string
   busy: boolean
   onCheck: () => void
-}> = ({ m, pages, busy, onCheck }) => {
+}> = ({ m, identities, publication, publicationName, busy, onCheck }) => {
   const lb = m.linkBack
   const [phraseOpen, setPhraseOpen] = useState(false)
   const checking = lb.state === 'checking'
@@ -78,24 +60,10 @@ const SiteStep: FC<{
       <p className="m-0 font-mono text-[13px]">{m.site}</p>
       <h3 className="mt-5 text-[15px] font-bold tracking-tight">Link {m.site} to your PermaPress page</h3>
       <p className="mt-2 text-ink-2">
-        Add a link to one of these on your site’s home page or About page, then check. Anyone reading your site can
-        follow it, which is how PermaPress knows the site is yours.
+        Add a link to one of these on your site’s home page or About page, or in a recent post, then check. Anyone
+        reading your site can follow it, which is how PermaPress knows the site is yours.
       </p>
-      {pages.length ? (
-        <ul className="mt-4 list-none p-0">
-          {pages.map((p) => (
-            <li key={p.key} className="flex items-baseline gap-3 border-t border-line py-2 first:border-t-0">
-              {p.label ? <span className="w-40 shrink-0 truncate">{p.label}</span> : null}
-              <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-ink-2">{hostAddress(p.url)}</span>
-              <CopyButton text={p.url} label={hostAddress(p.url)} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-4 text-[12.5px] text-ink-3">
-          Publish your identity or this publication first: a page that isn’t published can’t be linked to.
-        </p>
-      )}
+      <LinkablePages identities={identities} publication={publication} publicationName={publicationName} />
       {narrowScope(m) ? (
         <p className="mt-3 text-[12.5px] text-ink-3">
           The link has to be on {m.site} itself. A link elsewhere on its domain doesn’t count for it.
@@ -107,7 +75,7 @@ const SiteStep: FC<{
           Check
         </Button>
         <span className="text-[12.5px] text-ink-3" aria-live="polite">
-          {checking ? `Looking at ${m.site} and its About page…` : null}
+          {checking ? `Looking at ${m.site}, its About page and its recent posts…` : null}
         </span>
       </div>
 
@@ -117,7 +85,10 @@ const SiteStep: FC<{
             No link to your PermaPress page on {joinOr(checkedPages)}.
             {lb.checkedAt ? ` Checked ${formatTime(lb.checkedAt)}.` : ''}
           </p>
-          <p className="mt-1 text-ink-3">The link can be anywhere on either page, in a menu or the footer.</p>
+          <p className="mt-1 text-ink-3">
+            The link can be anywhere on your home page or About page, in a menu or the footer, or in one of your five
+            newest posts.
+          </p>
         </div>
       ) : lb.state === 'failed' ? (
         <p className="mt-3 text-[12.5px] text-ink-2" role="status">
@@ -140,7 +111,7 @@ const SiteStep: FC<{
           </div>
         ) : (
           <p className="m-0 text-ink-3">
-            Can’t edit your home or About page?{' '}
+            Can’t add a link?{' '}
             <button type="button" className={underlineActionClass} onClick={() => setPhraseOpen(true)}>
               Use a phrase in a post instead.
             </button>

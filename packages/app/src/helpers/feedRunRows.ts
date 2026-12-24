@@ -1,4 +1,6 @@
 import { publicPostUrl } from '@permapress/imprint'
+import type { FeedItemRunResponse } from '~/helpers/autoPublishApi'
+import type { Migration } from '~/helpers/republishApi'
 
 export function runsEmptyCopy(input: {
   pipelineEnabled: boolean
@@ -45,9 +47,13 @@ export type RunRowState = {
   /** Leads the meta line; the word carries the state, never colour alone (principle 10). */
   label: string
   detail: string | null
-  /** Try again is offered only when the server can do it: held or failed, while on. */
+  /**
+   * Try again is offered only when the server can do it: held or failed, while on, or for a
+   * Re-publish's run while the Re-publish isn't paused or cancelled, whatever Auto-publish is (0320).
+   * Never for a run support has to check.
+   */
   canRetry: boolean
-  /** Said instead of Try again when the run could be retried but the pipeline is paused. */
+  /** Said instead of Try again when what the run answers to is off, paused or cancelled, or support has to check it. */
   retryFact: string | null
   /** Held for a name nobody assigned (0184): the right column is Assign, not Try again. */
   heldAuthor: string | null
@@ -94,13 +100,48 @@ export function isRunInFlight(
   return now - moved < IN_FLIGHT_MS
 }
 
+type RunRowInput = Pick<FeedItemRunResponse, 'status' | 'error' | 'heldAuthor' | 'migrationId' | 'needsCheck'>
+
 /** How one run reads in Runs (0153, 0248). */
 export function runRowState(
-  run: { status: string; error: string | null; heldAuthor?: string | null; migrationId?: number | null },
+  run: RunRowInput,
   pipelineEnabled: boolean,
   context: Parameters<typeof baseRunRowState>[2] = {},
 ): RunRowState {
   return { ...baseRunRowState(run, pipelineEnabled, context), eyebrow: run.migrationId != null ? 'From the Re-publish' : null }
+}
+
+/** What a Re-publish's run answers to instead of its pipeline (0320). */
+export type RunRepublish = Pick<Migration, 'status' | 'unassignedAuthor'>
+
+type Gate = {
+  canRetry: boolean
+  retryFact: string | null
+  /** The fact for a name nobody assigned. */
+  heldFact: string | null
+  /** It can't publish again, so there's nobody to assign. */
+  over?: boolean
+}
+
+/** Whether the server would take Try again: `retry_run` in permapress-api. */
+function retryGate(run: RunRowInput, enabled: boolean, republish: RunRepublish | null | undefined): Gate {
+  // First, as on the server: turning on or resuming wouldn't open it.
+  if (run.needsCheck) {
+    const fact = 'Support needs to check this before it can be tried again.'
+    return { canRetry: false, retryFact: fact, heldFact: fact, over: true }
+  }
+  if (run.migrationId == null) {
+    if (enabled) return { canRetry: true, retryFact: null, heldFact: null }
+    return { canRetry: false, retryFact: 'Turn on to try again.', heldFact: 'Turn on to publish it.' }
+  }
+  if (republish?.status === 'paused') {
+    return { canRetry: false, retryFact: 'Resume to try again.', heldFact: 'Resume to try again.' }
+  }
+  if (republish?.status === 'cancelled') {
+    return { canRetry: false, retryFact: 'This Re-publish was cancelled.', heldFact: null, over: true }
+  }
+  // Not read yet, or not this session's to read: no retry, and no reason to give.
+  return { canRetry: Boolean(republish), retryFact: null, heldFact: null }
 }
 
 const NEEDS_YOU = new Set(['held', 'failed'])
@@ -120,7 +161,7 @@ export function itemsRuns<T extends { id: number; status: string; createdAt: str
 }
 
 function baseRunRowState(
-  run: { status: string; error: string | null; heldAuthor?: string | null },
+  run: RunRowInput,
   pipelineEnabled: boolean,
   context: {
     queuePlace?: QueuePlace
@@ -128,9 +169,14 @@ function baseRunRowState(
     isAssigned?: (name: string) => boolean
     /** The saved 0184 sentence is Hold. Off Hold, an author-held row offers Try again too. */
     holding?: boolean
+    /** The Re-publish that made the run. Its own rule for the name comes before `holding`. */
+    republish?: RunRepublish | null
   } = {},
 ): Omit<RunRowState, 'eyebrow'> {
   const detail = run.error?.trim() || null
+  const gate = retryGate(run, pipelineEnabled, context.republish)
+  const ownRule = run.migrationId != null ? context.republish?.unassignedAuthor : null
+  const holding = ownRule ? ownRule === 'hold' : context.holding !== false
   const plain = { canRetry: false, retryFact: null, heldAuthor: null, canCancel: false }
   const retryable = (
     kind: 'failed' | 'held',
@@ -140,8 +186,8 @@ function baseRunRowState(
     kind,
     label,
     detail: retryDetail,
-    canRetry: pipelineEnabled,
-    retryFact: pipelineEnabled ? null : 'Turn on to try again.',
+    canRetry: gate.canRetry,
+    retryFact: gate.retryFact,
     heldAuthor: null,
     canCancel: false,
   })
@@ -167,19 +213,19 @@ function baseRunRowState(
       return retryable('failed', 'Failed')
     case 'held': {
       const heldAuthor = run.heldAuthor?.trim()
-      if (!heldAuthor) return retryable('held', 'Held')
+      if (!heldAuthor || gate.over) return retryable('held', 'Held')
       // Assigning releases nothing; the author asks for the item with Try again (0248).
       if (context.isAssigned?.(heldAuthor)) {
         return retryable('held', 'Held', `${heldAuthor} is assigned now.`)
       }
-      if (context.holding === false) return retryable('held', 'Held')
+      if (!holding) return retryable('held', 'Held')
       // Assign still writes the entry while paused; the item waits for Turn on (0184).
       return {
         kind: 'held',
         label: 'Held',
         detail,
         canRetry: false,
-        retryFact: pipelineEnabled ? null : 'Turn on to publish it.',
+        retryFact: gate.heldFact,
         heldAuthor,
         canCancel: false,
       }

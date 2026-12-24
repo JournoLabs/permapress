@@ -1,14 +1,18 @@
-import { useEffect, useMemo, useRef, useState, type FC, type MouseEvent } from 'react'
+import { useMemo, useRef, useState, type FC, type MouseEvent } from 'react'
 import type { CanonicalHome } from '@permapress/imprint'
 import CanonicalHomeField from '~/components/Form/CanonicalHomeField'
 import Toggle from '~/components/Form/Toggle'
 import { underlineActionClass } from '~/components/ui/button'
-import type { Candidate, Migration, SelectionBody } from '~/helpers/republishApi'
+import type { Candidate, Migration } from '~/helpers/republishApi'
 import { formatDayYear } from '~/helpers/republishView'
-import { unassignedAuthorBody, type UnassignedAuthor, type UnassignedAuthorMode } from '~/helpers/unassignedAuthor'
+import type { UnassignedAuthorMode } from '~/helpers/unassignedAuthor'
 import type { OwnedIdentity } from '~/hooks/useOwnedIdentityRows'
-
-type Mode = 'all' | 'window' | 'manual'
+import {
+  inRange,
+  selectableRows,
+  type RepublishSelection,
+  type SelectionMode as Mode,
+} from '~/hooks/useRepublishSelection'
 
 const MODE_NAME: Record<Mode, string> = {
   all: 'Every post found',
@@ -24,10 +28,6 @@ const MODE_LABEL: Record<UnassignedAuthorMode, string> = {
 
 const FOLD = 12
 const day = (c: Candidate) => c.datePublished?.slice(0, 10) ?? null
-const inRange = (c: Candidate, from: string, to: string) => {
-  const d = day(c)
-  return d != null && (!from || d >= from) && (!to || d <= to)
-}
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 type Props = {
@@ -35,9 +35,7 @@ type Props = {
   candidates: Candidate[]
   publicationName: string
   busy: boolean
-  onSelection: (body: SelectionBody) => void
-  /** The Re-publish's rule for a name with no entry; the pipeline's when it has none (call 2). */
-  unassigned: UnassignedAuthor
+  selection: RepublishSelection
   identities: OwnedIdentity[]
   /** How many more posts this Re-publish may approve, from the batch; null until read. */
   remaining: number | null
@@ -52,16 +50,15 @@ type Props = {
 
 /**
  * UX §3: 0298's switch over one list of the public posts. Its positions are presets for the
- * boxes, which are ink: a selection is not a record (0176). The server keeps the selection; each
- * change goes to it (call 4), and its counts are the ones printed.
+ * boxes, which are ink: a selection is not a record (0176). `useRepublishSelection` holds it with
+ * Posts found; the server keeps it, and its counts are the ones printed.
  */
 const WhichPostsStep: FC<Props> = ({
   m,
   candidates,
   publicationName,
   busy,
-  onSelection,
-  unassigned,
+  selection,
   identities,
   remaining,
   home,
@@ -70,51 +67,18 @@ const WhichPostsStep: FC<Props> = ({
   sameTitles,
   onAssignInSetup,
 }) => {
-  const rows = useMemo(() => candidates.filter((c) => c.state === 'inspected'), [candidates])
+  const rows = useMemo(() => selectableRows(candidates), [candidates])
   const dated = useMemo(() => rows.map(day).filter((d): d is string => d != null).sort(), [rows])
-  const stored = m.selection
-  const [mode, setMode] = useState<Mode>(stored?.mode ?? 'all')
-  const [from, setFrom] = useState(stored?.mode === 'window' ? stored.from : (dated[0] ?? ''))
-  const [to, setTo] = useState(stored?.mode === 'window' ? stored.to : (dated[dated.length - 1] ?? ''))
-  const [picked, setPicked] = useState<Set<number>>(
-    () => new Set(candidates.filter((c) => c.selected).map((c) => c.id)),
-  )
+  const { mode, from, to, selected, unassigned, setRange, setUnassigned } = selection
   const [handNote, setHandNote] = useState<{ was: Mode; n: number } | null>(null)
   const [find, setFind] = useState('')
   const [year, setYear] = useState<string | null>(null)
   const [showAll, setShowAll] = useState(false)
   const lastClicked = useRef<number | null>(null)
 
-  // A new Re-publish (or the first read of its candidates) starts from the server's copy.
-  const seeded = useRef<number | null>(null)
-  useEffect(() => {
-    if (seeded.current === m.id || candidates.length === 0) return
-    seeded.current = m.id
-    setPicked(new Set(candidates.filter((c) => c.selected).map((c) => c.id)))
-  }, [candidates, m.id])
-
-  const ticked = (c: Candidate) => (mode === 'all' ? true : mode === 'window' ? inRange(c, from, to) : picked.has(c.id))
-  const tickedByRule = (rule: Mode) =>
-    rows.filter((c) => (rule === 'all' ? true : rule === 'window' ? inRange(c, from, to) : picked.has(c.id)))
-
-  const send = (next: { mode: Mode; from?: string; to?: string; picked?: Set<number> }, rule = unassigned) => {
-    const author = unassignedAuthorBody(rule)
-    const body: SelectionBody =
-      next.mode === 'all'
-        ? { mode: 'all', ...author }
-        : next.mode === 'window'
-          ? { mode: 'window', from: next.from ?? from, to: next.to ?? to, ...author }
-          : { mode: 'manual', picked: [...(next.picked ?? picked)], ...author }
-    onSelection(body)
-  }
-
   const chooseMode = (next: Mode) => {
     setHandNote(null)
-    setMode(next)
-    // Posts I pick starts empty (UX §3).
-    const nextPicked = next === 'manual' ? new Set<number>() : picked
-    if (next === 'manual') setPicked(nextPicked)
-    send({ mode: next, picked: nextPicked })
+    selection.choose(next)
   }
 
   const visible = rows.filter(
@@ -126,25 +90,18 @@ const WhichPostsStep: FC<Props> = ({
 
   const toggle = (c: Candidate, on: boolean, e: MouseEvent) => {
     const index = visible.findIndex((v) => v.id === c.id)
-    const next = new Set(mode === 'manual' ? picked : tickedByRule(mode).map((r) => r.id))
     const run =
       e.shiftKey && lastClicked.current != null
         ? visible.slice(Math.min(lastClicked.current, index), Math.max(lastClicked.current, index) + 1)
         : [c]
-    for (const r of run) {
-      if (on) next.add(r.id)
-      else next.delete(r.id)
-    }
     lastClicked.current = index
-    if (mode !== 'manual') setHandNote({ was: mode, n: tickedByRule(mode).length })
-    setMode('manual')
-    setPicked(next)
-    send({ mode: 'manual', picked: next })
+    if (mode !== 'manual') setHandNote({ was: mode, n: selected.size })
+    selection.tick(run.map((r) => r.id), on)
   }
 
   const years = [...new Set(dated.map((d) => d.slice(0, 4)))].sort().reverse()
   const n = m.selectionCounts.selected
-  const inWindow = rows.filter((c) => inRange(c, from, to)).map(day).filter((d): d is string => d != null).sort()
+  const inWindow = rows.filter((c) => inRange(c, { from, to })).map(day).filter((d): d is string => d != null).sort()
 
   // Names in the selection that aren't on the authors list, with their posts (call 2).
   const names = useMemo(() => {
@@ -156,8 +113,6 @@ const WhichPostsStep: FC<Props> = ({
   }, [candidates])
   const namedPosts = names.reduce((sum, [, k]) => sum + k, 0)
   const published = identities.filter((i) => i.published && i.seedUid)
-
-  const setRule = (next: UnassignedAuthor) => send({ mode, from, to, picked }, next)
 
   return (
     <div className="max-w-2xl text-[13.5px] text-ink">
@@ -180,10 +135,7 @@ const WhichPostsStep: FC<Props> = ({
             className="imprint-field w-auto py-1"
             value={from}
             disabled={busy}
-            onChange={(e) => {
-              setFrom(e.target.value)
-              send({ mode: 'window', from: e.target.value })
-            }}
+            onChange={(e) => setRange({ from: e.target.value })}
           />
           <span>to</span>
           <input
@@ -191,10 +143,7 @@ const WhichPostsStep: FC<Props> = ({
             className="imprint-field w-auto py-1"
             value={to}
             disabled={busy}
-            onChange={(e) => {
-              setTo(e.target.value)
-              send({ mode: 'window', to: e.target.value })
-            }}
+            onChange={(e) => setRange({ to: e.target.value })}
           />
         </div>
       ) : null}
@@ -205,11 +154,7 @@ const WhichPostsStep: FC<Props> = ({
             type="button"
             className={underlineActionClass}
             disabled={busy}
-            onClick={() => {
-              const next = new Set([...picked, ...visible.map((c) => c.id)])
-              setPicked(next)
-              send({ mode: 'manual', picked: next })
-            }}
+            onClick={() => selection.tick(visible.map((c) => c.id), true)}
           >
             Tick all
           </button>
@@ -217,11 +162,7 @@ const WhichPostsStep: FC<Props> = ({
             type="button"
             className={underlineActionClass}
             disabled={busy}
-            onClick={() => {
-              const next = new Set([...picked].filter((id) => !visible.some((c) => c.id === id)))
-              setPicked(next)
-              send({ mode: 'manual', picked: next })
-            }}
+            onClick={() => selection.tick(visible.map((c) => c.id), false)}
           >
             Clear
           </button>
@@ -266,7 +207,7 @@ const WhichPostsStep: FC<Props> = ({
             <input
               type="checkbox"
               className="mt-0.5 size-3.5 shrink-0 accent-ink"
-              checked={ticked(c)}
+              checked={selected.has(c.id)}
               disabled={busy}
               aria-label={`Publish ${c.title || c.url}`}
               onClick={(e) => toggle(c, (e.target as HTMLInputElement).checked, e)}
@@ -331,7 +272,7 @@ const WhichPostsStep: FC<Props> = ({
                   onChange={(e) => {
                     const mode = e.target.value as UnassignedAuthorMode
                     const first = published[0]
-                    setRule(
+                    setUnassigned(
                       mode === 'as_identity'
                         ? { mode, ref: unassigned.ref ?? first?.seedUid, name: unassigned.name ?? first?.name }
                         : { mode },
@@ -354,7 +295,7 @@ const WhichPostsStep: FC<Props> = ({
                       disabled={busy}
                       onChange={(e) => {
                         const pick = published.find((i) => i.seedUid === e.target.value)
-                        setRule({ mode: 'as_identity', ref: pick?.seedUid, name: pick?.name })
+                        setUnassigned({ mode: 'as_identity', ref: pick?.seedUid, name: pick?.name })
                       }}
                     >
                       {published.map((i) => (

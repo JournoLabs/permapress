@@ -17,7 +17,11 @@ interface Props {
   imageWidth?: number
   imageHeight?: number
   imageType?: string
-  /** A page that points search at another: a post's version page names the post (0253). */
+  /**
+   * The page search should index. Record pages always pass it, since a request in another case, a
+   * full uid (0084) or `/@{handle}` answers 200 too; a post's version page names the post (0253).
+   * Without it, the request's own path.
+   */
   canonicalPath?: string
   /**
    * An absolute canonical that wins over `canonicalPath`: a post whose title says its original

@@ -159,8 +159,9 @@ dispatch on any commit that isn't on `main`.
    The script sets the same version in `package.json` and `apps/desktop/package.json`; electron-builder
    reads the second
 2. Promote it: `scripts/promote`
-3. Tag `main`: `node scripts/release.js tag`. It tags `origin/main` with the version it carries
-   and pushes only that tag. It refuses if the two `package.json` versions on `main` differ
+3. Tag `main`: `node scripts/release.js tag`. It tags `main` on the clone's
+   remote for this repository with the version it carries and pushes only that tag (0339). It
+   refuses if the clone's `pre-push` hook won't let the tag through, or if the two `package.json` versions on `main` differ
 4. The workflow builds and creates the release
 
 #### Manual Release
@@ -174,7 +175,7 @@ dispatch on any commit that isn't on `main`.
 node scripts/release.js patch    # Bump patch version (commit it, merge into staging, promote)
 node scripts/release.js minor    # Bump minor version
 node scripts/release.js version 1.2.3  # Set specific version
-node scripts/release.js tag      # Tag origin/main and push the tag
+node scripts/release.js tag      # Tag the public main and push the tag
 ```
 
 ## Build Outputs
@@ -297,8 +298,8 @@ default, and deploys without asking again. It stops on a failed required CI job,
 the time limit. `caffeinate -i` keeps the Mac awake while it waits.
 
 Promote uses the clone's one remote whose URL is this repository, whatever it is called, and
-refuses when this checkout's `scripts/promote`, `scripts/deploy-vercel` or `scripts/version`
-differ from both that remote's `staging` and the commit (0324). Before asking for `y` it tries the
+refuses when this checkout's `scripts/promote`, `scripts/deploy-vercel`, `scripts/version`
+or `scripts/public-remote` differ from both that remote's `staging` and the commit (0324, 0339). Before asking for `y` it tries the
 push to `main` with `--dry-run`, so a `pre-push` hook that would refuse it stops promote before the
 deploy.
 

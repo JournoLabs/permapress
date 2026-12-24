@@ -36,7 +36,7 @@ mock.module('~/helpers/republishApi', () => ({
   RepublishRefusal: class extends Error {},
   listMigrations: async () => {
     calls.push('migrations')
-    return [migration()]
+    return [migration(), migration({ id: 2, status: 'cancelled', createdAt: '2026-12-01T00:00:00Z' })]
   },
   getMigration: async () => migration(),
   listAllCandidates: async () => {
@@ -100,4 +100,62 @@ test("after the account changes, a background read asks no one to sign in and ke
   })
   expect(ensured).toBe(before)
   expect(calls).toEqual([])
+})
+
+test('a failed retry says why on this tab, and a later poll leaves it there', async () => {
+  await render()
+  calls.length = 0
+  await act(async () => {
+    await latest!.retryRuns([7], async () => {
+      throw new Error('Resume the Re-publish to try this post again.')
+    })
+  })
+  expect(latest!.error).toBe('Resume the Re-publish to try this post again.')
+  expect(latest!.busy).toBe(false)
+  expect(latest!.retryingRunId).toBeNull()
+  expect(calls).toEqual([])
+  await act(async () => {
+    await latest!.refresh()
+  })
+  expect(latest!.error).toBe('Resume the Re-publish to try this post again.')
+})
+
+test('Try again for several says how many failed, and reads the posts again', async () => {
+  await render()
+  calls.length = 0
+  const tried: number[] = []
+  await act(async () => {
+    await latest!.retryRuns([7, 8, 9], async (_token, id) => {
+      tried.push(id)
+      if (id !== 8) throw new Error(`No ${id}`)
+    })
+  })
+  expect(tried).toEqual([7, 8, 9])
+  expect(latest!.error).toBe("2 of 3 posts couldn't be tried again. No 7")
+  expect(calls).toContain('candidates')
+})
+
+test('a failed key setup says why on this tab, and the next action clears it', async () => {
+  await render()
+  await act(async () => {
+    await latest!.perform(async () => {
+      throw new Error('You declined the signature.')
+    })
+  })
+  expect(latest!.error).toBe('You declined the signature.')
+  calls.length = 0
+  await act(async () => {
+    await latest!.perform(async () => undefined)
+  })
+  expect(latest!.error).toBeNull()
+  expect(calls).toContain('tests')
+})
+
+test("every Re-publish of the pipeline is named, for the runs of one that isn't open", async () => {
+  await render()
+  expect(latest!.migration?.id).toBe(3)
+  expect(latest!.migrations.map((m) => [m.id, m.status])).toEqual([
+    [3, 'ready'],
+    [2, 'cancelled'],
+  ])
 })

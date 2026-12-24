@@ -30,8 +30,13 @@ export function readBetaToken(): string | null {
   }
 }
 
+/** Best effort: where storage refuses it, the invite lasts until the page reloads. */
 export function writeBetaToken(token: string): void {
-  localStorage.setItem(BETA_JWT_STORAGE_KEY, token)
+  try {
+    localStorage.setItem(BETA_JWT_STORAGE_KEY, token)
+  } catch {
+    /* ignore */
+  }
 }
 
 export function clearBetaToken(): void {

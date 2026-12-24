@@ -103,20 +103,26 @@ export function usePipelineRuns({
     }, setChecking)
   }, [pipeline?.id, setPipeline, setStatusNote, withSession])
 
+  /** Try again without a session or an error line of its own: the Re-publish tab has both. */
+  const retryRun = useCallback(
+    async (token: string, runId: number) => {
+      if (!pipelineId) return
+      const updated = await retryFeedRun(token, pipelineId, runId)
+      setRuns((prev) => prev.map((run) => (run.id === updated.id ? updated : run)))
+    },
+    [pipelineId],
+  )
+
   const handleRetryRun = useCallback(
     async (runId: number) => {
-      if (!pipeline?.id) return
-      const pipelineId = pipeline.id
+      if (!pipelineId) return
       await withSession(
         'Sign in to billing to try again.',
-        async (token) => {
-          const updated = await retryFeedRun(token, pipelineId, runId)
-          setRuns((prev) => prev.map((run) => (run.id === updated.id ? updated : run)))
-        },
+        (token) => retryRun(token, runId),
         (on) => setRetryingRunId(on ? runId : null),
       )
     },
-    [pipeline?.id, withSession],
+    [pipelineId, retryRun, withSession],
   )
 
   /** Cancel (0248): a queued run leaves the queue before it starts and goes back to Held. */
@@ -144,6 +150,7 @@ export function usePipelineRuns({
     checking,
     retryingRunId,
     handleCheckNow,
+    retryRun,
     handleRetryRun,
     cancellingRunId,
     handleCancelRun,

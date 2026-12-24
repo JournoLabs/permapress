@@ -31,6 +31,7 @@ import {
   type FeedMapTestPlan,
 } from '~/helpers/feedMapTestPlan'
 import type { PublishWhen } from '~/helpers/feedMapWhen'
+import { testAnswer } from '~/helpers/testAnswer'
 import { POST_FEED_MAP_TARGETS } from '~/helpers/postFeedMapTargets'
 import { errorMessage, type FeedMapStatus } from '~/hooks/useFeedMapStatus'
 import type { usePublicationChoice } from '~/hooks/usePublicationChoice'
@@ -336,31 +337,19 @@ export function useFeedMapPersist({
       setError('Load a sample item before running a test.')
       return
     }
+    // Run test reads the saved pipeline and waits for Save (0150).
+    if (!pipeline?.id) return
     setBusy(true)
     try {
       const token = await ensureSession()
-      let serverRun: FeedItemRunResponse | null = null
-      let localOnly = true
-      // The dry run holds an item that lacks a required field or an assigned author (0232).
-      let held: string | null = null
-      if (token && pipeline?.id) {
-        try {
-          const remote = await testFeedPipeline(token, pipeline.id, {
-            itemIndex: sampleIndex,
-            feedUrl: feedUrl.trim() || undefined,
-          })
-          if (remote?.skipped) {
-            localOnly = false
-          } else if (remote?.run) {
-            serverRun = remote.run
-            localOnly = false
-            if (remote.run.status === 'held') held = remote.run.error ?? ''
-          }
-        } catch (err) {
-          console.warn('testFeedPipeline failed; using local composition', err)
-        }
+      if (!token) {
+        setError('Sign in to billing to run a test.')
+        return
       }
-
+      const remote = await testFeedPipeline(token, pipeline.id, {
+        itemIndex: sampleIndex,
+        feedUrl: feedUrl.trim() || undefined,
+      })
       const model = composeSamplePreview(sources, mappings, POST_FEED_MAP_TARGETS)
       const plan = composeFeedMapTestPlan({
         sources,
@@ -368,36 +357,17 @@ export function useFeedMapPersist({
         sampleXml: itemXmlFromFeed(feedXml, sampleIndex),
         publishWhen,
         preview: model,
-        held,
+        answer: testAnswer(remote),
       })
       openTestPlan(model, plan)
 
       const title = sampleItemTitle(feedItems[sampleIndex] ?? sources)
-      const testedAt = new Date().toISOString()
-      if (!plan.skipped) {
-        const localRun: FeedItemRunResponse = serverRun ?? {
-          id: -Date.now(),
-          itemKey: `test-${sampleIndex}`,
-          itemTitle: title,
-          status: 'Tested',
-          error: null,
-          seedUid: null,
-          createdAt: testedAt,
-        }
-        setRuns((prev) => [localRun, ...prev.filter((r) => r.id !== localRun.id)])
-      }
-      setStatusNote(
-        plan.skipped
-          ? `Last test · ${title} · would skip.`
-          : plan.held
-            ? `Last test · ${title} · would hold.`
-            : localOnly
-            ? `Last test · ${title} · not published (composed locally).`
-            : `Last test · ${title} · not published.`,
-      )
-      if (token && pipeline?.id && !localOnly) {
-        const runList = await fetchFeedRuns(token, pipeline.id)
-        setRuns(runList)
+      const said = plan.skipped ? 'would skip' : plan.held ? 'would hold' : plan.failed ? 'would fail' : 'not published'
+      setStatusNote(`Last test · ${title} · ${said}.`)
+      const { run } = remote
+      if (run) {
+        setRuns((prev) => [run, ...prev.filter((r) => r.id !== run.id)])
+        setRuns(await fetchFeedRuns(token, pipeline.id))
       }
     } catch (err) {
       setError(errorMessage(err))

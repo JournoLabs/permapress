@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Prints the name of this clone's one remote whose URL is <owner/name>, whatever it is called
+# (0324): ssh or https, any case, .git optional. None, or more than one, is a refusal.
+#
+#   scripts/public-remote <owner/name>
+#
+# Reads the repository of the current directory. scripts/promote and scripts/release.js use it.
+set -euo pipefail
+
+repo=${1:?usage: scripts/public-remote <owner/name>}
+want=$(printf '%s' "$repo" | tr '[:upper:]' '[:lower:]')
+found=""
+for name in $(git remote); do
+  url=$(git remote get-url "$name" | tr '[:upper:]' '[:lower:]' | sed -E 's#/+$##; s#\.git$##')
+  case "$url" in
+    */"$want" | *:"$want")
+      [ -z "$found" ] || { echo "❌ Two remotes are $repo: $found and $name." >&2; exit 1; }
+      found=$name ;;
+  esac
+done
+[ -n "$found" ] || { echo "❌ No remote of this clone is $repo." >&2; exit 1; }
+echo "$found"

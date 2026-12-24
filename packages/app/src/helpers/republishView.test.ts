@@ -7,6 +7,7 @@ import {
   excludedGroups,
   homeLine,
   needsYouRuns,
+  postRows,
   progressCells,
   sameTitleFacts,
   sampleIndexOf,
@@ -116,6 +117,12 @@ test('step summaries name the site, the posts, the choice and the tests', () => 
   expect(s.which.fact).toBe('88 posts from 2021 to 2023')
   expect(s.test.fact).toBe("Tested 2 · 1 didn't work")
   expect(s.found.open && s.which.open && s.test.open).toBe(true)
+  // A post the map would hold is the choice working, not a test that didn't.
+  const held = [
+    { run: { id: 4, status: 'Tested', error: 'Nobody is assigned to Sam.', heldAuthor: 'Sam' }, candidateId: 4, sinceMapChange: true },
+    { run: { id: 5, status: 'Tested', error: null }, candidateId: 5, sinceMapChange: true },
+  ] as never
+  expect(stepSummaries(m, held).test.fact).toBe('Tested 2')
   const fresh = stepSummaries(
     migration({ status: 'verifying', platform: '', linkBack: { ...m.linkBack, state: 'not_checked' }, counts: { found: 0, inspected: 0, excluded: {}, total: 0 } }),
     [],
@@ -279,4 +286,30 @@ test('the home line says when the title already names the home, and when it is p
     needsTitle: true,
     sentence: 'Field Notes is home for search engines. Field Notes is published first to say so.',
   })
+})
+
+test("All posts: an unpublished post has no seal, and its page isn't linked", () => {
+  const uid = `0x${'ab'.repeat(32)}`
+  const sealed = candidate(1, {
+    approvalId: 1,
+    run: { id: 11, itemKey: 'k', itemTitle: 'Run title', status: 'sealed', error: null, seedUid: uid, createdAt: '2026-12-10T14:00:00Z' },
+  })
+  const [live] = postRows([sealed], 'Field Notes', 'https://permapress.xyz', new Map())
+  expect(live).toMatchObject({ outcome: { label: 'Published', tone: 'seal' }, published: true })
+  expect(live!.pageUrl).toContain('/posts/run-title-')
+  const [gone] = postRows([sealed], 'Field Notes', 'https://permapress.xyz', new Map([[uid, 1_797_000_000]]))
+  expect(gone).toMatchObject({
+    outcome: { label: 'Unpublished', tone: 'muted', sentence: 'Dec 11, 2026' },
+    published: true,
+    pageUrl: null,
+  })
+})
+
+test('All posts: a post another run published links its page, without a seal', () => {
+  const uid = `0x${'cd'.repeat(32)}`
+  const dup = candidate(2, { approvalId: 1, duplicateOf: { by: 'auto-publish', seedUid: uid } as never })
+  const [row] = postRows([dup, candidate(3)], 'Field Notes', 'https://permapress.xyz', new Map())
+  expect(row).toMatchObject({ outcome: { label: 'Already published', tone: 'muted' }, published: true })
+  expect(row!.pageUrl).toContain('/posts/post-2-')
+  expect(postRows([candidate(3)], 'Field Notes', null, new Map())).toEqual([])
 })

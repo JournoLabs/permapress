@@ -120,11 +120,13 @@ const FormField: FC<Props> = ({
   }, [persistValue])
 
   const fieldClassName = inputClassName ?? 'imprint-field'
+  // The upload fields' only input is their hidden file input, which has an id of its own.
+  const isUpload = inputType === 'imageUpload' || inputType === 'fileUpload'
+  const inputId = isUpload ? `${fieldName}-file` : fieldName
 
   return (
     <Field
       name={fieldName}
-      required
     >
       {
         ( { input, }, ) => {
@@ -136,7 +138,7 @@ const FormField: FC<Props> = ({
                 <div
                   className={'mb-1.75 flex flex-row items-center gap-x-2'}
                 >
-                  <label htmlFor={fieldName} className={'block text-[12.5px] font-semibold text-ink-3'}>
+                  <label htmlFor={inputId} className={'block text-[12.5px] font-semibold text-ink-3'}>
                     {label}
                   </label>
                   {publishPendingCtx && (
