@@ -1,8 +1,9 @@
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { loadEnv, type Plugin } from 'vite'
+import type { Plugin } from 'vite'
 import { resolveApiOrigins } from './apiOrigins.ts'
+import { loadWorkspaceEnv } from './env.ts'
 
 /**
  * Local twin mode (`CHAIN=twin`): point a dev build at seed-protocol's `bun run twin:up` — OP
@@ -153,7 +154,7 @@ export function twinPlugin(options: { workspaceRoot: string }): Plugin {
       if (twinJson) ensureTwinSchemas(options.workspaceRoot, twinJson)
     },
     config(_config, { mode, command }) {
-      const env = { ...loadEnv(mode, options.workspaceRoot, ''), ...process.env }
+      const env = loadWorkspaceEnv(options.workspaceRoot, mode)
       if (!isTwinRequested(env)) return
       if (command === 'build' && mode === 'production') {
         throw new Error('CHAIN=twin is for dev builds only; refusing a production build.')

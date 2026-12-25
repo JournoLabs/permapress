@@ -49,8 +49,10 @@ mock.module('~/helpers/toast', () => ({
   attempt: async (_l: string, _f: string, act: () => Promise<unknown>) => act(),
   failureToast: () => {},
   outcomeToast: () => {},
+  noticeToast: () => {},
   undoAfterToast: () => {},
 }))
+mock.module('~/services/addPortfolioWork/addPortfolioWorkRuns', () => ({ addWorkRunning: async () => false }))
 
 const { createPortfolio, softDelete, sweepOrphanedDrafts } = await import('./createPortfolio')
 

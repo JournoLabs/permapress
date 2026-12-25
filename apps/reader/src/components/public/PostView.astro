@@ -1,0 +1,38 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro'
+import PostMasthead from './PostMasthead.astro'
+import RecordCopy from './RecordCopy.astro'
+import { HostFooter, PostArticle, RecordPanel } from '@permapress/reader-ui'
+import type { PostPageData } from '../../lib/recordPages'
+
+interface Props {
+  page: PostPageData
+}
+
+const { page } = Astro.props
+const { title, summary, feature, body, publishedDate, read } = page.article
+---
+
+<PublicLayout {...page.social} canonicalPath={page.canonicalPath} canonicalUrl={page.canonicalUrl}>
+  <PostMasthead publication={page.publication} />
+
+  <PostArticle
+    title={title}
+    summary={summary}
+    feature={feature}
+    body={body}
+    publishedDate={publishedDate}
+    read={read}
+    authors={page.authors}
+  />
+
+  <RecordPanel
+    post={page.post}
+    history={page.history}
+    path={page.canonicalPath}
+    earlierVersionsShown={page.earlierVersionsShown}
+  />
+  <RecordCopy />
+
+  <HostFooter />
+</PublicLayout>

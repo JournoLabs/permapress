@@ -43,17 +43,28 @@ mock.module('~/components/ui/dropdown-menu', () => ({
 
 const { act, useState } = await import('react')
 const { createRoot } = await import('react-dom/client')
-const { batch, migration } = await import('~/helpers/republishTestData')
+const { MemoryRouter } = await import('react-router')
+const { batch, candidate, migration } = await import('~/helpers/republishTestData')
 const { default: RepublishTab } = await import('./RepublishTab')
 
 let root: ReturnType<typeof createRoot>
 let host: HTMLElement
 let cancels = 0
+let peeks = 0
 
 /** The tab over a Re-publish whose cancel answers as the server does. */
-function Tab({ from, onStart }: { from: Partial<Migration>; onStart?: (sourceUrl: string) => Promise<unknown> }) {
+type Drawn = {
+  from: Partial<Migration>
+  onStart?: (sourceUrl: string) => Promise<unknown>
+  needsPremium?: boolean
+  over?: Partial<UseRepublish>
+}
+function Tab({ from, onStart, needsPremium, over }: Drawn) {
   const [m, setM] = useState(() => migration(from))
-  const [peek] = useState(() => async () => batch({ count: 2 }))
+  const [peek] = useState(() => async () => {
+    peeks++
+    return batch({ count: 2 })
+  })
   const r = {
     migration: m,
     candidates: [],
@@ -66,24 +77,29 @@ function Tab({ from, onStart }: { from: Partial<Migration>; onStart?: (sourceUrl
       cancels++
       setM({ ...m, status: 'cancelled', cancelledAt: '2026-12-10T15:44:00' })
     },
+    ...over,
   } as unknown as UseRepublish
   return (
+    <MemoryRouter>
     <RepublishTab
       r={r}
       feedSite=""
       onStart={onStart}
+      needsPremium={needsPremium}
       publicationName="Field Notes"
       home="source"
       onHome={() => undefined}
     />
+    </MemoryRouter>
   )
 }
-async function draw(from: Partial<Migration>, onStart?: (sourceUrl: string) => Promise<unknown>) {
+async function draw(from: Partial<Migration>, onStart?: Drawn['onStart'], more: Omit<Drawn, 'from' | 'onStart'> = {}) {
   cancels = 0
+  peeks = 0
   toasts.length = 0
   host = document.body.appendChild(document.createElement('div'))
   root = createRoot(host)
-  await act(async () => root.render(<Tab from={from} onStart={onStart} />))
+  await act(async () => root.render(<Tab from={from} onStart={onStart} {...more} />))
 }
 const button = (name: string) => [...host.querySelectorAll('button')].find((b) => b.textContent === name)
 const press = (name: string) => act(async () => button(name)!.click())
@@ -144,4 +160,54 @@ test('cancelled before approval, the tab says so and can start the site again', 
 test('cancelled on its own page, before it has an Auto-publish, it says so rather than that it’s gone', async () => {
   await draw({ status: 'cancelled', cancelledAt: '2026-12-10T15:44:00', pipelineId: null })
   expect(host.textContent).toBe('Cancelled Dec 10, 3:44 pm. Nothing was published.')
+})
+
+// Without Premium the API reads a Re-publish and cancels it, and refuses every other write (0333).
+const lapsed = { needsPremium: true }
+const buttons = () => [...host.querySelectorAll('button')].map((b) => b.textContent)
+const start = async () => undefined
+for (const from of UNFINISHED) {
+  test(`${from.status} without Premium: Cancel is the one thing offered, and it works`, async () => {
+    await draw(from, start, lapsed)
+    expect(host.textContent).toContain('Re-publishing needs Premium. Open Settings')
+    expect(buttons()).toEqual(['More', CANCEL])
+    // The batch to sign needs Premium, so it isn't asked for.
+    expect(peeks).toBe(0)
+    await press(CANCEL)
+    await act(async () => toasts[0]!.options.onAutoClose!())
+    expect(cancels).toBe(1)
+    expect(host.textContent).toContain('Cancelled Dec 10, 3:44 pm')
+    expect(buttons()).toEqual([])
+  })
+}
+
+test('paused because Premium ended, the tab says so (0333)', async () => {
+  await draw({ status: 'paused', pausedReason: 'premium_ended', approvedCount: 5, pausedAt: '2026-12-09T10:00:00' }, start, lapsed)
+  expect(host.textContent).toContain('Paused Dec 9: Premium ended.')
+})
+
+test('without Premium and with no Re-publish, there is no form to start one', async () => {
+  await draw({}, start, { ...lapsed, over: { migration: null } })
+  expect(host.textContent).toBe('Re-publishing needs Premium. Open Settings')
+  expect(buttons()).toEqual([])
+})
+
+test('without Premium, a read that fails says why rather than offering a start', async () => {
+  await draw({}, start, { ...lapsed, over: { migration: null, error: 'Premium required' } })
+  expect(host.textContent).toContain('Premium required')
+  expect(buttons()).toEqual([])
+})
+
+test('without Premium, posts that need the author are listed with nothing to press', async () => {
+  const run = (id: number, over: object) =>
+    ({ id, status: 'failed', itemKey: `k${id}`, itemTitle: `Post ${id}`, createdAt: '2026-12-10T14:00:00Z', ...over }) as never
+  const candidates = [
+    candidate(1, { state: 'queued', run: run(1, { error: 'No.' }) }),
+    candidate(2, { state: 'queued', run: run(2, { error: 'No.' }) }),
+    candidate(3, { state: 'queued', run: run(3, { status: 'held' }) }),
+  ]
+  await draw({ status: 'running', approvedCount: 3 }, start, { ...lapsed, over: { candidates } })
+  expect(host.textContent).toContain('Needs you')
+  expect(host.textContent).toContain('Post 3')
+  expect(buttons()).toEqual(['More', CANCEL])
 })

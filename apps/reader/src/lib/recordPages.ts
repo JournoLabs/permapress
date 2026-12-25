@@ -5,6 +5,8 @@ import {
   identityPath,
   portfolioDates,
   portfolioPath,
+  postArticleFields,
+  postCanonicalUrl,
   postPath,
   publicationHostAddress,
   publicationPath,
@@ -19,12 +21,20 @@ import {
   publicationsByUid,
   publicationsFromPosts,
 } from './listings'
-import { readPortfolioHistory } from './postHistory'
-import { socialMetaForIdentity, socialMetaForPortfolio, socialMetaForPublication } from './socialMeta'
+import { postCacheHeaders } from './cacheHeaders'
+import { readPortfolioHistory, readPostHistory, readPostVersion } from './postHistory'
+import { postAuthors, postBodyUnread } from './resolve'
+import {
+  socialMetaForIdentity,
+  socialMetaForPortfolio,
+  socialMetaForPost,
+  socialMetaForPublication,
+} from './socialMeta'
 
 /**
- * What a publication, identity or portfolio page needs, read once its seed is resolved. Each
- * record's own route and `/@{handle}` (0281) call the same loader, so the two render alike.
+ * What a record's page needs, read once its seed is resolved. A publication's, identity's or
+ * portfolio's own route and `/@{handle}` (0281) call the same loader, and so do a post's route
+ * under a title and its route on the host (0135), so the two render alike.
  * `canonicalPath` is always the record's slug-trunc path, never the handle.
  */
 
@@ -85,6 +95,57 @@ export async function loadPortfolioPage(portfolio: SeedRecord) {
   }
 }
 
+/** What both post routes decide by: the title in the path, or null at `/posts/…` (0132, 0135). */
+type PostTitle = SeedRecord | null
+
+export async function loadPostPage(post: SeedRecord, publication: PostTitle, { time = untimed }: { time?: Time } = {}) {
+  const [authors, { history, failed: historyFailed }] = await Promise.all([
+    time('authors', postAuthors(post)),
+    time('history', readPostHistory(post)),
+  ])
+  return {
+    canonicalPath: postPath(post, publication),
+    // The title may name the post's original page as its home (P12); otherwise it is this page.
+    canonicalUrl: postCanonicalUrl({ post: post.data, publication: publication?.data }) ?? undefined,
+    social: socialMetaForPost(post, publication),
+    publication,
+    post,
+    article: postArticleFields(post),
+    authors,
+    history,
+    earlierVersionsShown: earlierVersionsShown(post.data, publication?.data),
+    cache: postCacheHeaders({ bodyUnread: postBodyUnread(post), historyFailed }),
+  }
+}
+
+/**
+ * A `/v/{version}` page (0253). `not_found` when the post hides its earlier versions or has no such
+ * Publish. `unavailable` when EAS didn't answer, so whether the version exists is unknown: not a
+ * 404 to keep for minutes.
+ */
+export async function loadPostVersionPage(
+  post: SeedRecord,
+  publication: PostTitle,
+  { version, changes }: { version: string; changes: boolean },
+) {
+  if (!earlierVersionsShown(post.data, publication?.data)) return 'not_found'
+  const { history, failed } = await readPostHistory(post)
+  if (failed) return 'unavailable'
+  const view = await readPostVersion(post, history, version, changes)
+  if (!view) return 'not_found'
+  return {
+    canonicalPath: postPath(post, publication),
+    social: socialMetaForPost(post, publication),
+    publication,
+    post,
+    authors: await postAuthors(post),
+    history,
+    view,
+  }
+}
+
+export type PostPageData = Awaited<ReturnType<typeof loadPostPage>>
+export type PostVersionPageData = Exclude<Awaited<ReturnType<typeof loadPostVersionPage>>, string>
 export type PublicationPageData = Awaited<ReturnType<typeof loadPublicationPage>>
 export type IdentityPageData = Awaited<ReturnType<typeof loadIdentityPage>>
 export type PortfolioPageData = Awaited<ReturnType<typeof loadPortfolioPage>>

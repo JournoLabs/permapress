@@ -3,6 +3,21 @@ export type ImageDataReturn = {
   blob: Blob
 }
 
+/**
+ * A blob as a base64 data URL, under its own type. A blob with no type is `application/octet-stream`:
+ * nothing here knows what it is, a data URL that names no type means text, and a browser still draws
+ * unnamed bytes that are an image. A caller that knows the type sets it on the blob first.
+ * It reads `arrayBuffer`, not FileReader, so it also runs outside a browser.
+ */
+export async function blobToDataUrl(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  }
+  return `data:${blob.type || 'application/octet-stream'};base64,${btoa(binary)}`
+}
+
 export const convertImageToDataUrl = async (
   url: string,
 ): Promise<ImageDataReturn> => {
@@ -16,17 +31,7 @@ export const convertImageToDataUrl = async (
     throw new Error(`Not an image: ${contentType || 'no content type'}`)
   }
   const blob = await response.blob()
-
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onloadend = (): void =>
-      resolve({
-        dataUrl: reader.result as string,
-        blob,
-      })
-    reader.onerror = reject
-    reader.readAsDataURL(blob)
-  })
+  return { dataUrl: await blobToDataUrl(blob), blob }
 }
 
 /**

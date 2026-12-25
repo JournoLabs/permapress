@@ -7,10 +7,21 @@ import { createFeedMapAuthorsRun } from '~/services/feedMapClose/feedMapAuthorsR
 import { createFeedMapCloseRun } from '~/services/feedMapClose/feedMapCloseRun'
 import { supportRequestDeps } from '~/services/supportRequest/supportRequestDeps'
 import { createSupportRequestRun } from '~/services/supportRequest/supportRequestRun'
+import { clipSettled } from '~/helpers/portfolioGallery'
 import { runAccess } from '~/services/runs/runAccess'
 import { RUNS_DATABASE } from '~/services/runs/runsDatabase'
 
+/** An Add work run ended, here or resumed after a reload: its clip's image is known now (0340). */
+async function checkClipSection(runId: string) {
+  const found = await runs.get(runId)
+  if (found?.run.kind !== 'add-work') return
+  for (const clipId of found.run.subjects) await clipSettled(clipId)
+}
+
 function report(event: RunEvent) {
+  if (event.type === 'run.finished' && event.runId) {
+    void checkClipSection(event.runId).catch((err) => console.warn('Checking the clip’s section failed', err))
+  }
   if (event.type.startsWith('store.') || event.type === 'restore.failed' || event.type === 'locks.unavailable') {
     console.warn('[permapress:runs]', event.type, event.runId ?? '', event.error ?? '')
   }

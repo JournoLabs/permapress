@@ -111,3 +111,17 @@ test('any other toast commits an open window', async () => {
   outcomeToast('Link copied.')
   expect(calls.commits).toBe(1)
 })
+
+// PP-0190: Add work can finish reading a link while another act's Undo is on screen.
+test('a notice waits for an open Undo, then shows', async () => {
+  const { noticeToast, undoAfterToast } = await import('./toast')
+  let kept = 0
+  undoAfterToast({ text: 'Removed.', undo: async () => {}, undoFailed: 'No.', kept: () => (kept += 1) })
+  const undo = lastOptions
+  noticeToast('Photos now shows as List.')
+  expect(shown.at(-1)?.text).toBe('Removed.')
+  undo.onAutoClose?.()
+  expect(kept).toBe(1)
+  await new Promise((r) => setTimeout(r, 600))
+  expect(shown.at(-1)?.text).toBe('Photos now shows as List.')
+})

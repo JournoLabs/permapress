@@ -5,6 +5,8 @@ import {
   PORTFOLIO_SECTION_DEFAULTS,
   addClipToSection,
   addSectionToPortfolio,
+  entryNamesItem,
+  listEntryId,
   moveClipToSection,
   namedIdsInListValues,
   orphanedDrafts,
@@ -14,11 +16,12 @@ import {
   type ListItem,
 } from '~/helpers/portfolioLists'
 import { findItem, itemValue, portfolioStore, preloadItem, relationListField, setItemValue } from '~/helpers/portfolioStore'
+import { GALLERY_NEEDS, listIfNoImage, listIfNoImageAndSay } from '~/helpers/portfolioGallery'
 import { titleFromFileName, titleFromSlug, type FileKind } from '~/helpers/portfolioWork'
 import { relationIds } from '~/helpers/relationIds'
-import { CLIP_TEXT_FIELDS, type ClipValues, type ClipWrite } from '~/services/addPortfolioWork/addPortfolioWorkRun'
 import { attempt, failureToast, outcomeToast, undoAfterToast } from '~/helpers/toast'
 import { perfTime } from '~/helpers/perfProfile'
+import { addWorkRunning } from '~/services/addPortfolioWork/addPortfolioWorkRuns'
 
 /** Empty list columns are stored as JSON in metadata (see SDK list property handling). */
 const EMPTY_PORTFOLIO_DRAFT = {
@@ -158,6 +161,16 @@ function settleAfterUndo(
   }
 }
 
+/** The clips Add work isn't still reading. The rest are checked when their read ends (0340). */
+async function settledClips(clipIds: readonly string[]): Promise<string[]> {
+  const reading = await Promise.all(clipIds.map(addWorkRunning))
+  return clipIds.filter((_, i) => !reading[i])
+}
+
+/** *Moved to Photos.*, or that and that Photos now shows as List (0340). */
+const landedIn = (name: string, listed: boolean) =>
+  listed ? `${name}, which now shows as List. ${GALLERY_NEEDS}` : `${name}.`
+
 /**
  * Remove from portfolio (0205, principle 20): the clip leaves its sections and Featured at once,
  * and a toast offers Undo for 6 s. When the toast closes without Undo, a clip that was never
@@ -179,7 +192,14 @@ export async function removeFromPortfolio(
   }
   undoAfterToast({
     text: 'Removed from portfolio.',
-    undo: removal.undo,
+    undo: async () => {
+      await removal.undo()
+      // The section may have been made a Gallery since.
+      for (const section of sections) {
+        if (!readRelationList(relationListField(section, 'clips')).some((id) => entryNamesItem(id, clip))) continue
+        await listIfNoImageAndSay(section, await settledClips([listEntryId(clip)]))
+      }
+    },
     undoFailed: 'Couldn’t put it back. Add it again from Add work.',
     kept: settleAfterUndo(removal, 'clip'),
   })
@@ -188,7 +208,8 @@ export async function removeFromPortfolio(
 
 /**
  * Moves a clip to the top of another section, from a drop on a tab or the sheet's Section field.
- * Says where it went, or that it stayed. Returns whether it moved.
+ * Says where it went, or that it stayed, and shows a Gallery as List when the clip has no image
+ * (0340). Returns whether it moved.
  */
 export async function moveToSection(from: ListItem, to: ListItem, clip: ListItem, toName: string): Promise<boolean> {
   const moved = await attempt(
@@ -199,8 +220,11 @@ export async function moveToSection(from: ListItem, to: ListItem, clip: ListItem
       return true
     },
   )
-  if (moved) outcomeToast(`Moved to ${toName}.`)
-  return !!moved
+  if (!moved) return false
+  const listed = await listIfNoImage(to, await settledClips([listEntryId(clip)]))
+  // Undefined: the switch failed, and its toast says so.
+  if (listed !== undefined) outcomeToast(`Moved to ${landedIn(toName, listed)}`)
+  return true
 }
 
 /**
@@ -235,7 +259,8 @@ export async function addFilesToSection(
  * Adds one of the author's posts on top of the section (0197, 0205): a clip of kind `post` naming
  * the post and pinning the version given (0134). No saved copy (0199). The title is left empty so
  * the card prints the pinned version's own; the date is set so the clip takes its place in date
- * order. Returns the new clip's local id.
+ * order. A post brings no image, so a Gallery section shows as List (0340). Returns the new clip's
+ * local id.
  */
 export async function addPostToSection(
   section: ListItem,
@@ -247,42 +272,8 @@ export async function addPostToSection(
     postVersion: post.versionUid,
     ...(post.datePublished ? { datePublished: post.datePublished } : {}),
   })
+  await listIfNoImageAndSay(section, [seedLocalId])
   return seedLocalId
-}
-
-/**
- * Writes what Add work read onto a clip: text fields first, then the image, the file and the
- * saved copy, each through `setItemValue`.
- */
-export async function writePortfolioClip(clipId: string, fields: ClipWrite): Promise<void> {
-  return perfTime('writePortfolioClip', () => writePortfolioClipUntimed(clipId, fields))
-}
-
-async function writePortfolioClipUntimed(clipId: string, fields: ClipWrite): Promise<void> {
-  const clip = await portfolioStore.find('PortfolioClip', clipId)
-  if (!clip) throw new Error('The clip is no longer on this device')
-  for (const [name, value] of Object.entries(fields.text)) {
-    if (value != null) await setItemValue(clip, name, value)
-  }
-  if (fields.image) await setItemValue(clip, 'image', fields.image)
-  if (fields.file) await setItemValue(clip, 'file', fields.file)
-  if (fields.copy) await setItemValue(clip, 'copy', fields.copy)
-}
-
-/** What Add work may overwrite, as stored now, so a run can tell an edit made while it was going. */
-export async function readPortfolioClip(clipId: string): Promise<ClipValues> {
-  const clip = await portfolioStore.find('PortfolioClip', clipId)
-  if (!clip) throw new Error('The clip is no longer on this device')
-  const stored = (name: string) => {
-    const value = itemValue(clip, name)
-    return typeof value === 'string' && value ? value : undefined
-  }
-  const text: ClipValues['text'] = {}
-  for (const name of CLIP_TEXT_FIELDS) {
-    const value = stored(name)
-    if (value !== undefined) text[name] = value
-  }
-  return { text, image: stored('image'), file: stored('file'), copy: stored('copy') }
 }
 
 /** Every clip URL in these sections, for Add work's duplicate check (0197). */
@@ -307,7 +298,9 @@ export async function portfolioClipPosts(sections: readonly ListItem[]): Promise
 
 /**
  * Remove section (0200): its clips move to a neighbour, with Undo (principle 20). A section that
- * was never published is soft-deleted when the toast closes without Undo.
+ * was never published is soft-deleted when the toast closes without Undo. A Gallery neighbour that
+ * gains an item with no image shows as List (0340), and Undo makes it a Gallery again unless the
+ * author has chosen another view since.
  */
 export async function removePortfolioSection(
   portfolio: ListItem,
@@ -326,11 +319,18 @@ export async function removePortfolioSection(
   if (!result.ok) return null
   const { removal } = result
   const moved = removal.movedCount
+  const movedIds = readRelationList(relationListField(section, 'clips'))
+  const listed = await listIfNoImage(removal.neighbour, await settledClips(movedIds))
   undoAfterToast({
     text: moved
-      ? `Removed ${names.section}. Its ${moved === 1 ? 'item' : `${moved} items`} moved to ${names.neighbour(removal.neighbour)}.`
+      ? `Removed ${names.section}. Its ${moved === 1 ? 'item' : `${moved} items`} moved to ${landedIn(names.neighbour(removal.neighbour), !!listed)}`
       : `Removed ${names.section}.`,
-    undo: removal.undo,
+    undo: async () => {
+      await removal.undo()
+      if (listed && itemValue(removal.neighbour, 'layout') === 'list') {
+        await setItemValue(removal.neighbour, 'layout', 'gallery')
+      }
+    },
     undoFailed: 'Couldn’t put the section back. Its items are in the section next to it.',
     kept: settleAfterUndo(removal, 'section'),
   })

@@ -40,8 +40,8 @@ import {
   createPortfolio,
   createPortfolioClip,
   createPortfolioSection,
-  writePortfolioClip,
 } from '~/helpers/createPortfolio'
+import { writePortfolioClip } from '~/helpers/portfolioClipFields'
 import { entryNamesItem, moveInList, setClipFeatured, type ListItem } from '~/helpers/portfolioLists'
 import { findItem, portfolioStore, setItemValue } from '~/helpers/portfolioStore'
 import { PORTFOLIO_FILE_MAX_BYTES, fileCapLabel } from '~/helpers/portfolioWork'

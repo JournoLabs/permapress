@@ -11,31 +11,33 @@ export function canonicalHomeOf(publication?: Record<string, unknown> | null): C
   return value === 'source' ? 'source' : 'publication'
 }
 
-function httpUrl(value: unknown): string | null {
+/**
+ * A post's original address, normalised as a browser would (`https://Example.com` is
+ * `https://example.com/`), or null when `importUrl` isn't an http(s) address. The canonical link,
+ * the History panel and the manage page all use it, so they name the same address.
+ */
+export function postOriginalUrl(post: Record<string, unknown>): string | null {
+  const value = post.importUrl ?? post.import_url
   if (typeof value !== 'string') return null
-  const trimmed = value.trim()
-  if (!/^https?:\/\//i.test(trimmed)) return null
   try {
-    new URL(trimmed)
-    return trimmed
+    const url = new URL(value.trim())
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null
   } catch {
     return null
   }
 }
 
 /**
- * The post page's `<link rel=canonical>`: the post's `importUrl` when its title says `source` and
- * that is an http(s) URL, else `hostUrl`. A post with no original keeps its page on this host.
+ * The page outside this host that a post's `<link rel=canonical>` names: its original address when
+ * its title says `source`. Null when the post's page here is the canonical one, which includes a
+ * post with no original.
  */
 export function postCanonicalUrl({
   post,
   publication,
-  hostUrl,
 }: {
   post: Record<string, unknown>
   publication?: Record<string, unknown> | null
-  hostUrl: string
-}): string {
-  if (canonicalHomeOf(publication) !== 'source') return hostUrl
-  return httpUrl(post.importUrl ?? post.import_url) ?? hostUrl
+}): string | null {
+  return canonicalHomeOf(publication) === 'source' ? postOriginalUrl(post) : null
 }

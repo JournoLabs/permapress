@@ -23,6 +23,22 @@ export function outcomeToast(text: string): void {
   show(text, { duration: OUTCOME_MS })
 }
 
+/** The Undo-after-the-fact toast on screen. Replacing it ends its Undo. */
+let undoShowing: object | null = null
+const NOTICE_RETRY_MS = 500
+
+/**
+ * An outcome that lands on its own time, such as when Add work finishes reading a link. It waits
+ * while a toast offers Undo, since replacing that toast would take the Undo away.
+ */
+export function noticeToast(text: string): void {
+  if (openWindow || undoShowing) {
+    setTimeout(() => noticeToast(text), NOTICE_RETRY_MS)
+    return
+  }
+  outcomeToast(text)
+}
+
 /**
  * A failure of an act just taken, when the page has nowhere truer to say it. A sentence starting
  * *Couldn’t*, ideally ending with what didn’t change. Stays until dismissed.
@@ -67,9 +83,14 @@ export function undoAfterToast({
   kept?: () => void
 }): void {
   let settled = false
+  const window = {}
+  const close = () => {
+    settled = true
+    if (undoShowing === window) undoShowing = null
+  }
   const settle = () => {
     if (settled) return
-    settled = true
+    close()
     kept?.()
   }
   show(text, {
@@ -79,7 +100,7 @@ export function undoAfterToast({
     action: {
       label: 'Undo',
       onClick: () => {
-        settled = true
+        close()
         undo().catch((err) => {
           console.warn('Undo failed', err)
           failureToast(undoFailed)
@@ -87,6 +108,7 @@ export function undoAfterToast({
       },
     },
   })
+  undoShowing = window
 }
 
 const DELAYED_COMMIT_MS = 4000

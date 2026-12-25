@@ -35,14 +35,19 @@ const facts = {
   source: 'example.com',
 }
 
+let removeImage: (() => void) | undefined
+const imageRemovedFrom: unknown[] = []
+mock.module('~/helpers/portfolioGallery', () => ({ clipImageRemoved: async (section: unknown) => imageRemovedFrom.push(section) }))
 mock.module('@seedprotocol/react', () => ({ SeedImage: () => null }))
 mock.module('~/components/Portfolio/PortfolioClipRow', () => ({
   ClipFactsLine: () => null,
   useClipFacts: () => facts,
 }))
 mock.module('~/components/Form/FormField', () => ({
-  default: ({ fieldName }: { fieldName: string }) =>
-    React.createElement(Field, { name: fieldName, component: 'input', id: fieldName }),
+  default: ({ fieldName, onImageRemoved }: { fieldName: string; onImageRemoved?: () => void }) => {
+    if (onImageRemoved) removeImage = onImageRemoved
+    return React.createElement(Field, { name: fieldName, component: 'input', id: fieldName })
+  },
 }))
 mock.module('~/components/Portfolio/ClipImagePicker', () => ({ default: () => null }))
 mock.module('~/helpers/portfolioStore', () => ({ portfolioStore: {}, itemValue: () => undefined }))
@@ -96,4 +101,31 @@ test('a draft clip that gets its uid keeps the open field', async () => {
 
   expect(document.getElementById('clip-note')).toBe(note)
   expect(document.activeElement).toBe(note)
+})
+
+// PP-0190: a Gallery needs an image on every item (0340).
+test('removing the image in the Image field reports the clip’s section', async () => {
+  const host = document.body.appendChild(document.createElement('div'))
+  root = createRoot(host)
+  const section = { seedLocalId: 's1' }
+  await act(async () =>
+    root!.render(
+      React.createElement(
+        MemoryRouter,
+        null,
+        React.createElement(PortfolioItemSheet, {
+          titleId: 't',
+          portfolio: { seedLocalId: 'p1' } as never,
+          clip: { seedLocalId: 'c1' } as never,
+          section: section as never,
+          sections: [section] as never,
+          featuredIds: [],
+          onClose: () => {},
+          onMoved: () => {},
+        }),
+      ),
+    ),
+  )
+  removeImage!()
+  expect(imageRemovedFrom).toEqual([section])
 })

@@ -1,8 +1,8 @@
-import { FC, SyntheticEvent, useCallback, useEffect, useState } from 'react'
-import { useItemProperty, SeedImage } from '@seedprotocol/react'
+import { FC } from 'react'
+import { useItemProperty } from '@seedprotocol/react'
 import { resolveAccent } from '@permapress/imprint'
 import { Mark } from '~/components/imprint'
-import { seedImageRetriesGateway } from '~/helpers/image'
+import SeedImageOrMark from '~/components/Page/SeedImageOrMark'
 
 type Props = {
   seedLocalId: string
@@ -26,42 +26,24 @@ export const PublicationLogoThumbnail: FC<Props> = ({
     seedUid: seedUid ?? undefined,
   })
 
-  const [imageLoadError, setImageLoadError] = useState(false)
-
-  useEffect(() => {
-    setImageLoadError(false)
-  }, [logoProperty?.value])
-
-  const handleImageError = useCallback((e: SyntheticEvent<HTMLImageElement>) => {
-    if (seedImageRetriesGateway(e)) return
-    setImageLoadError(true)
-  }, [])
-
   const displayName = label.trim() || 'Publication'
 
-  const rawValue = logoProperty?.value
-  const hasValue = typeof rawValue === 'string' && rawValue.length > 0
-
-  if (imageLoadError || !logoProperty || !hasValue) {
-    return (
-      <Mark
-        kind="pub"
-        size={24}
-        title={displayName}
-        accent={resolveAccent('publication', { seedUid, seedLocalId, accent })}
-        className={className}
-      />
-    )
-  }
-
   return (
-    <SeedImage
-      imageProperty={logoProperty}
+    <SeedImageOrMark
+      property={logoProperty}
       alt={`Logo for ${displayName}`}
       className={`h-6 w-6 shrink-0 rounded-[6px] bg-wash object-cover ${className ?? ''}`}
       width={48}
       height={48}
-      onError={handleImageError}
+      mark={
+        <Mark
+          kind="pub"
+          size={24}
+          title={displayName}
+          accent={resolveAccent('publication', { seedUid, seedLocalId, accent })}
+          className={className}
+        />
+      }
     />
   )
 }

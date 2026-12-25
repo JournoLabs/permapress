@@ -1,13 +1,9 @@
 ---
 export const prerender = false
 
-import PublicLayout from '../../../../../layouts/PublicLayout.astro'
-import Masthead from '../../../../../components/public/Masthead.astro'
-import PostVersionBody from '../../../../../components/public/PostVersionBody.astro'
-import { postAuthors, resolveHostPost } from '../../../../../lib/resolve'
-import { readPostHistory, readPostVersion } from '../../../../../lib/postHistory'
-import { earlierVersionsShown, postPath } from '@permapress/imprint'
-import { socialMetaForPost } from '../../../../../lib/socialMeta'
+import PostVersionView from '../../../../../components/public/PostVersionView.astro'
+import { resolveHostPost } from '../../../../../lib/resolve'
+import { loadPostVersionPage } from '../../../../../lib/recordPages'
 import {
   applyCache,
   bodyUnreadCacheHeaders,
@@ -25,20 +21,11 @@ if (postResolved.status === 'redirect') {
   return Astro.redirect(`${postResolved.location}/v/${version}${rest ? `/${rest}` : ''}`, 301)
 }
 
-const post = postResolved.seed
-if (!earlierVersionsShown(post.data)) return notFound()
-const { history, failed } = await readPostHistory(post)
-// EAS didn't answer, so whether this version exists is unknown: not a 404 to keep for minutes.
-if (failed) return new Response(null, { status: 503, headers: bodyUnreadCacheHeaders() })
-const view = await readPostVersion(post, history, version, rest === 'changes')
-if (!view) return notFound()
+const page = await loadPostVersionPage(postResolved.seed, null, { version, changes: rest === 'changes' })
+if (page === 'not_found') return notFound()
+if (page === 'unavailable') return new Response(null, { status: 503, headers: bodyUnreadCacheHeaders() })
 
-const authors = await postAuthors(post)
-const path = postPath(post)
 applyCache(Astro, postPageCacheHeaders())
 ---
 
-<PublicLayout {...socialMetaForPost(post, null)} canonicalPath={path}>
-  <Masthead variant="host" />
-  <PostVersionBody post={post} authors={authors} history={history} path={path} view={view} />
-</PublicLayout>
+<PostVersionView page={page} />

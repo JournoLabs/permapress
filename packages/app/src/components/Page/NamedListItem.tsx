@@ -1,9 +1,10 @@
 import { FC } from 'react'
 import { useNavigate } from 'react-router'
-import { SeedImage, useItemProperty } from '@seedprotocol/react'
+import { useItemProperty } from '@seedprotocol/react'
 import type { IItem } from '@seedprotocol/sdk'
 import { UNNAMED, resolveAccent } from '@permapress/imprint'
 import { Mark } from '~/components/imprint'
+import SeedImageOrMark from '~/components/Page/SeedImageOrMark'
 import SeedListRow, { RowDate, RowMeta, SeedRowState, seedRowTime, useListRowItem } from '~/components/Page/SeedListRow'
 
 const NAMED = {
@@ -32,8 +33,6 @@ const NamedListItem: FC<Props> = ({ model, item: listItem }) => {
   const name = (item as { name?: string }).name
   const description = (item as { description?: string }).description
   const url = (item as { url?: string }).url
-  const logoUrl =
-    logoProperty?.value && typeof logoProperty.value === 'string' ? logoProperty.value : null
   const accent = resolveAccent(named.accent, {
     seedUid: item.seedUid,
     seedLocalId: item.seedLocalId,
@@ -53,19 +52,19 @@ const NamedListItem: FC<Props> = ({ model, item: listItem }) => {
       title={name || untitled}
       titleClassName={!name ? 'text-ink-3' : undefined}
       mark={
-        logoUrl && logoProperty ? (
-          <SeedImage
-            imageProperty={logoProperty}
-            alt=""
-            width={40}
-            height={40}
-            className="size-slot rounded-[10px] object-cover"
-          />
-        ) : named.mark === 'pub' ? (
-          <Mark kind="pub" title={name || named.noun} accent={accent} />
-        ) : (
-          <Mark kind="identity" name={name || named.noun} accent={accent} />
-        )
+        <SeedImageOrMark
+          property={logoProperty}
+          width={40}
+          height={40}
+          className="size-slot rounded-[10px] object-cover"
+          mark={
+            named.mark === 'pub' ? (
+              <Mark kind="pub" title={name || named.noun} accent={accent} />
+            ) : (
+              <Mark kind="identity" name={name || named.noun} accent={accent} />
+            )
+          }
+        />
       }
       meta={
         <RowMeta

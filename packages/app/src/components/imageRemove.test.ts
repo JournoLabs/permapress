@@ -109,6 +109,7 @@ const buttons = (label: string) =>
 
 test('FormFieldImage: Remove clears the property and the field shows empty', async () => {
   const image = setProperty('image', 'blob:http://localhost/old')
+  const onRemoved = mock(() => {})
   const Harness = () => {
     const [value, setValue] = React.useState<string>('blob:http://localhost/old')
     const input = { name: 'clip-image', value, onChange: setValue, onBlur: () => {}, onFocus: () => {} }
@@ -116,6 +117,7 @@ test('FormFieldImage: Remove clears the property and the field shows empty', asy
       itemProperty: image as never,
       input: input as never,
       onFile: () => {},
+      onRemoved,
     })
   }
   await render(React.createElement(Harness))
@@ -127,6 +129,7 @@ test('FormFieldImage: Remove clears the property and the field shows empty', asy
 
   expect(image.clear).toHaveBeenCalledTimes(1)
   expect(image.clear.mock.calls[0]).toEqual([])
+  expect(onRemoved).toHaveBeenCalledTimes(1)
   expect(document.querySelector('img')).toBeNull()
   expect(buttons('Upload a file')).toHaveLength(1)
   expect(buttons('Remove')).toHaveLength(0)
@@ -135,6 +138,7 @@ test('FormFieldImage: Remove clears the property and the field shows empty', asy
 
 test('FormFieldImage: a refused removal puts the image back and says so', async () => {
   const image = setProperty('image', 'blob:http://localhost/old')
+  const onRemoved = mock(() => {})
   image.clear = mock(async () => {
     throw Object.assign(new Error('nope'), { name: 'OwnershipError' })
   })
@@ -145,6 +149,7 @@ test('FormFieldImage: a refused removal puts the image back and says so', async 
       itemProperty: image as never,
       input: input as never,
       onFile: () => {},
+      onRemoved,
     })
   }
   await render(React.createElement(Harness))
@@ -153,6 +158,7 @@ test('FormFieldImage: a refused removal puts the image back and says so', async 
   expect(document.querySelector('img')).not.toBeNull()
   expect(document.querySelector('[role="alert"]')?.textContent).toBe('Couldn’t remove the image. Nothing changed.')
   expect(refreshes).toEqual([])
+  expect(onRemoved).not.toHaveBeenCalled()
 })
 
 test('ManageHead: Remove on the band clears coverImage and brings back Add photo', async () => {

@@ -32,11 +32,22 @@ mock.module('@seedprotocol/react', () => ({
   SeedImage: ({ onError }: { onError?: (e: unknown) => void }) =>
     React.createElement('img', { 'data-seed-image': '', src: firstSrc, onError }),
 }))
+// A list row's own cells read far more of Seed than its mark does.
+mock.module('~/components/Page/SeedListRow', () => ({
+  default: ({ mark }: { mark: React.ReactNode }) => mark,
+  RowDate: () => null,
+  RowMeta: () => null,
+  SeedRowState: () => null,
+  seedRowTime: () => null,
+  useListRowItem: (_model: string, item: unknown) => item,
+}))
 mock.module('@seedprotocol/sdk', () => ({ getCorrectId: (id: string) => ({ localId: id, uid: undefined }) }))
 
 const { createRoot } = await import('react-dom/client')
 const { PublicationLogoThumbnail } = await import('~/components/Publication/PublicationLogoThumbnail')
 const { IdentityAvatar } = await import('~/components/Identity/IdentityAvatar')
+const { MemoryRouter } = await import('react-router')
+const { default: NamedListItem } = await import('~/components/Page/NamedListItem')
 const { seedImageRetriesGateway } = await import('~/helpers/image')
 
 let root: ReturnType<typeof createRoot> | null = null
@@ -60,9 +71,18 @@ async function fail(host: HTMLElement) {
   })
 }
 
+const row = (model: 'Publication' | 'Portfolio') => () =>
+  React.createElement(
+    MemoryRouter,
+    null,
+    React.createElement(NamedListItem, { model, item: { seedLocalId: 'L1', name: 'The Ledger' } as never }),
+  )
+
 const elements = [
   ['the publication picker logo', () => React.createElement(PublicationLogoThumbnail, { seedLocalId: 'L1', label: 'The Ledger' })],
   ['the identity avatar', () => React.createElement(IdentityAvatar, { identityId: 'L1', width: 40, height: 40 })],
+  ['a publication’s list row', row('Publication')],
+  ['a portfolio’s list row', row('Portfolio')],
 ] as const
 
 for (const [name, element] of elements) {
@@ -77,6 +97,7 @@ for (const [name, element] of elements) {
     const host = await render(element())
     await fail(host)
     expect(host.querySelector('img[data-seed-image]')).toBeNull()
+    expect(host.textContent).not.toBe('')
   })
 }
 

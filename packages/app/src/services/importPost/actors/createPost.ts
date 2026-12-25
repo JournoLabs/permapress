@@ -1,7 +1,7 @@
 import { EventObject, fromCallback, }                   from 'xstate'
 import { FromCallbackInput, ImportPostMachineContext, } from '~/types/machines'
 import type { Item, }                                   from '@seedprotocol/sdk'
-import { convertImageToDataUrl, }                      from '~/helpers/image'
+import { importedImages, }                              from '~/helpers/importedImages'
 import { materializeImportedHtmlImages, }               from '~/helpers/materializeImportedHtmlImages'
 
 
@@ -22,18 +22,13 @@ export const createPost = fromCallback<
   const _createPost = async (): Promise<Item<any> | void | null> => {
     // Fetch everything before creating the Post. No hook shows it until the import succeeds, so
     // the SDK may unload it a grace period after creation, and fetching the images can take longer.
-    let featureImage: string | undefined
-    if ( extractedMetadata?.featuredImageUrl ) {
-      try {
-        const { dataUrl, } = await convertImageToDataUrl(extractedMetadata.featuredImageUrl,)
-        featureImage = dataUrl
-      } catch {
-        // Skip featureImage on fetch failure (CORS, 404, etc.)
-      }
-    }
-
+    const images = importedImages()
+    const featuredImageUrl = extractedMetadata?.featuredImageUrl
     // 0119: leave html archival (no leading-head strip). Metadata fills Post fields below.
-    const finalHtml = await materializeImportedHtmlImages(processedHtml, url,)
+    const [ featureImage, finalHtml, ] = await Promise.all([
+      featuredImageUrl ? images(featuredImageUrl,) : null,
+      materializeImportedHtmlImages(processedHtml, url, images,),
+    ],)
 
     const post = await createItem('Post',)
 

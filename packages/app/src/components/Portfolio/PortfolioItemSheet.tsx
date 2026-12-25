@@ -23,6 +23,7 @@ import {
   pinnedVersionFact,
 } from '~/helpers/portfolioWork'
 import { moveToSection, removeFromPortfolio } from '~/helpers/createPortfolio'
+import { clipImageRemoved } from '~/helpers/portfolioGallery'
 import { attempt, failureToast } from '~/helpers/toast'
 import { sectionLabel } from '~/components/Portfolio/portfolioSectionLabel'
 import { useSectionClips } from '~/hooks/usePortfolio'
@@ -128,6 +129,10 @@ const PortfolioItemSheet: FC<Props> = ({
     const target = sections.find((s) => listEntryId(s) === targetKey)
     if (!target || !section || listEntryId(target) === listEntryId(section)) return
     if (await moveToSection(section, target, clip, sectionLabel(target))) onMoved(target)
+  }
+
+  const imageRemoved = () => {
+    if (section) void clipImageRemoved(section)
   }
 
   const hasCopy = facts.copy.trim() !== '' && facts.savedAt.trim() !== ''
@@ -255,6 +260,7 @@ const PortfolioItemSheet: FC<Props> = ({
               fieldName="clip-image"
               label="Image"
               inputType="imageUpload"
+              onImageRemoved={imageRemoved}
               subtext={
                 facts.imageProperty
                   ? undefined
@@ -271,6 +277,7 @@ const PortfolioItemSheet: FC<Props> = ({
                 imageProperty={facts.imageProperty}
                 source={facts.source || facts.title}
                 uploadInputId="clip-image-file"
+                onImageRemoved={imageRemoved}
               />
             ) : null}
           </form>

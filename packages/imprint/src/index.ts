@@ -104,6 +104,7 @@ export {
   PORTFOLIO_KINDS,
   PORTFOLIO_VIEWS,
   portfolioViewLabel,
+  portfolioGalleryOk,
   portfolioHost,
   portfolioView,
   portfolioOrder,
@@ -174,7 +175,7 @@ export {
   type PortfolioDates,
 } from './earlierVersions'
 
-export { canonicalHomeOf, postCanonicalUrl, type CanonicalHome } from './canonicalHome'
+export { canonicalHomeOf, postCanonicalUrl, postOriginalUrl, type CanonicalHome } from './canonicalHome'
 
 export {
   changesSinceFirst,

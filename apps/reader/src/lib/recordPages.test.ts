@@ -1,0 +1,83 @@
+// A post's page under a title and its page on the host read and render through one loader each
+// (0135), so what differs between them is only what the title decides.
+import { beforeEach, expect, mock, test } from 'bun:test'
+import type { SeedRecord } from './query'
+import { bodyUnreadCacheHeaders, postPageCacheHeaders } from './cacheHeaders'
+
+const uid = (c: string) => `0x${c.repeat(64)}`
+let failed = false
+let bodyUnread = false
+const publish = { versionUid: uid('d'), at: 100 }
+const view = { publish, previous: null, current: true, before: null }
+
+mock.module('./listings', () => ({
+  portfolioListing: async () => null,
+  postsForIdentity: async () => [],
+  postsForPublication: async () => [],
+  publicationPeople: async () => [],
+  publicationsByUid: async () => new Map(),
+  publicationsFromPosts: () => [],
+}))
+mock.module('./resolve', () => ({ postAuthors: async () => [], postBodyUnread: () => bodyUnread }))
+mock.module('./postHistory', () => ({
+  readPortfolioHistory: async () => [],
+  readPostHistory: async () => ({ history: failed ? [] : [publish], failed }),
+  readPostVersion: async (post: SeedRecord, _history: unknown, version: string) =>
+    version === 'known' ? { ...view, read: post } : null,
+}))
+
+const { loadPostPage, loadPostVersionPage } = await import('./recordPages')
+
+const seed = (c: string, data: Record<string, unknown>) =>
+  ({ seedUid: uid(c), timeCreated: 100, data }) as unknown as SeedRecord
+const post = seed('a', { title: 'Tide tables', slug: 'tide-tables', importUrl: 'https://Example.com' })
+const title = (data: Record<string, unknown> = {}) => seed('b', { name: 'Field Notes', slug: 'field-notes', ...data })
+
+beforeEach(() => {
+  failed = false
+  bodyUnread = false
+})
+
+test('a title gives the page its path, name and canonical home; the host gives none', async () => {
+  const titled = await loadPostPage(post, title({ canonicalHome: 'source' }))
+  expect(titled.canonicalPath).toBe('/field-notes-bbbbbbbb/tide-tables-aaaaaaaa')
+  expect(titled.canonicalUrl).toBe('https://example.com/')
+  expect(titled.social.title).toBe('Tide tables · Field Notes')
+
+  const hosted = await loadPostPage(post, null)
+  expect(hosted.canonicalPath).toBe('/posts/tide-tables-aaaaaaaa')
+  expect(hosted.canonicalUrl).toBeUndefined()
+  expect(hosted.social.title).toBe('Tide tables · PermaPress')
+})
+
+test('an unread body or history takes the short cache headers on both routes', async () => {
+  for (const publication of [title(), null]) {
+    failed = bodyUnread = false
+    expect((await loadPostPage(post, publication)).cache).toEqual(postPageCacheHeaders())
+    bodyUnread = true
+    expect((await loadPostPage(post, publication)).cache).toEqual(bodyUnreadCacheHeaders())
+    bodyUnread = false
+    failed = true
+    expect((await loadPostPage(post, publication)).cache).toEqual(bodyUnreadCacheHeaders())
+  }
+})
+
+test('a version is a page, not found, or unavailable when EAS did not answer', async () => {
+  const load = (publication: SeedRecord | null, version: string, of = post) =>
+    loadPostVersionPage(of, publication, { version, changes: false })
+  for (const publication of [title(), null]) {
+    failed = false
+    expect(await load(publication, 'known')).toMatchObject({ publication, post, view: { current: true } })
+    expect(await load(publication, 'other')).toBe('not_found')
+    failed = true
+    expect(await load(publication, 'known')).toBe('unavailable')
+  }
+})
+
+test('a post or a title that hides earlier versions has no version pages', async () => {
+  const hidden = { earlierVersions: 'hidden' }
+  const load = (of: SeedRecord, publication: SeedRecord | null) =>
+    loadPostVersionPage(of, publication, { version: 'known', changes: false })
+  expect(await load(seed('a', { ...post.data, ...hidden }), null)).toBe('not_found')
+  expect(await load(post, title(hidden))).toBe('not_found')
+})

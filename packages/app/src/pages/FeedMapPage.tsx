@@ -294,7 +294,8 @@ const FeedMapPage: FC = () => {
   const republishReady = republish.migration && isInspected(republish.migration) ? republish.migration.id : null
   const loadedRepublishSample = useRef<number | null>(null)
   useEffect(() => {
-    if (!feedless || republishReady == null || loadedRepublishSample.current === republishReady) return
+    // Reading a post off the site needs Premium.
+    if (!isPremium || !feedless || republishReady == null || loadedRepublishSample.current === republishReady) return
     loadedRepublishSample.current = republishReady
     const saved = pipeline?.mappingDocument.mappings ?? []
     void status.withSession('Sign in to billing to load a sample.', async (token) => {
@@ -303,7 +304,7 @@ const FeedMapPage: FC = () => {
         existingMappings: saved,
       })
     })
-  }, [feedless, pipeline, republishReady, sample, status])
+  }, [feedless, isPremium, pipeline, republishReady, sample, status])
   /** Test's Open in Setup: Shape the post, with that post as the sample. */
   const openInSetup = (candidateId: number) => {
     const m = republish.migration
@@ -724,6 +725,7 @@ const FeedMapPage: FC = () => {
                       isAuthorAssigned={authors.isAuthorAssigned}
                       onRetryRuns={(runIds) => void republish.retryRuns(runIds, runs.retryRun)}
                       pipelineEnabled={Boolean(pipeline.enabled)}
+                      needsPremium={needsPremium}
                       onGoToSetup={() => setTab('setup')}
                       onSetUpKey={() => void republish.perform(pipe.ensureAutomationEnrolled)}
                       home={republishHome}
