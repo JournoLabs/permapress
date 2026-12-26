@@ -11,6 +11,17 @@ import PortfolioDetailsSheet from '~/components/Portfolio/PortfolioDetailsSheet'
 import { ItemSheetFrame, useSheetPresence } from '~/components/Page/ItemSheet'
 import PortfolioItemSheet from '~/components/Portfolio/PortfolioItemSheet'
 import YourPostsPicker from '~/components/Portfolio/YourPostsPicker'
+import {
+  FEATURED_TAB,
+  NEW_SECTION_TAB,
+  clipStillListed,
+  itemKey,
+  newSectionLoaded,
+  openTabOf,
+  sectionOf,
+  tabAfterCreate,
+  type NewSection,
+} from '~/components/Portfolio/portfolioManageTabs'
 import { itemText, sectionLabel } from '~/components/Portfolio/portfolioSectionLabel'
 import { onPerfRender, usePerfTrace, usePerfWhy } from '~/helpers/perfProfile'
 import {
@@ -32,7 +43,6 @@ import {
 import { GALLERY_NEEDS, clipHasImage } from '~/helpers/portfolioGallery'
 import {
   FEATURED_MAX,
-  entryNamesItem,
   listEntryId,
   moveInList,
   neighbourSection,
@@ -57,9 +67,6 @@ import { cn } from '~/lib/utils'
 import { buttonVariants, underlineActionClass } from '~/components/ui/button'
 import { useAddPortfolioWork } from '~/services/addPortfolioWork/useAddPortfolioWork'
 
-const FEATURED_TAB = 'featured'
-/** The tab of a section still being created, before it has an id. */
-const NEW_SECTION_TAB = 'new-section'
 const CLIP_DRAG_TYPE = 'application/x-permapress-clip'
 
 const pill = buttonVariants({ variant: 'outline', size: 'chip' })
@@ -78,10 +85,9 @@ type SheetContent =
   | { kind: 'item'; selection: NonNullable<Selection> }
   | { kind: 'details'; focus?: 'name' | 'description' }
 
-function sectionOf(sections: readonly IItem<any>[], clip: IItem<any>): IItem<any> | undefined {
-  return sections.find((s) =>
-    readRelationList(relationListField(s, 'clips')).some((id) => entryNamesItem(id, clip)),
-  )
+/** The entries of a section's clip list. */
+function clipIds(section: IItem<any>): string[] {
+  return readRelationList(relationListField(section, 'clips'))
 }
 
 /**
@@ -104,20 +110,11 @@ const ClipImageWatch: FC<{ clip: IItem<any>; onChange: (key: string, has: boolea
 }
 
 /**
- * An item's identity on this page: React keys, row motion, the open tab. Not `listEntryId`: that
- * turns from the local id to the uid when Publish lands, which read as a row leaving and a copy
- * arriving, and remounted the open section's panel mid-Publish.
- */
-function itemKey(item: IItem<any>): string {
-  return item.seedLocalId || item.seedUid || ''
-}
-
-/**
  * A list of clips that arrive and leave while the author is looking (0166, 0168). It has settled
  * once every listed clip has loaded; until then nothing moves (M1).
  */
 function useClipRowMotion(clips: IItem<any>[], listedCount: number) {
-  return useListMotion(clips, itemKey, clips.length >= listedCount)
+  return useListMotion<IItem<any>>(clips, itemKey, clips.length >= listedCount)
 }
 
 /* ------------------------------------------------------------------ tabs */
@@ -723,7 +720,7 @@ const FeaturedPanel: FC<{
       </p>
       <div className="mt-1.5" role="list">
         {motion.rows.map((clip) => {
-          const home = sectionOf(sections, clip)
+          const home = sectionOf(sections, clip, clipIds)
           const clipKey = itemKey(clip)
           return (
             <Profiler key={clipKey} id="arrivingRow" onRender={onPerfRender}>
@@ -784,7 +781,7 @@ const PortfolioManage: FC<{
   const [selection, setSelection] = useState<Selection>(null)
   const [focusName, setFocusName] = useState<string | null>(null)
   /** A section being created: its tab shows at once, and goes when the section's own tab can. */
-  const [newSection, setNewSection] = useState<{ id: string | null } | null>(null)
+  const [newSection, setNewSection] = useState<NewSection>(null)
   const [overTab, setOverTab] = useState<string | null>(null)
   const dragRef = useRef<Drag>(null)
 
@@ -797,27 +794,16 @@ const PortfolioManage: FC<{
   }, [owned, portfolio])
 
   const showTabs = sections.length > 1 || featured.length > 0 || !!newSection
-  const tabSection = sections.find((s) => tab != null && entryNamesItem(tab, s))
-  // The new section's tab is open until its item loads (seconds on a new item); without this the
-  // panel fell back to the first section and the click looked like it did nothing.
-  const onNewTab =
-    !!newSection && (tab === NEW_SECTION_TAB || (!!newSection.id && tab === newSection.id && !tabSection))
-  const current =
-    onNewTab || (tab === FEATURED_TAB && featured.length > 0) ? null : (tabSection ?? sections[0])
+  const { onNewTab, current } = openTabOf({ tab, sections, hasFeatured: featured.length > 0, newSection })
   usePerfTrace('manage.tab', onNewTab ? 'new section' : current ? itemKey(current) : FEATURED_TAB)
 
-  const newSectionLoaded = !!newSection?.id && sections.some((s) => entryNamesItem(newSection.id!, s))
+  const newLoaded = newSectionLoaded(newSection, sections)
   useEffect(() => {
-    if (newSectionLoaded) setNewSection(null)
-  }, [newSectionLoaded])
+    if (newLoaded) setNewSection(null)
+  }, [newLoaded])
 
   // A selected clip that left every list (Remove, or another tab) closes its sheet.
-  const selectedStillListed =
-    !!selection &&
-    (sections.some((s) =>
-      readRelationList(relationListField(s, 'clips')).some((id) => entryNamesItem(id, selection.clip)),
-    ) ||
-      featuredIds.some((id) => entryNamesItem(id, selection.clip)))
+  const selectedStillListed = !!selection && clipStillListed(sections, featuredIds, selection.clip, clipIds)
   useEffect(() => {
     if (selection && !selectedStillListed) setSelection(null)
   }, [selection, selectedStillListed])
@@ -842,7 +828,7 @@ const PortfolioManage: FC<{
   const select = (clip: IItem<any>) => {
     onCloseDetails()
     setSelection((cur) =>
-      cur && listEntryId(cur.clip) === listEntryId(clip) ? null : { clip, section: sectionOf(sections, clip) },
+      cur && listEntryId(cur.clip) === listEntryId(clip) ? null : { clip, section: sectionOf(sections, clip, clipIds) },
     )
   }
 
@@ -861,12 +847,12 @@ const PortfolioManage: FC<{
       const { seedLocalId } = await createPortfolioSection(portfolio, '')
       setNewSection({ id: seedLocalId })
       // Unless another tab was opened meanwhile.
-      setTab((t) => (t === NEW_SECTION_TAB ? seedLocalId : t))
+      setTab((t) => tabAfterCreate(t, seedLocalId))
       setFocusName(seedLocalId)
     } catch (err) {
       console.warn('New section failed', err)
       setNewSection(null)
-      setTab((t) => (t === NEW_SECTION_TAB ? null : t))
+      setTab((t) => tabAfterCreate(t, null))
       failureToast('Couldn’t add a section.')
     }
   }
@@ -961,7 +947,7 @@ const PortfolioManage: FC<{
         )}
       </Profiler>
 
-      {!showTabs && current && readRelationList(relationListField(current, 'clips')).length > 0 ? (
+      {!showTabs && current && clipIds(current).length > 0 ? (
         <div className="mt-7">
           <button type="button" className={pill} disabled={!!newSection} onClick={() => void addSection()}>
             Add a section

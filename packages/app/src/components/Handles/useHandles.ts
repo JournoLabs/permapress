@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useActiveAccount } from 'thirdweb/react'
 import type { IItem } from '@seedprotocol/sdk'
 import { useBillingSession } from '~/billing/BillingSessionContext'
 import { readPremium } from '~/billing/premiumReading'
 import { fetchHandles, type HandleSchema, type HandlesList } from '~/helpers/handlesApi'
-import { handlesStanding, type HandlesStanding } from '~/helpers/handles'
+import { useEasSyncInProgress } from '~/helpers/easSync'
+import { handlePageState, handlesStanding, sameUid, type HandlePageState, type HandlesStanding } from '~/helpers/handles'
 import { useOwnedItems } from '~/hooks/useOwnedList'
-import { useRevokedSeeds } from '~/hooks/useRevokedSeeds'
+import { useRevokedSeeds, useSeedRevocations } from '~/hooks/useRevokedSeeds'
 import { isValidEasAttestationUid } from '~/helpers/easAttestationUrl'
 
 export type HandlesData = {
@@ -14,14 +15,21 @@ export type HandlesData = {
   /** Null until the API has answered, or when there is no session. */
   list: HandlesList | null
   standing: HandlesStanding | null
+  /** Why there is no list. Null while one is held, even if reading it again failed. */
   error: string | null
-  /** Reads the list again; resolves with it, or null when there's no session or it failed. */
-  refresh: () => Promise<HandlesList | null>
+  /**
+   * Reads the list again and shows it; resolves with it, or null when there's no session or the read
+   * failed. `withToken` is a session signed a moment ago, which this render's `token` may not be yet.
+   */
+  refresh: (withToken?: string) => Promise<HandlesList | null>
   /** No wallet is connected, so there is no session to ask with. */
   signedOut: boolean
   /** Signs in with the connected wallet; may ask it to sign. */
   signIn: () => Promise<string | null>
 }
+
+/** The last answer, with the token it was read for. */
+type Held = { token: string; list: HandlesList | null; failed: boolean }
 
 /**
  * The wallet’s handles from permapress-api, once there is a session to ask with. It never opens
@@ -30,28 +38,40 @@ export type HandlesData = {
 export function useHandles({ enabled = true }: { enabled?: boolean } = {}): HandlesData {
   const account = useActiveAccount()
   const { token, status, error: billingError, ensureSession } = useBillingSession()
-  const [list, setList] = useState<HandlesList | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [held, setHeld] = useState<Held | null>(null)
+  const currentToken = useRef(token)
+  currentToken.current = token
+  const reads = useRef({ started: 0, shown: 0 })
 
-  const refresh = useCallback(async (): Promise<HandlesList | null> => {
-    if (!enabled || !token) return null
-    try {
-      const next = await fetchHandles(token)
-      setList(next)
-      setError(null)
-      return next
-    } catch (err) {
-      console.warn('Handles failed', err)
-      setError('Couldn’t load your handles. Reload to try again.')
-      return null
-    }
-  }, [enabled, token])
+  const refresh = useCallback(
+    async (withToken?: string): Promise<HandlesList | null> => {
+      const readFor = withToken ?? token
+      if (!enabled || !readFor) return null
+      const read = ++reads.current.started
+      const list = await fetchHandles(readFor).catch((err) => {
+        console.warn('Handles failed', err)
+        return null
+      })
+      // An answer for another account, or one a later read has overtaken, isn't shown.
+      if (readFor !== currentToken.current || read < reads.current.shown) return list
+      if (list) {
+        reads.current.shown = read
+        setHeld({ token: readFor, list, failed: false })
+      } else {
+        setHeld((h) => (h?.token === readFor && h.list ? h : { token: readFor, list: null, failed: true }))
+      }
+      return list
+    },
+    [enabled, token],
+  )
 
   useEffect(() => {
-    setList(null)
     void refresh()
   }, [refresh])
 
+  const mine = enabled && held?.token === token ? held : null
+  const list = mine?.list ?? null
+  const error = mine?.failed ? 'Couldn’t load your handles. Reload to try again.' : null
   const premium = readPremium(token, status, billingError)
   const standing = list ? handlesStanding(list, premium) : null
   return { token, list, standing, error, refresh, signedOut: !account?.address, signIn: ensureSession }
@@ -69,10 +89,10 @@ const keepAll = () => true
 
 /**
  * The wallet's identities, portfolios and publications, in the picker's order (0285). The API
- * re-checks ownership on every claim and point; this list is a convenience. `loaded` is false
- * until all three lists and their revocations have answered, so nothing reads as gone too early.
+ * re-checks ownership on every claim and point; this list is a convenience. It leaves out what is
+ * in Trash, so a page missing here may still be on the host: ask useHandlePageStates.
  */
-export function useHandleTargets(): { targets: HandleTarget[]; loaded: boolean } {
+export function useHandleTargets(): HandleTarget[] {
   const portfolios = useOwnedItems('Portfolio', keepAll)
   const identities = useOwnedItems('Identity', keepAll)
   const publications = useOwnedItems('Publication', keepAll)
@@ -89,7 +109,7 @@ export function useHandleTargets(): { targets: HandleTarget[]; loaded: boolean }
     [all],
   )
   const revoked = useRevokedSeeds(uids)
-  const targets = useMemo(
+  return useMemo(
     () =>
       all.map(({ item, schema }) => ({
         item,
@@ -98,12 +118,21 @@ export function useHandleTargets(): { targets: HandleTarget[]; loaded: boolean }
       })),
     [all, revoked],
   )
-  const loaded = !portfolios.isLoading && !identities.isLoading && !publications.isLoading
-  return { targets, loaded }
 }
 
-/** The wallet's page a handle points at, live or not; null when this device doesn't have it. */
-export function findTarget(targets: HandleTarget[], seedUid: string): HandleTarget | null {
-  const uid = seedUid.toLowerCase()
-  return targets.find((t) => t.item.seedUid?.toLowerCase() === uid) ?? null
+/** The wallet's page with this uid, live or not; null when the list doesn't have it. */
+export function findTarget(targets: HandleTarget[], seedUid: string | null | undefined): HandleTarget | null {
+  return targets.find((t) => sameUid(t.item.seedUid, seedUid)) ?? null
+}
+
+/**
+ * Whether the pages these handles open are on the host, by their own uids: a page in Trash is still
+ * published. Null until this device has answered; read again when a sync from EAS ends.
+ */
+export function useHandlePageStates(seedUids: readonly string[]): (seedUid: string) => HandlePageState | null {
+  const { answered, known } = useSeedRevocations(
+    seedUids.map((uid) => uid.toLowerCase()),
+    useEasSyncInProgress(),
+  )
+  return (seedUid) => (answered ? handlePageState(known.get(seedUid.toLowerCase())) : null)
 }

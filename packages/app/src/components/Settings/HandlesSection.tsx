@@ -4,25 +4,38 @@ import { useActiveAccount } from 'thirdweb/react'
 import { Button, underlineActionClass } from '~/components/ui/button'
 import { HandleSheet, type HandleSheetIntent } from '~/components/Handles/HandleSheet'
 import RetireHandleDialog from '~/components/Handles/RetireHandleDialog'
-import { HandleAddress, HandleField, HANDLE_HOST, TargetMark, useHandleCheck, useTargetFacts } from '~/components/Handles/parts'
+import {
+  HandleAddress,
+  HandleField,
+  HANDLE_HOST,
+  TargetMark,
+  handlePage,
+  useHandleCheck,
+  useTargetFacts,
+  type PageRef,
+} from '~/components/Handles/parts'
 import {
   findTarget,
+  useHandlePageStates,
   useHandles,
   useHandleTargets,
   type HandlesData,
-  type HandleTarget,
 } from '~/components/Handles/useHandles'
 import { useBillingSession } from '~/billing/BillingSessionContext'
 import { checkHandle, isRefusal, retireHandle, type HandleRow } from '~/helpers/handlesApi'
 import {
   HANDLE_PRICE,
+  PAGE_NOT_HERE,
   allowanceLine,
   liveHandles,
   nextClaim,
   opensUntilDate,
   pageLabel,
+  type HandlePageState,
   type HandlesStanding,
 } from '~/helpers/handles'
+import { useEasPullOnView } from '~/helpers/easSync'
+import { awaitBoughtHandle } from '~/helpers/handleCheckoutReturn'
 import type { HandlesList } from '~/helpers/handlesApi'
 import { failureToast, outcomeToast } from '~/helpers/toast'
 import { cn } from '~/lib/utils'
@@ -36,60 +49,61 @@ const Intro: FC = () => (
 )
 
 /** How a page is named in rows, toasts and the dialog, once its name has loaded (0285). */
-function useLabel(target: HandleTarget | null): string {
+function useLabel(target: PageRef | null): string {
   const { name } = useTargetFacts(target)
   return target && name ? pageLabel(target.schema, name) : 'its page'
 }
 
-/** The row's meta line: the page it opens, or that the page left the host (0284). */
-const TargetLine: FC<{ target: HandleTarget; cost: string }> = ({ target, cost }) => {
-  const label = <b className="text-ink">{useLabel(target)}</b>
-  return target.live ? (
+/** The row's meta line: the page it opens, that it left the host (0284), or that it isn't here. */
+const PageLine: FC<{ page: PageRef; state: HandlePageState | null; cost: string }> = ({ page, state, cost }) => {
+  const label = <b className="text-ink">{useLabel(page)}</b>
+  if (state === null) return 'Loading…'
+  if (state === 'unknown') return `${PAGE_NOT_HERE}${cost}`
+  if (state === 'gone') return <>Opened {label}, which isn’t on the host any more. Readers get Not found.</>
+  return (
     <>
       Opens {label}
       {cost}
     </>
-  ) : (
-    <>Opened {label}, which isn’t on the host any more. Readers get Not found.</>
   )
 }
 
-const RowMark: FC<{ target: HandleTarget }> = ({ target }) => {
-  const { name } = useTargetFacts(target)
-  return <TargetMark schema={target.schema} name={name} seedUid={target.item.seedUid} />
+const RowMark: FC<{ page: PageRef }> = ({ page }) => {
+  const { name, accent } = useTargetFacts(page)
+  return <TargetMark schema={page.schema} name={name} accent={accent} />
 }
 
 const quietClass = cn(underlineActionClass, 'text-[12.5px] no-underline hover:underline')
 
 const HandleRowItem: FC<{
   row: HandleRow
-  target: HandleTarget | null
-  /** The wallet's pages have loaded, so a missing target means the page left the host. */
-  loaded: boolean
+  /** Null until this device has answered. */
+  state: HandlePageState | null
   onPoint: () => void
-}> = ({ row, target, loaded, onPoint }) => {
-  const gone = loaded && (!target || !target.live)
+}> = ({ row, state, onPoint }) => {
+  const page = handlePage(row)
   // Rows say *included* or nothing, never a price (0303).
   const cost = row.kind === 'included' ? ' · included' : ''
-  // No handle needs Premium to be pointed (0303).
-  const canPoint = !!target || gone
   return (
     <li className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-b border-rule py-3 max-[760px]:[&>.rc]:pl-[42px]">
-      {target ? <RowMark target={target} /> : <span className="size-[28px] shrink-0 rounded-full bg-wash" aria-hidden />}
+      {state === 'live' || state === 'gone' ? (
+        <RowMark page={page} />
+      ) : (
+        <span className="size-[28px] shrink-0 rounded-full bg-wash" aria-hidden />
+      )}
       <div className="min-w-0 flex-1">
         <div className="text-[14px] font-medium">
           <HandleAddress handle={row.handle} />
         </div>
         <div className="mt-0.5 text-[12.5px] text-ink-3">
-          {target ? <TargetLine target={target} cost={cost} /> : null}
-          {!target && gone ? 'Opened a page that isn’t on the host any more. Readers get Not found.' : null}
-          {!target && !gone ? 'Loading…' : null}
+          <PageLine page={page} state={state} cost={cost} />
         </div>
       </div>
-      {canPoint ? (
+      {/* No handle needs Premium to be pointed (0303). */}
+      {state ? (
         <div className="rc w-full min-[761px]:w-auto">
           <button type="button" onClick={onPoint} className={quietClass}>
-            {gone ? 'Point at another page' : 'Point elsewhere'}
+            {state === 'gone' ? 'Point at another page' : 'Point elsewhere'}
           </button>
         </div>
       ) : null}
@@ -119,21 +133,18 @@ const CheckField: FC<{ token: string | null; onClaim: (handle: string) => void }
 }
 
 const RETURN_POLL_MS = 2000
-const RETURN_POLLS = 15
 
 /**
  * Back from a handle's Checkout (0303): the webhook claims the handle if it's still free, else
  * refunds. Waits for it to show in the list; if someone else holds it, says so and opens the sheet.
  */
-function useCheckoutReturn(
-  handles: HandlesData,
-  onClaimedFirst: (intent: HandleSheetIntent) => void,
-  /** Whether the page is on the host; null until the wallet's pages have loaded. */
-  pageLive: (seedUid: string) => boolean | null,
-) {
-  const pageLiveRef = useRef(pageLive)
-  pageLiveRef.current = pageLive
+function useCheckoutReturn(handles: HandlesData, onClaimedFirst: (intent: HandleSheetIntent) => void) {
   const [params, setParams] = useSearchParams()
+  // Kept past the URL, which drops it as soon as the return is read.
+  const [paidFor] = useState(() => params.get('seedUid'))
+  const pageState = useHandlePageStates(paidFor ? [paidFor] : [])
+  const pageGone = useRef(false)
+  pageGone.current = !!paidFor && pageState(paidFor) === 'gone'
   const { ensureSession } = useBillingSession()
   const [claimed, setClaimed] = useState<{ handle: string; seedUid: string } | null>(null)
   const started = useRef(false)
@@ -141,8 +152,11 @@ function useCheckoutReturn(
   const handle = params.get('handle')
   const seedUid = params.get('seedUid')
 
+  // The wallet reconnects after the page loads, and there is no session to ask with until it has.
+  const waiting = billing === 'success' && handles.signedOut
+
   useEffect(() => {
-    if (!billing || started.current) return
+    if (!billing || waiting || started.current) return
     started.current = true
     const next = new URLSearchParams(params)
     for (const key of ['billing', 'handle', 'seedUid']) next.delete(key)
@@ -158,37 +172,38 @@ function useCheckoutReturn(
         await handles.refresh()
         return
       }
-      for (let i = 0; i < RETURN_POLLS; i++) {
-        const list = await handles.refresh()
-        if (list?.handles.some((h) => h.handle === handle)) {
-          setClaimed({ handle, seedUid })
-          return
-        }
-        const answer = await checkHandle(token, handle).catch(() => null)
-        if (answer && answer.answer !== 'available') {
-          outcomeToast(`Someone claimed @${handle} first. Your ${HANDLE_PRICE} is refunded; choose another.`)
-          onClaimedFirst({ mode: 'claim', seedUid })
-          return
-        }
-        // Still free, but the page left the host: the webhook refunded rather than claim (0303).
-        if (answer?.answer === 'available' && i > 0 && pageLiveRef.current(seedUid) === false) {
-          outcomeToast(`@${handle} can’t open that page any more, so your ${HANDLE_PRICE} is refunded. Choose a page.`)
-          onClaimedFirst({ mode: 'claim', handle })
-          return
-        }
-        await new Promise((resolve) => window.setTimeout(resolve, RETURN_POLL_MS))
+      const outcome = await awaitBoughtHandle({
+        handle,
+        readList: () => handles.refresh(token),
+        check: () => checkHandle(token, handle).catch(() => null),
+        pageGone: () => pageGone.current,
+        wait: () => new Promise((resolve) => window.setTimeout(resolve, RETURN_POLL_MS)),
+      })
+      if (outcome === 'claimed') {
+        setClaimed({ handle, seedUid })
+        return
+      }
+      if (outcome === 'claimedFirst') {
+        outcomeToast(`Someone claimed @${handle} first. Your ${HANDLE_PRICE} is refunded; choose another.`)
+        onClaimedFirst({ mode: 'claim', seedUid })
+        return
+      }
+      if (outcome === 'pageGone') {
+        outcomeToast(`@${handle} can’t open that page any more, so your ${HANDLE_PRICE} is refunded. Choose a page.`)
+        onClaimedFirst({ mode: 'claim', handle })
+        return
       }
       outcomeToast(`Payment received. @${handle} isn’t claimed yet; reload in a minute to see it.`)
     })()
     // Once per return from Checkout.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [billing])
+  }, [billing, waiting])
 
   return claimed
 }
 
 /** The claim's toast once its page's name is known. */
-const ClaimedOnReturn: FC<{ handle: string; target: HandleTarget | null }> = ({ handle, target }) => {
+const ClaimedOnReturn: FC<{ handle: string; target: PageRef | null }> = ({ handle, target }) => {
   const label = useLabel(target)
   const said = useRef(false)
   useEffect(() => {
@@ -201,7 +216,8 @@ const ClaimedOnReturn: FC<{ handle: string; target: HandleTarget | null }> = ({ 
 
 const RetireFor: FC<{
   row: HandleRow | null
-  target: HandleTarget | null
+  /** Null when this device can't name it. */
+  target: PageRef | null
   onCancel: () => void
   onRetire: (handle: string) => Promise<void>
 }> = ({ row, target, onCancel, onRetire }) => (
@@ -223,12 +239,14 @@ const HandlesSection: FC = () => {
   const account = useActiveAccount()
   const handles = useHandles()
   const { list, standing, token, error, signIn, refresh } = handles
-  const { targets, loaded } = useHandleTargets()
+  const targets = useHandleTargets()
+  // A page published or unpublished somewhere else arrives with the next sync.
+  useEasPullOnView()
+  const rows = list ? liveHandles(list) : []
+  const pageState = useHandlePageStates(rows.map((row) => row.seedUid))
   const [sheet, setSheet] = useState<HandleSheetIntent | null>(null)
   const [retiring, setRetiring] = useState<HandleRow | null>(null)
-  const claimedOnReturn = useCheckoutReturn(handles, setSheet, (seedUid) =>
-    loaded ? !!findTarget(targets, seedUid)?.live : null,
-  )
+  const claimedOnReturn = useCheckoutReturn(handles, setSheet)
 
   if (!account) {
     return <p className="m-0 text-[14px] text-ink-3">Connect your wallet in the header to manage handles.</p>
@@ -247,7 +265,6 @@ const HandlesSection: FC = () => {
   if (error) return <p className="m-0 text-[14px] text-ink">{error}</p>
   if (!list || !standing) return <p className="m-0 text-[14px] text-ink-3">Loading handles…</p>
 
-  const rows = liveHandles(list)
   const next = nextClaim(standing, list)
   const offer = offerLine(standing, list)
 
@@ -272,8 +289,7 @@ const HandlesSection: FC = () => {
         <HandleRowItem
           key={row.handle}
           row={row}
-          target={findTarget(targets, row.seedUid)}
-          loaded={loaded}
+          state={pageState(row.seedUid)}
           onPoint={() => setSheet({ mode: 'point', row })}
         />
       ))}
@@ -324,7 +340,7 @@ const HandlesSection: FC = () => {
       />
       <RetireFor
         row={retiring}
-        target={retiring ? findTarget(targets, retiring.seedUid) : null}
+        target={retiring && pageState(retiring.seedUid) !== 'unknown' ? handlePage(retiring) : null}
         onCancel={() => setRetiring(null)}
         onRetire={retire}
       />

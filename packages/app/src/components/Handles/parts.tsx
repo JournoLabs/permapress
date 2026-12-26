@@ -6,16 +6,16 @@ import {
   identityPath,
   portfolioPath,
   publicationPath,
+  resolveAccent,
   type SeedRef,
   UNNAMED,
 } from '@permapress/imprint'
 import { Mark } from '~/components/imprint'
 import { underlineActionClass } from '~/components/ui/button'
 import { publicHostOrigin } from '~/helpers/publicHost'
-import { checkHandle, type HandleCheck, type HandleSchema, type HandlesList } from '~/helpers/handlesApi'
+import { checkHandle, type HandleCheck, type HandleRow, type HandleSchema, type HandlesList } from '~/helpers/handlesApi'
 import { handleInput, verdictFor, type Verdict } from '~/helpers/handles'
 import { cn } from '~/lib/utils'
-import type { HandleTarget } from './useHandles'
 
 /** The host a handle hangs off, as the page heads print it: `permapress.xyz`. */
 export const HANDLE_HOST = hostAddress(publicHostOrigin ?? `https://${DEFAULT_PUBLIC_HOST}`)
@@ -50,40 +50,62 @@ const FALLBACK_NAME: Record<HandleSchema, string> = {
   portfolio: UNNAMED.Portfolio,
 }
 
-/** A target's name and its host address, as the page's own route prints them. */
-export function useTargetFacts(target: Pick<HandleTarget, 'item' | 'schema'>): { name: string; address: string | null }
+/** A page by its ids: one of the wallet's items, or only the uid a handle holds. */
+export type PageRef = { schema: HandleSchema; item: { seedUid?: string; seedLocalId?: string } }
+
+/** The page a handle opens, whether or not it is among the wallet's items. */
+export const handlePage = (row: Pick<HandleRow, 'schema' | 'seedUid'>): PageRef => ({
+  schema: row.schema,
+  item: { seedUid: row.seedUid },
+})
+
+type TargetFacts = {
+  name: string
+  /** Its host address, as the page's own route prints it; null before the first Publish. */
+  address: string | null
+  /** The record's own colour, or the family its owner picked (0216). */
+  accent: string
+}
+
+/** What a target is called, where it is and its colour; all null with no target. */
+export function useTargetFacts(target: PageRef): TargetFacts
 export function useTargetFacts(
-  target: Pick<HandleTarget, 'item' | 'schema'> | null,
-): { name: string | null; address: string | null }
+  target: PageRef | null,
+): TargetFacts | { name: null; address: null; accent: null }
 export function useTargetFacts(
-  target: Pick<HandleTarget, 'item' | 'schema'> | null,
-): { name: string | null; address: string | null } {
+  target: PageRef | null,
+): TargetFacts | { name: null; address: null; accent: null } {
   const schema = target?.schema ?? 'publication'
   const ids = { seedLocalId: target?.item.seedLocalId, seedUid: target?.item.seedUid }
   const nameProperty = NAME_PROPERTY[schema]
   const { property: name } = useItemProperty({ propertyName: nameProperty, ...ids })
   const { property: slug } = useItemProperty({ propertyName: 'slug', ...ids })
+  const { property: accent } = useItemProperty({ propertyName: 'accent', ...ids })
   const nameText = typeof name?.value === 'string' && name.value.trim() ? name.value.trim() : ''
-  if (!target) return { name: null, address: null }
+  if (!target) return { name: null, address: null, accent: null }
   const address = target.item.seedUid
     ? `${HANDLE_HOST}${PATH[schema]({
         seedUid: target.item.seedUid,
         data: { slug: typeof slug?.value === 'string' ? slug.value : '', [nameProperty]: nameText },
       })}`
     : null
-  return { name: nameText || FALLBACK_NAME[schema], address }
+  return {
+    name: nameText || FALLBACK_NAME[schema],
+    address,
+    accent: resolveAccent(schema, { ...ids, accent: accent?.value }),
+  }
 }
 
-export const TargetMark: FC<{ schema: HandleSchema; name: string; seedUid?: string; muted?: boolean }> = ({
+export const TargetMark: FC<{ schema: HandleSchema; name: string; accent: string; muted?: boolean }> = ({
   schema,
   name,
-  seedUid,
+  accent,
   muted,
 }) =>
   schema === 'publication' ? (
-    <Mark kind="pub" title={name} size={28} className={cn(muted && 'opacity-50')} />
+    <Mark kind="pub" title={name} accent={accent} size={28} className={cn(muted && 'opacity-50')} />
   ) : (
-    <Mark kind="identity" name={name} seedUid={seedUid} size={28} className={cn(muted && 'opacity-50')} />
+    <Mark kind="identity" name={name} accent={accent} size={28} className={cn(muted && 'opacity-50')} />
   )
 
 /** A link-styled button in running text (`linkish`): ink, never seal. */

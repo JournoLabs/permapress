@@ -22,7 +22,6 @@ import {
 import {
   STEP_WORDS,
   createAddWorkRun,
-  dateOnly,
   keepEdits,
   probeChoiceIndex,
   readPickedImage,
@@ -373,14 +372,6 @@ function onHost(name: string, url: string): Recording {
   assert.equal(file?.size, mp3.size)
   assert.equal(text.duration, '12:41', 'duration is Text, m:ss')
 }
-
-/* ------------------------------------------------------------------ helpers */
-
-assert.equal(dateOnly('2025-06-03T23:30:00-04:00'), '2025-06-03', 'the page’s own day')
-assert.equal(dateOnly('2003-11-13T18:08:55Z'), '2003-11-13')
-assert.equal(dateOnly('Tue, 03 Jun 2025 08:00:00 GMT'), '2025-06-03')
-assert.equal(dateOnly('soon'), undefined)
-assert.equal(dateOnly(undefined), undefined)
 
 /* ------------------------------------------------------------------ an interrupted run */
 

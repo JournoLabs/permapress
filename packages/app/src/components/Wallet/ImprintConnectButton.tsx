@@ -253,57 +253,57 @@ const ImprintConnectButton: FC = () => {
       })
   }, [connectionStatus, isAutoConnecting, config.useModularExecutor])
 
+  /** Never rejects: a failure is logged here, so callers need no catch. */
   const syncActiveWalletToSeed = useCallback(
     async (activeWallet: Wallet) => {
-      const account = activeWallet.getAccount()
-      if (!account) return
-      await waitUntilSeedInitialized()
-      let managedAddress: string | undefined
-      if (config.useModularExecutor) {
-        syncInAppWalletAuthToken()
-        const adminAddress = activeWallet.getAdminAccount?.()?.address ?? account.address
-        const tryManaged = async () => {
-          try {
-            return await getConnectedManagedAccountAddress(getAppChain())
-          } catch {
+      try {
+        const account = activeWallet.getAccount()
+        if (!account) return
+        await waitUntilSeedInitialized()
+        let managedAddress: string | undefined
+        if (config.useModularExecutor) {
+          syncInAppWalletAuthToken()
+          const adminAddress = activeWallet.getAdminAccount?.()?.address ?? account.address
+          const tryManaged = async () => {
             try {
-              return await getSmartWalletAddressForAdmin(adminAddress)
+              return await getConnectedManagedAccountAddress(getAppChain())
             } catch {
-              return undefined
+              try {
+                return await getSmartWalletAddressForAdmin(adminAddress)
+              } catch {
+                return undefined
+              }
             }
           }
-        }
-        managedAddress = await tryManaged()
-        if (!managedAddress) {
-          await new Promise<void>((r) => queueMicrotask(() => r()))
           managedAddress = await tryManaged()
+          if (!managedAddress) {
+            await new Promise<void>((r) => queueMicrotask(() => r()))
+            managedAddress = await tryManaged()
+          }
         }
-      }
-      // Another wallet took over: publishes started for the previous one stop (their rows stay
-      // for it to resume). Not on the first sync, where publishes restored from the DB need this
-      // wallet, nor on a re-sync of the same wallet, which used to leave publishes in_progress.
-      const ownedKey = [account.address, managedAddress]
-        .filter((a): a is string => !!a)
-        .map((a) => a.toLowerCase())
-        .sort()
-        .join(',')
-      if (lastSyncedOwnedKey.current !== null && lastSyncedOwnedKey.current !== ownedKey) {
-        PublishManager.stopAll()
-      }
-      lastSyncedOwnedKey.current = ownedKey
-      try {
+        // Another wallet took over: publishes started for the previous one stop (their rows stay
+        // for it to resume). Not on the first sync, where publishes restored from the DB need this
+        // wallet, nor on a re-sync of the same wallet, which used to leave publishes in_progress.
+        const ownedKey = [account.address, managedAddress]
+          .filter((a): a is string => !!a)
+          .map((a) => a.toLowerCase())
+          .sort()
+          .join(',')
+        if (lastSyncedOwnedKey.current !== null && lastSyncedOwnedKey.current !== ownedKey) {
+          PublishManager.stopAll()
+        }
+        lastSyncedOwnedKey.current = ownedKey
         await syncOwnedAddressesToSeed({
           account,
           wallet: activeWallet,
           smartAddress: managedAddress,
         })
+        // No executor install here: interactive publishing doesn't use the executor, and
+        // enrollPublishAutomation installs it when auto-publish is turned on. Installing on
+        // connect sent an unprompted transaction every connect (and needed gas on a twin).
       } catch (err) {
-        console.warn('[ImprintConnectButton] Failed to set seed client addresses:', err)
-        throw err
+        console.warn('[ImprintConnectButton] Failed to sync the wallet to Seed:', err)
       }
-      // No executor install here: interactive publishing doesn't use the executor, and
-      // enrollPublishAutomation installs it when auto-publish is turned on. Installing on
-      // connect sent an unprompted transaction every connect (and needed gas on a twin).
     },
     [config],
   )
@@ -315,18 +315,7 @@ const ImprintConnectButton: FC = () => {
       return
     }
     if (!wallet) return
-    let cancelled = false
-    void (async () => {
-      try {
-        if (cancelled) return
-        await syncActiveWalletToSeed(wallet)
-      } catch {
-        /* logged in syncActiveWalletToSeed */
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
+    void syncActiveWalletToSeed(wallet)
   }, [wallet, activeAccount?.address, connectionStatus, isAutoConnecting, syncActiveWalletToSeed])
 
   const handleDisconnect = () => {
@@ -346,11 +335,7 @@ const ImprintConnectButton: FC = () => {
     if (!account) return
     setAutoConnectEnabled(true)
     afterDeliberateConnect(resumeSessionOnConnect)
-    try {
-      await syncActiveWalletToSeed(activeWallet)
-    } catch {
-      /* syncActiveWalletToSeed logs */
-    }
+    await syncActiveWalletToSeed(activeWallet)
   }
 
   return (

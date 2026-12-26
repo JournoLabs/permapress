@@ -18,9 +18,9 @@ export const getProcessedHtml = (
   const metadata = extractPageMetadata(importDocument, url,)
 
   importDocument.querySelectorAll('aside',).forEach(( aside, ) => {
-    const div = document.createElement('blockquote',)
-    div.innerHTML = aside.innerHTML
-    aside.parentNode?.replaceChild(div, aside,)
+    const blockquote = importDocument.createElement('blockquote',)
+    blockquote.append(...aside.childNodes,)
+    aside.replaceWith(blockquote,)
   },)
   const article = new Readability(importDocument, {
     debug           : false,

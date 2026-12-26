@@ -24,6 +24,7 @@ import {
 } from '~/helpers/portfolioWork'
 import { moveToSection, removeFromPortfolio } from '~/helpers/createPortfolio'
 import { clipImageRemoved } from '~/helpers/portfolioGallery'
+import { storedDay } from '~/helpers/storedDay'
 import { attempt, failureToast } from '~/helpers/toast'
 import { sectionLabel } from '~/components/Portfolio/portfolioSectionLabel'
 import { useSectionClips } from '~/hooks/usePortfolio'
@@ -46,11 +47,6 @@ const FILE_FIELDS = {
   document: { accept: 'application/pdf,.pdf', acceptLabel: 'a PDF', emptyLabel: 'Choose a PDF', label: 'PDF' },
   audio: { accept: 'audio/*', acceptLabel: 'an audio file', emptyLabel: 'Choose audio', label: 'Audio' },
 } as const
-
-function dateInputValue(raw: string): string {
-  const day = raw.trim().slice(0, 10)
-  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : ''
-}
 
 type Props = {
   /** The id of the sheet's title, which labels the frame. */
@@ -95,7 +91,7 @@ const PortfolioItemSheet: FC<Props> = ({
     () => ({
       'clip-title': typeof raw.title === 'string' ? raw.title : '',
       'clip-outlet': typeof raw.outlet === 'string' ? raw.outlet : '',
-      'clip-datePublished': typeof raw.datePublished === 'string' ? dateInputValue(raw.datePublished) : '',
+      'clip-datePublished': storedDay(raw.datePublished) ?? '',
       'clip-role': typeof raw.role === 'string' ? raw.role : '',
       'clip-kind': typeof raw.kind === 'string' && raw.kind ? raw.kind : 'page',
       'clip-note': typeof raw.note === 'string' ? raw.note : '',

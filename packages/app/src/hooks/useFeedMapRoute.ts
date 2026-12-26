@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchFeedPipeline, fetchFeedRuns } from '~/helpers/autoPublishApi'
 import { parseUnassignedAuthor } from '~/helpers/unassignedAuthor'
-import { emptyPublishWhen, parsePublishWhen } from '~/helpers/feedMapWhen'
+import { parsePublishWhen } from '~/helpers/feedMapWhen'
 import type { useFeedMapDraft } from '~/hooks/useFeedMapDraft'
 import type { FeedMapStatus } from '~/hooks/useFeedMapStatus'
 import type { useFeedSample } from '~/hooks/useFeedSample'
@@ -10,33 +10,26 @@ import type { usePipelineRuns } from '~/hooks/usePipelineRuns'
 import type { usePublicationChoice } from '~/hooks/usePublicationChoice'
 
 /**
- * The feed map's route: `/auto-publish/:id` loads a saved pipeline into every section, and a
- * new route starts every section again. `loadPipeline` orchestrates each hook's reset, so it
- * takes the sections. Call useLocalFeedMapDraft after this hook: its restore must follow the
- * route effect's restart.
+ * The feed map's route: `/auto-publish/:id` loads a saved pipeline into every section. The page is
+ * remounted for any other route (useRouteVisit), so only Save moves the route under this hook.
+ * `loadPipeline` starts every section again, since it also runs when the session changes.
  */
 export function useFeedMapRoute({
-  draftIdParam,
   routePipelineId,
   isPremiumRef,
   status: { setError, setStatusNote, withSession },
-  publication: { setPublicationSeedUid, setPublicationLocalId },
+  publication: { setPublicationSeedUid },
   pipe: { setPipeline, pipelineRef, refreshAutomation },
   runs: { setRuns },
   sample: { setFeedUrl, sourcesRef, loadSampleForUrl, reset: resetSample },
   map: { setMappings, setPublishWhen, setUnassignedAuthor, reset: resetMap },
   clearGuest,
-  restartDraft,
 }: {
-  draftIdParam: string | undefined
   routePipelineId: number | null
   /** null until the subscription status settles. */
   isPremiumRef: { readonly current: boolean | null }
   status: Pick<FeedMapStatus, 'setError' | 'setStatusNote' | 'withSession'>
-  publication: Pick<
-    ReturnType<typeof usePublicationChoice>,
-    'setPublicationSeedUid' | 'setPublicationLocalId'
-  >
+  publication: Pick<ReturnType<typeof usePublicationChoice>, 'setPublicationSeedUid'>
   pipe: Pick<ReturnType<typeof usePipeline>, 'setPipeline' | 'pipelineRef' | 'refreshAutomation'>
   runs: Pick<ReturnType<typeof usePipelineRuns>, 'setRuns'>
   sample: Pick<
@@ -48,8 +41,6 @@ export function useFeedMapRoute({
     'setMappings' | 'setPublishWhen' | 'setUnassignedAuthor' | 'reset'
   >
   clearGuest: () => void
-  /** useLocalFeedMapDraft's restart. */
-  restartDraft: (hydrated: boolean) => void
 }) {
   const [pipelineChecked, setPipelineChecked] = useState(!routePipelineId)
   /** After Save/Turn on, keep the in-memory map when the URL swaps to /auto-publish/:id. */
@@ -117,52 +108,18 @@ export function useFeedMapRoute({
     ],
   )
 
-  // One effect for a route change (G18-02). Save moving the URL to its new pipeline keeps the
-  // page as it is; any other route starts again: a draft is restored, a pipeline loads. A new
-  // loadPipeline alone (the session changed) loads the pipeline again, as before.
-  const lastRouteRef = useRef<string | null>(null)
+  // Save moving the URL to its new pipeline keeps the page as it is. A new loadPipeline alone (the
+  // session changed) loads the pipeline again.
   useEffect(() => {
-    const route = `${draftIdParam ?? ''}|${routePipelineId ?? ''}`
-    const routeChanged = lastRouteRef.current !== route
-    lastRouteRef.current = route
-    const saved = keepMapAcrossRouteRef.current && Boolean(routePipelineId)
-    if (routeChanged) {
-      restartDraft(saved)
-      if (!saved) {
-        setPipelineChecked(!routePipelineId)
-        setPipeline(null)
-        if (!routePipelineId) {
-          setPublicationSeedUid('')
-          setPublicationLocalId('')
-          setPublishWhen(emptyPublishWhen())
-        }
-      }
-    }
-    if (!routePipelineId) {
-      setPipelineChecked(true)
-      return
-    }
+    if (!routePipelineId) return
+    const saved = keepMapAcrossRouteRef.current
     keepMapAcrossRouteRef.current = false
     // Kept only when the map is on screen; Save before a sample loaded loads the pipeline.
-    if (saved && pipelineRef.current?.id === routePipelineId && sourcesRef.current.length > 0) {
-      setPipelineChecked(true)
-      return
-    }
+    if (saved && pipelineRef.current?.id === routePipelineId && sourcesRef.current.length > 0) return
     void loadPipeline(routePipelineId).finally(() => {
       setPipelineChecked(true)
     })
-  }, [
-    draftIdParam,
-    loadPipeline,
-    pipelineRef,
-    restartDraft,
-    routePipelineId,
-    setPipeline,
-    setPublicationLocalId,
-    setPublicationSeedUid,
-    setPublishWhen,
-    sourcesRef,
-  ])
+  }, [loadPipeline, pipelineRef, routePipelineId, sourcesRef])
 
   /** Save or Turn on made the draft this pipeline; the URL moving to it keeps the page. */
   const keepAcrossRoute = useCallback(() => {

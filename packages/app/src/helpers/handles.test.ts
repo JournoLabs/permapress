@@ -7,6 +7,8 @@ import {
   allowanceLine,
   changesLine,
   handleInput,
+  handlePageState,
+  handleSheetState,
   handlesStanding,
   hasIncludedLeft,
   liveHandles,
@@ -141,4 +143,50 @@ test('page labels name the kind where a person names two pages', () => {
   expect(pageLabel('publication', 'Field Notes')).toBe('Field Notes')
   expect(pageLabel('portfolio', 'Keith Axline')).toBe('Keith Axline’s portfolio')
   expect(pageLabel('identity', 'Keith Axline')).toBe('Keith Axline’s identity page')
+})
+
+test('a page is gone only when it is known to be unpublished', () => {
+  expect(handlePageState(1_797_000_000)).toBe('gone')
+  expect(handlePageState(null)).toBe('live')
+  expect(handlePageState(undefined)).toBe('unknown')
+})
+
+describe('the sheet', () => {
+  const HERE = `0x${'a'.repeat(64)}`
+  const THERE = `0x${'b'.repeat(64)}`
+  const point = (over: { page?: 'live' | 'gone' | 'unknown' | null; changesLeft?: number; chosenUid?: string | null } = {}) =>
+    handleSheetState({
+      mode: 'point',
+      row: { seedUid: HERE, changesLeft: over.changesLeft ?? 3 },
+      page: over.page === undefined ? 'live' : over.page,
+      chosenUid: over.chosenUid === undefined ? THERE : over.chosenUid,
+      canSend: true,
+    })
+  const claim = (over: Partial<{ claim: 'included' | 'buy' | 'none'; handleAvailable: boolean; chosenUid: string | null; canSend: boolean }> = {}) =>
+    handleSheetState({ mode: 'claim', claim: 'buy', handleAvailable: true, chosenUid: HERE, canSend: true, ...over })
+
+  test('pointing needs a different page', () => {
+    expect(point()).toMatchObject({ ready: true, spendsChange: true, canUndo: true, outOfChanges: false })
+    expect(point({ chosenUid: HERE.toUpperCase().replace('0X', '0x') }).ready).toBe(false)
+    expect(point({ chosenUid: null }).ready).toBe(false)
+  })
+
+  test('only a page known to be gone is free to leave, with no way back', () => {
+    expect(point({ page: 'gone', changesLeft: 0 })).toMatchObject({ ready: true, outOfChanges: false, spendsChange: false, canUndo: false })
+  })
+
+  test('with no changes left, a page nobody knows of stays blocked, as does one not read yet', () => {
+    for (const page of ['live', 'unknown', null] as const) {
+      expect(point({ page, changesLeft: 0 })).toMatchObject({ ready: false, outOfChanges: true, spendsChange: false })
+    }
+    expect(point({ page: 'unknown', changesLeft: 1 })).toMatchObject({ ready: true, spendsChange: true, canUndo: true })
+  })
+
+  test('claiming needs a free handle, a page and a claim to use', () => {
+    expect(claim()).toMatchObject({ verb: 'Claim for $10', ready: true, canUndo: false })
+    expect(claim({ claim: 'included' })).toMatchObject({ verb: 'Claim', ready: true, canUndo: true })
+    for (const no of [{ claim: 'none' }, { handleAvailable: false }, { chosenUid: null }, { canSend: false }] as const) {
+      expect(claim(no).ready).toBe(false)
+    }
+  })
 })

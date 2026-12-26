@@ -22,7 +22,16 @@ import { previewFact } from '~/components/Preview/managePreview'
 import PostPreviewPage from '~/components/Preview/PostPreviewPage'
 import { UNNAMED } from '@permapress/imprint'
 
+/**
+ * The route keeps this page mounted when only the post changes. Each post gets its own page, so
+ * one post's editor, open panels and notices never carry over to the next.
+ */
 const PostEditPage: FC = () => {
+  const { postId } = useParams()
+  return <PostEditor key={postId} />
+}
+
+const PostEditor: FC = () => {
   const { postId: postIdParam } = useParams()
   const navigate = useNavigate()
 

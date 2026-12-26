@@ -13,7 +13,7 @@ import {
   type PublishPendingDiffRefreshDetail,
 } from '~/helpers/requestPublishPendingDiffRefresh'
 import { countPendingPublishValueChanges } from '~/helpers/publishPendingPropertyValuesDiffer'
-import { ensurePublishValueBaseline } from '~/helpers/publishValueBaseline'
+import { ensurePublishValueBaseline, publishValueBaselineFor } from '~/helpers/publishValueBaseline'
 import { perfCount, perfSpan } from '~/helpers/perfProfile'
 import { createSharedLoads } from '~/helpers/sharedLoads'
 
@@ -172,6 +172,9 @@ export function usePublishPendingDiff({ seedLocalId, seedUid, hold = false }: Ar
         seedUid: seedUid ?? undefined,
       }
       const { diff, publishState } = await loadPendingDiff(idsKey, () => readPendingDiff(ids))
+      // Saved here, under the seed that was read, before the render that counts against it. While
+      // the ids change, a render can still hold the previous seed's diff.
+      ensurePublishValueBaseline(seedLocalId || seedUid || '', diff.lastPublishedVersionUid, diff.pendingProperties)
       setData(diff)
       lastSuccessKeyRef.current = idsKey
       setSeedPublishState(publishState)
@@ -234,7 +237,7 @@ export function usePublishPendingDiff({ seedLocalId, seedUid, hold = false }: Ar
   const baselineSeedKey = seedLocalId || seedUid || ''
   const publishValueBaseline = useMemo(
     () =>
-      ensurePublishValueBaseline(
+      publishValueBaselineFor(
         baselineSeedKey,
         data.lastPublishedVersionUid,
         data.pendingProperties,

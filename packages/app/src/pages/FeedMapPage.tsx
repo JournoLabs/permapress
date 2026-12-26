@@ -72,6 +72,7 @@ import { usePublicationChoice } from '~/hooks/usePublicationChoice'
 import { useSampleGuest } from '~/hooks/useSampleGuest'
 import { useAutomationHold } from '~/hooks/useRunHold'
 import { useRepublish } from '~/hooks/useRepublish'
+import { useRouteVisit } from '~/hooks/useRouteVisit'
 import { isInspected, republishBlocksDelete, sampleIndexOf, tabLabel } from '~/helpers/republishView'
 import type { TestResult } from '~/helpers/republishApi'
 import { composeFeedMapTestPlan } from '~/helpers/feedMapTestPlan'
@@ -95,11 +96,12 @@ import { settingsPath } from '~/pages/settingsTabs'
  * useLocalFeedMapDraft the draft in localStorage. This page reads the route, loads a saved
  * pipeline into every section, and lays them out.
  */
-const FeedMapPage: FC = () => {
-  const { pipelineId: pipelineIdParam, draftId: draftIdParam } = useParams<{
-    pipelineId?: string
-    draftId?: string
-  }>()
+const FeedMap: FC<{
+  pipelineIdParam: string | undefined
+  draftIdParam: string | undefined
+  /** Save is about to move the URL to this pipeline: keep the page. */
+  onMoveTo: (pipelineId: number) => void
+}> = ({ pipelineIdParam, draftIdParam, onMoveTo }) => {
   const routePipelineId = parseFeedPipelineId(pipelineIdParam)
   const navigate = useNavigate()
   // Support mode (0219, 0224): staff act for the owner with a support token. Requests carry it
@@ -139,7 +141,6 @@ const FeedMapPage: FC = () => {
 
   // Hooks further down own these; a section calls them at event time, after every hook ran.
   const persistDraft = useLatestCallback((next?: DraftWrite) => localDraft.persistDraft(next))
-  const restartDraft = useLatestCallback((hydrated: boolean) => localDraft.restart(hydrated))
   const clearGuest = useLatestCallback(() => guest.clear())
   // A new sample writes the map and clears the guest in the same tick.
   const onSampleMapped = useLatestCallback((next: FieldMapping[] | undefined) => {
@@ -164,7 +165,6 @@ const FeedMapPage: FC = () => {
   })
   const { mappingsRef, setMappings, setPublishWhen, setUnassignedAuthor } = map
   const { pipelineChecked, keepAcrossRoute } = useFeedMapRoute({
-    draftIdParam,
     routePipelineId,
     isPremiumRef,
     status,
@@ -174,7 +174,6 @@ const FeedMapPage: FC = () => {
     sample,
     map,
     clearGuest,
-    restartDraft,
   })
 
   const onRestoreDraft = useLatestCallback((draft: FeedMapDraft) => {
@@ -201,7 +200,6 @@ const FeedMapPage: FC = () => {
       setBusy(false)
     }
   })
-  // After the route effect above, which restarts it before it restores a draft.
   const localDraft = useLocalFeedMapDraft({
     route: { draftIdParam, pipelineIdParam, routePipelineId, navigate },
     walletLower,
@@ -240,10 +238,11 @@ const FeedMapPage: FC = () => {
       void rereadRepublish.current?.()
       if (savedId && savedId !== previousId) {
         keepAcrossRoute()
+        onMoveTo(savedId)
         navigate(`/auto-publish/${savedId}`, { replace: true })
       }
     },
-    [clearDraft, keepAcrossRoute, navigate],
+    [clearDraft, keepAcrossRoute, navigate, onMoveTo],
   )
   const persist = useFeedMapPersist({
     ensureSession,
@@ -907,6 +906,16 @@ const FeedMapPage: FC = () => {
       {dialogs}
     </PageContainer>
   )
+}
+
+const routeKey = (pipelineId: string | undefined, draftId: string | undefined) => `${pipelineId ?? ''}|${draftId ?? ''}`
+
+/** The three Auto-publish routes share this element, so each map is its own visit. */
+const FeedMapPage: FC = () => {
+  const { pipelineId, draftId } = useParams<{ pipelineId?: string; draftId?: string }>()
+  const { visit, keepFor } = useRouteVisit(routeKey(pipelineId, draftId))
+  const onMoveTo = useCallback((id: number) => keepFor(routeKey(String(id), undefined)), [keepFor])
+  return <FeedMap key={visit} pipelineIdParam={pipelineId} draftIdParam={draftId} onMoveTo={onMoveTo} />
 }
 
 export default FeedMapPage

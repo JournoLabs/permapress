@@ -18,18 +18,24 @@ Object.assign(globalThis, {
 const { ApiError } = await import('~/helpers/permapressApi')
 let answer: () => Promise<FeedPipelineTestResponse>
 let token: string | null = 'token'
+let readRuns: () => Promise<unknown[]> = async () => []
+let closeRuns: object[] = []
+const dismissed: string[] = []
+const saved: (number | undefined)[] = []
 mock.module('~/helpers/autoPublishApi', () => ({
   testFeedPipeline: () => answer(),
-  fetchFeedRuns: async () => [],
+  fetchFeedRuns: () => readRuns(),
 }))
-mock.module('durable-runs/react', () => ({ useRuns: () => [] }))
+mock.module('durable-runs/react', () => ({ useRuns: () => closeRuns }))
 mock.module('~/hooks/useRecordPublishStep', () => ({ useRecordPublishStep: () => ({ label: null, index: 0 }) }))
 mock.module('~/services/feedMapClose/feedMapCloseRun', () => ({
   closeProgress: () => null,
   confirmRunOf: () => null,
   FEED_MAP_CLOSE_KIND: 'feed-map-close',
 }))
-mock.module('~/services/runs/appRuns', () => ({ runs: {} }))
+mock.module('~/services/runs/appRuns', () => ({
+  runs: { get: async () => null, dismiss: async (id: string) => void dismissed.push(id) },
+}))
 
 const React = await import('react')
 const { act } = React
@@ -63,7 +69,7 @@ const Harness = () => {
       setUnassignedAuthor: () => undefined,
       replaceMappings: () => undefined,
     },
-    publication: { publicationSeedUid: '', publicationLocalId: '', publicationRows: [], displayName: '', named: false },
+    publication: { setPublicationSeedUid: () => undefined, publicationSeedUid: '', publicationLocalId: '', publicationRows: [], displayName: '', named: false },
     identityRows: [],
     pipeline: { pipeline: { id: 9 }, setPipeline: () => undefined, refreshAutomation: () => undefined },
     setRuns: () => void runWrites++,
@@ -71,14 +77,16 @@ const Harness = () => {
     supportToken: null,
     draftId: 'draft',
     walletLower: '0xabc',
-    onSaved: () => undefined,
+    onSaved: (id: number | undefined) => void saved.push(id),
   } as never)
   return null
 }
 
 let root: ReturnType<typeof createRoot>
 beforeEach(async () => {
-  plans.length = errors.length = notes.length = 0
+  plans.length = errors.length = notes.length = dismissed.length = saved.length = 0
+  closeRuns = []
+  readRuns = async () => []
   runWrites = 0
   token = 'token'
   root = createRoot(document.body.appendChild(document.createElement('div')))
@@ -151,4 +159,31 @@ test('a skipped item and a clean one keep their notes', async () => {
   await runTest()
   expect(notes.at(-1)).toBe('Last test · The harbour that moved · not published.')
   expect(runWrites).toBeGreaterThan(0)
+})
+
+const turnedOn = () => ({
+  id: 'run-1',
+  kind: 'feed-map-close',
+  status: 'completed',
+  input: { intent: 'turnOn', confirm: null },
+  output: { publicationSeedUid: '0xpub', mappingDocument: { mappings: [] }, pipelineId: 9, saved: { id: 9 }, enabled: true, published: [] },
+})
+
+test('a finished Save hands the page its pipeline', async () => {
+  closeRuns = [turnedOn()]
+  await act(async () => root.render(React.createElement(Harness)))
+  expect(saved).toEqual([9])
+  expect(dismissed).toEqual(['run-1'])
+})
+
+test('a Save that finishes as its page goes away moves nobody, and is still put away', async () => {
+  let answerRuns = () => {}
+  readRuns = () => new Promise((resolve) => (answerRuns = () => resolve([])))
+  closeRuns = [turnedOn()]
+  await act(async () => root.render(React.createElement(Harness)))
+  act(() => root.unmount())
+  await act(async () => answerRuns())
+  expect(saved).toEqual([])
+  expect(dismissed).toEqual(['run-1'])
+  root = createRoot(document.body.appendChild(document.createElement('div')))
 })

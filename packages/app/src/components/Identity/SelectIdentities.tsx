@@ -4,9 +4,10 @@ import { Field, FieldInputProps } from 'react-final-form'
 import { type IItem } from '@seedprotocol/sdk'
 import { useItems } from '@seedprotocol/react'
 import debug from 'debug'
+import { UNNAMED } from '@permapress/imprint'
 
 import { useTrashItems, isInTrash } from '~/helpers/trash'
-import { formatSaveFailureMessage } from '~/helpers/propertySave'
+import { formatSaveFailureMessage, isRelationTargetError } from '~/helpers/propertySave'
 import {
   Command,
   CommandEmpty,
@@ -25,11 +26,22 @@ import SelectedIdentity from './SelectedIdentity'
 import { usePublishPendingDiffContextOptional } from '~/contexts/PublishPendingDiffContext'
 import { UnpublishedChangeDot } from '~/components/PublishProcess/UnpublishedChangeDot'
 import { relationIds } from '~/helpers/relationIds'
+import { listEntryId } from '~/helpers/portfolioLists'
+import { authorEntries, removeAuthor, toggleAuthor } from '~/helpers/authorIds'
 import { publishedWithNoByline } from '~/helpers/bylineAsk'
 import { hasPublishedAnchorForPatch } from '~/helpers/easAttestationUrl'
 import { useSavePostProperty } from '~/hooks/useSavePostProperty'
 
 const logger = debug('permaPress:components:SelectIdentities')
+
+/**
+ * Seed takes any uid as an author, but refuses a local id with no seed on this device. The refusal
+ * covers the whole list, so it can come from an author the edit didn't touch.
+ */
+const saveFailure = (err: unknown) =>
+  isRelationTargetError(err)
+    ? 'Couldn’t save that: an author on this post isn’t on this device any more. Remove that author first. Nothing was saved.'
+    : formatSaveFailureMessage(err)
 
 interface SelectIdentitiesProps {
   postId: string
@@ -44,7 +56,7 @@ const SelectIdentities: React.FC<SelectIdentitiesProps> = ({ postId, postUid }) 
   const [open, setOpen] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
-  const { items: identities } = useItems({
+  const { items: identities, isLoading: identitiesLoading } = useItems({
     modelName: 'Identity',
     includeEas: true,
     addressFilter: 'owned',
@@ -56,22 +68,18 @@ const SelectIdentities: React.FC<SelectIdentitiesProps> = ({ postId, postUid }) 
   )
 
   const saveAuthors = useCallback(
-    async (value: IItem<any>[], input: FieldInputProps<any, HTMLInputElement>) => {
+    async (value: string[], input: FieldInputProps<any, HTMLInputElement>) => {
       logger('saveAuthors', value)
 
-      const postAuthorsValueArray = value.map((identityOption) =>
-        identityOption.seedUid || identityOption.seedLocalId,
-      )
-
       const previous = input.value
-      input.onChange(postAuthorsValueArray)
+      input.onChange(value)
 
       try {
-        await persistAuthors(postAuthorsValueArray)
+        await persistAuthors(value)
       } catch (err) {
         // The SDK put the value back; the picker follows it (0159: the reason stays under the field).
         logger('saveAuthors persist error', err)
-        setSaveError(formatSaveFailureMessage(err))
+        setSaveError(saveFailure(err))
         input.onChange(previous)
         return
       }
@@ -80,53 +88,12 @@ const SelectIdentities: React.FC<SelectIdentitiesProps> = ({ postId, postUid }) 
     [persistAuthors],
   )
 
-  const getSelectedOptionsFromInputValue = useCallback(
-    (identityIds: string | string[]): IItem<any>[] => {
-      if (!identityIds || !identities || identities.length === 0) {
-        return []
-      }
-      const identityOptions: IItem<any>[] = []
-      for (const identitySeedId of relationIds(identityIds)) {
-        const identity = identities.find(
-          (identity: IItem<any>) =>
-            identity.seedUid === identitySeedId || identity.seedLocalId === identitySeedId,
-        )
-        if (!identity) {
-          continue
-        }
-        identityOptions.push(identity)
-      }
-
-      return identityOptions
-    },
-    [identities],
-  )
-
-  const toggleIdentity = useCallback(
-    (identity: IItem<any>, selectedOptions: IItem<any>[], input: FieldInputProps<any, HTMLInputElement>) => {
-      const identityId = identity.seedUid || identity.seedLocalId
-      const isSelected = selectedOptions.some(
-        (opt) => (opt.seedUid || opt.seedLocalId) === identityId,
-      )
-
-      let newOptions: IItem<any>[]
-      if (isSelected) {
-        newOptions = selectedOptions.filter(
-          (opt) => (opt.seedUid || opt.seedLocalId) !== identityId,
-        )
-      } else {
-        newOptions = [...selectedOptions, identity]
-      }
-
-      saveAuthors(newOptions, input)
-    },
-    [saveAuthors],
-  )
-
   return (
     <Field name={'authorIdentityIds'}>
       {({ input }) => {
-        const selectedOptions = getSelectedOptionsFromInputValue(input.value)
+        const authorIds = relationIds(input.value)
+        // Trashed identities are matched too: the menu leaves them out, but the post still names them.
+        const authors = authorEntries(authorIds, identities ?? [])
 
         return (
           <div>
@@ -144,13 +111,18 @@ const SelectIdentities: React.FC<SelectIdentitiesProps> = ({ postId, postUid }) 
               )}
             </div>
             <div className="mb-3 mt-2 flex min-h-8 flex-wrap gap-2">
-              {selectedOptions.length > 0 ? (
-                selectedOptions.map((identityOption) => (
+              {authors.length > 0 ? (
+                authors.map((author) => (
                   <SelectedIdentity
-                    key={identityOption.seedUid || identityOption.seedLocalId}
-                    identityOption={identityOption}
+                    key={author.id}
+                    id={author.identity ? listEntryId(author.identity) : author.id}
+                    owned={author.identity !== null}
+                    loading={identitiesLoading}
+                    onRemove={() => void saveAuthors(removeAuthor(authorIds, author), input)}
                   />
                 ))
+              ) : identitiesLoading ? (
+                <span className="text-[12.5px] text-ink-3">Loading…</span>
               ) : (
                 <span className="text-[12.5px] text-ink-3">
                   {publishPendingCtx &&
@@ -178,9 +150,9 @@ const SelectIdentities: React.FC<SelectIdentitiesProps> = ({ postId, postUid }) 
                   aria-label="Select authors"
                   className="imprint-field"
                 >
-                  <span className={selectedOptions.length > 0 ? 'truncate' : 'truncate text-ink-3'}>
-                    {selectedOptions.length > 0
-                      ? `${selectedOptions.length} author${selectedOptions.length === 1 ? '' : 's'} selected`
+                  <span className={authors.length > 0 ? 'truncate' : 'truncate text-ink-3'}>
+                    {authors.length > 0
+                      ? `${authors.length} author${authors.length === 1 ? '' : 's'} selected`
                       : 'Select authors...'}
                   </span>
                   <ChevronDown className="h-4 w-4 shrink-0 text-ink-3" />
@@ -195,18 +167,16 @@ const SelectIdentities: React.FC<SelectIdentitiesProps> = ({ postId, postUid }) 
                       {visibleIdentities &&
                         visibleIdentities.length > 0 &&
                         visibleIdentities.map((identity: IItem<any>, index: number) => {
-                          const identityId = identity.seedUid || identity.seedLocalId
-                          const isSelected = selectedOptions.some(
-                            (opt) => (opt.seedUid || opt.seedLocalId) === identityId,
-                          )
+                          const identityId = listEntryId(identity)
+                          const isSelected = authors.some((author) => author.identity === identity)
 
                           return (
                             <CommandItem
                               key={(identity as { uid?: string }).uid || identity.seedLocalId || index}
                               value={identityId}
-                              onSelect={() => toggleIdentity(identity, selectedOptions, input)}
+                              onSelect={() => void saveAuthors(toggleAuthor(authorIds, identity), input)}
                               keywords={[
-                                (identity as { displayName?: string }).displayName || '',
+                                (identity as { displayName?: string }).displayName || UNNAMED.Identity,
                                 identity.seedUid || '',
                                 identity.seedLocalId || '',
                               ].filter(Boolean)}

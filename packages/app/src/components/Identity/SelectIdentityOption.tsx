@@ -1,6 +1,7 @@
 import { FC } from 'react'
 import { Check } from 'lucide-react'
 import type { IItem } from '@seedprotocol/sdk'
+import { UNNAMED } from '@permapress/imprint'
 import IdentityAvatar from '~/components/Identity/IdentityAvatar'
 import { classNames } from '~/helpers'
 
@@ -21,7 +22,7 @@ const SelectIdentityOption: FC<Props> = ({ identity, selected }) => {
         <span
           className={classNames('ml-3 truncate', selected ? 'font-semibold' : '')}
         >
-          {(identity as { displayName?: string }).displayName || identity.seedUid || identity.seedLocalId}
+          {(identity as { displayName?: string }).displayName || UNNAMED.Identity}
         </span>
       </div>
 

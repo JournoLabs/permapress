@@ -50,8 +50,11 @@ export function baselineFromPendingProperties(
   return { versionUid, values }
 }
 
-/** When the published version uid changes, snapshot current pending values as the sealed baseline. */
-export function ensurePublishValueBaseline(
+/**
+ * The baseline to count against, without saving it: the one saved for this version, else a snapshot
+ * of the current pending values, taken as what the version was sealed with. Safe in render.
+ */
+export function publishValueBaselineFor(
   seedKey: string,
   versionUid: string | null,
   pendingProperties: Array<{ propertyName: string; currentValue: string | null }>,
@@ -59,7 +62,21 @@ export function ensurePublishValueBaseline(
   if (!seedKey || !isSeedUid(versionUid)) return null
   const existing = readPublishValueBaseline(seedKey)
   if (existing?.versionUid === versionUid) return existing
-  const next = baselineFromPendingProperties(versionUid, pendingProperties)
-  writePublishValueBaseline(seedKey, next)
-  return next
+  return baselineFromPendingProperties(versionUid, pendingProperties)
+}
+
+/**
+ * `publishValueBaselineFor`, saved when the published version uid has changed, so edits made after
+ * this count. Writes localStorage: call it where the diff is read, never in render.
+ */
+export function ensurePublishValueBaseline(
+  seedKey: string,
+  versionUid: string | null,
+  pendingProperties: Array<{ propertyName: string; currentValue: string | null }>,
+): PublishValueBaseline | null {
+  const baseline = publishValueBaselineFor(seedKey, versionUid, pendingProperties)
+  if (baseline && readPublishValueBaseline(seedKey)?.versionUid !== baseline.versionUid) {
+    writePublishValueBaseline(seedKey, baseline)
+  }
+  return baseline
 }

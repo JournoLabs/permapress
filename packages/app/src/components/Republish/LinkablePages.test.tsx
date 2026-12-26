@@ -33,7 +33,10 @@ mock.module('~/helpers/handlesApi', () => ({
   },
 }))
 mock.module('~/hooks/useOwnedList', () => ({ useOwnedItems: () => ({ items: [], isLoading: false }) }))
-mock.module('~/hooks/useRevokedSeeds', () => ({ useRevokedSeeds: () => new Map() }))
+mock.module('~/hooks/useRevokedSeeds', () => ({
+  useRevokedSeeds: () => new Map(),
+  useSeedRevocations: () => ({ answered: true, known: new Map() }),
+}))
 
 const React = await import('react')
 const { act } = React
