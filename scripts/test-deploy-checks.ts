@@ -47,24 +47,25 @@ for (const file of ['scripts/promote', ...readdirSync('.github/workflows').map((
 }
 assert.deepEqual(copies, [], `Vercel values outside scripts/deploy-vercel:\n${copies.join('\n')}`)
 
-// deploy-vercel builds the Reader from the folder the tree it deploys has, whatever Root Directory
-// the Vercel project names: staging and production share the project but may build trees from
-// before and after apps/site became apps/reader. A fake npx stands in for the CLI: `pull` writes
-// the project's settings, `build` records them as deploy-vercel left them and fails, so nothing
-// deploys.
-const builtRoot = (app: string, folder: string): string | undefined => {
+// deploy-vercel against a fake npx that stands in for the CLI, so nothing deploys. `pull` writes the
+// project's settings, whose Root Directory still names the Reader's old folder; `build` records them
+// as deploy-vercel left them; `deploy` records that it was reached.
+const fakeDeploy = (app: string, buildExit: number) => {
   const dir = mkdtempSync(join(tmpdir(), 'deploy-vercel-'))
   try {
     mkdirSync(join(dir, 'bin'))
-    mkdirSync(join(dir, 'tree', folder), { recursive: true })
-    const record = join(dir, 'built.json')
+    // With node_modules there, deploy-vercel doesn't run bun install.
+    mkdirSync(join(dir, 'tree/node_modules'), { recursive: true })
+    const built = join(dir, 'built.json')
+    const deployed = join(dir, 'deployed')
     writeFileSync(
       join(dir, 'bin', 'npx'),
       `#!/usr/bin/env bash
 shift 2
 case "$1" in
   pull) mkdir -p .vercel; printf '%s' '{"projectId":"p","orgId":"o","settings":{"rootDirectory":"apps/site","framework":"astro"}}' > .vercel/project.json ;;
-  build) cp .vercel/project.json "${record}"; exit 1 ;;
+  build) cp .vercel/project.json "${built}"; exit ${buildExit} ;;
+  deploy) touch "${deployed}"; echo https://example.com ;;
   *) exit 1 ;;
 esac
 `,
@@ -76,17 +77,26 @@ esac
       stderr: 'pipe',
       stdout: 'pipe',
     })
-    assert.notEqual(run.exitCode, 0, 'the fake build fails, so deploy-vercel must stop')
-    if (!existsSync(record)) return undefined
-    const project = JSON.parse(readFileSync(record, 'utf8')) as { settings: { rootDirectory?: string; framework?: string } }
-    assert.equal(project.settings.framework, 'astro', 'other settings are kept')
-    return project.settings.rootDirectory
+    const project = JSON.parse(readFileSync(built, 'utf8')) as { settings: { rootDirectory?: string; framework?: string } }
+    return { code: run.exitCode, err: run.stderr.toString(), settings: project.settings, deployed: existsSync(deployed) }
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
 }
-assert.equal(builtRoot('reader', 'apps/reader'), 'apps/reader', 'a tree with apps/reader builds apps/reader')
-assert.equal(builtRoot('reader', 'apps/site'), 'apps/site', 'a tree with only apps/site builds apps/site')
+const readerBuild = fakeDeploy('reader', 1)
+assert.notEqual(readerBuild.code, 0, 'the fake build fails, so deploy-vercel must stop')
+assert.deepEqual(
+  readerBuild.settings,
+  { rootDirectory: 'apps/reader', framework: 'astro' },
+  'the Reader builds from apps/reader whatever the project says, and other settings are kept',
+)
+// The tree has neither check, so each app must stop on its missing check instead of skipping it.
+for (const [app, check] of [['web', 'ensure-chain-schemas.ts'], ['reader', 'check-reader-ssr.mjs']]) {
+  const r = fakeDeploy(app, 0)
+  assert.notEqual(r.code, 0, `${app}: a missing ${check} stops the deploy`)
+  assert.ok(r.err.includes(check), `${app}: stops at ${check}, not before:\n${r.err}`)
+  assert.equal(r.deployed, false, `${app}: nothing deploys without ${check}`)
+}
 
 // Releases and the main guard run only in a JournoLabs repository, never in a fork. Each job in
 // every workflow but FORK_SAFE starts its `if` with a repository check, or needs a job that does

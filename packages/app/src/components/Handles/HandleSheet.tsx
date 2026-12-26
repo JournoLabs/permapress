@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FC } from 'react'
+import { useId, useState, type FC } from 'react'
 import { Link } from 'react-router'
 import { ItemSheetFrame, SheetHeader, useSheetPresence } from '~/components/Page/ItemSheet'
 import { Button, underlineActionClass } from '~/components/ui/button'
@@ -9,46 +9,37 @@ import {
   pointHandle,
   undoClaim,
   type HandleRow,
-  type HandleSchema,
 } from '~/helpers/handlesApi'
-import { HANDLE_PRICE, SCHEMA_KIND, changesLine, nextChangeSentence, nextClaim, pageLabel } from '~/helpers/handles'
+import {
+  PAGE_NOT_HERE,
+  SCHEMA_KIND,
+  changesLine,
+  handleSheetState,
+  nextChangeSentence,
+  nextClaim,
+  pageLabel,
+  sameUid,
+  type HandlePageState,
+} from '~/helpers/handles'
 import { billingSettingsUrl, openStripeUrl } from '~/helpers/billingUrls'
 import { settingsPath } from '~/pages/settingsTabs'
-import { undoAfterToast } from '~/helpers/toast'
+import { outcomeToast, undoAfterToast } from '~/helpers/toast'
 import { cn } from '~/lib/utils'
-import { HandleAddress, HandleField, InlineAction, TargetMark, useHandleCheck, useTargetFacts } from './parts'
-import { useHandleTargets, type HandleTarget, type HandlesData } from './useHandles'
+import { HandleAddress, HandleField, InlineAction, TargetMark, handlePage, useHandleCheck, useTargetFacts } from './parts'
+import { findTarget, useHandlePageStates, useHandleTargets, type HandleTarget, type HandlesData } from './useHandles'
 
 /** What the sheet is for: claiming (from Settings, the check field or a page head), or pointing. */
 export type HandleSheetIntent =
   | { mode: 'claim'; handle?: string; seedUid?: string }
   | { mode: 'point'; row: HandleRow }
 
-type Chosen = { seedUid: string; schema: HandleSchema; label: string }
-
-const sameUid = (a: string | undefined | null, b: string | undefined | null) =>
-  !!a && !!b && a.toLowerCase() === b.toLowerCase()
-
-/** Whether the page with this uid is on the host, among the wallet's pages. */
-const findLive = (targets: HandleTarget[], seedUid: string) =>
-  targets.some((t) => t.live && sameUid(t.item.seedUid as string | undefined, seedUid))
-
 const TargetOption: FC<{
   target: HandleTarget
   checked: boolean
-  onChoose: (chosen: Chosen) => void
-  /** Choose this row as soon as its name is known: the page the sheet was opened from. */
-  preselect: boolean
-}> = ({ target, checked, onChoose, preselect }) => {
-  const { name, address } = useTargetFacts(target)
+  onChoose: (seedUid: string) => void
+}> = ({ target, checked, onChoose }) => {
+  const { name, address, accent } = useTargetFacts(target)
   const id = useId()
-  const seedUid = target.item.seedUid as string | undefined
-  const chosen = seedUid ? { seedUid, schema: target.schema, label: pageLabel(target.schema, name) } : null
-  useEffect(() => {
-    if (preselect && chosen && target.live) onChoose(chosen)
-    // Once, when the page the sheet opened from first has its name.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preselect, name])
   return (
     <li>
       <label
@@ -65,10 +56,10 @@ const TargetOption: FC<{
           name="handle-target"
           disabled={!target.live}
           checked={checked}
-          onChange={() => chosen && onChoose(chosen)}
+          onChange={() => onChoose(target.item.seedUid)}
           className="size-4 shrink-0 accent-ink"
         />
-        <TargetMark schema={target.schema} name={name} seedUid={seedUid} muted={!target.live} />
+        <TargetMark schema={target.schema} name={name} accent={accent} muted={!target.live} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px]">
             <b className={target.live ? 'text-ink' : 'text-ink-3'}>{name}</b>
@@ -85,6 +76,25 @@ const TargetOption: FC<{
   )
 }
 
+/** The handle's page as fixed text, while it can't open a different one (0303). */
+const FixedPage: FC<{ row: HandleRow; state: HandlePageState | null }> = ({ row, state }) => {
+  const { name, address, accent } = useTargetFacts(handlePage(row))
+  if (state === null) return <p className="m-0 text-[13.5px] text-ink-3">Loading…</p>
+  if (state === 'unknown') return <p className="m-0 text-[13.5px] text-ink-2">{PAGE_NOT_HERE}.</p>
+  return (
+    <div className="flex items-center gap-3">
+      <TargetMark schema={row.schema} name={name} accent={accent} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[14px]">
+          <b className="text-ink">{name}</b>
+          <span className="text-[12px] text-ink-3"> · {SCHEMA_KIND[row.schema]}</span>
+        </span>
+        <span className="block truncate font-mono text-[12px] text-ink-3">{address}</span>
+      </span>
+    </div>
+  )
+}
+
 const HandleSheetBody: FC<{
   titleId: string
   intent: HandleSheetIntent
@@ -93,40 +103,44 @@ const HandleSheetBody: FC<{
   onRetire?: (row: HandleRow) => void
 }> = ({ titleId, intent, handles, onClose, onRetire }) => {
   const { token, list, standing, refresh } = handles
-  const { targets, loaded } = useHandleTargets()
+  const targets = useHandleTargets()
   const field = useHandleCheck(token, list, intent.mode === 'claim' ? (intent.handle ?? '') : '')
-  const current = intent.mode === 'point' ? intent.row.seedUid : null
-  const [chosen, setChosen] = useState<Chosen | null>(null)
+  const pointRow = intent.mode === 'point' ? intent.row : null
+  const pageState = useHandlePageStates(pointRow ? [pointRow.seedUid] : [])
+  const page = pointRow ? pageState(pointRow.seedUid) : null
+  // The page the sheet was opened from, until another is picked. It counts only while it's live.
+  const [chosenUid, setChosenUid] = useState((intent.mode === 'claim' ? intent.seedUid : intent.row.seedUid) ?? null)
   const [busy, setBusy] = useState(false)
   const [refusal, setRefusal] = useState<string | null>(null)
 
   const live = targets.filter((t) => t.live)
   const notYet = targets.filter((t) => !t.live)
-  const preselectUid = intent.mode === 'claim' ? intent.seedUid : intent.row.seedUid
+  const chosen = findTarget(live, chosenUid)
+  const { name: chosenName } = useTargetFacts(chosen)
+  const chosenLabel = chosen && chosenName ? pageLabel(chosen.schema, chosenName) : ''
   const handle = intent.mode === 'claim' ? field.value : intent.row.handle
   // The included claim while Premium has it, else one bought in Checkout (0303).
   const claimKind = standing && list ? nextClaim(standing, list) : 'none'
-  const canClaim = claimKind !== 'none'
-  // Moving away from a page that left the host is free; otherwise three changes a year (0303).
-  const pointRow = intent.mode === 'point' ? intent.row : null
-  const currentGone = !!pointRow && loaded && !findLive(targets, pointRow.seedUid)
-  const outOfChanges = !!pointRow && pointRow.changesLeft === 0 && !currentGone
-
-  const ready =
-    !!token &&
-    !!chosen &&
-    !busy &&
-    (intent.mode === 'claim'
-      ? field.verdict.kind === 'available' && canClaim
-      : !outOfChanges && !sameUid(chosen.seedUid, current))
+  const canSend = !!token && !busy
+  const { verb, footer, ready, outOfChanges, spendsChange, canUndo } = handleSheetState(
+    pointRow
+      ? { mode: 'point', row: pointRow, page, chosenUid: chosen?.item.seedUid ?? null, canSend }
+      : {
+          mode: 'claim',
+          claim: claimKind,
+          handleAvailable: field.verdict.kind === 'available',
+          chosenUid: chosen?.item.seedUid ?? null,
+          canSend,
+        },
+  )
 
   /** Stripe Checkout for the handle; nothing holds it while the author pays (0303). */
-  const buy = async (tok: string, picked: Chosen) => {
-    const back = { handle, seedUid: picked.seedUid }
+  const buy = async (tok: string, seedUid: string) => {
+    const back = { handle, seedUid }
     const result = await buyHandle(
       tok,
       handle,
-      picked.seedUid,
+      seedUid,
       billingSettingsUrl('handles', { billing: 'success', ...back }),
       billingSettingsUrl('handles', { billing: 'cancel' }),
     )
@@ -139,17 +153,19 @@ const HandleSheetBody: FC<{
 
   const submit = async () => {
     if (!ready || !token || !chosen) return
+    const seedUid = chosen.item.seedUid
+    const label = chosenLabel
     setBusy(true)
     setRefusal(null)
     try {
       if (intent.mode === 'claim' && claimKind === 'buy') {
-        await buy(token, chosen)
+        await buy(token, seedUid)
         return
       }
       const result =
         intent.mode === 'claim'
-          ? await claimHandle(token, handle, chosen.seedUid)
-          : await pointHandle(token, handle, chosen.seedUid)
+          ? await claimHandle(token, handle, seedUid)
+          : await pointHandle(token, handle, seedUid)
       if (isRefusal(result)) {
         setRefusal(result.reason)
         return
@@ -158,24 +174,29 @@ const HandleSheetBody: FC<{
       onClose()
       if (intent.mode === 'claim') {
         undoAfterToast({
-          text: `@${handle} now opens ${chosen.label}.`,
+          text: `@${handle} now opens ${label}.`,
           undo: async () => {
             const undone = await undoClaim(token, handle)
             await refresh()
             if (isRefusal(undone)) throw new Error(undone.reason)
           },
-          undoFailed: `Couldn’t undo. @${handle} still opens ${chosen.label}.`,
+          undoFailed: `Couldn’t undo. @${handle} still opens ${label}.`,
         })
       } else {
         const before = intent.row.seedUid
+        const text = `@${handle} now opens ${label}. Readers see it within a minute.`
+        if (!canUndo) {
+          outcomeToast(text)
+          return
+        }
         undoAfterToast({
-          text: `@${handle} now opens ${chosen.label}. Readers see it within a minute.`,
+          text,
           undo: async () => {
             const back = await pointHandle(token, handle, before)
             await refresh()
             if (isRefusal(back)) throw new Error(back.reason)
           },
-          undoFailed: `Couldn’t undo. @${handle} still opens ${chosen.label}.`,
+          undoFailed: `Couldn’t undo. @${handle} still opens ${label}.`,
         })
       }
     } catch (err) {
@@ -190,21 +211,6 @@ const HandleSheetBody: FC<{
     }
   }
 
-  const VERBS = {
-    included: 'Claim',
-    buy: `Claim for ${HANDLE_PRICE}`,
-    none: 'Claim',
-  }
-  const FOOTERS = {
-    included: 'Included with your Premium.',
-    buy: 'Opens Stripe Checkout. You pay once and the handle is yours for good. We don’t hold it while you pay: if someone claims it first, you’re refunded and choose another.',
-    none: 'Handles can’t be bought here just now.',
-  }
-  const verb = intent.mode === 'claim' ? VERBS[claimKind] : 'Point here'
-  const footer =
-    intent.mode === 'claim'
-      ? FOOTERS[claimKind]
-      : 'Readers see the change within a minute. Both addresses keep working.'
   // Without Premium, and before its included claim is used, Premium is the other way to a handle.
   const premiumOffer = intent.mode === 'claim' && claimKind === 'buy' && standing !== 'premium' && list?.used === 0
   const retirable = intent.mode === 'point' && !!onRetire
@@ -234,7 +240,11 @@ const HandleSheetBody: FC<{
       )}
 
       {outOfChanges && pointRow ? (
-        <p className="mt-6 text-[13.5px] text-ink-2">{nextChangeSentence(pointRow.nextChangeOn)}</p>
+        <>
+          <div className="mb-1.5 mt-6 text-[13px] font-bold text-ink">Opens</div>
+          <FixedPage row={pointRow} state={page} />
+          <p className="mt-6 text-[13.5px] text-ink-2">{nextChangeSentence(pointRow.nextChangeOn)}</p>
+        </>
       ) : (
         <>
           <div className="mt-6 text-[13px] font-bold text-ink">Opens</div>
@@ -243,9 +253,8 @@ const HandleSheetBody: FC<{
               <TargetOption
                 key={target.item.seedLocalId || target.item.seedUid}
                 target={target}
-                checked={sameUid(chosen?.seedUid, target.item.seedUid)}
-                onChoose={setChosen}
-                preselect={sameUid(preselectUid, target.item.seedUid)}
+                checked={sameUid(chosenUid, target.item.seedUid)}
+                onChoose={setChosenUid}
               />
             ))}
           </ul>
@@ -259,7 +268,6 @@ const HandleSheetBody: FC<{
                     target={target}
                     checked={false}
                     onChoose={() => {}}
-                    preselect={false}
                   />
                 ))}
               </ul>
@@ -274,7 +282,7 @@ const HandleSheetBody: FC<{
             {refusal}
           </p>
         ) : null}
-        {pointRow && !outOfChanges && !currentGone ? (
+        {pointRow && spendsChange ? (
           <p className="mb-3 mt-0 text-[12.5px] text-ink-3">{changesLine(pointRow)}</p>
         ) : null}
         <div className="flex items-center gap-4">
@@ -307,6 +315,10 @@ const HandleSheetBody: FC<{
   )
 }
 
+/** Each handle and page it's opened for starts the sheet again. */
+const sheetKey = (intent: HandleSheetIntent) =>
+  intent.mode === 'point' ? `point:${intent.row.handle}` : `claim:${intent.handle ?? ''}:${intent.seedUid ?? ''}`
+
 /** The claim and point sheet on 0202's frame. Pass null to close it. */
 export const HandleSheet: FC<{
   intent: HandleSheetIntent | null
@@ -321,7 +333,7 @@ export const HandleSheet: FC<{
   return (
     <ItemSheetFrame closing={sheet.closing} onClosed={sheet.onClosed} onClose={onClose} labelledBy={titleId}>
       <HandleSheetBody
-        key={sheet.shown.mode === 'point' ? `point:${sheet.shown.row.handle}` : 'claim'}
+        key={sheetKey(sheet.shown)}
         titleId={titleId}
         intent={sheet.shown}
         handles={handles}

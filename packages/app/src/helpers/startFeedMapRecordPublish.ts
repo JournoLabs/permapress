@@ -1,42 +1,39 @@
 import type { Item } from '@seedprotocol/sdk'
-import { waitForPublishActor, type CreatePublishOptions } from '@seedprotocol/publish'
+import { waitForPublishActor } from '@seedprotocol/publish'
 import type { Account } from 'thirdweb/wallets'
 import type { ActorRef } from 'xstate'
 import { formatPublishFailureMessage } from '~/helpers/formatPublishFailureMessage'
 import { PUBLISH_REFUSAL_MESSAGES, startPublish } from '~/helpers/startPublish'
 import { isPublishAwaitingRetry } from '~/components/PublishProcess/publishRunSteps'
 
-type StartFeedMapRecordPublishResult =
-  | { outcome: 'started'; publish: ActorRef<any, any> }
-  | { outcome: 'error'; message: string }
+type SeedUidRead = () => string | undefined | null | Promise<string | undefined | null>
 
-/** The edit pages' start (startPublish), with its refusal as one sentence. */
-export async function startFeedMapRecordPublish(input: {
+/**
+ * Publishes one record the feed map needs, as its edit page would, and waits for its uid. Throws a
+ * sentence when it doesn't start, doesn't finish or its uid doesn't arrive; what to do next is the
+ * caller's to say.
+ */
+export async function publishRecordAndWait(input: {
   item: Item<any>
-  activeAccount: Account | null | undefined
-  getAddressForPublish: () => Promise<string | null>
-  createOptions?: CreatePublishOptions
-}): Promise<StartFeedMapRecordPublishResult> {
-  try {
-    const result = await startPublish(input.item, input.activeAccount, input.getAddressForPublish, {
-      publishMode: 'patch',
-      ...input.createOptions,
-    })
-    if (result.outcome === 'started') return result
-    return { outcome: 'error', message: result.detail ?? PUBLISH_REFUSAL_MESSAGES[result.refusal] }
-  } catch (err) {
-    return {
-      outcome: 'error',
-      message: formatPublishFailureMessage(err),
-    }
-  }
+  account: Account
+  name: string
+  getSeedUid: SeedUidRead
+}): Promise<{ seedUid: string }> {
+  const { item, account, name, getSeedUid } = input
+  const started = await startPublish(item, account, async () => account.address, { publishMode: 'patch' }).catch(
+    (err) => {
+      throw new Error(formatPublishFailureMessage(err))
+    },
+  )
+  if (started.outcome === 'refused') throw new Error(started.detail ?? PUBLISH_REFUSAL_MESSAGES[started.refusal])
+  return waitForPublishSeedUid({ publish: started.publish, seedLocalId: item.seedLocalId, name, getSeedUid })
 }
 
-/** Seed writes the uid on success; the page's live rows can take a moment to show it. */
+/** Seed writes the uid on success; the caller's read of it can take a moment to follow. */
 const UID_AFTER_SUCCESS_MS = 30 * 1000
 
 /**
- * Waits for a started publish to finish, then for the page's rows to show the record's uid.
+ * Waits for a started publish to finish, then for `getSeedUid` to answer.
  * Seed's waitForPublishActor rejects on failure, on stop, and when attestation fails into a state
  * that waits for a retry, so none of those leaves the record showing Publishing.
  */
@@ -44,7 +41,7 @@ export async function waitForPublishSeedUid(input: {
   publish: ActorRef<any, any>
   seedLocalId: string
   name: string
-  getSeedUid: () => string | undefined | null | Promise<string | undefined | null>
+  getSeedUid: SeedUidRead
 }): Promise<{ seedUid: string }> {
   try {
     await waitForPublishActor(input.publish, input.seedLocalId)
@@ -58,9 +55,7 @@ export async function waitForPublishSeedUid(input: {
     if (uid) return { seedUid: uid }
     await new Promise((resolve) => setTimeout(resolve, 200))
   }
-  throw new Error(
-    `${input.name} published, but this page hasn't received its uid. Reload the page and save again.`,
-  )
+  throw new Error(`${input.name} published, but its uid hasn’t arrived yet.`)
 }
 
 function publishEndedCopy(publish: ActorRef<any, any>, name: string): string {

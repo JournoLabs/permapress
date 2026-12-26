@@ -178,6 +178,14 @@ export function useFeedMapPersist({
     )
   }, [closeRun?.status, closeRunId])
 
+  const mounted = useRef(false)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
   // What only a page can do once the run has ended. Once per run, whichever page finds it.
   const appliedRef = useRef<string | null>(null)
   const closeStatus = closeRun?.status
@@ -207,7 +215,8 @@ export function useFeedMapPersist({
     void fetchRuns()
       .catch((err) => console.warn('Couldn’t read the runs of a saved feed', err))
       .finally(() => {
-        onSaved(savedId, previousId)
+        // The author may have opened another map since; the run cleared the draft itself.
+        if (mounted.current) onSaved(savedId, previousId)
         if (!shown) clearConfirm()
       })
   }, [closeStatus, closeRunId]) // eslint-disable-line react-hooks/exhaustive-deps

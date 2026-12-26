@@ -57,6 +57,11 @@ export function formatSaveFailureMessage(error: unknown): string {
   }
 }
 
+/** Seed refused a relation that names a seed this device doesn't have. */
+export function isRelationTargetError(error: unknown): boolean {
+  return saveErrorName(error) === 'RelationTargetError'
+}
+
 function saveErrorName(error: unknown): string | undefined {
   if (error == null || typeof error !== 'object') return undefined
   const { name, errorName } = error as { name?: unknown; errorName?: unknown }

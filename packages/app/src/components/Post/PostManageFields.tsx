@@ -7,6 +7,7 @@ import PostSource from '~/components/Post/PostSource'
 import SelectIdentities from '~/components/Identity/SelectIdentities'
 import SelectPublication from '~/components/Publication/SelectPublication'
 import { relationIds } from '~/helpers/relationIds'
+import { storedDay } from '~/helpers/storedDay'
 
 function publicationIdFromPost(post: {
   publication?: string | null
@@ -21,17 +22,6 @@ function publicationIdFromPost(post: {
     }
   }
   return post.publication ?? null
-}
-
-/** Normalize stored ISO / datetime to `YYYY-MM-DD` for `<input type="date">`. */
-function datePublishedInputValue(raw: unknown): string {
-  if (typeof raw !== 'string' || !raw.trim()) return ''
-  const trimmed = raw.trim()
-  const day = trimmed.slice(0, 10)
-  if (/^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(day))) return day
-  const ms = Date.parse(trimmed)
-  if (Number.isNaN(ms)) return ''
-  return new Date(ms).toISOString().slice(0, 10)
 }
 
 type Props = {
@@ -74,7 +64,7 @@ const PostManageFields: FC<Props> = ({ postId, postUid }) => {
       title: postValues.title,
       featureImage: postValues.featureImage,
       summary: postValues.summary,
-      datePublished: datePublishedInputValue(postValues.datePublished),
+      datePublished: storedDay(postValues.datePublished) ?? '',
       authorIdentityIds: relationIds(postValues.authors),
       publicationId: publicationIdFromPost(postValues),
     }

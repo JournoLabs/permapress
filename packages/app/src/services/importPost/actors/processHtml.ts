@@ -4,18 +4,18 @@ import { getProcessedHtml, }                            from '~/helpers/html'
 
 // Rewrites relative URLs against the page URL (or the page's own <base href>), the way the browser
 // would have resolved them on the page, so path-relative refs and http pages keep their meaning.
+// The document leaves with that address as its one <base>: Readability resolves srcset and lazy-load
+// addresses itself, and a parsed document's own base is the app's address.
 const populateRelativeUrls = (pageUrl: string, html: string): string => {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, 'text/html');
 
   const baseHref = doc.querySelector('base[href]')?.getAttribute('href');
   let baseUrl = pageUrl;
-  if (baseHref) {
-    try {
-      baseUrl = new URL(baseHref, pageUrl).href;
-    } catch {
-      // Ignore an unparseable <base href> and keep the page URL
-    }
+  // As in the browser, a <base href> that isn't a web address is ignored
+  if (baseHref && URL.canParse(baseHref, pageUrl)) {
+    const resolved = new URL(baseHref, pageUrl);
+    if (/^https?:$/.test(resolved.protocol)) baseUrl = resolved.href;
   }
 
   const resolveUrl = (url: string): string => {
@@ -40,6 +40,11 @@ const populateRelativeUrls = (pageUrl: string, html: string): string => {
       }
     });
   }
+
+  doc.querySelectorAll('base').forEach((element) => element.remove());
+  const base = doc.createElement('base');
+  base.setAttribute('href', baseUrl);
+  doc.head.prepend(base);
 
   // Serialize the updated document back to an HTML string
   return doc.documentElement.outerHTML;

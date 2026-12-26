@@ -19,6 +19,11 @@ mock.module('~/components/Identity/IdentityAvatar', () => ({
   default: () => null,
 }))
 
+mock.module('@seedprotocol/react', () => ({
+  useItemProperty: () => ({ property: { value: 'Ada' } }),
+}))
+mock.module('@seedprotocol/sdk', () => ({ getCorrectId: (id: string) => ({ uid: id }) }))
+
 const React = await import('react')
 const { act } = React
 const { createRoot } = await import('react-dom/client')
@@ -31,7 +36,9 @@ test('clicking the chip routes to the identity page', async () => {
       {
         path: '/posts/:postId/edit',
         element: React.createElement(SelectedIdentity, {
-          identityOption: { seedUid: '0xabc', seedLocalId: 'L1' } as never,
+          id: '0xabc',
+          owned: true,
+          onRemove: () => {},
         }),
       },
       { path: '/identities/:identityId', element: React.createElement('p', null, 'identity page') },
@@ -42,6 +49,7 @@ test('clicking the chip routes to the identity page', async () => {
   const root = createRoot(host)
   await act(async () => root.render(React.createElement(RouterProvider, { router })))
   const link = host.querySelector('a')!
+  expect(link.textContent).toBe('Ada')
   await act(async () => {
     link.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))
   })

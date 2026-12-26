@@ -72,4 +72,27 @@ describe('materializeImportedHtmlImages', () => {
     expect(requested).toEqual(['https://example.com/blog/post/cover.jpg'])
     expect(html).toBe('<p><img src="cover.jpg"></p>')
   })
+
+  const responsive = '<picture><source srcset="https://example.com/a.webp 600w" type="image/webp">'
+    + '<img src="https://example.com/a.png" srcset="https://example.com/a-2x.png 2x" sizes="100vw" alt="a"></picture>'
+
+  test('an inlined image keeps no other address to load from', async () => {
+    const html = await materializeImportedHtmlImages(responsive, 'https://example.com/', async () => 'data:image/png;base64,AA==')
+    expect(html).toBe('<picture><img src="data:image/png;base64,AA==" alt="a"></picture>')
+  })
+
+  test('an image that can\'t be fetched keeps its other addresses', async () => {
+    const html = await materializeImportedHtmlImages(responsive, 'https://example.com/', async () => null)
+    expect(html).toBe(responsive)
+  })
+
+  test('only the inlined image\'s picture loses its sources', async () => {
+    const other = responsive.replaceAll('/a', '/b')
+    const html = await materializeImportedHtmlImages(
+      `<p>${responsive}</p><p>${other}</p>`,
+      'https://example.com/',
+      async (url: string) => url.endsWith('/a.png') ? 'data:image/png;base64,AA==' : null,
+    )
+    expect(html).toBe(`<p><picture><img src="data:image/png;base64,AA==" alt="a"></picture></p><p>${other}</p>`)
+  })
 })

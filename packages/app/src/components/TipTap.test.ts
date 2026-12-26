@@ -46,6 +46,7 @@ function makeEditor(onUpdate: (args: { editor: FakeEditor }) => void) {
         editor.setContents.push(value)
       },
     },
+    state: { doc: { descendants: () => {} } },
     getHTML: () => editor.content,
     setEditable: (value: boolean) => { editor.isEditable = value },
     isActive: () => false,
@@ -81,6 +82,7 @@ mock.module('@seedprotocol/react', () => ({
 }))
 mock.module('@seedprotocol/sdk', () => ({
   getCorrectId: (id: string) => ({ localId: id, uid: undefined }),
+  Item: { retain: () => false },
 }))
 mock.module('@tiptap/react', () => ({
   EditorContent: ({ className }: { className?: string }) =>

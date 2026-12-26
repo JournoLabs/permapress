@@ -12,13 +12,10 @@
 #
 # web: after the build, scripts/ensure-chain-schemas.ts registers any Seed schema the app needs
 # that the chain lacks (only with CHAIN_SETUP_KEY set; without it a missing schema fails).
-# reader: the build must pass the tree's SSR check (scripts/check-reader-ssr.mjs, or
-# check-site-ssr.mjs in a tree from before the rename), and the deployment must pass
+# reader: the build must pass scripts/check-reader-ssr.mjs, and the deployment must pass
 # scripts/smoke-public-pages.mjs (0218), which reads VERCEL_AUTOMATION_BYPASS_SECRET. That secret
-# is kept out of the CLI's and the builds' environment. The build's Root Directory is the Reader's
-# folder in the tree being deployed (apps/reader, else apps/site), whatever the project's setting
-# says: staging and production share the project and may build trees from either side of the
-# rename. Drop the apps/site and check-site-ssr.mjs cases once a promote has carried fdca86c5.
+# is kept out of the CLI's and the builds' environment. The build's Root Directory is set to
+# apps/reader here, because the project's own setting may still name the Reader's old folder.
 #
 # Vercel: VERCEL_TOKEN, else the CLI's login (production only). VERCEL_ORG_ID defaults to the
 # JournoLabs team, and production always uses that team.
@@ -84,30 +81,21 @@ fi
 rm -rf .vercel
 vercel pull --yes --environment="$env" >&2
 if [ "$app" = reader ]; then
-  root=apps/site
-  [ -d apps/reader ] && root=apps/reader
-  jq --arg root "$root" '.settings.rootDirectory = $root' .vercel/project.json > .vercel/project.json.tmp
+  jq '.settings.rootDirectory = "apps/reader"' .vercel/project.json > .vercel/project.json.tmp
   mv .vercel/project.json.tmp .vercel/project.json
-  echo "Building the Reader from $root." >&2
 fi
 vercel build "${build_target[@]}" >&2
 
 if [ "$app" = web ]; then
-  # Commits from before the step lack the script: a hotfix branched from a main that predates
-  # 439f9529. Drop this check once a promote has carried 439f9529.
-  if [ -f scripts/ensure-chain-schemas.ts ]; then
-    [ -d node_modules ] || bun install --frozen-lockfile >&2
-    if [ -f ".vercel/.env.$env.local" ]; then
-      bun --env-file=".vercel/.env.$env.local" scripts/ensure-chain-schemas.ts >&2
-    else
-      bun scripts/ensure-chain-schemas.ts >&2
-    fi
+  [ -d node_modules ] || bun install --frozen-lockfile >&2
+  if [ -f ".vercel/.env.$env.local" ]; then
+    bun --env-file=".vercel/.env.$env.local" scripts/ensure-chain-schemas.ts >&2
+  else
+    bun scripts/ensure-chain-schemas.ts >&2
   fi
 else
   # The Reader's pages must load as Vercel's runtime loads them.
-  ssr_check=scripts/check-reader-ssr.mjs
-  [ -f "$ssr_check" ] || ssr_check=scripts/check-site-ssr.mjs
-  node "$ssr_check" .vercel/output >&2
+  node scripts/check-reader-ssr.mjs .vercel/output >&2
 fi
 
 url=$(vercel deploy --prebuilt "${deploy_target[@]}")

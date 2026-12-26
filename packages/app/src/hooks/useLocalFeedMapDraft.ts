@@ -100,15 +100,6 @@ export function useLocalFeedMapDraft({
     })()
   }, [ensureSession, navigate, pipelineIdParam])
 
-  /**
-   * The route changed. `hydrated` true keeps what is on screen (Save moved the URL to the
-   * pipeline); false restores the next draft once the route settles.
-   */
-  const restart = useCallback((hydrated: boolean) => {
-    draftHydratedRef.current = hydrated
-    resumeDraftSampleRef.current = null
-  }, [])
-
   useEffect(() => {
     if (pipeline) return
     if (!pipelineChecked || draftHydratedRef.current || !walletLower || !draftId) return
@@ -152,5 +143,5 @@ export function useLocalFeedMapDraft({
     if (walletLower && draftId) clearFeedMapDraft(walletLower, draftId)
   }, [draftId, walletLower])
 
-  return { draftId, persistDraft, clearDraft, restart }
+  return { draftId, persistDraft, clearDraft }
 }

@@ -4,7 +4,7 @@ import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNovelEditor, }                         from '~/components/Editor/ui/editor/index'
 import { EditorBubbleMenu, }                       from '~/components/Editor/ui/editor/bubble-menu'
 import { ImageResizer, }                           from '~/components/Editor/ui/editor/extensions/image-resizer'
-import { getCorrectId, } from '@seedprotocol/sdk'
+import { getCorrectId, Item, type IItem, } from '@seedprotocol/sdk'
 import { useItem, useItemProperty, } from '@seedprotocol/react'
 import debug from 'debug'
 import { archiveBody, normalizeFragment } from '@permapress/imprint'
@@ -13,6 +13,12 @@ import { isFilePropertyValueResolved, } from '~/helpers/filePropertyValue'
 import { postArchiveForSave, } from '~/helpers/postArchive'
 
 const logger = debug('permaPress:components:TipTap')
+
+/**
+ * Each post's newest save, whichever editor made it: an older one still waiting is dropped, so
+ * leaving a post and coming back can't put its earlier text over what was typed since.
+ */
+const latestSaves = new WeakMap<object, symbol>()
 
 type TipTapProps = {
   postId?: string
@@ -44,13 +50,15 @@ const TipTap: FC<TipTapProps> = ({ postId, editable = false }) => {
   // property. (Item.properties is an array: no .html.)
   const htmlContent = postHtmlProperty?.value ?? (post as { html?: string } | undefined)?.html ?? ''
 
-  /** Bumped per save; a save whose author lookup finishes after a newer one's is dropped. */
-  const saveSeqRef = useRef(0)
   /** The first image src last tried as the feature image; one that failed isn't fetched per keystroke. */
   const featureSrcTriedRef = useRef<string | undefined>(undefined)
 
   const savePost = useCallback(async (editor: Editor) => {
-    const seq = ++saveSeqRef.current
+    if (!post) return
+    const save = Symbol('save')
+    latestSaves.set(post, save)
+    // Read before anything waits: the author may leave for another post, which destroys the editor.
+    const body = editor.getHTML()
     let firstHeadingNode: ProseMirrorNode | undefined
     let firstImageNode: ProseMirrorNode | undefined
 
@@ -62,39 +70,44 @@ const TipTap: FC<TipTapProps> = ({ postId, editable = false }) => {
         firstImageNode = node
       }
     },)
+    const headingText = (firstHeadingNode as { textContent?: string } | undefined)?.textContent
+    const imageSrc = (firstImageNode as { attrs?: { src?: string } } | undefined)?.attrs?.src
 
-    let title = post?.title
-
-    if (!title && firstHeadingNode && (firstHeadingNode as { textContent?: string }).textContent) {
-      title = firstHeadingNode.textContent
+    // The editor holds the body; html is the archive around it (0174).
+    const fields = post as {
+      title?: string
+      summary?: unknown
+      authors?: unknown
+      datePublished?: unknown
+      featureImage?: unknown
+      html?: unknown
     }
-
-    if (post && firstImageNode && !post.featureImage) {
-      logger('INFO', 'firstImageNode',)
-
-      const srcValue = (firstImageNode as { attrs?: { src?: string } }).attrs?.src
-      const untried = srcValue && srcValue !== featureSrcTriedRef.current
-      featureSrcTriedRef.current = srcValue
-      const featureImage = untried ? await featureImageFromSrc(srcValue,) : undefined
-      if (featureImage) {
-        ;(post as { featureImage?: string | Blob }).featureImage = featureImage
-      }
-    }
-
-    if (post) {
-      // The editor holds the body; html is the archive around it (0174).
-      const fields = post as {
-        summary?: unknown
-        authors?: unknown
-        datePublished?: unknown
-        featureImage?: unknown
-        html?: unknown
-      }
+    const writeBody = async () => {
+      const title = fields.title || headingText
       const currentHtml = typeof fields.html === 'string' ? fields.html : ''
-      const html = await postArchiveForSave({ ...fields, title }, editor.getHTML(), currentHtml)
-      if (seq !== saveSeqRef.current) return
-      ;(post as { html?: string }).html = html
-      ;(post as { title?: string }).title = title || ''
+      const html = await postArchiveForSave({ ...fields, title }, body, currentHtml)
+      if (latestSaves.get(post) !== save) return
+      fields.html = html
+      fields.title = title || ''
+    }
+
+    // Held until the save is done: Seed unloads an item no page shows, and then refuses its writes.
+    const held = Item.retain(post as unknown as IItem<any>)
+    try {
+      // The text first: fetching the image can take seconds.
+      await writeBody()
+
+      if (imageSrc && !fields.featureImage) {
+        const untried = imageSrc !== featureSrcTriedRef.current
+        featureSrcTriedRef.current = imageSrc
+        const featureImage = untried ? await featureImageFromSrc(imageSrc,) : undefined
+        if (featureImage && !fields.featureImage) {
+          fields.featureImage = featureImage
+          await writeBody()
+        }
+      }
+    } finally {
+      if (held) post.unload()
     }
   }, [post])
 

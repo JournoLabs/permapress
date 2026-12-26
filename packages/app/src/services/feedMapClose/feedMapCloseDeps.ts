@@ -9,10 +9,7 @@ import { clearFeedMapDraft } from '~/helpers/feedMapDraft'
 import type { FeedMapPublishRecord } from '~/helpers/feedMapFirstPublish'
 import { HOLD_UNASSIGNED, unassignedAuthorBody } from '~/helpers/unassignedAuthor'
 import { findItem } from '~/helpers/portfolioStore'
-import {
-  startFeedMapRecordPublish,
-  waitForPublishSeedUid,
-} from '~/helpers/startFeedMapRecordPublish'
+import { publishRecordAndWait } from '~/helpers/startFeedMapRecordPublish'
 import type { FeedMapAuthorsDeps } from '~/services/feedMapClose/feedMapAuthorsRun'
 import type { FeedMapCloseDeps, PublishState } from '~/services/feedMapClose/feedMapCloseRun'
 
@@ -68,18 +65,11 @@ export const feedMapCloseDeps: FeedMapCloseDeps = {
     return status.outcome === 'failed' || !!status.unreadableSeedLocalIds?.includes(record.seedLocalId)
   },
   publishRecord: async (record, account) => {
-    const activeAccount = account as Account
     const item = (await findItem(MODEL_OF[record.kind], record.seedLocalId)) as IItem<any> | undefined
     if (!item) throw new Error(`Could not load ${record.name}.`)
-    const started = await startFeedMapRecordPublish({
+    return publishRecordAndWait({
       item: item as never,
-      activeAccount,
-      getAddressForPublish: async () => activeAccount.address,
-    })
-    if (started.outcome === 'error') throw new Error(started.message)
-    return waitForPublishSeedUid({
-      publish: started.publish,
-      seedLocalId: record.seedLocalId,
+      account: account as Account,
       name: record.name,
       getSeedUid: () => storedSeedUid(record.seedLocalId),
     })

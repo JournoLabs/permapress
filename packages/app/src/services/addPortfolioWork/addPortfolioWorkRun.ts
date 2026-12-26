@@ -3,6 +3,7 @@ import { blobToDataUrl } from '~/helpers/image'
 import type { CardRun } from '~/helpers/runningCard'
 import type { PortfolioImageCandidate, PortfolioResolveResponse } from '~/helpers/portfolioApi'
 import type { FetchOutcome, FileKind } from '~/helpers/portfolioWork'
+import { storedDay } from '~/helpers/storedDay'
 
 /**
  * One row of Add work (0197), from the moment its clip exists until it holds what we could keep,
@@ -74,16 +75,6 @@ export type AddWorkResult = 'saved' | 'kept' | 'linkOnly' | FetchOutcome
 
 /* ------------------------------------------------------------------ reading */
 
-/** `2025-06-03T08:00:00-04:00` → `2025-06-03`, the page's own day; Post.datePublished's shape. */
-export function dateOnly(raw: string | undefined): string | undefined {
-  const value = raw?.trim()
-  if (!value) return undefined
-  const day = /^\d{4}-\d{2}-\d{2}/.exec(value)?.[0]
-  if (day) return day
-  const ms = Date.parse(value)
-  return Number.isNaN(ms) ? undefined : new Date(ms).toISOString().slice(0, 10)
-}
-
 function facts(measured: MediaFacts): ClipWrite['text'] {
   const text: ClipWrite['text'] = {}
   if (measured.width) text.width = String(Math.round(measured.width))
@@ -118,7 +109,7 @@ export async function readResolved(
   const text: ClipWrite['text'] = { kind: resolved.kind }
   if (resolved.title?.trim()) text.title = resolved.title.trim()
   if (resolved.outlet?.trim()) text.outlet = resolved.outlet.trim()
-  const day = dateOnly(resolved.datePublished)
+  const day = storedDay(resolved.datePublished)
   if (day) text.datePublished = day
   const write: ClipWrite = { text }
 

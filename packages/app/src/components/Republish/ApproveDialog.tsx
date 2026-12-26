@@ -22,7 +22,7 @@ import {
   type SigningStep,
 } from '~/helpers/republishSigning'
 import { formatTime, homeLine, refusalSentence, signatureUntil } from '~/helpers/republishView'
-import { startFeedMapRecordPublish, waitForPublishSeedUid } from '~/helpers/startFeedMapRecordPublish'
+import { publishRecordAndWait } from '~/helpers/startFeedMapRecordPublish'
 import { usePropertyWrite } from '~/hooks/usePropertyWrite'
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
@@ -128,15 +128,9 @@ const ApproveDialog: FC<Props> = (props) => {
       },
       save: () => titleWrite.saved(home),
       publish: async () => {
-        const started = await startFeedMapRecordPublish({
+        await publishRecordAndWait({
           item: item as never,
-          activeAccount,
-          getAddressForPublish: async () => activeAccount.address,
-        })
-        if (started.outcome === 'error') throw new Error(started.message)
-        await waitForPublishSeedUid({
-          publish: started.publish,
-          seedLocalId,
+          account: activeAccount,
           name: publicationName,
           getSeedUid: () => publication.seedUid,
         })
