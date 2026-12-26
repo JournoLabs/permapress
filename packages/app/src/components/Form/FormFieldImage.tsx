@@ -17,6 +17,8 @@ type ImageUploadProps = {
   itemProperty?: ItemProperty<any> | null
   input: FieldInputProps<any, HTMLElement>
   onFile: (file: File, blobUrl: string) => void | Promise<void>
+  /** After Remove has saved. */
+  onRemoved?: () => void
 }
 
 function isDisplayableUrl(value: unknown): value is string {
@@ -32,6 +34,7 @@ export const FormFieldImage: FC<ImageUploadProps> = ({
   itemProperty,
   input,
   onFile,
+  onRemoved,
 }) => {
   const { dragOver, error, setError, dropProps, inputProps, open } = useFileDropField({
     refuse: (file) => {
@@ -58,12 +61,13 @@ export const FormFieldImage: FC<ImageUploadProps> = ({
     input.onChange('')
     try {
       await clearProperty(itemProperty, itemProperty.seedLocalId)
+      onRemoved?.()
     } catch (e) {
       console.warn(`Couldn’t remove ${itemProperty.propertyName}`, e)
       input.onChange(prev)
       setError('Couldn’t remove the image. Nothing changed.')
     }
-  }, [input, itemProperty, setError])
+  }, [input, itemProperty, onRemoved, setError])
 
   const displayValue = itemProperty?.value ?? input.value
   const hasDisplayableUrl = isDisplayableUrl(displayValue)

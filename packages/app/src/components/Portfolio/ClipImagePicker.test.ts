@@ -32,6 +32,8 @@ const candidates = {
 }
 const writes: Array<{ clipId: string; fields: unknown }> = []
 let found: typeof candidates | null = candidates
+let removals = 0
+let writeFails = false
 
 mock.module('~/components/Portfolio/PortfolioClipRow', () => ({ ClipSlot: () => null }))
 mock.module('~/helpers/propertySave', () => ({ clearProperty: async () => {} }))
@@ -40,6 +42,7 @@ mock.module('~/services/addPortfolioWork/addWorkDeps', () => ({
   addWorkDeps: {
     fetchMedia: async (path: string) => new Blob([bytes[path]!], { type: 'image/png' }),
     write: async (clipId: string, fields: unknown) => {
+      if (writeFails) throw new Error('refused')
       writes.push({ clipId, fields })
     },
   },
@@ -83,6 +86,8 @@ afterEach(() => {
   document.body.innerHTML = ''
   writes.length = 0
   found = candidates
+  removals = 0
+  writeFails = false
 })
 
 function draw(imageValue: string | null, url = 'https://github.com/someone') {
@@ -96,6 +101,9 @@ function draw(imageValue: string | null, url = 'https://github.com/someone') {
       imageProperty: imageValue ? ({ value: imageValue } as never) : null,
       source: 'github.com',
       uploadInputId: 'clip-image-file',
+      onImageRemoved: () => {
+        removals += 1
+      },
     }),
   )
 }
@@ -152,6 +160,32 @@ test('a GitHub profile offers the avatar and the logo; picking the logo writes i
     fields: { text: { width: '512', height: '512' }, image: 'data:image/png;base64,AgICAg==' },
   })
   expect(button('Change image')).toBeTruthy()
+})
+
+// PP-0190: the section may be a Gallery, which needs an image on every item (0340).
+test('No image reports the removal, even when the write after it fails; a new pick doesn’t', async () => {
+  for (const fails of [false, true]) {
+    writeFails = fails
+    removals = 0
+    await act(async () => draw('blob:current'))
+    await press(button('Change image'))
+    await settle()
+    await press(button('No image'))
+    await press(button('Done'))
+    await settle()
+    expect(removals).toBe(1)
+    act(() => root?.unmount())
+    document.body.innerHTML = ''
+  }
+  writeFails = false
+  removals = 0
+  await act(async () => draw('blob:current'))
+  await press(button('Change image'))
+  await settle()
+  await press(button('Site icon'))
+  await press(button('Done'))
+  await settle()
+  expect(removals).toBe(0)
 })
 
 test('Done without a new pick writes nothing', async () => {

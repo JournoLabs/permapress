@@ -8,6 +8,7 @@ import RepublishTab from '~/components/Republish/RepublishTab'
 import { republishPath } from '~/components/Republish/RepublishStart'
 import { useFeature } from '~/helpers/features'
 import { tabLabel } from '~/helpers/republishView'
+import { usePremiumEntitlement } from '~/hooks/usePremiumEntitlement'
 import { useRepublish } from '~/hooks/useRepublish'
 
 /**
@@ -22,6 +23,7 @@ const RepublishPage: FC = () => {
   const redesign = useFeature('auto-publish-redesign')
   const on = archiveMigration && redesign
   const r = useRepublish({ pipelineId: null, migrationId, enabled: on && migrationId != null })
+  const entitlement = usePremiumEntitlement()
   const [home, setHome] = useState<CanonicalHome>('source')
   const { items } = useItems({ modelName: 'Publication', includeEas: true, addressFilter: 'owned' })
   const publicationRow = useMemo(() => {
@@ -63,6 +65,7 @@ const RepublishPage: FC = () => {
         <div className="flex min-h-0 flex-1 flex-col">
           <RepublishTab
             r={r}
+            needsPremium={!entitlement.loading && !entitlement.isPremium}
             feedSite=""
             publicationName={publicationName}
             home={home}

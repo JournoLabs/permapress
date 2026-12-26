@@ -29,6 +29,8 @@ type Props = {
   affix?: { prefix?: string; suffix?: string }
   /** For `text`: rewrites what is typed before it is shown and saved. */
   normalize?: (raw: string) => string
+  /** For `imageUpload`: after Remove has saved. */
+  onImageRemoved?: () => void
 }
 
 /** How long typing pauses before a text field saves. */
@@ -50,6 +52,7 @@ const FormField: FC<Props> = ({
   file,
   affix,
   normalize,
+  onImageRemoved,
 },) => {
   const publishPendingCtx = usePublishPendingDiffContextOptional()
 
@@ -245,6 +248,7 @@ const FormField: FC<Props> = ({
                     input={input}
                     itemProperty={(effectiveProperty ?? createdPropertyRef.current) as ItemProperty<any> | null}
                     onFile={handleImageFile}
+                    onRemoved={onImageRemoved}
                   />
                 )
               }

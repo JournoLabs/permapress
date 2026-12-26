@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { useBillingSession } from '~/billing/BillingSessionContext'
 import { addFilesToSection, addWorkToSection } from '~/helpers/createPortfolio'
+import { listIfNoImageAndSay } from '~/helpers/portfolioGallery'
 import type { ListItem } from '~/helpers/portfolioLists'
 import type { FileKind } from '~/helpers/portfolioWork'
 import { startAddWork } from '~/services/addPortfolioWork/addPortfolioWorkRuns'
@@ -23,6 +24,8 @@ export function useAddPortfolioWork() {
     async (section: ListItem, urls: readonly string[]) => {
       const ids = await addWorkToSection(section, urls)
       if (billingEnabled) ids.forEach((id, i) => void fetchLink(id, urls[i]!))
+      // Nothing will fetch an image for these, so a Gallery section shows as List now (0340).
+      else await listIfNoImageAndSay(section, ids)
       return ids
     },
     [billingEnabled, fetchLink],

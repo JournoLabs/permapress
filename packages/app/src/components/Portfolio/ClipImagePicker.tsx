@@ -181,6 +181,8 @@ type Props = {
   source: string
   /** The Image field's file input, which *Upload your own* opens. */
   uploadInputId: string
+  /** After *No image* has removed the clip's image. */
+  onImageRemoved?: () => void
 }
 
 /**
@@ -188,7 +190,7 @@ type Props = {
  * current one marked. *Done* writes the pick through the add run's write; nothing is kept of the
  * others.
  */
-const ClipImagePicker: FC<Props> = ({ clipId, url, kind, imageProperty, source, uploadInputId }) => {
+const ClipImagePicker: FC<Props> = ({ clipId, url, kind, imageProperty, source, uploadInputId, onImageRemoved }) => {
   const [phase, setPhase] = useState<'closed' | 'finding' | 'open'>('closed')
   const [found, setFound] = useState<Found | null>(null)
   const [choice, setChoice] = useState<Choice>('none')
@@ -274,12 +276,17 @@ const ClipImagePicker: FC<Props> = ({ clipId, url, kind, imageProperty, source, 
     const icon = choice.startsWith('i') ? icons[Number(choice.slice(1))] : undefined
     // An icon is kept square at its edge, so the card contains it (0210, 0318).
     const picked = tile ?? (icon ? { candidate: { icon: true, width: ICON_EDGE }, blob: icon.blob } : null)
+    let removed = false
     const saved = await attempt('Change image', 'Couldn’t change the image. Nothing changed.', async () => {
-      if (!picked && imageProperty) await clearProperty(imageProperty, clipId)
+      if (!picked && imageProperty) {
+        await clearProperty(imageProperty, clipId)
+        removed = true
+      }
       await addWorkDeps.write(clipId, await readPickedImage(picked, kind))
       return true
     })
     setSaving(false)
+    if (removed) onImageRemoved?.()
     if (saved) close()
   }
 

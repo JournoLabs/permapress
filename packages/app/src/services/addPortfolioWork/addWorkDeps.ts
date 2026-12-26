@@ -1,4 +1,4 @@
-import { readPortfolioClip, writePortfolioClip } from '~/helpers/createPortfolio'
+import { readPortfolioClip, writePortfolioClip } from '~/helpers/portfolioClipFields'
 import { resolveMediaAbsoluteUrl } from '~/helpers/permapressApi'
 import { fetchPortfolioImages, resolvePortfolioUrl, type PortfolioImagesResponse } from '~/helpers/portfolioApi'
 import { platformIconPng } from '~/helpers/platformIcons'

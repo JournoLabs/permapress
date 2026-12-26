@@ -5,7 +5,7 @@ import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { JSDOM } from 'jsdom'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' })
-Object.assign(globalThis, { window: dom.window, document: dom.window.document, FileReader: dom.window.FileReader })
+Object.assign(globalThis, { window: dom.window, document: dom.window.document })
 
 let findIdentity: () => Promise<unknown> = async () => ({ displayName: 'Ada' })
 mock.module('@seedprotocol/sdk', () => ({
@@ -52,7 +52,7 @@ describe('featureImageFromSrc', () => {
   test('a URL is fetched and inlined', async () => {
     globalThis.fetch = (async () => ({
       ok: true, status: 200, headers: new Headers({ 'content-type': 'image/png' }),
-      blob: async () => new dom.window.Blob(['png'], { type: 'image/png' }),
+      blob: async () => new Blob(['png'], { type: 'image/png' }),
     })) as unknown as typeof fetch
     expect((await featureImageFromSrc('http://localhost:8080/x.png'))?.startsWith('data:image/png')).toBe(true)
   })

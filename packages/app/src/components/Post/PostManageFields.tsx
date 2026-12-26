@@ -3,6 +3,7 @@ import { Form } from 'react-final-form'
 import { useItem } from '@seedprotocol/react'
 import EarlierVersionsField from '~/components/Form/EarlierVersionsField'
 import FormField from '~/components/Form/FormField'
+import PostSource from '~/components/Post/PostSource'
 import SelectIdentities from '~/components/Identity/SelectIdentities'
 import SelectPublication from '~/components/Publication/SelectPublication'
 import { relationIds } from '~/helpers/relationIds'
@@ -79,9 +80,6 @@ const PostManageFields: FC<Props> = ({ postId, postUid }) => {
     }
   }, [postId, postUid, postValues?.seedLocalId, postValues?.seedUid])
 
-  const importUrl =
-    postValues && typeof postValues.importUrl === 'string' ? postValues.importUrl : null
-
   if (!post) {
     return <div className="text-sm text-ink-3">Loading…</div>
   }
@@ -90,19 +88,7 @@ const PostManageFields: FC<Props> = ({ postId, postUid }) => {
     <Form initialValues={initialValues} onSubmit={() => {}} keepDirtyOnReinitialize>
       {({ handleSubmit }) => (
         <form className="max-w-2xl" onSubmit={handleSubmit}>
-          {importUrl ? (
-            <p className="mb-8 text-[12.5px] text-ink-3">
-              Source{' '}
-              <a
-                href={importUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="font-mono text-ink underline-offset-4 hover:underline"
-              >
-                {importUrl}
-              </a>
-            </p>
-          ) : null}
+          <PostSource importUrl={postValues?.importUrl} />
           <div className="grid grid-cols-1 gap-x-6 gap-y-8">
             <FormField
               modelName="Post"

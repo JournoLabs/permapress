@@ -2,6 +2,7 @@ import { useEffect, useState, type FC } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { Seal } from '~/components/imprint'
 import SectionLabel from '~/components/imprint/SectionLabel'
+import { RepublishNeedsPremium } from '~/components/Republish/RepublishLapsed'
 import RepublishMore from '~/components/Republish/RepublishMore'
 import { Button, underlineActionClass } from '~/components/ui/button'
 import type { FeedItemRunResponse } from '~/helpers/autoPublishApi'
@@ -38,6 +39,8 @@ type Props = {
   onStartNew?: (candidateIds: number[]) => void
   /** Off: New posts won't come over until Auto-publish is on. */
   pipelineEnabled: boolean
+  /** Cancel is then the only write drawn. */
+  needsPremium?: boolean
   onGoToSetup?: () => void
   /** The server pauses on grant_inactive; Set up the key is the way back. */
   onSetUpKey?: () => void
@@ -63,6 +66,7 @@ const ProgressView: FC<Props> = ({
   onSettings,
   onStartNew,
   pipelineEnabled,
+  needsPremium = false,
   onGoToSetup,
   onSetUpKey,
 }) => {
@@ -92,6 +96,7 @@ const ProgressView: FC<Props> = ({
         <div className="min-w-0 flex-1">
           <p className="m-0 font-semibold">{cancelling ? 'Cancelling…' : status.line}</p>
           {status.second ? <p className="m-0 mt-0.5 text-[12.5px] text-ink-3">{status.second}</p> : null}
+          {needsPremium ? <RepublishNeedsPremium /> : null}
           {m.status === 'done' ? (
             <p className="m-0 mt-0.5 text-[12.5px] text-ink-3">
               {publicationName} lists them by their original dates.
@@ -127,29 +132,31 @@ const ProgressView: FC<Props> = ({
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {m.status === 'running' ? (
+          {m.status === 'running' && !needsPremium ? (
             <Button type="button" variant="outline" size="sm" disabled={busy || cancelling} onClick={() => void pause()}>
               Pause
             </Button>
           ) : null}
-          {paused && m.pausedReason === 'grant_inactive' && onSetUpKey ? (
+          {paused && !needsPremium && m.pausedReason === 'grant_inactive' && onSetUpKey ? (
             <Button type="button" variant="outline" size="sm" disabled={busy || cancelling} onClick={onSetUpKey}>
               Set up the key
             </Button>
           ) : null}
-          {paused && m.progress.publishing === 0 ? (
+          {paused && !needsPremium && m.progress.publishing === 0 ? (
             <Button type="button" variant="outline" size="sm" disabled={busy || cancelling} onClick={() => void resume()}>
               Resume
             </Button>
           ) : null}
-          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onSettings}>
-            Settings
-          </Button>
+          {needsPremium ? null : (
+            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onSettings}>
+              Settings
+            </Button>
+          )}
           {isUnfinished(m) ? <RepublishMore disabled={busy || cancelling} onCancel={onCancel} /> : null}
         </div>
       </div>
 
-      {m.status === 'cancelled' && notPublished.length && onStartNew ? (
+      {m.status === 'cancelled' && notPublished.length && onStartNew && !needsPremium ? (
         <Button
           type="button"
           variant="outline"
@@ -174,7 +181,7 @@ const ProgressView: FC<Props> = ({
         <section className="mt-6">
           <SectionLabel
             aside={
-              failed.length > 1 ? (
+              failed.length > 1 && !needsPremium ? (
                 <span className="text-[12.5px] text-ink-3">
                   {failed.length} didn’t publish ·{' '}
                   <button
@@ -205,7 +212,7 @@ const ProgressView: FC<Props> = ({
                       {row.detail || (row.heldAuthor ? `"${row.heldAuthor}" isn't on the authors list.` : '')}
                     </span>
                   </div>
-                  {row.retryFact ? (
+                  {needsPremium ? null : row.retryFact ? (
                     <span className="text-[12.5px] text-ink-3">{row.retryFact}</span>
                   ) : row.heldAuthor ? (
                     <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onDecide}>

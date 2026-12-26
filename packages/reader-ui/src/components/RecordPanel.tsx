@@ -9,6 +9,7 @@ import {
   gatewayUrlForTx,
   getChainProfile,
   postHtmlField,
+  postOriginalUrl,
   postPublishedTimeMs,
   publishChangeLabel,
   portfolioChangesSinceFirst,
@@ -83,15 +84,10 @@ const StoredFile: FC<{ label: string; tx: string }> = ({ label, tx }) => (
 const Divider: FC = () => <div className="record-section" aria-hidden />
 
 function originalPage(data: Record<string, unknown>): { href: string; text: string; host: string } | null {
-  const value = data.importUrl ?? data.import_url
-  if (typeof value !== 'string') return null
-  try {
-    const url = new URL(value.trim())
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
-    return { href: url.href, text: `${url.host}${url.pathname === '/' ? '' : url.pathname}`, host: url.host }
-  } catch {
-    return null
-  }
+  const href = postOriginalUrl(data)
+  if (!href) return null
+  const { host, pathname } = new URL(href)
+  return { href, text: `${host}${pathname === '/' ? '' : pathname}`, host }
 }
 
 const PublishRow: FC<{ publish: PostPublish; first: boolean; current: boolean; path?: string; below?: PostPublish }> = ({

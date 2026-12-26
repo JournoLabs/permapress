@@ -67,6 +67,19 @@ describe('publishHarness', () => {
     PUBLISH_TIMEOUT_MS,
   )
 
+  // Seed does this on a 45 s timer, so in any other test it runs only when the machine is slow. A
+  // request it makes off loopback fails this test; one the harness doesn't handle fails stop().
+  test(
+    'follows an upload to Arweave without leaving the stand-ins',
+    async () => {
+      const post = await h.createDraft('Post', { title: 'Followed Post', html: '<p>Body text to follow.</p>' })
+      await publish(post)
+
+      await h.followUploads()
+    },
+    PUBLISH_TIMEOUT_MS,
+  )
+
   test(
     'failSend makes that send revert once and the publish fail',
     async () => {

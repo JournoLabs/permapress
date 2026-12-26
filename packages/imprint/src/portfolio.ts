@@ -48,6 +48,11 @@ export function portfolioView(value: unknown): PortfolioView {
   return value === 'grid' || value === 'gallery' ? value : 'list'
 }
 
+/** Whether a section may be shown as Gallery (0200, 0340): it has items, and each has an image. */
+export function portfolioGalleryOk(clips: readonly Pick<PortfolioClip, 'hasImage'>[]): boolean {
+  return clips.length > 0 && clips.every((clip) => clip.hasImage)
+}
+
 export function portfolioOrder(value: unknown): PortfolioOrder {
   return value === 'manual' ? 'manual' : 'date'
 }

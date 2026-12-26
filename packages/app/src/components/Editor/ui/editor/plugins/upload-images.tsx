@@ -1,3 +1,4 @@
+import { blobToDataUrl, }               from '~/helpers/image'
 import { failureToast, outcomeToast, } from '~/helpers/toast'
 import { EditorState, Plugin, PluginKey, }        from '@tiptap/pm/state'
 import { Decoration, DecorationSet, EditorView, } from '@tiptap/pm/view'
@@ -107,19 +108,6 @@ export function startImageUpload (file: File, view: EditorView, pos: number,) {
   },)
 }
 
-const fileToDataUrl = (file: File,): Promise<string | null | undefined> => {
-  return new Promise((resolve, reject,) => {
-    const reader = new FileReader()
-    reader.onload = (event,) => {
-      resolve(event.target?.result as string,)
-    }
-    reader.onerror = (error,) => {
-      reject(error,)
-    }
-    reader.readAsDataURL(file,)
-  },)
-}
-
 const couldNotRead = (err: unknown,): null => {
   console.warn('Image upload failed', err,)
   failureToast('Couldn’t read that image. Nothing was added.',)
@@ -129,9 +117,7 @@ const couldNotRead = (err: unknown,): null => {
 /** Reads the file to a data URL; null, with a failure toast, if it can't be read. */
 const readImage = async (file: File,): Promise<string | null> => {
   try {
-    const dataUrl = await fileToDataUrl(file,)
-    if (!dataUrl) {throw new Error('Empty read',)}
-    return dataUrl
+    return await blobToDataUrl(file,)
   } catch (err) {
     return couldNotRead(err,)
   }

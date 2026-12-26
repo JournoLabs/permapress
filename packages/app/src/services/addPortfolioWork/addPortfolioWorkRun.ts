@@ -1,4 +1,5 @@
 import { defineRun, type RunDefinition, type RunRow, type RunView } from 'durable-runs'
+import { blobToDataUrl } from '~/helpers/image'
 import type { CardRun } from '~/helpers/runningCard'
 import type { PortfolioImageCandidate, PortfolioResolveResponse } from '~/helpers/portfolioApi'
 import type { FetchOutcome, FileKind } from '~/helpers/portfolioWork'
@@ -81,15 +82,6 @@ export function dateOnly(raw: string | undefined): string | undefined {
   if (day) return day
   const ms = Date.parse(value)
   return Number.isNaN(ms) ? undefined : new Date(ms).toISOString().slice(0, 10)
-}
-
-export async function blobToDataUrl(blob: Blob): Promise<string> {
-  const bytes = new Uint8Array(await blob.arrayBuffer())
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  }
-  return `data:${blob.type || 'application/octet-stream'};base64,${btoa(binary)}`
 }
 
 function facts(measured: MediaFacts): ClipWrite['text'] {

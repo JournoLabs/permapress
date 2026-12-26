@@ -1,0 +1,26 @@
+---
+import Masthead from './Masthead.astro'
+import { mediaUrl, publicationName, publicationPath, seedAccent } from '@permapress/imprint'
+import type { SeedRecord } from '../../lib/query'
+
+interface Props {
+  /** The title in the path. Null at `/posts/…`, where a post is in no title (0132). */
+  publication: SeedRecord | null
+}
+
+const { publication } = Astro.props
+---
+
+{
+  publication ? (
+    <Masthead
+      variant="publication"
+      publicationName={publicationName(publication.data)}
+      publicationAccent={seedAccent('publication', publication)}
+      publicationLogoUrl={mediaUrl(publication.data.logo)}
+      publicationHref={publicationPath(publication)}
+    />
+  ) : (
+    <Masthead variant="host" />
+  )
+}

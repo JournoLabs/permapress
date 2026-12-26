@@ -1,0 +1,59 @@
+---
+import { HostFooter, PostArticle, PostChanges, RecordPanel } from '@permapress/reader-ui'
+import {
+  diffPost,
+  formatSealDate,
+  formatSealDateTime,
+  postArticleFields,
+  publishPath,
+} from '@permapress/imprint'
+import PublicLayout from '../../layouts/PublicLayout.astro'
+import PostMasthead from './PostMasthead.astro'
+import RecordCopy from './RecordCopy.astro'
+import type { PostVersionPageData } from '../../lib/recordPages'
+
+interface Props {
+  page: PostVersionPageData
+}
+
+const { page } = Astro.props
+const { post, authors, history, view, canonicalPath: path } = page
+// Two Publishes on one day are told apart by the time (0253).
+const sameDay = view.previous && formatSealDate(view.previous.at) === formatSealDate(view.publish.at)
+const dateOf = (at: number) => (sameDay ? formatSealDateTime(at) : formatSealDate(at))
+const date = dateOf(view.publish.at)
+const fields = postArticleFields(view.read)
+const diff = view.before ? diffPost(postArticleFields(view.before), fields) : null
+---
+
+<PublicLayout {...page.social} canonicalPath={path}>
+  <PostMasthead publication={page.publication} />
+  {
+    diff && view.previous ? (
+      <PostChanges
+        diff={diff}
+        date={date}
+        previousDate={dateOf(view.previous.at)}
+        postHref={path}
+        versionHref={publishPath(path, view.publish)}
+        bodyBefore={view.previous.bodyTx}
+        bodyAfter={view.publish.bodyTx}
+      />
+    ) : (
+      <PostArticle
+        title={fields.title}
+        summary={fields.summary}
+        feature={fields.feature}
+        body={fields.body}
+        publishedDate={fields.publishedDate}
+        read={fields.read}
+        authors={authors}
+        olderVersion={view.current ? undefined : { date, currentHref: path }}
+      />
+    )
+  }
+
+  <RecordPanel post={post} history={history} path={path} />
+  <RecordCopy />
+  <HostFooter />
+</PublicLayout>

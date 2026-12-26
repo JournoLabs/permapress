@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, jest, spyOn, test } from 'bun:test'
 import { serverTiming, timeRequest } from './serverTiming'
 
 describe('serverTiming', () => {
@@ -35,29 +35,40 @@ describe('serverTiming', () => {
 })
 
 describe('timeRequest', () => {
-  test('counts synchronous work as blocked and network waits as not', async () => {
-    const lines: string[] = []
-    const response = await timeRequest(
-      '/posts',
-      async () => {
-        await new Promise((r) => setTimeout(r, 60))
-        const until = performance.now() + 150
-        while (performance.now() < until) {
-          // spin: blocks the event loop
-        }
-        return new Response('ok', { headers: { 'Server-Timing': 'directory;dur=1.0' } })
-      },
-      (line) => lines.push(line),
-    )
+  afterEach(() => {
+    jest.useRealTimers()
+  })
 
-    const header = response.headers.get('Server-Timing') ?? ''
-    expect(header).toMatch(/^directory;dur=1\.0, response;dur=[\d.]+, blocked;dur=[\d.]+$/)
-    const blocked = Number(header.match(/blocked;dur=([\d.]+)/)?.[1])
-    expect(blocked).toBeGreaterThanOrEqual(100)
-    expect(blocked).toBeLessThan(200)
-    expect(lines[0]).toMatch(
-      /^timing \/posts response=\d+ms blocked=\d+ms maxlag=\d+ms status=200 instance=[0-9a-f]+#\d+$/,
-    )
+  // On a fake clock: a real one also counts the time a busy machine keeps the process waiting.
+  test('counts synchronous work as blocked and network waits as not', async () => {
+    jest.useFakeTimers()
+    const clock = performance.now.bind(performance)
+    let spun = 0
+    const now = spyOn(performance, 'now').mockImplementation(() => clock() + spun)
+    try {
+      const lines: string[] = []
+      const pending = timeRequest(
+        '/posts',
+        async () => {
+          await new Promise((r) => setTimeout(r, 60))
+          // Synchronous work: the clock moves on and no timer fires.
+          spun += 150
+          return new Response('ok', { headers: { 'Server-Timing': 'directory;dur=1.0' } })
+        },
+        (line) => lines.push(line),
+      )
+      // The network wait: timers fire on time.
+      jest.advanceTimersByTime(60)
+      const response = await pending
+
+      // The 150 ms of work, less the 20 ms until the next tick was due.
+      expect(response.headers.get('Server-Timing')).toBe('directory;dur=1.0, response;dur=210.0, blocked;dur=130.0')
+      expect(lines[0]).toMatch(
+        /^timing \/posts response=210ms blocked=130ms maxlag=130ms status=200 instance=[0-9a-f]+#\d+$/,
+      )
+    } finally {
+      now.mockRestore()
+    }
   })
 
   test('logs a second line when the last byte of the body has left', async () => {

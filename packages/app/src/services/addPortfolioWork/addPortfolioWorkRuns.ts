@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
+import { isLive } from 'durable-runs'
 import { useRuns } from 'durable-runs/react'
 import { perfSpan } from '~/helpers/perfProfile'
+import { clipSettled } from '~/helpers/portfolioGallery'
 import {
   resultOf,
   stepOf,
@@ -30,9 +32,24 @@ export async function startAddWork(input: AddWorkInput): Promise<AddWorkResult> 
     result = resultOf(await runs.wait(id, { ended: true })).result
   } catch (err) {
     console.warn('Add work didn’t start', err)
+    // No run ended, so `appRuns` won't check the clip's section.
+    void clipSettled(input.clipId).catch((e) => console.warn('Checking the clip’s section failed', e))
   }
   endRun({ detail: { result } })
   return result
+}
+
+/**
+ * Whether Add work is still reading this clip, so its image isn't known yet. When the journal can't
+ * be read it isn't known either.
+ */
+export async function addWorkRunning(clipId: string): Promise<boolean> {
+  try {
+    return (await runs.list({ kind: 'add-work', subject: clipId })).some((run) => isLive(run.status))
+  } catch (err) {
+    console.warn('Reading the clip’s Add work run failed', err)
+    return true
+  }
 }
 
 /** The newest run of this clip: its step while going, how it ended if that was in this page load. */

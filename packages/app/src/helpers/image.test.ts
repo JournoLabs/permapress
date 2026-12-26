@@ -4,15 +4,14 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { JSDOM } from 'jsdom'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' })
-Object.assign(globalThis, { window: dom.window, document: dom.window.document, DOMParser: dom.window.DOMParser, FileReader: dom.window.FileReader })
+Object.assign(globalThis, { window: dom.window, document: dom.window.document, DOMParser: dom.window.DOMParser })
 
-const { convertImageToDataUrl } = await import('./image')
+const { blobToDataUrl, convertImageToDataUrl } = await import('./image')
 const { materializeImportedHtmlImages } = await import('./materializeImportedHtmlImages')
 
 const realFetch = globalThis.fetch
 afterEach(() => { globalThis.fetch = realFetch })
 
-// The body is a jsdom Blob so jsdom's FileReader can read it.
 const stubFetch = (status: number, contentType: string, body: string) => {
   const requested: string[] = []
   globalThis.fetch = (async (url: string) => {
@@ -21,11 +20,27 @@ const stubFetch = (status: number, contentType: string, body: string) => {
       ok: status >= 200 && status < 300,
       status,
       headers: new Headers({ 'content-type': contentType }),
-      blob: async () => new dom.window.Blob([body], { type: contentType }),
+      blob: async () => new Blob([body], { type: contentType }),
     }
   }) as unknown as typeof fetch
   return requested
 }
+
+describe('blobToDataUrl', () => {
+  test('is the bytes under the blob\'s own type', async () => {
+    expect(await blobToDataUrl(new Blob(['<svg/>'], { type: 'image/svg+xml' }))).toBe('data:image/svg+xml;base64,PHN2Zy8+')
+  })
+
+  test('a blob with no type is unnamed bytes, never text', async () => {
+    expect(await blobToDataUrl(new Blob(['abc']))).toBe('data:application/octet-stream;base64,YWJj')
+  })
+
+  test('reads a blob larger than one call can spread', async () => {
+    const bytes = new Uint8Array(300_000).map((_, i) => i % 251)
+    const dataUrl = await blobToDataUrl(new Blob([bytes], { type: 'image/png' }))
+    expect(Buffer.from(dataUrl.split(',')[1]!, 'base64').equals(Buffer.from(bytes))).toBe(true)
+  })
+})
 
 describe('convertImageToDataUrl', () => {
   test('inlines an image', async () => {

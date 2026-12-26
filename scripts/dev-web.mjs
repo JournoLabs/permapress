@@ -6,8 +6,10 @@
  * - Ensures local TLS certs via mkcert (secure context for SubtleCrypto / COOP)
  * - Spawns Astro (site) and Vite (app) on internal ports
  * - Host-routes a public HTTPS proxy so both share one port (VITE_PORT / PORT / 5173)
- * - Billing is same-origin on the app host: Vite proxies `/api/auth` + `/api/billing`
- *   to Django (`PERMAPRESS_API_ORIGIN`, default http://api.local.permapress.xyz)
+ * - The API is same-origin on the app host: Vite proxies the `/api/*` paths that
+ *   apps/web/vite.config.ts lists to Django (`PERMAPRESS_API_ORIGIN`, default
+ *   http://api.local.permapress.xyz)
+ * - The shell wins over `.env`, here and in both servers it starts
  *
  *   bun run dev:web           → site + app
  *   bun run dev:web:billing   → also stripe listen → Django webhooks
@@ -17,7 +19,7 @@
  * page addresses open the local render. On the twin the site reads the twin's chain too.
  *
  *   https://local.permapress.xyz:<port>         → Astro site
- *   https://app.local.permapress.xyz:<port>     → Vite SPA (+ billing proxy)
+ *   https://app.local.permapress.xyz:<port>     → Vite SPA (+ API proxy)
  */
 
 import { spawn, spawnSync } from 'node:child_process'
@@ -27,7 +29,8 @@ import https from 'node:https'
 import net from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { defaultTwinJsonPath, isTwinRequested, readTwinJson, twinEnv } from '../packages/vite-config/src/twin.ts'
+import { devWebEnvs } from '../packages/vite-config/src/devWeb.ts'
+import { loadWorkspaceEnv } from '../packages/vite-config/src/env.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const workspaceRoot = path.resolve(__dirname, '..')
@@ -47,46 +50,7 @@ const STRIPE_LISTEN_EVENTS = [
 ].join(',')
 
 const withBilling = process.argv.includes('--billing')
-
-function loadEnvFile(envPath) {
-  if (!existsSync(envPath)) return {}
-  const out = {}
-  for (const line of readFileSync(envPath, 'utf8').split('\n')) {
-    const trimmed = line.trim()
-    if (!trimmed || trimmed.startsWith('#')) continue
-    const eq = trimmed.indexOf('=')
-    if (eq === -1) continue
-    const key = trimmed.slice(0, eq).trim()
-    let value = trimmed.slice(eq + 1).trim()
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
-      value = value.slice(1, -1)
-    }
-    out[key] = value
-  }
-  return out
-}
-
-function loadRootEnv() {
-  return loadEnvFile(path.join(workspaceRoot, '.env'))
-}
-
-/**
- * The site's `PUBLIC_CHAIN*` for the twin: the same overrides the app's twin plugin sets as
- * `VITE_CHAIN*`. Empty unless `CHAIN=twin`.
- */
-function siteTwinEnv(rootEnv) {
-  const env = { ...rootEnv, ...process.env }
-  if (!isTwinRequested(env)) return {}
-  const file = env.SEED_TWIN_JSON?.trim() || defaultTwinJsonPath(workspaceRoot)
-  return Object.fromEntries(
-    Object.entries(twinEnv(readTwinJson(file)))
-      .filter(([key]) => key.startsWith('VITE_CHAIN'))
-      .map(([key, value]) => [key.replace(/^VITE_/, 'PUBLIC_'), value]),
-  )
-}
+const env = loadWorkspaceEnv(workspaceRoot)
 
 function parsePort(value, fallback) {
   const n = parseInt(String(value ?? ''), 10)
@@ -112,7 +76,7 @@ async function ensureHosts() {
     return
   }
 
-  if (process.env.PERMAPRESS_DEV_SKIP_HOSTS === '1') {
+  if (env.PERMAPRESS_DEV_SKIP_HOSTS === '1') {
     console.warn(
       `[dev:web] Skipping hosts update (PERMAPRESS_DEV_SKIP_HOSTS=1); missing: ${missing.join(', ')}`,
     )
@@ -282,7 +246,7 @@ function spawnLogged(label, command, args, options = {}, ctl = {}) {
  * @returns {Promise<boolean>}
  */
 function startStripeListen(forwardTo) {
-  if (process.env.PERMAPRESS_DEV_SKIP_STRIPE === '1') {
+  if (env.PERMAPRESS_DEV_SKIP_STRIPE === '1') {
     console.warn('[dev:web] Skipping stripe listen (PERMAPRESS_DEV_SKIP_STRIPE=1)')
     return Promise.resolve(false)
   }
@@ -486,15 +450,7 @@ function createHostProxy(publicPort, sitePort, appPort, tls) {
 }
 
 async function main() {
-  const rootEnv = loadRootEnv()
-  const publicPort = parsePort(process.env.VITE_PORT || process.env.PORT || rootEnv.VITE_PORT || rootEnv.PORT, 5173)
-  const apiOrigin = (
-    process.env.PERMAPRESS_API_ORIGIN ||
-    rootEnv.PERMAPRESS_API_ORIGIN ||
-    'http://api.local.permapress.xyz'
-  )
-    .trim()
-    .replace(/\/$/, '')
+  const publicPort = parsePort(env.VITE_PORT || env.PORT, 5173)
 
   await ensureHosts()
   const tls = ensureLocalTlsCerts()
@@ -521,14 +477,19 @@ async function main() {
     console.warn(`[dev:web] Port ${SITE_INTERNAL_PORT} busy; Astro on ${siteInternalPort}`)
   }
 
-  const publicSiteOrigin = `https://${SITE_HOST}:${publicPort}`
-  const appPublicHost = process.env.VITE_PUBLIC_HOST || rootEnv.VITE_PUBLIC_HOST || publicSiteOrigin
+  const { reader, app, apiOrigin, publicHost } = devWebEnvs(env, {
+    workspaceRoot,
+    appPort: appInternalPort,
+    publicPort,
+    appHost: APP_HOST,
+    siteOrigin: `https://${SITE_HOST}:${publicPort}`,
+  })
 
   console.log(`[dev:web] Public HTTPS port ${publicPort}`)
   console.log(`[dev:web] Astro internal :${siteInternalPort}`)
   console.log(`[dev:web] Vite internal  :${appInternalPort}`)
-  console.log(`[dev:web] Django API     ${apiOrigin} (Vite proxies /api/auth + /api/billing)`)
-  console.log(`[dev:web] Page links   ${appPublicHost}`)
+  console.log(`[dev:web] Django API     ${apiOrigin} (Vite proxies the app's /api/* paths)`)
+  console.log(`[dev:web] Page links   ${publicHost}`)
 
   const bunBin =
     typeof process.execPath === 'string' && process.execPath.includes('bun')
@@ -549,11 +510,7 @@ async function main() {
     ['--bun', 'run', 'astro', 'dev', '--host', '127.0.0.1', '--port', String(siteInternalPort)],
     {
       cwd: path.join(workspaceRoot, 'apps/reader'),
-      env: {
-        ...process.env,
-        ...rootEnv,
-        ...siteTwinEnv(rootEnv),
-      },
+      env: reader,
     },
   )
   children.push(siteChild)
@@ -564,19 +521,7 @@ async function main() {
     ['--bun', 'run', 'vite'],
     {
       cwd: path.join(workspaceRoot, 'apps/web'),
-      env: {
-        ...process.env,
-        ...rootEnv,
-        // Internal listen port (vite.config prefers PERMAPRESS_DEV_INTERNAL_PORT)
-        VITE_PORT: String(appInternalPort),
-        PORT: String(appInternalPort),
-        PERMAPRESS_DEV_INTERNAL_PORT: String(appInternalPort),
-        PERMAPRESS_DEV_PUBLIC_HOST: APP_HOST,
-        PERMAPRESS_DEV_PUBLIC_PORT: String(publicPort),
-        PERMAPRESS_DEV_PUBLIC_PROTOCOL: 'https',
-        PERMAPRESS_API_ORIGIN: apiOrigin,
-        VITE_PUBLIC_HOST: appPublicHost,
-      },
+      env: app,
     },
   )
   children.push(viteChild)
@@ -592,7 +537,7 @@ async function main() {
   console.log('[dev:web] Ready')
   console.log(`  Site     https://${SITE_HOST}:${publicPort}`)
   console.log(`  App      https://${APP_HOST}:${publicPort}`)
-  console.log(`  Billing  same-origin /api/* → ${apiOrigin}`)
+  console.log(`  API      same-origin /api/* → ${apiOrigin}`)
   if (withBilling) {
     console.log(
       `  Stripe   ${stripeListenActive ? 'listen active → Django webhooks' : 'listen skipped — status pull still works'}`,

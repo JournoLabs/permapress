@@ -11,6 +11,7 @@ import ApproveDialog from '~/components/Republish/ApproveDialog'
 import FoundStep from '~/components/Republish/FoundStep'
 import ProgressView from '~/components/Republish/ProgressView'
 import { Button } from '~/components/ui/button'
+import RepublishLapsed, { RepublishNeedsPremium } from '~/components/Republish/RepublishLapsed'
 import RepublishMore, { useCancelRepublish } from '~/components/Republish/RepublishMore'
 import { RepublishStart } from '~/components/Republish/RepublishStart'
 import RepublishSteps, { STEP_NAMES } from '~/components/Republish/RepublishSteps'
@@ -58,6 +59,8 @@ type Props = {
   /** A held name with an entry now: its post offers Try again (0248). */
   isAuthorAssigned?: (name: string) => boolean
   pipelineEnabled?: boolean
+  /** The API refuses every write but Cancel, so the tab draws no other (principle 15, 0333). */
+  needsPremium?: boolean
   onGoToSetup?: () => void
   onSetUpKey?: () => void
 }
@@ -106,6 +109,7 @@ const RepublishTab: FC<Props> = ({
   onRetryRuns,
   isAuthorAssigned,
   pipelineEnabled = true,
+  needsPremium = false,
   onGoToSetup,
   onSetUpKey,
 }) => {
@@ -134,7 +138,8 @@ const RepublishTab: FC<Props> = ({
   const [titlePublished, setTitlePublished] = useState<{ id: number; home: CanonicalHome } | null>(null)
   const publishedHome = m && titlePublished?.id === m.id ? titlePublished.home : null
   const titleHome = publishedHome ?? canonicalHomeOf(publication?.data)
-  const ready = m != null && isLinked(m) && isInspected(m) && m.status !== 'cancelled' && m.status !== 'failed'
+  const ready =
+    !needsPremium && m != null && isLinked(m) && isInspected(m) && m.status !== 'cancelled' && m.status !== 'failed'
   const testsKey = r.tests.length
   useEffect(() => {
     if (!ready || selection.saving) return
@@ -155,6 +160,19 @@ const RepublishTab: FC<Props> = ({
   const mode = tabMode(m)
   if (mode === 'start' || !m || !summaries) {
     const endedFact = m ? statusLine(m, new Date()).line : undefined
+    if (needsPremium) {
+      return (
+        <div className="mx-auto w-full max-w-2xl space-y-2 px-6 py-10">
+          {endedFact ? <p className="m-0 text-[13.5px] font-semibold text-ink">{endedFact}</p> : null}
+          {r.error ? (
+            <p className="m-0 text-[12.5px] text-ink-2" role="alert">
+              {r.error}
+            </p>
+          ) : null}
+          <RepublishNeedsPremium />
+        </div>
+      )
+    }
     return onStart ? (
       <RepublishStart feedSite={feedSite || (m?.site ?? '')} onStart={onStart} busy={r.busy} endedFact={endedFact} />
     ) : endedFact ? (
@@ -216,7 +234,7 @@ const RepublishTab: FC<Props> = ({
       />
     ) : null
 
-  if (mode === 'progress' && !settingsOpen) {
+  if (mode === 'progress' && (needsPremium || !settingsOpen)) {
     const waiting = needsYouRuns(r.candidates)
     return (
       <div className="mx-auto w-full max-w-4xl px-6 py-8">
@@ -239,6 +257,7 @@ const RepublishTab: FC<Props> = ({
           onSettings={() => setSettingsOpen(true)}
           onStartNew={onStart ? () => void onStart(m.sourceUrl) : undefined}
           pipelineEnabled={pipelineEnabled}
+          needsPremium={needsPremium}
           onGoToSetup={onGoToSetup}
           onSetUpKey={onSetUpKey}
         />
@@ -249,6 +268,10 @@ const RepublishTab: FC<Props> = ({
         ) : null}
       </div>
     )
+  }
+
+  if (needsPremium) {
+    return <RepublishLapsed m={m} summaries={summaries} busy={r.busy} cancelling={cancelling} onCancel={onCancel} error={r.error} />
   }
 
   const want = chosen ?? firstStep(m)

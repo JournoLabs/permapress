@@ -1,5 +1,5 @@
-// G10-10: startImageUpload built its placeholder transaction before the FileReader ran and
-// dispatched it from onload, so an edit made during the read threw a mismatched-transaction
+// G10-10: startImageUpload built its placeholder transaction before the file was read and
+// dispatched it afterwards, so an edit made during the read threw a mismatched-transaction
 // RangeError. It also read the file twice, and an image that failed to decode left its placeholder.
 import { afterEach, expect, mock, test } from 'bun:test'
 import { JSDOM } from 'jsdom'
@@ -8,15 +8,16 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http:
 const w = dom.window as any
 Object.assign(globalThis, {
   window: w, document: w.document, navigator: w.navigator, Node: w.Node, Element: w.Element, HTMLElement: w.HTMLElement,
-  DOMParser: w.DOMParser, getComputedStyle: w.getComputedStyle, MutationObserver: w.MutationObserver, FileReader: w.FileReader,
+  DOMParser: w.DOMParser, getComputedStyle: w.getComputedStyle, MutationObserver: w.MutationObserver,
   requestAnimationFrame: (cb: any) => setTimeout(cb, 0), cancelAnimationFrame: clearTimeout,
 })
 
 // jsdom loads no images; this one decodes unless its src is marked bad.
 let reads = 0
 let decodes = 0
-const realRead = w.FileReader.prototype.readAsDataURL
-w.FileReader.prototype.readAsDataURL = function (this: any, blob: Blob) { reads++; return realRead.call(this, blob) }
+class CountedFile extends File {
+  override arrayBuffer() { reads++; return super.arrayBuffer() }
+}
 class StubImage {
   onload: (() => void) | null = null
   onerror: (() => void) | null = null
@@ -47,7 +48,7 @@ const settle = async () => {
   for (const end = Date.now() + 4000; decodes === 0 && Date.now() < end;) await Bun.sleep(5)
   await Bun.sleep(5)
 }
-const png = (type = 'image/png') => new w.File(['png-bytes'], 'a.png', { type })
+const png = (type = 'image/png') => new CountedFile(['png-bytes'], 'a.png', { type })
 
 test('typing while the file is read neither throws nor loses the image', async () => {
   const editor = editorWith('<p>one</p><p>two</p>')

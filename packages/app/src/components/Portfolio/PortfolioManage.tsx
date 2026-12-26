@@ -2,7 +2,7 @@ import { FC, MutableRefObject, Profiler, useCallback, useEffect, useId, useMemo,
 import { Form } from 'react-final-form'
 import { useItemProperty } from '@seedprotocol/react'
 import type { IItem } from '@seedprotocol/sdk'
-import { PORTFOLIO_VIEWS, portfolioViewLabel, type PortfolioView } from '@permapress/imprint'
+import { PORTFOLIO_VIEWS, portfolioGalleryOk, portfolioViewLabel, type PortfolioView } from '@permapress/imprint'
 import { EllipsisVerticalIcon } from 'lucide-react'
 import FormField from '~/components/Form/FormField'
 import ArrivingRow from '~/components/Page/ArrivingRow'
@@ -29,6 +29,7 @@ import {
   removePortfolioSection,
   sweepOrphanedDrafts,
 } from '~/helpers/createPortfolio'
+import { GALLERY_NEEDS, clipHasImage } from '~/helpers/portfolioGallery'
 import {
   FEATURED_MAX,
   entryNamesItem,
@@ -81,11 +82,6 @@ function sectionOf(sections: readonly IItem<any>[], clip: IItem<any>): IItem<any
   return sections.find((s) =>
     readRelationList(relationListField(s, 'clips')).some((id) => entryNamesItem(id, clip)),
   )
-}
-
-function hasImage(clip: IItem<any>): boolean {
-  const value = itemText(clip, 'image')
-  return value.trim() !== ''
 }
 
 /**
@@ -432,8 +428,9 @@ const SectionPanel: FC<{
   // Add work opens again once the last row has finished leaving (0168: the empty state waits).
   const open = (empty && motion.leaving.size === 0) || adding
   const index = sections.findIndex((s) => itemKey(s) === key)
-  const noImage = clips.filter((c) => !(images[itemKey(c)] ?? hasImage(c)))
-  const galleryOk = clips.length > 0 && noImage.length === 0
+  const hasImage = (c: IItem<any>) => images[itemKey(c)] ?? clipHasImage(c)
+  const noImage = clips.filter((c) => !hasImage(c))
+  const galleryOk = portfolioGalleryOk(clips.map((c) => ({ hasImage: hasImage(c) })))
   const ideas = name.trim() ? [] : sectionNameIdeas(sections.map((s) => itemText(s, 'name')))
 
   const setView = async (next: PortfolioView) => {
@@ -627,7 +624,7 @@ const SectionPanel: FC<{
 
       {galleryWhy ? (
         <p className="mt-2 text-[12.5px] text-ink-2">
-          Gallery needs an image on every item.{' '}
+          {GALLERY_NEEDS}{' '}
           {noImage.length === 1 ? 'One here doesn’t have one' : `${noImage.length} here don’t have one`}:{' '}
           {noImage.map((c, i) => (
             <span key={itemKey(c)}>
