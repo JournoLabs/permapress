@@ -22,12 +22,17 @@ const { act } = React
 // What SeedImage draws first: a gateway URL, or the local file it found.
 let firstSrc = 'https://gateway-one.example/tx'
 
+const seedReact = { ...(await import('@seedprotocol/react')) }
+const seedSdk = { ...(await import('@seedprotocol/sdk')) }
+/** The image properties the record holds. */
+let IMAGES = ['logo', 'avatarImage']
 mock.module('@seedprotocol/react', () => ({
+  ...seedReact,
   useItemProperty: ({ propertyName }: { propertyName: string }) => ({
     property:
-      propertyName === 'logo' || propertyName === 'avatarImage'
+      IMAGES.includes(propertyName)
         ? { propertyName, value: 'logo.png', seedLocalId: 'L1' }
-        : { propertyName, value: 'Ada' },
+        : { propertyName, value: propertyName === 'coverImage' ? '' : 'Ada' },
   }),
   SeedImage: ({ onError }: { onError?: (e: unknown) => void }) =>
     React.createElement('img', { 'data-seed-image': '', src: firstSrc, onError }),
@@ -41,13 +46,18 @@ mock.module('~/components/Page/SeedListRow', () => ({
   seedRowTime: () => null,
   useListRowItem: (_model: string, item: unknown) => item,
 }))
-mock.module('@seedprotocol/sdk', () => ({ getCorrectId: (id: string) => ({ localId: id, uid: undefined }) }))
+mock.module('@seedprotocol/sdk', () => ({
+  ...seedSdk,
+  getCorrectId: (id: string) => ({ localId: id, uid: undefined }),
+}))
 
 const { createRoot } = await import('react-dom/client')
 const { PublicationLogoThumbnail } = await import('~/components/Publication/PublicationLogoThumbnail')
 const { IdentityAvatar } = await import('~/components/Identity/IdentityAvatar')
 const { MemoryRouter } = await import('react-router')
 const { default: NamedListItem } = await import('~/components/Page/NamedListItem')
+const { useHeadSpecimen } = await import('~/components/Manage/ManageHead')
+const { PortfolioHeader } = await import('@permapress/reader-ui')
 const { seedImageRetriesGateway } = await import('~/helpers/image')
 
 let root: ReturnType<typeof createRoot> | null = null
@@ -62,6 +72,7 @@ afterEach(() => {
   root = null
   document.body.innerHTML = ''
   firstSrc = 'https://gateway-one.example/tx'
+  IMAGES = ['logo', 'avatarImage']
 })
 
 async function fail(host: HTMLElement) {
@@ -78,11 +89,18 @@ const row = (model: 'Publication' | 'Portfolio') => () =>
     React.createElement(NamedListItem, { model, item: { seedLocalId: 'L1', name: 'The Ledger' } as never }),
   )
 
+/** The public head as manage and Preview draw it, with the logo on this device. */
+const Head = () => {
+  const { seed, cover, mark } = useHeadSpecimen('Portfolio', { seedLocalId: 'L1' })
+  return React.createElement(PortfolioHeader, { portfolio: seed, cover, mark, specimen: true })
+}
+
 const elements = [
   ['the publication picker logo', () => React.createElement(PublicationLogoThumbnail, { seedLocalId: 'L1', label: 'The Ledger' })],
   ['the identity avatar', () => React.createElement(IdentityAvatar, { identityId: 'L1', width: 40, height: 40 })],
   ['a publication’s list row', row('Publication')],
   ['a portfolio’s list row', row('Portfolio')],
+  ['a portfolio’s head in Preview', () => React.createElement(Head)],
 ] as const
 
 for (const [name, element] of elements) {
@@ -105,4 +123,15 @@ test('seedImageRetriesGateway reads the failing src', () => {
   expect(seedImageRetriesGateway({ currentTarget: { src: 'https://arweave.net/abc' } })).toBe(true)
   expect(seedImageRetriesGateway({ currentTarget: { src: 'blob:http://localhost/x' } })).toBe(false)
   expect(seedImageRetriesGateway({ currentTarget: { src: 'data:image/gif;base64,R0lG' } })).toBe(false)
+})
+
+test('a head’s local cover that fails gives way to the drawn band; a gateway error does not', async () => {
+  IMAGES = ['coverImage']
+  const host = await render(React.createElement(Head))
+  await fail(host)
+  expect(host.querySelector('[data-head-band] img') !== null).toBe(true)
+  host.querySelector('img')!.setAttribute('src', 'blob:http://localhost/cover')
+  await fail(host)
+  expect(host.querySelector('[data-head-band] img') === null).toBe(true)
+  expect(host.querySelector('[data-head-band] span[aria-hidden]') !== null).toBe(true)
 })

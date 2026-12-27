@@ -3,14 +3,20 @@
  * One localStorage row per draft. Saved pipelines live on Django.
  */
 
-import type { FieldMapping } from '@seedprotocol/mapping'
+import { lookupKey, type FieldMapping } from '@seedprotocol/mapping'
 import {
   HOLD_UNASSIGNED,
   parseUnassignedAuthor,
   sameUnassignedAuthor,
+  swapUnassignedRef,
   type UnassignedAuthor,
 } from '~/helpers/unassignedAuthor'
-import { parseLookupBlock, parseLookupSplit } from '~/helpers/feedMapLookup'
+import {
+  lookupEntriesOf,
+  parseLookupBlock,
+  parseLookupSplit,
+  swapLookupRefs,
+} from '~/helpers/feedMapLookup'
 import { parseAssemble, parseDerive } from '~/helpers/feedMapDeriveAssemble'
 import { isWhenActive, parsePublishWhen, type PublishWhen } from '~/helpers/feedMapWhen'
 
@@ -292,6 +298,36 @@ function whenKey(when: PublishWhen): string {
     join: parsed.join,
     conditions: parsed.conditions.map((c) => ({ ...c, value: c.value?.trim() })),
   })
+}
+
+/** The authors edge's entries by name; the order of an entry's refs is the byline's (0244). */
+function authorEntriesKey(mappings: FieldMapping[]): string {
+  const authors = mappings.find((mapping) => mapping.propertyName === 'authors')
+  return lookupEntriesOf(authors)
+    .map((entry) => stableJson([lookupKey(entry.value), entry.refs]))
+    .sort()
+    .join('\n')
+}
+
+/**
+ * Every setting a feed test reads, as one string. Unlike `unsavedFeedMapParts` it has the authors
+ * entries. `uidSwaps` reads an identity's local id as the uid it was published as.
+ */
+export function feedTestSettingsKey(
+  config: FeedMapSavedConfig,
+  uidSwaps: ReadonlyMap<string, string> = new Map(),
+): string {
+  const mappings = swapLookupRefs(config.mappings, uidSwaps)
+  const unassigned = swapUnassignedRef(config.unassignedAuthor ?? HOLD_UNASSIGNED, uidSwaps)
+  return stableJson([
+    config.feedUrl.trim(),
+    config.publicationSeedUid,
+    mappingsKey(mappings),
+    authorEntriesKey(mappings),
+    whenKey(config.publishWhen),
+    unassigned.mode,
+    unassigned.mode === 'as_identity' ? (unassigned.ref ?? '') : '',
+  ])
 }
 
 /**

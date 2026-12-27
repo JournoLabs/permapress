@@ -2,7 +2,9 @@
 // to its new pipeline doesn't.
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { JSDOM } from 'jsdom'
-import type { FeedItemRunResponse, FeedPipelineResponse } from '~/helpers/autoPublishApi'
+import type { FieldMapping, LookupEntry } from '@seedprotocol/mapping'
+import type PostPreviewType from '~/components/Feed/setup/PostPreview'
+import type { FeedItemRunResponse, FeedItemTestResponse, FeedPipelineResponse } from '~/helpers/autoPublishApi'
 import type { useFeedMapPersist } from '~/hooks/useFeedMapPersist'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' })
@@ -15,6 +17,9 @@ Object.assign(globalThis, {
   Element: dom.window.Element,
   Node: dom.window.Node,
   DOMParser: dom.window.DOMParser,
+  XMLSerializer: dom.window.XMLSerializer,
+  requestAnimationFrame: (fn: () => void) => setTimeout(fn, 0),
+  cancelAnimationFrame: clearTimeout,
   getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
   IS_REACT_ACT_ENVIRONMENT: true,
 })
@@ -31,10 +36,22 @@ const pipeline = (id: number, over: Partial<FeedPipelineResponse> = {}) =>
     enabled: false,
     ...over,
   }) as unknown as FeedPipelineResponse
+const withAuthors = (entries: LookupEntry[]): FieldMapping[] => [
+  { sourceId: 'rss-title', propertyName: 'title' },
+  { sourceId: 'rss-guid', propertyName: 'authors', resolve: 'lookup', lookup: { entries } },
+]
+/** Guids of a feed's items after its first. */
+let moreItems: string[] = []
 const xml = (url: string) =>
-  `<rss version="2.0"><channel><title>Channel ${url}</title><item><title>Item of ${url}</title><guid>${url}</guid></item></channel></rss>`
+  `<rss version="2.0"><channel><title>Channel ${url}</title>${[url, ...moreItems]
+    .map((guid) => `<item><title>Item of ${guid}</title><guid>${guid}</guid></item>`)
+    .join('')}</channel></rss>`
+/** What the server answers for each tested item, by guid; null is a request that fails. */
+let tested: (guid: string) => Partial<FeedItemTestResponse> | null = () => ({})
 
 let redesign = false
+/** The API hasn't said which layout it can serve. */
+let layoutPending = false
 /** Held back until the test lets it go; everything else answers at once. */
 let hold: { path: string; release: () => void; wait: Promise<void> } | null = null
 const holding = (path: string) => {
@@ -42,8 +59,14 @@ const holding = (path: string) => {
   const wait = new Promise<void>((resolve) => (release = resolve))
   hold = { path, release, wait }
 }
+/** Paths that answer with an error until the test clears them. */
+const failing = new Set<string>()
+/** Every path asked for, in order. */
+const asked: string[] = []
 const answer = async <T,>(path: string, value: T): Promise<T> => {
+  asked.push(path)
   if (hold?.path === path) await hold.wait
+  if (failing.has(path)) throw new Error(`${path} failed`)
   return value
 }
 const api = await import('~/helpers/autoPublishApi')
@@ -53,13 +76,40 @@ mock.module('~/helpers/autoPublishApi', () => ({
   fetchFeedRuns: (_t: string, id: number) =>
     answer(`runs:${id}`, [{ id, itemKey: 'k', itemTitle: `Run of ${id}`, status: 'held', error: null, seedUid: null, createdAt: '2026-12-24T10:00:00Z' } as unknown as FeedItemRunResponse]),
   previewFeed: (_t: string, url: string) => answer(`sample:${url}`, { xml: xml(url), channelTitle: `Channel ${url}` }),
-  resolveFeedUrl: async () => ({ class: 'unknown', contentType: '' }),
+  testFeedItem: async (_t: string, _id: number, body: { item: { guid?: string } }) => {
+    const guid = body.item.guid!
+    const said = await answer(`test:${guid}`, tested(guid))
+    if (!said) throw new Error('The feed answered 503')
+    return { outcome: 'publish', reason: null, field: null, unmet: null, heldAuthor: null, missing: [], bag: { title: `Server ${guid}` }, ...said }
+  },
+  resolveFeedUrl: (_t: string, url: string) => answer(`probe:${url}`, { class: 'unknown', contentType: '' }),
+  putFeedAuthors: (_t: string, id: number, entries: LookupEntry[]) =>
+    answer(`authors:${id}`, { pipeline: pipeline(id, { mappingDocument: { mappings: withAuthors(entries) } as never }) }),
   fetchAutomationGrant: async () => ({ status: 'missing', needsEnroll: true }),
 }))
+type Billing = { token: string | null; sessionAddress: string | null; walletAddress: string | null }
+const SIGNED_IN: Billing = { token: 't', sessionAddress: WALLET, walletAddress: WALLET }
+/** The provider's value: a new token or wallet makes a new `ensureSession`, as the real one does. */
+const billingOf = (over: Partial<Billing> = {}) => {
+  const now = { ...SIGNED_IN, ...over }
+  return { ...now, ensureSession: async () => now.token }
+}
+let billing = billingOf()
+const billingReaders = new Set<() => void>()
+const setBilling = async (over: Partial<Billing>) => {
+  await act(async () => {
+    billing = billingOf(over)
+    for (const reader of billingReaders) reader()
+  })
+  await settle()
+}
+const subscribeBilling = (reader: () => void) => {
+  billingReaders.add(reader)
+  return () => void billingReaders.delete(reader)
+}
 mock.module('~/billing/BillingSessionContext', () => ({
-  useBillingSession: () => ({ token: 't', sessionAddress: WALLET, ensureSession }),
+  useBillingSession: () => useSyncExternalStore(subscribeBilling, () => billing),
 }))
-const ensureSession = async () => 't'
 mock.module('~/support/SupportSessionContext', () => ({ useSupportSession: () => support }))
 const support = { active: false }
 mock.module('~/hooks/usePremiumEntitlement', () => ({
@@ -69,6 +119,7 @@ const features = await import('~/helpers/features')
 mock.module('~/helpers/features', () => ({
   ...features,
   useFeature: (name: string) => redesign && (name === 'auto-publish-redesign' || name === 'archive-migration'),
+  useFeatureState: () => ({ on: redesign && !layoutPending, pending: layoutPending }),
 }))
 const items: never[] = []
 const seedReact = await import('@seedprotocol/react')
@@ -89,20 +140,41 @@ mock.module('~/hooks/useRepublish', () => ({
 mock.module('~/components/Republish/RepublishTab', () => ({ default: () => <p>republish tab</p> }))
 mock.module('~/components/Feed/FeedMapPublishConfirm', () => ({ default: () => null }))
 mock.module('~/components/Feed/SamplePageGuest', () => ({ default: () => null }))
-mock.module('~/components/Feed/setup/PostPreview', () => ({ default: () => null }))
+let preview: React.ComponentProps<typeof PostPreviewType>
+mock.module('~/components/Feed/setup/PostPreview', () => ({
+  default: (props: typeof preview) => {
+    preview = props
+    return null
+  },
+}))
+let assignAuthor: (entries: LookupEntry[]) => void
+const authorsSection = await import('~/components/Feed/AuthorsSection')
+mock.module('~/components/Feed/AuthorsSection', () => ({
+  ...authorsSection,
+  default: ({ onChange }: { onChange: typeof assignAuthor }) => {
+    assignAuthor = onChange
+    return null
+  },
+}))
 mock.module('durable-runs/react', () => ({ useRuns: () => [] }))
 mock.module('~/services/runs/appRuns', () => ({ runs: {} }))
 mock.module('~/hooks/useRecordPublishStep', () => ({ useRecordPublishStep: () => ({ label: null, index: 0 }) }))
 // Save's run is another file's; this hands its result back to the page.
 let persist: Parameters<typeof useFeedMapPersist>[0]
+/** An ended Save the page finds as it opens. */
+let failWith: string | null = null
 mock.module('~/hooks/useFeedMapPersist', () => ({
   useFeedMapPersist: (args: typeof persist) => {
     persist = args
+    const { setError } = args.status
+    useEffect(() => {
+      if (failWith) setError(failWith)
+    }, [setError])
     return { unsealedRecords: [], confirmEstimateItems: [], confirmRun: null }
   },
 }))
 
-const { act, StrictMode } = await import('react')
+const { act, StrictMode, useEffect, useSyncExternalStore } = await import('react')
 const { createRoot } = await import('react-dom/client')
 const { MemoryRouter, Route, Routes, useNavigate, useLocation } = await import('react-router')
 const { writeFeedMapDraft, readFeedMapDraft } = await import('~/helpers/feedMapDraft')
@@ -164,7 +236,14 @@ const warn = console.warn
 beforeEach(() => {
   console.warn = () => {}
   redesign = false
+  layoutPending = false
+  moreItems = []
+  tested = () => ({})
   hold = null
+  failWith = null
+  failing.clear()
+  asked.length = 0
+  billing = billingOf()
   localStorage.clear()
   host = document.body.appendChild(document.createElement('div'))
   root = createRoot(host)
@@ -265,4 +344,303 @@ test('the chosen step starts again, and ?tab=republish still opens that tab', as
   expect(said()).not.toContain('republish tab')
   // Feed is answered, so an unchosen page opens past it.
   expect(field()).toBeNull()
+})
+
+const CUSTOM = [{ sourceId: 'rss-guid', propertyName: 'summary' }] as never
+const loadSample = async () => {
+  const button = [...host.querySelectorAll('button')].find((b) => /load sample/i.test(b.textContent ?? ''))!
+  await act(async () => button.click())
+  await settle()
+}
+const mapped = () => persist.map.mappings.map((mapping) => mapping.propertyName)
+
+test('Load sample keeps a saved map after the page’s own load failed', async () => {
+  failing.add('sample:https://feed7.example.com/rss')
+  await open('/auto-publish/7')
+  expect(page()).toMatchObject({ sample: 0, mappings: 1 })
+  failing.clear()
+  await loadSample()
+  expect(page()).toMatchObject({ sample: 1 })
+  expect(mapped()).toEqual(['title'])
+})
+
+test('Load sample keeps a restored draft’s map after the page’s own load failed', async () => {
+  writeFeedMapDraft(WALLET, 'a', { feedUrl: 'https://a.example.com/rss', mappings: CUSTOM })
+  failing.add('sample:https://a.example.com/rss')
+  await open('/auto-publish/draft/a')
+  expect(page()).toMatchObject({ sample: 0, mappings: 1 })
+  failing.clear()
+  await loadSample()
+  expect(page()).toMatchObject({ sample: 1 })
+  expect(mapped()).toEqual(['summary'])
+})
+
+test('Load sample maps another address afresh, and a failed try at one leaves the saved map its own', async () => {
+  await open('/auto-publish/7')
+  await type('https://other.example.com/rss')
+  failing.add('sample:https://other.example.com/rss')
+  await loadSample()
+  await type('https://feed7.example.com/rss')
+  await loadSample()
+  expect(mapped()).toEqual(['title'])
+
+  failing.clear()
+  await type('https://other.example.com/rss')
+  await loadSample()
+  expect(mapped()).toContain('slug')
+})
+
+test('Load sample keeps the map just saved under a new address', async () => {
+  await open('/auto-publish/7')
+  await type('https://other.example.com/rss')
+  await act(async () => persist.sample.keepMapFor('https://other.example.com/rss'))
+  await loadSample()
+  expect(mapped()).toEqual(['title'])
+})
+
+const edit = () => act(async () => persist.map.replaceMappings(CUSTOM))
+
+test('a renewed session keeps unsaved edits', async () => {
+  await open('/auto-publish/7')
+  await edit()
+  await type('https://other.example.com/rss')
+  // The token expires, then the author signs in again.
+  await setBilling({ token: null, sessionAddress: null })
+  await setBilling({ token: 't2' })
+  expect(mapped()).toEqual(['summary'])
+  expect(page()).toMatchObject({ feedUrl: 'https://other.example.com/rss', pipeline: 7 })
+  expect(asked.filter((path) => path === 'pipeline:7')).toHaveLength(1)
+})
+
+test('a renewed session keeps edits made after Save moved the page to its pipeline', async () => {
+  writeFeedMapDraft(WALLET, 'a', { feedUrl: 'https://a.example.com/rss', mappings: CUSTOM })
+  await open('/auto-publish/draft/a')
+  await act(async () => {
+    persist.pipeline.setPipeline(pipeline(7, { feedUrl: 'https://a.example.com/rss' }))
+    persist.onSaved(7, undefined)
+  })
+  await settle()
+  await setBilling({ token: 't2' })
+  expect(mapped()).toEqual(['summary'])
+  expect(asked).not.toContain('pipeline:7')
+})
+
+test('a session renewed after a failed first load opens the pipeline', async () => {
+  failing.add('pipeline:7')
+  await open('/auto-publish/7')
+  expect(page()).toEqual(EMPTY)
+  failing.clear()
+  await setBilling({ token: 't2' })
+  expect(page()).toMatchObject({ sample: 1, mappings: 1, pipeline: 7 })
+})
+
+test('a wallet that connects after the page opens gets its pipeline', async () => {
+  billing = billingOf({ token: null, sessionAddress: null, walletAddress: null })
+  await open('/auto-publish/7')
+  expect(page()).toEqual(EMPTY)
+  await setBilling({})
+  expect(page()).toMatchObject({ sample: 1, mappings: 1, pipeline: 7 })
+})
+
+test('a session signed while the pipeline loads doesn’t load it twice', async () => {
+  holding('pipeline:7')
+  await open('/auto-publish/7')
+  await setBilling({ token: 't2' })
+  await act(async () => hold!.release())
+  await settle()
+  expect(page()).toMatchObject({ pipeline: 7 })
+  expect(asked.filter((path) => path === 'pipeline:7')).toHaveLength(1)
+})
+
+test('another wallet reads the route again, and never sees what the first had', async () => {
+  await open('/auto-publish/7')
+  await edit()
+  failing.add('pipeline:7')
+  await setBilling({ token: 't2', sessionAddress: '0xbob', walletAddress: '0xbob' })
+  expect(page()).toMatchObject({ sample: 0, mappings: 0, pipeline: null })
+})
+
+test('a late answer for the first wallet never fills the page for the second', async () => {
+  holding('pipeline:7')
+  await open('/auto-publish/7')
+  const first = hold!
+  hold = null
+  failing.add('pipeline:7')
+  await setBilling({ token: 't2', sessionAddress: '0xbob', walletAddress: '0xbob' })
+  failing.clear()
+  await act(async () => first.release())
+  await settle()
+  expect(page()).toMatchObject({ sample: 0, mappings: 0, pipeline: null })
+})
+
+test('a failure found as a draft opens is still there once its sample has loaded', async () => {
+  writeFeedMapDraft(WALLET, 'a', { feedUrl: 'https://a.example.com/rss', mappings: CUSTOM })
+  failWith = 'Couldn’t read the feed.'
+  await open('/auto-publish/draft/a')
+  expect(page()).toMatchObject({ sample: 1 })
+  expect(said()).toContain('Couldn’t read the feed.')
+})
+
+const FEED7 = 'https://feed7.example.com/rss'
+const button = (name: string) =>
+  [...host.querySelectorAll('button')].find((b) => b.textContent === name) as HTMLButtonElement | undefined
+const press = async (name: string) => {
+  await act(async () => button(name)!.click())
+  await settle()
+}
+const step = (name: string) => [...host.querySelectorAll<HTMLButtonElement>('[data-step]')].find((b) => b.textContent!.includes(name))!
+const row = (title: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>('button[aria-expanded]')].find((b) => b.textContent!.includes(title))!
+
+test('until the API says which layout it can serve, neither shows', async () => {
+  redesign = true
+  layoutPending = true
+  await open('/auto-publish/7')
+  expect(said()).toContain('Opening Auto-publish…')
+  expect(field()).toBeNull()
+})
+
+test('Run test answers in the Publish step, and the preview is the server’s post', async () => {
+  redesign = true
+  moreItems = ['b', 'c']
+  tested = (guid) =>
+    guid === 'b' ? { outcome: 'hold', reason: 'Missing html.', field: 'html', missing: ['html'], bag: { title: 'Held b' } } : {}
+  await open('/auto-publish/7')
+  await press('Run test')
+  expect(step('Publish').getAttribute('aria-current')).toBe('step')
+  expect(step('Publish').textContent).toContain('2 would publish · 1 would hold')
+  expect(asked.filter((path) => path.startsWith('test:'))).toEqual([`test:${FEED7}`, 'test:b', 'test:c'])
+  expect(preview.answer).toEqual({ kind: 'publish', line: 'Would publish as shown here.' })
+  expect(preview.model!.post!.title).toBe(`Server ${FEED7}`)
+  expect(preview.itemXml).toContain(`<guid>${FEED7}</guid>`)
+  expect(persist.pipeline.pipeline!.enabled).toBe(false)
+
+  await act(async () => row('Item of b').click())
+  await settle()
+  expect(preview).toMatchObject({ itemIndex: 1, markedField: 'html', answer: { kind: 'hold', line: 'Would hold. Missing html.' } })
+  expect(preview.model!.post!.title).toBe('Held b')
+
+  await press('Choose another source')
+  expect(step('Shape').getAttribute('aria-current')).toBe('step')
+  expect(said()).toContain('Would hold. Missing html.')
+  expect(said()).not.toContain('Changed.')
+  await edit()
+  expect(said()).toContain('Changed. Save, then run the test again to check it.')
+  // The answer was for the settings before the edit.
+  expect(preview.answer).toBeNull()
+  expect(preview.markedField).toBeNull()
+  expect(preview.model!.post!.title).not.toBe('Held b')
+
+  await act(async () => preview.onNext!())
+  await settle()
+  await press('Back to the test')
+  expect(step('Publish').getAttribute('aria-current')).toBe('step')
+  expect(preview.itemIndex).toBe(1)
+  expect(said()).toContain('Settings changed since this test')
+  expect(step('Publish').textContent).toContain('Saved · off')
+})
+
+test('while a test runs its settings can’t change, and Stop still works', async () => {
+  redesign = true
+  moreItems = ['b']
+  await open('/auto-publish/7')
+  holding('test:b')
+  await press('Run test')
+  expect(step('Publish').textContent).toContain('Testing…')
+  expect(button('Stop')!.closest('fieldset')!.disabled).toBe(false)
+  await act(async () => step('Feed').click())
+  expect(field().closest('fieldset')!.disabled).toBe(true)
+  await act(async () => step('Publish').click())
+  await press('Stop')
+  expect(said()).toContain('Tested 1 of 2')
+  await act(async () => step('Feed').click())
+  expect(field().closest('fieldset')!.disabled).toBe(false)
+  await act(async () => hold!.release())
+  await settle()
+  expect(step('Publish').textContent).toContain('Tested 1 of 2')
+})
+
+test('a test that couldn’t start says why, and the preview claims no answer', async () => {
+  redesign = true
+  tested = () => null
+  await open('/auto-publish/7')
+  await press('Run test')
+  expect(said()).toContain('The test didn’t run.')
+  expect(said()).toContain('The feed answered 503')
+  expect(host.querySelector('[role="alert"]')).toBeNull()
+  expect(preview.answer).toBeNull()
+  expect(preview.model!.post!.title).toBe(`Item of ${FEED7}`)
+})
+
+test('without a session Run test says to sign in', async () => {
+  redesign = true
+  await open('/auto-publish/7')
+  await setBilling({ token: null, sessionAddress: WALLET })
+  await press('Run test')
+  expect(host.querySelector('[role="alert"]')!.textContent).toBe('Sign in to billing to run a test.')
+  expect(asked.some((path) => path.startsWith('test:'))).toBe(false)
+})
+
+const B_URL = 'https://feed7.example.com/b'
+/** Opens the held row for B, whose page the sample is still reading. */
+const openSlowRow = async (said: Partial<FeedItemTestResponse>) => {
+  redesign = true
+  moreItems = [B_URL]
+  tested = (guid) => (guid === B_URL ? said : {})
+  await open('/auto-publish/7')
+  await press('Run test')
+  holding(`probe:${B_URL}`)
+  await act(async () => row(`Item of ${B_URL}`).click())
+  await settle()
+  expect(asked).toContain(`probe:${B_URL}`)
+}
+
+test('a source chosen while the picked item is still loading is kept', async () => {
+  await openSlowRow({ outcome: 'hold', reason: 'Missing html.', field: 'html', missing: ['html'], bag: { title: 'Held b' } })
+  await press('Choose another source')
+  await edit()
+  await act(async () => hold!.release())
+  await settle()
+  expect(mapped()).toEqual(['summary'])
+  expect(said()).toContain('Changed. Save, then run the test again to check it.')
+})
+
+test('an answer with no post waits for its item, rather than sit over the last one', async () => {
+  await openSlowRow({ outcome: 'skip', unmet: [], bag: null })
+  expect(preview).toMatchObject({ itemIndex: 1, answer: null, dimmed: false })
+  await act(async () => hold!.release())
+  await settle()
+  expect(preview).toMatchObject({ dimmed: true, answer: { kind: 'skip' } })
+  expect(preview.model!.post!.title).toBe(`Item of ${B_URL}`)
+})
+
+test('Run test waits for an author being written', async () => {
+  redesign = true
+  await open('/auto-publish/7')
+  await act(async () => {
+    persist.pipeline.setPipeline(pipeline(7, { mappingDocument: { mappings: withAuthors([]) } as never }))
+    persist.map.replaceMappings(withAuthors([]))
+  })
+  await settle()
+  expect(button('Run test')!.disabled).toBe(false)
+  holding('authors:7')
+  await act(async () => step('Authors').click())
+  await settle()
+  await act(async () => assignAuthor([{ value: FEED7, refs: ['0xada'] }]))
+  await settle()
+  expect(button('Run test')!.disabled).toBe(true)
+  await act(async () => hold!.release())
+  await settle()
+  expect(button('Run test')!.disabled).toBe(false)
+})
+
+test('focus follows a fix to its note and back to the test', async () => {
+  redesign = true
+  tested = () => ({ outcome: 'hold', reason: 'Missing html.', field: 'html', missing: ['html'] })
+  await open('/auto-publish/7')
+  await press('Run test')
+  await press('Choose another source')
+  expect(document.activeElement!.textContent).toContain('Would hold. Missing html.')
+  await press('Back to the test')
+  expect(document.activeElement!.textContent).toBe('1 would hold')
 })

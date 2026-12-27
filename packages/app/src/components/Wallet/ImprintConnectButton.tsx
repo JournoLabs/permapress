@@ -11,7 +11,7 @@ import {
 import { useBillingSession } from '~/billing/BillingSessionContext'
 import { getAppChain } from '~/helpers/chain'
 import { twinDetailsModal } from '~/twin'
-import type { Wallet } from 'thirdweb/wallets'
+import type { Account, Wallet } from 'thirdweb/wallets'
 import { client as seedClient } from '@seedprotocol/sdk'
 import { PublishManager } from '@seedprotocol/publish'
 import {
@@ -31,6 +31,7 @@ import {
   syncInAppWalletAuthToken,
 } from '~/helpers/syncInAppWalletAuthToken'
 import { syncOwnedAddressesToSeed } from '~/helpers/syncOwnedAddressesToSeed'
+import { createWalletSync } from '~/helpers/walletSync'
 import { shortenHex, TOKEN_HEX } from '@permapress/imprint'
 import { Info } from 'lucide-react'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '~/components/ui/popover'
@@ -178,6 +179,27 @@ function waitUntilSeedInitialized(): Promise<void> {
   })
 }
 
+/** The connected wallet's ManagedAccount. Asked twice: right after a connect the first can find none. */
+async function findManagedAddress(wallet: Wallet, account: Account): Promise<string | undefined> {
+  syncInAppWalletAuthToken()
+  const adminAddress = wallet.getAdminAccount?.()?.address ?? account.address
+  const tryManaged = async () => {
+    try {
+      return await getConnectedManagedAccountAddress(getAppChain())
+    } catch {
+      try {
+        return await getSmartWalletAddressForAdmin(adminAddress)
+      } catch {
+        return undefined
+      }
+    }
+  }
+  const found = await tryManaged()
+  if (found) return found
+  await new Promise<void>((r) => queueMicrotask(() => r()))
+  return tryManaged()
+}
+
 const ConnectedWalletPill: FC<{ address: string }> = ({ address }) => (
   <span
     className="imprint-connect imprint-connect--linked"
@@ -213,8 +235,15 @@ const ImprintConnectButton: FC = () => {
   const { resumeSessionOnConnect } = useBillingSession()
   const prevIsAutoConnecting = useRef(false)
   const reloadAutoConnectRetried = useRef(false)
-  // Owned addresses of the wallet last synced to Seed; null until the first sync of a connection.
-  const lastSyncedOwnedKey = useRef<string | null>(null)
+  // One for the life of the button: it knows which sync is the latest.
+  const [walletSync] = useState(() =>
+    createWalletSync({
+      waitUntilReady: waitUntilSeedInitialized,
+      findManagedAddress,
+      stopPublishes: () => PublishManager.stopAll(),
+      register: syncOwnedAddressesToSeed,
+    }),
+  )
   // Signing out stops every run, so while one works the pill says so instead of opening (0262).
   const signOutHold = useSignOutHold()
   const held = Boolean(signOutHold && activeAccount)
@@ -253,70 +282,15 @@ const ImprintConnectButton: FC = () => {
       })
   }, [connectionStatus, isAutoConnecting, config.useModularExecutor])
 
-  /** Never rejects: a failure is logged here, so callers need no catch. */
-  const syncActiveWalletToSeed = useCallback(
-    async (activeWallet: Wallet) => {
-      try {
-        const account = activeWallet.getAccount()
-        if (!account) return
-        await waitUntilSeedInitialized()
-        let managedAddress: string | undefined
-        if (config.useModularExecutor) {
-          syncInAppWalletAuthToken()
-          const adminAddress = activeWallet.getAdminAccount?.()?.address ?? account.address
-          const tryManaged = async () => {
-            try {
-              return await getConnectedManagedAccountAddress(getAppChain())
-            } catch {
-              try {
-                return await getSmartWalletAddressForAdmin(adminAddress)
-              } catch {
-                return undefined
-              }
-            }
-          }
-          managedAddress = await tryManaged()
-          if (!managedAddress) {
-            await new Promise<void>((r) => queueMicrotask(() => r()))
-            managedAddress = await tryManaged()
-          }
-        }
-        // Another wallet took over: publishes started for the previous one stop (their rows stay
-        // for it to resume). Not on the first sync, where publishes restored from the DB need this
-        // wallet, nor on a re-sync of the same wallet, which used to leave publishes in_progress.
-        const ownedKey = [account.address, managedAddress]
-          .filter((a): a is string => !!a)
-          .map((a) => a.toLowerCase())
-          .sort()
-          .join(',')
-        if (lastSyncedOwnedKey.current !== null && lastSyncedOwnedKey.current !== ownedKey) {
-          PublishManager.stopAll()
-        }
-        lastSyncedOwnedKey.current = ownedKey
-        await syncOwnedAddressesToSeed({
-          account,
-          wallet: activeWallet,
-          smartAddress: managedAddress,
-        })
-        // No executor install here: interactive publishing doesn't use the executor, and
-        // enrollPublishAutomation installs it when auto-publish is turned on. Installing on
-        // connect sent an unprompted transaction every connect (and needed gas on a twin).
-      } catch (err) {
-        console.warn('[ImprintConnectButton] Failed to sync the wallet to Seed:', err)
-      }
-    },
-    [config],
-  )
-
   useEffect(() => {
     if (isAutoConnecting) return
     if (connectionStatus !== 'connected') {
-      lastSyncedOwnedKey.current = null
+      walletSync.disconnected()
       return
     }
     if (!wallet) return
-    void syncActiveWalletToSeed(wallet)
-  }, [wallet, activeAccount?.address, connectionStatus, isAutoConnecting, syncActiveWalletToSeed])
+    void walletSync.sync(wallet, { managed: Boolean(config.useModularExecutor) })
+  }, [wallet, activeAccount?.address, connectionStatus, isAutoConnecting, walletSync, config])
 
   const handleDisconnect = () => {
     // Sets the disconnect flag and removes both in-app token keys before its first await.
@@ -324,7 +298,7 @@ const ImprintConnectButton: FC = () => {
     setAutoConnectEnabled(false)
     clearBillingSessionAfterWalletDisconnect()
     PublishManager.stopAll()
-    lastSyncedOwnedKey.current = null
+    walletSync.disconnected()
     void disconnected.catch((err) => {
       console.warn('[ImprintConnectButton] Failed to clear seed client addresses:', err)
     })
@@ -335,7 +309,7 @@ const ImprintConnectButton: FC = () => {
     if (!account) return
     setAutoConnectEnabled(true)
     afterDeliberateConnect(resumeSessionOnConnect)
-    await syncActiveWalletToSeed(activeWallet)
+    await walletSync.sync(activeWallet, { managed: Boolean(config.useModularExecutor) })
   }
 
   return (

@@ -16,7 +16,9 @@ import PublicationSection from '~/components/Feed/PublicationSection'
 import ResolvePreviewPanel from '~/components/Feed/ResolvePreviewPanel'
 import RunsSection from '~/components/Feed/RunsSection'
 import SamplePageGuest from '~/components/Feed/SamplePageGuest'
+import FixNote from '~/components/Feed/setup/FixNote'
 import PostPreview from '~/components/Feed/setup/PostPreview'
+import TestResults from '~/components/Feed/setup/TestResults'
 import WhichItemsStep from '~/components/Feed/setup/WhichItemsStep'
 import SetupLayout, { type FeedMapTab } from '~/components/Feed/setup/SetupLayout'
 import SupportBanner from '~/components/Feed/SupportBanner'
@@ -36,6 +38,7 @@ import { parseFeedPipelineId } from '~/helpers/autoPublishApi'
 import { startDeleteDraft, startDeletePipeline } from '~/helpers/autoPublishDelete'
 import {
   feedMapDraftHasWork,
+  feedTestSettingsKey,
   readFeedMapDraft,
   saveFirstFact,
   type FeedMapDraft,
@@ -49,12 +52,23 @@ import {
   pipelineStatusLine,
   supportChangedFact,
 } from '~/helpers/feedPipelineFacts'
+import {
+  answerLine,
+  feedItemKey,
+  fixNoteLine,
+  indexOfItem,
+  previewLine,
+  testHeading,
+  type FeedTestItem,
+  type FeedTestRow,
+  type FixTarget,
+} from '~/helpers/feedTest'
 import { isRunInFlight } from '~/helpers/feedRunRows'
 import { isWhenActive } from '~/helpers/feedMapWhen'
 import { sampleItemTitle } from '~/helpers/feedMapResolve'
 import { composeSamplePreview } from '~/helpers/feedMapSamplePreview'
 import { feedMapSteps, firstFeedMapStep, type FeedMapStepId } from '~/helpers/feedMapSteps'
-import { useFeature } from '~/helpers/features'
+import { useFeature, useFeatureState } from '~/helpers/features'
 import { RUN_KINDS } from '~/helpers/runKinds'
 import { useTrashItems } from '~/helpers/trash'
 import { useFeedAuthors } from '~/hooks/useFeedAuthors'
@@ -62,6 +76,7 @@ import { useFeedMapDraft } from '~/hooks/useFeedMapDraft'
 import { useFeedMapPersist } from '~/hooks/useFeedMapPersist'
 import { useFeedMapRoute } from '~/hooks/useFeedMapRoute'
 import { errorMessage, useFeedMapStatus } from '~/hooks/useFeedMapStatus'
+import { useFeedTest } from '~/hooks/useFeedTest'
 import { useFeedSample } from '~/hooks/useFeedSample'
 import { useLatestCallback } from '~/hooks/useLatestCallback'
 import { useLocalFeedMapDraft, type DraftWrite } from '~/hooks/useLocalFeedMapDraft'
@@ -75,8 +90,9 @@ import { useRepublish } from '~/hooks/useRepublish'
 import { useRouteVisit } from '~/hooks/useRouteVisit'
 import { isInspected, republishBlocksDelete, sampleIndexOf, tabLabel } from '~/helpers/republishView'
 import type { TestResult } from '~/helpers/republishApi'
-import { composeFeedMapTestPlan } from '~/helpers/feedMapTestPlan'
+import { composeFeedMapTestPlan, itemXmlFromFeed } from '~/helpers/feedMapTestPlan'
 import { testAnswer } from '~/helpers/testAnswer'
+import { testedPreview } from '~/helpers/testedPreview'
 import { POST_FEED_MAP_TARGETS } from '~/helpers/postFeedMapTargets'
 import { parseUnassignedAuthor } from '~/helpers/unassignedAuthor'
 import { settingsPath } from '~/pages/settingsTabs'
@@ -84,7 +100,8 @@ import { settingsPath } from '~/pages/settingsTabs'
 /**
  * Premium RSS → Post field map (0089 / 0114 / 0116–0118 / 0120–0123 / 0139–0141).
  * Sequence: Feed → When → Publication → Map, then Runs. Save commits paused; Run test
- * opens the plan guest and does not seal; Turn on starts the pipeline.
+ * seals nothing: in Setup its answers are in the Publish step (useFeedTest, TestResults), in the
+ * older layout it opens the plan guest. Turn on starts the pipeline.
  * Draft publication + identities publish on this page at Save or Turn on.
  *
  * Each section's state is a hook in `src/hooks/` and its markup a component in
@@ -156,7 +173,7 @@ const FeedMap: FC<{
   const runs = usePipelineRuns({ pipeline, setPipeline, token, status })
   const { setRuns } = runs
   const sample = useFeedSample({ getMappings, onSampleMapped, status })
-  const { setFeedUrl, loadSampleForUrl } = sample
+  const { setFeedUrl, keepMapFor, loadSampleForUrl } = sample
   const map = useFeedMapDraft({
     sources: sample.sources,
     identityRows: identities.rows,
@@ -166,6 +183,7 @@ const FeedMap: FC<{
   const { mappingsRef, setMappings, setPublishWhen, setUnassignedAuthor } = map
   const { pipelineChecked, keepAcrossRoute } = useFeedMapRoute({
     routePipelineId,
+    wallet: support.active ? walletLower : billing.walletAddress ?? '',
     isPremiumRef,
     status,
     publication,
@@ -179,7 +197,10 @@ const FeedMap: FC<{
   const onRestoreDraft = useLatestCallback((draft: FeedMapDraft) => {
     if (draft.publicationSeedUid) setPublicationSeedUid(draft.publicationSeedUid)
     if (draft.publicationLocalId) setPublicationLocalId(draft.publicationLocalId)
-    if (draft.feedUrl) setFeedUrl(draft.feedUrl)
+    if (draft.feedUrl) {
+      setFeedUrl(draft.feedUrl)
+      keepMapFor(draft.feedUrl)
+    }
     if (draft.mappings?.length) setMappings(draft.mappings)
     if (draft.publishWhen) setPublishWhen(draft.publishWhen)
     if (draft.unassignedAuthor) setUnassignedAuthor(draft.unassignedAuthor)
@@ -187,8 +208,8 @@ const FeedMap: FC<{
   const resumeSample = useLatestCallback(async (url: string) => {
     const token = await ensureSession()
     if (!token) return
+    // The error line stays: a Save that failed while this page was away may have just said why.
     setBusy(true)
-    setError(null)
     try {
       await loadSampleForUrl(token, url, {
         keepMappings: mappingsRef.current.length > 0,
@@ -274,7 +295,7 @@ const FeedMap: FC<{
   })
 
   // Behind its flag, Setup is steps, one step's settings and the post (0298).
-  const redesign = useFeature('auto-publish-redesign')
+  const { on: redesign, pending: layoutPending } = useFeatureState('auto-publish-redesign')
   const [searchParams, setSearchParams] = useSearchParams()
   const [tab, setTabState] = useState<FeedMapTab>('setup')
   // The Re-publish tab (plan 4): the redesign only, never in support mode (calls 1 and 11).
@@ -312,10 +333,7 @@ const FeedMap: FC<{
     setChosenStep('shape')
     if (!m || index == null) return
     void status.withSession('Sign in to billing to load a sample.', async (token) => {
-      await sample.loadRepublishSample(token, m.id, index, {
-        keepMappings: true,
-        existingMappings: map.mappingsRef.current,
-      })
+      await sample.loadRepublishSample(token, m.id, index, 'page')
     })
   }
   /** A test's result in 0123's guest: the item the map read, through the map as it is now. */
@@ -353,6 +371,80 @@ const FeedMap: FC<{
     () => (redesign && sample.sources.length > 0 ? composeSamplePreview(sample.sources, map.mappings) : null),
     [map.mappings, redesign, sample.sources],
   )
+  // Run test over the feed: the server's answers, for the settings it started on.
+  const { pageConfig, savedConfig } = map
+  const pageSettings = useMemo(
+    () => pageConfig({ feedUrl: sample.feedUrl, publicationSeedUid: publication.publicationSeedUid }),
+    [pageConfig, publication.publicationSeedUid, sample.feedUrl],
+  )
+  const testSettings = useMemo(
+    () => (pipeline ? { page: pageSettings, saved: savedConfig(pipeline) } : null),
+    [pageSettings, pipeline, savedConfig],
+  )
+  const feedTest = useFeedTest({
+    pipelineId: pipeline?.id ?? null,
+    feedItems: sample.feedItems,
+    previewIndex: sample.sampleIndex,
+    settings: testSettings,
+    uidSwaps: map.uidSwaps,
+    ensureSession,
+    noteSupportRefusal: support.active ? support.noteRefusal : null,
+    onNoSession: () => setError('Sign in to billing to run a test.'),
+  })
+  // A Re-publish's post isn't in the feed, so no row of a feed test is about it.
+  const loadedKeys = useMemo(
+    () => (sample.republishSample ? [] : sample.feedItems.map((item, index) => feedItemKey(item, index))),
+    [sample.feedItems, sample.republishSample],
+  )
+  const previewKey = loadedKeys[sample.sampleIndex] ?? null
+  // Turned on, or without Premium, there is no Run test for the answers to belong to.
+  const shownTest = pipeline?.enabled || !isPremium ? null : feedTest.test
+  const previewRow = feedTest.stale ? undefined : shownTest?.rows.find((row) => row.item.key === previewKey)
+  const previewAnswer = previewRow?.state === 'done' ? previewRow.answer : null
+  const testLine = previewKey ? previewLine(shownTest, previewKey, feedTest.stale) : null
+  const testedBag = previewRow?.answer?.bag ?? null
+  const testedModel = useMemo(
+    () =>
+      testedBag
+        ? testedPreview({
+            bag: testedBag,
+            sources: sample.feedItems[sample.sampleIndex] ?? [],
+            mappings: map.mappings,
+            identities: identities.owned,
+          })
+        : null,
+    [identities.owned, map.mappings, sample.feedItems, sample.sampleIndex, testedBag],
+  )
+  // Without a bag the post is the sample's, and until it loads that is the last item's.
+  const answerWaits = sample.switching && !testedModel
+  const itemXml = useMemo(
+    () => (redesign ? itemXmlFromFeed(sample.feedXml, sample.sampleIndex) : null),
+    [redesign, sample.feedXml, sample.sampleIndex],
+  )
+  const pageKey = useMemo(() => feedTestSettingsKey(pageSettings, map.uidSwaps), [map.uidSwaps, pageSettings])
+  // The problem being fixed, and the settings as they were when its step was opened.
+  const [fix, setFix] = useState<{ row: FeedTestRow; target: FixTarget; from: string; token: number } | null>(null)
+  const [scrollToPost, setScrollToPost] = useState(0)
+  // The buttons that open a fix, go back and test again go away when pressed; the focus moves on.
+  const fixNote = useRef<HTMLDivElement>(null)
+  const testHeadingRef = useRef<HTMLHeadingElement>(null)
+  const [focusOn, setFocusOn] = useState<{ part: 'note' | 'test' } | null>(null)
+  useEffect(() => {
+    if (focusOn) (focusOn.part === 'note' ? fixNote : testHeadingRef).current?.focus({ preventScroll: true })
+  }, [focusOn])
+  const showTestedItem = (item: FeedTestItem) => {
+    const index = sample.republishSample ? -1 : indexOfItem(sample.feedItems, item)
+    if (index !== -1) void sample.selectSampleIndex(index)
+  }
+  const runFeedTest = () => {
+    setTab('setup')
+    setChosenStep('publish')
+    setFix(null)
+    setError(null)
+    setStatusNote(null)
+    void feedTest.run()
+  }
+
   // Setup loads the sample once a typed address looks like one and typing pauses (0298).
   const autoLoad = useRef<number | undefined>(undefined)
   const loadSampleNow = useLatestCallback(() => {
@@ -396,10 +488,14 @@ const FeedMap: FC<{
     return <Navigate to={settingsPath('premium')} replace />
   }
 
-  if (entitlementLoading) {
+  // Which layout waits for the API's capabilities, so the older one doesn't show first.
+  if (entitlementLoading || layoutPending) {
     return (
       <PageContainer>
-        <PageHeader title="Auto-publish" description="Checking subscription…" />
+        <PageHeader
+          title="Auto-publish"
+          description={entitlementLoading ? 'Checking subscription…' : 'Opening Auto-publish…'}
+        />
       </PageContainer>
     )
   }
@@ -416,7 +512,18 @@ const FeedMap: FC<{
   const saveFirst = saveFirstFact(unsavedParts, { enabled: Boolean(pipeline?.enabled) })
   // Nothing to save; Run test is for a saved map that isn't running (0153).
   const pageSaved = Boolean(pipeline) && unsavedParts?.length === 0
-  const canRunTest = mappings.length > 0 && sources.length > 0 && pageSaved && !pipeline?.enabled
+  const canRunTest =
+    mappings.length > 0 && sources.length > 0 && pageSaved && !pipeline?.enabled && !(redesign && authors.writing)
+  // A feed test reads the feed, so the previewed item has to be from it.
+  const testHold =
+    !redesign || !pipeline || pipeline.enabled
+      ? null
+      : feedless
+        ? 'This site has no feed. Test its posts in Re-publish.'
+        : sample.republishSample
+          ? 'This post comes from the Re-publish. Reload the feed in Feed to test it.'
+          : null
+  const testing = redesign && feedTest.running
   const feedAnswered = feedItems.length > 0 || sources.length > 0 || Boolean(pipeline)
   // Every write needs Premium, so a saved feed without it draws none (principle 15, 0222).
   const needsPremium = Boolean(pipeline) && !isPremium
@@ -515,7 +622,7 @@ const FeedMap: FC<{
               ? DELETE_BUSY_FACT
               : null
         }
-        disabled={busy}
+        disabled={busy || testing}
         onDelete={handleDelete}
       />
     )
@@ -533,6 +640,8 @@ const FeedMap: FC<{
       busy={busy}
       pageSaved={pageSaved}
       canRunTest={canRunTest}
+      testing={testing}
+      testHold={testHold}
       hasPipeline={Boolean(pipeline)}
       pipelineEnabled={Boolean(pipeline?.enabled)}
       persistWorking={persist.persistWorking}
@@ -541,8 +650,8 @@ const FeedMap: FC<{
       unassignedFact={authors.unassignedFact}
       mapEmpty={mappings.length === 0}
       onSave={() => persist.requestPersist('save', authors.unassignedFact)}
-      onRunTest={() => void persist.handleRunTest()}
-      onPause={() => void pipe.handlePausePipeline(publication.nameForWrite)}
+      onRunTest={redesign ? runFeedTest : () => void persist.handleRunTest()}
+      onPause={() => void pipe.handlePausePipeline()}
       onTurnOn={() => persist.requestPersist('turnOn', authors.unassignedFact)}
     />
   )
@@ -600,14 +709,26 @@ const FeedMap: FC<{
       heldAuthorItems: authors.heldItemCount,
       pipelineSaved: Boolean(pipeline),
       pipelineEnabled: Boolean(pipeline?.enabled),
+      testFact: testing
+        ? 'Testing…'
+        : !shownTest || feedTest.stale
+          ? null
+          : shownTest.problem?.ran === false
+            ? 'The test didn’t run'
+            : testHeading(shownTest),
     })
     const chosen = chosenStep && steps.find((s) => s.id === chosenStep)?.open ? chosenStep : null
     const step = chosen ?? firstFeedMapStep(steps)
     const itemCount = feedItems.length || (sources.length > 0 ? 1 : 0)
+    const openFix = fix && fix.target.step === step ? fix : null
+    // An author's entry is on the page before the server has it (0185); until then a test would miss it.
+    const writingAuthors =
+      pageSaved && testSettings !== null && feedTestSettingsKey(testSettings.saved, map.uidSwaps) !== pageKey
+    // Picking a tested item writes a sample note; over the list it would move the rows.
     const statusLine =
       pipeline || status.statusNote ? (
         <p className="mt-4 text-[12.5px] text-ink-3" aria-live="polite">
-          {pipelineStatusLine({ pipeline, statusNote: status.statusNote, needsPremium })}
+          {pipelineStatusLine({ pipeline, statusNote: shownTest ? null : status.statusNote, needsPremium })}
         </p>
       ) : null
 
@@ -662,7 +783,7 @@ const FeedMap: FC<{
           inStep
         />
       ) : step === 'authors' ? (
-        authors.renderAuthorsStep()
+        authors.renderAuthorsStep(openFix?.target.author)
       ) : step === 'publication' ? (
         <PublicationSection
           choice={publication}
@@ -680,6 +801,40 @@ const FeedMap: FC<{
               start publishing.
             </p>
           )}
+          {pipeline && !pipeline.enabled && !needsPremium && (shownTest || !testHold) ? (
+            <div className="mt-6">
+              <TestResults
+                headingRef={testHeadingRef}
+                test={shownTest}
+                stale={feedTest.stale}
+                saved={pageSaved}
+                openKey={previewKey}
+                loadedKeys={new Set(loadedKeys)}
+                selectDisabled={busy}
+                canRun={canRunTest && !busy && !testing && !testHold}
+                onSelect={(key) => {
+                  const row = shownTest?.rows.find((r) => r.item.key === key)
+                  if (!row) return
+                  showTestedItem(row.item)
+                  setScrollToPost((n) => n + 1)
+                }}
+                onFix={(row, target) => {
+                  setFix((prev) => ({ row, target, from: pageKey, token: (prev?.token ?? 0) + 1 }))
+                  setChosenStep(target.step)
+                  setFocusOn({ part: 'note' })
+                }}
+                onTestAgain={(key) => {
+                  setFocusOn({ part: 'test' })
+                  void feedTest.testAgain(key)
+                }}
+                onRun={() => {
+                  setFocusOn({ part: 'test' })
+                  runFeedTest()
+                }}
+                onStop={feedTest.stop}
+              />
+            </div>
+          ) : null}
         </div>
       )
 
@@ -745,15 +900,43 @@ const FeedMap: FC<{
           steps={steps}
           current={step}
           onStep={setChosenStep}
+          note={
+            openFix?.row.answer ? (
+              <FixNote
+                ref={fixNote}
+                kind={openFix.row.answer.outcome}
+                title={openFix.row.item.title}
+                line={answerLine(openFix.row.answer)}
+                change={writingAuthors ? null : fixNoteLine({ changed: pageKey !== openFix.from, saved: pageSaved })}
+                onBack={() => {
+                  setFix(null)
+                  setChosenStep('publish')
+                  setFocusOn({ part: 'test' })
+                  showTestedItem(openFix.row.item)
+                }}
+              />
+            ) : undefined
+          }
+          focusRow={openFix?.target.field ? { field: openFix.target.field, token: openFix.token } : null}
+          scrollToPost={scrollToPost}
           settings={
-            <fieldset disabled={Boolean(supportRefusal)} className="m-0 min-w-0 border-0 p-0">
+            // The test uses the saved settings, so they stay as they are while it runs; its own
+            // list and Stop don't wait.
+            <fieldset
+              disabled={Boolean(supportRefusal) || (testing && step !== 'publish')}
+              className="m-0 min-w-0 border-0 p-0"
+            >
               {settings}
               {errorLine}
             </fieldset>
           }
           preview={
             <PostPreview
-              model={previewModel}
+              model={testedModel ?? previewModel}
+              answer={testLine && !answerWaits ? { kind: previewAnswer?.outcome ?? null, line: testLine } : null}
+              markedField={previewAnswer?.outcome === 'hold' && !answerWaits ? previewAnswer.field : null}
+              dimmed={previewAnswer?.outcome === 'skip' && !answerWaits}
+              itemXml={itemXml}
               itemTitle={sources.length > 0 ? sampleItemTitle(feedItems[sample.sampleIndex] ?? sources) : ''}
               itemIndex={sample.republishSample ? sample.republishSample.index : sample.sampleIndex}
               itemCount={sample.republishSample ? sample.republishSample.count : itemCount}

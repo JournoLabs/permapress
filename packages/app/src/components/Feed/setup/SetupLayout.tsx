@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { useFullScreen } from '~/components/Layout/AppLayout'
 import { InfoPopover } from '~/components/imprint'
 import { appChainProfile } from '~/helpers/chain'
+import { escapeAttr } from '~/helpers/fieldSelector'
 import { stepForField, type FeedMapStep, type FeedMapStepId } from '~/helpers/feedMapSteps'
 
 export type FeedMapTab = 'setup' | 'items' | 'republish'
@@ -51,9 +52,6 @@ const STEP_INFO: Record<FeedMapStepId, ReactNode> = {
   ),
 }
 
-const escapeAttr = (value: string) =>
-  typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(value) : value.replace(/["\\]/g, '\\$&')
-
 /** The field under the pointer: a part of the post, or a map row in the settings. */
 function fieldAt(target: EventTarget | null): string | null {
   if (!(target instanceof Element)) return null
@@ -78,7 +76,13 @@ type Props = {
   steps: FeedMapStep[]
   current: FeedMapStepId
   onStep: (id: FeedMapStepId) => void
+  /** Over the step's settings: the way back to the test that sent the author here. */
+  note?: ReactNode
   settings: ReactNode
+  /** The map row a test's fix is about: scrolled to once per token, and marked while set. */
+  focusRow?: { field: string; token: number } | null
+  /** Each new value brings the post into view where it sits under the settings. */
+  scrollToPost?: number
   preview: ReactNode
   items: ReactNode
   /** The Re-publish tab (plan 4): its label and what it holds. Absent, there is no third tab. */
@@ -102,7 +106,10 @@ const SetupLayout: FC<Props> = ({
   steps,
   current,
   onStep,
+  note,
   settings,
+  focusRow = null,
+  scrollToPost = 0,
   preview,
   items,
   republish,
@@ -130,7 +137,29 @@ const SetupLayout: FC<Props> = ({
   const showRow = (field: string) =>
     panels.current
       ?.querySelector(`.setup-settings [data-property-name="${escapeAttr(field)}"]`)
-      ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      ?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+
+  // Run on every render: the mapper draws its own rows, so a mark set once could be lost.
+  const focusField = focusRow?.field ?? null
+  useEffect(() => {
+    const rows = panels.current?.querySelectorAll('.setup-settings [data-property-name]') ?? []
+    for (const el of Array.from(rows)) {
+      el.toggleAttribute('data-flagged', el.getAttribute('data-property-name') === focusField)
+    }
+  })
+  useEffect(() => {
+    if (!focusField) return
+    const frame = requestAnimationFrame(() => showRow(focusField))
+    return () => cancelAnimationFrame(frame)
+  }, [focusField, focusRow?.token, step.id])
+
+  useEffect(() => {
+    if (!scrollToPost) return
+    const post = panels.current?.querySelector('.setup-post')
+    const above = panels.current?.querySelector('.setup-settings')
+    if (!post || !above || post.getBoundingClientRect().top < above.getBoundingClientRect().bottom) return
+    post.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+  }, [scrollToPost])
 
   // After a click in the post opens another step, bring its row into view.
   useEffect(() => {
@@ -240,7 +269,7 @@ const SetupLayout: FC<Props> = ({
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className={`block text-[13.5px] text-ink ${s.id === step.id ? 'font-bold' : 'font-semibold'}`}>{s.name}</span>
-                        <span className="mt-0.5 block truncate text-[12px] text-ink-3">{s.fact}</span>
+                        <span className="mt-0.5 block text-[12px] text-ink-3 [overflow-wrap:anywhere] lg:truncate">{s.fact}</span>
                       </span>
                       {s.waiting > 0 ? (
                         <span className="mt-1 rounded-full bg-ink px-1.5 py-px text-[11px] font-bold text-white">{s.waiting}</span>
@@ -255,7 +284,7 @@ const SetupLayout: FC<Props> = ({
                     </span>
                     <span className="min-w-0 flex-1 pt-0.5">
                       <span className="block text-[13.5px] font-semibold text-ink-3">{s.name}</span>
-                      <span className="mt-0.5 block truncate text-[12px] text-ink-3">{s.fact}</span>
+                      <span className="mt-0.5 block text-[12px] text-ink-3 [overflow-wrap:anywhere] lg:truncate">{s.fact}</span>
                     </span>
                   </li>
                 ),
@@ -273,7 +302,10 @@ const SetupLayout: FC<Props> = ({
               <h2 className="text-[21px] font-bold tracking-tight text-ink">{step.name}</h2>
               <InfoPopover label={`About ${step.name}`}>{STEP_INFO[step.id]}</InfoPopover>
             </div>
-            <div className="px-6 pb-8 pt-5">{settings}</div>
+            <div className="px-6 pb-8 pt-5">
+              {note ? <div className="mb-5">{note}</div> : null}
+              {settings}
+            </div>
           </section>
 
           {/* Clicks in the post are handled here; the post's parts are not buttons, Steps is the keyboard path. */}

@@ -33,6 +33,8 @@ export type FeedMapStepState = {
   heldAuthorItems: number
   pipelineSaved: boolean
   pipelineEnabled: boolean
+  /** What Run test last said, while it still holds. */
+  testFact?: string | null
 }
 
 function hostOf(url: string): string {
@@ -91,7 +93,7 @@ export function feedMapSteps(s: FeedMapStepState): FeedMapStep[] {
     {
       id: 'publish',
       name: 'Publish',
-      fact: s.pipelineEnabled ? 'On' : s.pipelineSaved ? 'Saved · off' : 'Not saved',
+      fact: s.pipelineEnabled ? 'On' : (s.testFact ?? (s.pipelineSaved ? 'Saved · off' : 'Not saved')),
       open: s.hasSources && s.hasPublication,
       waiting: 0,
     },

@@ -25,7 +25,7 @@ interface Props {
   canonicalPath?: string
   /**
    * An absolute canonical that wins over `canonicalPath`: a post whose title says its original
-   * site stays home names that page (P12).
+   * site stays home names that page (P12), and so do its version pages (0343).
    */
   canonicalUrl?: string
   /** The identity or publication this page is, named in the head for Re-publish's link-back. */
@@ -91,7 +91,9 @@ const seedUidContent = seedUid ? seedUidMeta(seedUid) : null
       0239: the site picks a gateway from where it runs, not where the reader is. When a
       `/media/{tx}` load fails here, ask the route for the next gateway that has it. Covers what
       Seed's attachArweaveLoadFailover does (img, video, audio, source; src and srcset), plus the
-      sources of a <picture>, whose failure is reported on its img.
+      sources of a <picture>, whose failure is reported on its img. A mark's image with no gateway
+      left gives way to its letter or initials, as reader-ui's Mark draws them (0002), and a cover to
+      the band HeadBand keeps in the template after it (0212).
     -->
     <script is:inline define:vars={{ maxMediaAttempt }}>
       ;(() => {
@@ -114,6 +116,21 @@ const seedUidContent = seedUid ? seedUidMeta(seedUid) : null
           }
           return moved
         }
+        const drawMark = (img) => {
+          const mark = document.createElement('span')
+          mark.className = img.dataset.markClass
+          mark.setAttribute('style', img.getAttribute('style') || '')
+          mark.setAttribute('aria-hidden', 'true')
+          mark.textContent = img.dataset.markLabel
+          img.replaceWith(mark)
+        }
+        const drawBand = (img) => {
+          const template = img.nextElementSibling
+          // The ground a photograph loads on, which would show through the band
+          img.parentElement.classList.remove('bg-wash')
+          template.replaceWith(template.content)
+          img.remove()
+        }
         document.addEventListener(
           'error',
           (event) => {
@@ -125,8 +142,12 @@ const seedUidContent = seedUid ? seedUidMeta(seedUid) : null
             if (tag === 'img' && parent?.tagName.toLowerCase() === 'picture') {
               for (const source of parent.querySelectorAll(':scope > source')) retry(source)
             }
+            const retried = retry(el)
             // A <source> is read again only when its media element reloads
-            if (retry(el) && tag === 'source' && parent && 'load' in parent) parent.load()
+            if (retried && tag === 'source' && parent && 'load' in parent) parent.load()
+            if (retried || tag !== 'img') return
+            if (el.dataset.markLabel !== undefined) drawMark(el)
+            else if (el.dataset.cover !== undefined) drawBand(el)
           },
           true,
         )

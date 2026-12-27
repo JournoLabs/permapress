@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Run test (click-through)</title>
+<meta name="claude:search" content="Click-through mockup of Run test on the PermaPress Auto-publish page. Run test lists what would happen to five feed items in the Publish step, beside the live post preview. Black on white, three panels: steps, settings, post. A bar at the top jumps between states.">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#fff; --wash:#f7f9f9; --rule:#eff3f4; --field:#c5cdd3;
+  --ink:#0f1419; --ink-2:#536471; --ink-3:#6a7783; --line:#7f8d9a;
+  --press:#c026d3; --press-2:#a21caf; --fail:#c5221f; --pub:#0d7e57;
+  --sans:'Geist Variable','Geist',-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono Variable','Geist Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+svg{display:block;flex:none}
+
+/* Prototype chrome, not product */
+.guide{background:var(--ink);color:#fff;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;font-size:12.5px}
+.guide > b{margin-right:8px}
+.guide button{border:0;background:none;color:#c5cdd3;padding:4px 10px;border-radius:99px;font-weight:600}
+.guide button:hover{color:#fff}
+.guide button.on{background:#fff;color:var(--ink)}
+.guide :focus-visible{outline-color:#fff}
+.guide p{flex-basis:100%;color:#c5cdd3}
+
+/* Page head */
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 20px;border-bottom:1px solid var(--line)}
+.crumb{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.crumb h1{font-size:15px;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.tabs{display:flex;gap:4px}
+.tabs span{padding:10px 12px;font-size:13.5px;font-weight:600;color:var(--ink-3)}
+.tabs .on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.verbs{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.verbs .fact{max-width:21rem;line-height:1.35}
+.btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border:1px solid var(--line);border-radius:99px;background:var(--paper);font-size:13.5px;font-weight:600;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--wash)}
+.btn:disabled{opacity:.5}
+.btn.press{background:var(--press);border-color:var(--press);color:#fff;font-weight:700;padding:0 18px}
+.btn.press:hover:not(:disabled){background:var(--press-2)}
+.btn.sm{height:28px;font-size:12.5px;padding:0 12px}
+.fact{font-size:12.5px;color:var(--ink-3)}
+.fact b,.quiet b{color:var(--ink)}
+.link{border:0;background:none;padding:0;font-size:12.5px;font-weight:600;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--field);text-underline-offset:3px}
+.link:hover{color:var(--ink);text-decoration-color:var(--ink)}
+
+/* Panels */
+.panels{flex:1;min-height:0;display:flex}
+.steps{width:232px;flex:none;background:var(--wash);border-right:1px solid var(--line);padding:20px 12px;overflow:auto}
+.step{display:flex;gap:12px;width:100%;padding:10px;border:0;border-radius:10px;background:none;text-align:left}
+.step:hover{background:rgba(255,255,255,.7)}
+.step.on{background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.step.linked{box-shadow:0 0 0 1.5px var(--ink)}
+.step i{width:24px;height:24px;flex:none;margin-top:2px;border:1.5px solid var(--field);border-radius:50%;background:var(--paper);display:grid;place-items:center;font:11px var(--mono);color:var(--ink-3)}
+.step.on i{border-color:var(--ink);color:var(--ink)}
+.step b{display:block;font-size:13.5px;font-weight:600}
+.step.on b{font-weight:700}
+.step small{display:block;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.settings{width:min(30rem,40vw);flex:none;border-right:1px solid var(--line);padding:24px;overflow:auto}
+.settings h2{font-size:21px;letter-spacing:-.02em;line-height:1.3;margin-bottom:20px}
+
+/* The test */
+.sum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sum h3{font-size:15px;letter-spacing:-.01em}
+.sum .fact{margin-left:auto}
+.tally{margin-top:2px;font-size:13.5px;color:var(--ink-2)}
+.results{margin:14px -10px 0}
+.res{border-radius:10px;position:relative}
+.res + .res::before{content:"";position:absolute;top:0;left:10px;right:10px;border-top:1px solid var(--rule)}
+.res.on{background:var(--wash);box-shadow:0 0 0 1px var(--line);z-index:1}
+.res.on::before,.res.on + .res::before{display:none}
+.res > button{display:grid;grid-template-columns:18px minmax(0,1fr);gap:0 11px;width:100%;padding:11px 10px;border:0;border-radius:10px;background:none;text-align:left}
+.res:not(.on) > button:hover{background:var(--wash)}
+.res .ic{padding-top:2px}
+.res .t{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res .o{grid-column:2;font-size:12.5px;color:var(--ink-2)}
+.res .o b{color:var(--ink);font-weight:600}
+.more{padding:0 12px 14px 39px}
+.more .btn{margin-top:2px}
+.stale .results{opacity:.5}
+.writes{font-size:12.5px;border-top:1px solid var(--field);padding-top:10px}
+.writes p{font-weight:600;margin-bottom:3px}
+.writes ul + p{margin-top:10px}
+.writes li{display:flex;gap:10px;justify-content:space-between;color:var(--ink-2)}
+.writes li span:last-child{color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-2);max-width:44ch}
+.note{display:flex;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--ink-2)}
+.note b{color:var(--ink)}
+.note > div{flex:1}
+.note .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px}
+.settings > .note{margin-bottom:22px}
+.spin{display:block;flex:none;width:14px;min-width:14px;height:14px;border:1.75px solid var(--field);border-top-color:var(--ink);border-radius:50%;animation:s .9s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+
+/* The other steps, enough to fix what the test finds */
+.lab{font-size:12.5px;font-weight:700;margin-bottom:4px}
+.inp{border-bottom:1px solid var(--field);padding:4px 0 7px;font:13px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 12px;padding:12px 6px;border-bottom:1px solid var(--rule);align-items:center;transition:background .18s}
+.map.linked,.map.flag{background:var(--rule)}
+.map b{font-size:13.5px}
+.map small,.au small{grid-column:2;font:11.5px var(--mono);color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map span{font-size:12.5px;border-bottom:1px solid var(--field);padding-bottom:4px}
+select{width:100%;border:0;border-bottom:1px solid var(--field);background:none;padding:2px 0 5px;font-size:12.5px;border-radius:0}
+.au{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1.3fr);gap:0 10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--rule)}
+.au.flag{background:var(--rule)}
+.au code{justify-self:start;font:500 12.5px var(--mono);background:var(--wash);border:1px solid var(--field);border-radius:5px;padding:2px 7px}
+.au > span{color:var(--line);text-align:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:2px}
+.seg button{border:0;background:none;border-radius:99px;padding:4px 13px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* The post */
+.post{flex:1;display:flex;flex-direction:column}
+.phead{background:var(--wash);border-bottom:1px solid var(--field);padding:18px 24px 0}
+.ptop{display:flex;align-items:baseline;gap:18px}
+.ptop h2{font-size:15px;letter-spacing:-.015em;margin-right:auto}
+.view{border:0;background:none;padding:2px 0;font-size:12.5px;font-weight:500;color:var(--ink-3)}
+.view:hover{color:var(--ink)}
+.view[aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -1.5px 0 var(--ink)}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 0 13px}
+.arrow{width:32px;height:32px;flex:none;border:1px solid var(--line);border-radius:50%;background:var(--paper);display:grid;place-items:center}
+.arrow:hover:not(:disabled){border-color:var(--ink)}
+.arrow:disabled{opacity:.4}
+.nav b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.verdict{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;margin:0 -24px;padding:10px 24px;border-top:1px solid var(--field);background:var(--paper);font-size:13px;color:var(--ink-2);min-height:46px}
+.verdict b{color:var(--ink)}
+.verdict .link{margin-left:auto}
+.board{flex:1;overflow:auto;padding:32px 28px 56px;background:var(--wash) linear-gradient(var(--rule) 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px)}
+.sheet{max-width:680px;margin:auto;border:1px solid var(--rule);border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:0 1px 2px rgba(15,20,25,.05),0 16px 40px -12px rgba(15,20,25,.16);transition:opacity .18s}
+.sheet.wont > *{opacity:.42}
+.mast{display:flex;align-items:center;gap:10px;height:56px;padding:0 32px;border-bottom:1px solid var(--rule);font-size:15px;font-weight:700}
+.mast i{width:28px;height:28px;border-radius:7px;background:var(--pub);color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.art{padding:40px 32px 48px}
+.art h3{font-size:36px;line-height:1.12;letter-spacing:-.03em;text-wrap:balance}
+.art .dek{margin-top:16px;font-size:18px;line-height:1.6;color:var(--ink-2)}
+.by{display:flex;align-items:center;gap:12px;margin-top:16px}
+.by i{width:32px;height:32px;border-radius:50%;background:#a8620e;color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+.by i.none{background:none;border:1.5px dashed var(--line)}
+.by b{display:block;font-size:14.5px;line-height:1.3}
+.by small{font-size:12.5px;color:var(--ink-3)}
+.cover{margin-top:32px;border-radius:16px;overflow:hidden}
+.cover svg{width:100%;height:auto}
+.body{margin-top:34px;font-size:18px;line-height:1.65}
+.body p + p{margin-top:1.1em}
+[data-f]{transition:background .18s,box-shadow .18s;cursor:pointer;border-radius:4px}
+[data-f].linked,[data-f].flag{background:var(--rule);box-shadow:0 0 0 6px var(--rule)}
+.cover[data-f]{border-radius:16px}
+.cover.linked{box-shadow:0 0 0 6px var(--field)}
+.mast[data-f].linked{box-shadow:none}
+.src{max-width:680px;margin:auto;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:24px 28px}
+.src pre{margin:12px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.65 var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(max-width:1080px){
+  html,body{height:auto}
+  .panels{flex-wrap:wrap}
+  .steps{width:100%;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}
+  .steps ol{display:flex;overflow-x:auto;gap:4px}
+  .steps li{flex:none;width:158px}
+  .step{gap:9px;padding:8px}
+  .settings{width:100%;border-right:0;border-bottom:1px solid var(--line)}
+  .post{flex-basis:100%;scroll-margin-top:0}
+}
+@media(max-width:600px){
+  .settings{padding:20px 16px}
+  .verbs{margin-left:0;justify-content:flex-start}
+  .board{padding:18px 12px 40px}
+  .phead{padding:16px 16px 0}.verdict{margin:0 -16px;padding:10px 16px}
+  .art{padding:28px 20px 36px}.art h3{font-size:28px}.mast{padding:0 20px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:2.5s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="guide" id="guide"></div>
+<header class="head" id="head"></header>
+<main class="panels" id="panels">
+  <nav class="steps" id="steps" aria-label="Steps"></nav>
+  <section class="settings" id="settings" aria-label="Settings"></section>
+  <section class="post" id="post" aria-label="The post"></section>
+</main>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Sample feed ---------- */
+const FEED = 'fieldnotes.example.com/feed';
+const scene = {
+  river: '<svg viewBox="0 0 640 340" role="img" aria-label="A river bending through hills"><path fill="#e9d9bf" d="M0 0h640v340H0z"/><circle cx="478" cy="92" r="38" fill="#f7efe0"/><path fill="#a9b59a" d="M0 158q120-70 240-22t210-26 190 34v196H0z"/><path fill="#6f8569" d="M0 214q150-62 300-10t340-24v160H0z"/><path fill="#dfe7e2" d="M330 188q-70 32 14 62t-92 90h196q36-66-34-96t-54-58z"/><path fill="#3f5747" d="M0 276q90-34 190 6t110 58H0zM640 252q-90-4-140 34t-40 54h180z"/></svg>',
+  ferry: '<svg viewBox="0 0 640 340" role="img" aria-label="A small ferry crossing still water"><path fill="#cfdad8" d="M0 0h640v340H0z"/><path fill="#9fb3ae" d="M0 150q180-44 330-8t310-18v60H0z"/><path fill="#5d7a78" d="M0 180h640v160H0z"/><path fill="#7d9694" d="M60 232h170v3H60zM400 268h180v3H400zM250 304h130v3H250z"/><path fill="#f4efe4" d="M242 172h150v26H242zM282 142h76v30h-76z"/><path fill="#b5532f" d="M214 198h208l-26 34H240z"/><path fill="#3a3530" d="M334 112h12v30h-12zM292 150h14v13h-14zM314 150h14v13h-14zM336 150h14v13h-14z"/></svg>',
+  map: '<svg viewBox="0 0 640 340" role="img" aria-label="A hand-drawn valley map"><path fill="#f1ead9" d="M0 0h640v340H0z"/><g fill="none" stroke="#b7a684" stroke-width="2"><path d="M40 90q120-70 230 0t140 110 190 40"/><path d="M30 130q120-60 210 0t140 110 220 50"/><path d="M20 172q110-44 190 6t130 100 190 40"/><path d="M330 40q90-20 150 40t130 70"/><path d="M390 30q80 0 120 40t100 40"/></g><path fill="none" stroke="#5d7a78" stroke-width="9" d="M0 250q130-20 210-70T400 60 520 0"/><path fill="none" stroke="#b5532f" stroke-width="3" stroke-dasharray="9 8" d="M90 320q60-120 190-120t300 60"/><circle cx="282" cy="200" r="9" fill="#b5532f"/><circle cx="578" cy="260" r="9" fill="#b5532f"/></svg>',
+};
+const items = [
+  {t:'What the river keeps', a:'Ada Reyes', cat:'Essays', cover:'river', file:'river-bend.jpg', kb:14,
+   dek:'A year of walking the same four miles of bank, and what turned up there.',
+   p:['The river gives things back in no order. In March it was a gate, still latched. In June, eleven tennis balls and a street sign from a town forty miles up.','I began writing down what I found because I assumed I would stop finding it.']},
+  {t:'The ferry that runs twice a day', a:'M. Ruiz', cat:'Reporting', cover:'ferry', file:'ferry.jpg', kb:22,
+   dek:'Six passengers, one car, and a timetable nobody has changed since 1974.',
+   p:['The first crossing leaves at seven whether or not anyone is on it. The second leaves at five, and usually waits.','“If I left on time I would be leaving people,” the captain says.']},
+  {t:'Links: five things we read this week', a:'Ada Reyes', cat:'Links', kb:3,
+   dek:'', p:['A history of the paper clip, a long argument about hedges, and three more.']},
+  {t:'A map of the lower valley', a:'Ada Reyes', cat:'Essays', cover:'map', file:'lower-valley.png', kb:18,
+   dek:'Drawn from memory by nine people who have never agreed on where it ends.',
+   p:['Ask where the lower valley starts and you will be shown a bridge, a bend, or a pub. I asked nine people to draw it.','No two of the maps share an edge.']},
+  {t:'Fog, 6:40 am', a:'Ada Reyes', cat:'Photos', kb:2, noBody:true,
+   dek:'From the footbridge, looking east.', p:['The far bank went first, then the near one. By seven you could hear the ferry and nothing else.']},
+  {t:'The last net-mender', a:'Ada Reyes', cat:'Reporting', kb:27,
+   dek:'He is teaching two people. One of them is his granddaughter.', p:['The shed smells of tar and oranges. He works standing up, and has since he was fifteen.']},
+  {t:'Notes on a slow winter', a:'Ada Reyes', cat:'Essays', kb:11,
+   dek:'', p:['Nothing happened in January, and I have eleven pages about it.']},
+];
+
+/* ---------- State ---------- */
+const S = {};
+const fresh = () => ({step:'shape', i:0, view:'post', only:true, ruiz:false, html:'content', saved:true, on:false,
+  test:null, from:null, linked:null, scene:'before'});
+Object.assign(S, fresh());
+let timer = 0, run = 0;
+
+/* What the server's dry run answers for one item with the settings as they are. */
+function outcome(n){
+  const it = items[n];
+  if (S.only && it.cat === 'Links') return {k:'skip', w:'Would skip', why:'Its category is Links, and Which items leaves those out.', fix:'when', act:'Open Which items'};
+  if (it.noBody && S.html === 'content') return {k:'hold', w:'Would hold', why:'Missing html: this item has no content:encoded.', short:'Missing html', fix:'shape', act:'Choose another source', field:'html'};
+  if (it.a === 'M. Ruiz' && !S.ruiz) return {k:'hold', w:'Would hold', why:'“M. Ruiz” isn’t on the authors list.', fix:'authors', act:'Decide who this is', field:'authors'};
+  return {k:'pub', w:'Would publish', why:''};
+}
+/* The item in the preview first, then the newest others, up to five. Listed in the feed's order. */
+const picks = () => [S.i, ...items.keys()].filter((n, x, a) => a.indexOf(n) === x).slice(0, 5).sort((a, b) => a - b);
+
+const icon = {
+  pub:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0f1419" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.7"/><path d="m5.2 8.2 2 2 3.7-4.2"/></svg>',
+  hold:'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#0f1419"/><path d="M6.2 5.4v5.2M9.8 5.4v5.2" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  skip:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#6a7783" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.7" stroke-dasharray="2.6 2.6"/><path d="M5.4 8h5.2"/></svg>',
+  fail:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#c5221f" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.7"/><path d="m5.8 5.8 4.4 4.4m0-4.4-4.4 4.4"/></svg>',
+  wait:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#c5cdd3" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.7"/></svg>',
+  spin:'<span class="spin" role="img" aria-label="Testing"></span>',
+  l:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
+  r:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
+};
+const done = () => S.test && S.test.state === 'done';
+const running = () => S.test && S.test.state === 'running';
+const resultOf = n => S.test && !S.test.stale && S.test.res ? S.test.res[n] : null;
+const count = k => Object.values(S.test.res).filter(r => r.k === k).length;
+function tally(){
+  const n = Object.keys(S.test.res).length, p = count('pub');
+  if (p === n) return n === 1 ? 'It would publish' : `All ${n} would publish`;
+  return [[p,'would publish'],[count('hold'),'would hold'],[count('skip'),'would skip']].filter(x => x[0]).map(x => x.join(' ')).join(' · ');
+}
+
+/* ---------- Draw ---------- */
+const btn = (act, label, cls = '', off = false, k = act) => `<button type="button" class="${cls}" data-act="${act}" data-k="${k}" ${off ? 'disabled' : ''}>${label}</button>`;
+
+function drawHead(){
+  const busy = running();
+  $('head').innerHTML = `<div class="crumb"><span>← Back to Auto-publish</span><span>/</span><h1>Field Notes</h1></div>
+    <div class="tabs" aria-hidden="true"><span class="on">Setup</span><span>Items</span></div>
+    <div class="verbs">${!S.saved ? '<span class="fact">Save first. Run test and Turn on use the saved settings.</span>' : ''}
+    ${btn('save', 'Save', 'btn', busy || S.saved)}
+    ${btn('test', busy ? `${icon.spin} Testing…` : 'Run test', 'btn', busy || !S.saved || S.on)}
+    ${S.on ? btn('pause', 'Pause', 'btn') : btn('on', 'Turn on', 'btn press', busy || !S.saved)}</div>`;
+}
+
+function drawSteps(){
+  const t = S.test;
+  const pubFact = S.on ? 'On' : !S.saved ? 'Changes not saved' : running() ? 'Testing…' : done() && !t.stale ? tally() : t && t.state === 'error' ? 'The test didn’t run' : 'Saved · off';
+  const list = [['feed','Feed',`${FEED} · ${items.length} items`],['when','Which items',S.only ? 'Only some items' : 'Every item'],['shape','Shape the post','6 fields filled'],
+    ['authors','Authors',S.ruiz ? '2 authors' : '1 needs an identity'],['publication','Publication','Field Notes'],['publish','Publish',pubFact]];
+  $('steps').innerHTML = '<ol>' + list.map(([id, n, f], x) => `<li><button type="button" class="step ${S.step === id ? 'on' : ''}" data-act="step" data-v="${id}" data-k="s-${id}" ${S.step === id ? 'aria-current="step"' : ''}><i>${x + 1}</i><span style="flex:1"><b>${n}</b><small>${esc(f)}</small></span></button></li>`).join('') + '</ol>';
+}
+
+/* The thread back to the test while its problem is being fixed. */
+function fromTest(){
+  if (!S.from) return '';
+  const o = outcome(S.from.n), fixed = S.from.k === 'hold' ? o.k === 'pub' : o.k !== 'skip';
+  return `<div class="note">${fixed ? icon.pub : icon[S.from.k]}<div>${fixed
+    ? `<b>Changed.</b> ${S.saved ? 'Run the test again to check it.' : 'Save, then run the test again to check it.'}`
+    : `<b>${esc(items[S.from.n].t)}</b> ${S.from.w.toLowerCase()}. ${esc(S.from.why)}`}
+    <div class="row">${btn('back', 'Back to the test', 'link')}</div></div></div>`;
+}
+
+function writes(n){
+  const it = items[n];
+  return `<div class="writes"><p>Would store on Arweave</p><ul><li><span>The post’s text</span><span>${it.kb} KB</span></li>${it.cover ? `<li><span>Feature image</span><span>${it.file}</span></li>` : ''}</ul>
+    <p>Would record on OP Sepolia</p><ul><li><span>The post and its first version</span><span></span></li></ul></div>`;
+}
+
+function drawPublish(){
+  const t = S.test;
+  if (!t) return `<div class="sum"><h3>${S.on ? 'On' : 'Not tested yet'}</h3></div>
+    <p class="tally">${S.on ? 'PermaPress checks the feed every 10 minutes.' : '<b style="color:var(--ink)">Run test</b> shows what PermaPress would do with the item in the preview and the newest others, up to five. It publishes nothing.'}</p>`;
+  if (t.state === 'error') return `<div class="note">${icon.fail}<div><b>The test didn’t run.</b> PermaPress couldn’t read the feed: fieldnotes.example.com answered 503. Turn on can’t work until the feed answers.
+    <div class="row">${btn('test', 'Run test again', 'btn sm', false, 'again')}<span class="fact">The preview was loaded earlier.</span></div></div></div>`;
+  const rows = t.ids.map(n => {
+    const r = t.res[n], now = running() && t.at === n, on = S.i === n;
+    const line = r ? `<b>${r.w}</b>${r.why ? ` · ${esc(r.why)}` : ''}` : now ? 'Testing…' : 'Waiting';
+    const more = on && r && !running() && !(t.stale && r.k !== 'pub') ? `<div class="more">${r.k === 'pub' ? writes(n) : btn('fix', r.act, 'btn sm')}</div>` : '';
+    return `<li class="res ${on ? 'on' : ''}"><button type="button" data-act="pick" data-v="${n}" data-k="r-${n}" ${on ? 'aria-current="true"' : ''}><span class="ic">${r ? icon[r.k] : now ? icon.spin : icon.wait}</span><span class="t">${esc(items[n].t)}</span><span class="o">${line}</span></button>${more}</li>`;
+  }).join('');
+  const n = Object.keys(t.res).length;
+  const head = running() ? `Tested ${n} of ${t.ids.length}` : t.stale ? 'Settings changed since this test' : tally();
+  return `<div class="${t.stale ? 'stale' : ''}"><div class="sum"><h3>${head}</h3><span class="fact">${running() ? btn('stop', 'Stop', 'link') : t.stale ? '' : 'Tested just now'}</span></div>
+    ${t.stale ? `<p class="tally">${S.saved ? 'Run the test again to check them.' : 'Save, then run the test again.'}</p>` : ''}
+    <ul class="results">${rows}</ul>
+    ${running() || t.stale ? '' : `<p class="foot">${S.on ? 'On. PermaPress checks the feed every 10 minutes and publishes new items like these.' : 'Nothing was published. These items are already in the feed, so turning on won’t publish them. New items will follow the same settings.'}</p>`}</div>`;
+}
+
+function drawSettings(){
+  const flag = f => S.from && S.from.field === f && outcome(S.from.n).k === 'hold' ? 'flag' : '';
+  const it = items[S.i], names = {feed:'Feed', when:'Which items', shape:'Shape the post', authors:'Authors', publication:'Publication', publish:'Publish'};
+  const map = (f, src, sample) => `<div class="map ${flag(f)}" data-row="${f}"><b>${f}</b>${src}<small>${esc(sample || 'Empty on this item')}</small></div>`;
+  const body = {
+    feed: () => `<p class="lab">Feed address</p><p class="inp">https://${FEED}</p><p class="fact" style="margin-top:8px">${items.length} items loaded.</p>`,
+    when: () => `<div style="display:flex;gap:12px;align-items:center"><span>Publish</span><span class="seg"><button type="button" data-act="only" data-v="" data-k="all" aria-pressed="${!S.only}">All items</button><button type="button" data-act="only" data-v="1" data-k="some" aria-pressed="${S.only}">Only some items</button></span></div>
+      ${S.only ? '<p style="margin:18px 0 6px;font-size:13px">Publish an item when this is true:</p><p class="inp" style="font-family:var(--sans)">category &nbsp;is not&nbsp; Links</p>' : ''}
+      <p class="fact" style="margin-top:14px">${S.only ? 6 : 7} of the feed’s 7 items match. The one in the preview ${S.only && it.cat === 'Links' ? 'doesn’t' : 'does'}.</p>`,
+    shape: () => map('title', '<span>title</span>', it.t) + map('summary', '<span>description</span>', it.dek) + map('authors', '<span>dc:creator</span>', it.a)
+      + map('featureImage', '<span>enclosure[0]</span>', it.file) + map('slug', '<span>from title</span>', it.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
+      + map('html', `<select id="html" data-k="html" aria-label="Source for html"><option value="content" ${S.html === 'content' ? 'selected' : ''}>content:encoded</option><option value="extract" ${S.html === 'extract' ? 'selected' : ''}>link · read the page</option></select>`,
+        S.html === 'extract' ? 'fieldnotes.example.com/…' : it.noBody ? '' : `<p>${it.p[0].slice(0, 44)}…`),
+    authors: () => `<p class="lab">Authors in the feed</p>
+      <div class="au"><code>Ada Reyes</code><span>→</span><b>Ada Reyes</b></div>
+      <div class="au ${flag('authors')}"><code>M. Ruiz</code><span>→</span><select id="ruiz" data-k="ruiz" aria-label="Who M. Ruiz is"><option value="" ${S.ruiz ? '' : 'selected'}>Choose an identity</option><option value="1" ${S.ruiz ? 'selected' : ''}>Marisol Ruiz</option></select></div>
+      <p class="fact" style="margin-top:14px">When a new author appears in the feed: <b>hold the item</b>.</p>`,
+    publication: () => `<p class="lab">Publication</p><p class="inp" style="font-family:var(--sans)">Field Notes</p>`,
+    publish: drawPublish,
+  }[S.step]();
+  $('settings').innerHTML = `<h2>${names[S.step]}</h2>${S.step === 'publish' ? '' : fromTest()}${body}`;
+}
+
+let lastPost = '';
+function drawPost(){
+  const it = items[S.i], r = resultOf(S.i), live = outcome(S.i), noBody = it.noBody && S.html === 'content';
+  const who = it.a === 'M. Ruiz' && S.ruiz ? 'Marisol Ruiz' : it.a, unknown = it.a === 'M. Ruiz' && !S.ruiz;
+  const flag = f => r && r.k === 'hold' && r.field === f ? 'flag' : '';
+  const strip = r ? `<div class="verdict">${icon[r.k]}<span style="flex:1"><b>${r.w}</b>${r.why ? ` · ${esc(r.why)}` : ' as shown here.'}</span>${r.act && S.step === 'publish' ? '' : r.act ? btn('fix', r.act, 'link', false, 'fix2') : ''}</div>`
+    : running() && S.test.ids.includes(S.i) ? `<div class="verdict">${S.test.at === S.i ? icon.spin : icon.wait}<span>${S.test.at === S.i ? 'Testing this item…' : 'Waiting to be tested'}</span></div>`
+    : done() && !S.test.stale ? `<div class="verdict">${icon.wait}<span>Not in this test. Run test again to include this item.</span></div>` : '';
+  const text = it.p.map(x => `<p>${x}</p>`);
+  const sheet = `<article class="sheet ${r && r.k === 'skip' ? 'wont' : ''}"><div class="mast" data-f="@publication"><i>F</i>Field Notes</div><div class="art">
+      <h3 data-f="title">${esc(it.t)}</h3>${it.dek ? `<p class="dek" data-f="summary">${esc(it.dek)}</p>` : ''}
+      <div class="by"><i class="${unknown ? 'none' : ''}">${unknown ? '' : who.split(' ').map(w => w[0]).join('')}</i><div><b data-f="authors" class="${flag('authors')}">${who}</b><small>Preview · ${it.kb > 12 ? Math.round(it.kb / 4) : 1} min read</small></div></div>
+      ${it.cover ? `<div class="cover" data-f="featureImage">${scene[it.cover]}</div>` : ''}
+      <div class="body ${flag('html')}" data-f="html">${noBody ? '<p style="color:var(--ink-3);font-size:15px">Nothing fills the body yet.</p>' : text.join('')}</div></div></article>`;
+  const html = `<div class="src"><p class="fact">The html this post would store.</p><pre>${noBody ? 'Empty on this item.' : esc(`<article class="h-entry">\n  <h1 class="p-name">${it.t}</h1>\n  <div class="e-content">\n${text.map(x => '    ' + x).join('\n')}\n  </div>\n</article>`)}</pre></div>`;
+  const src = `<div class="src"><p class="fact">The item as the feed sends it.</p><pre>${esc(`<item>\n  <title>${it.t}</title>\n  <dc:creator>${it.a}</dc:creator>\n  <category>${it.cat}</category>${it.dek ? `\n  <description>${it.dek}</description>` : ''}${it.file ? `\n  <enclosure url="https://fieldnotes.example.com/img/${it.file}"/>` : ''}${it.noBody ? '' : `\n  <content:encoded><![CDATA[${text.join('')}]]></content:encoded>`}\n</item>`)}</pre></div>`;
+  const key = S.i + S.view, top = key === lastPost && document.querySelector('.board') ? document.querySelector('.board').scrollTop : 0;
+  lastPost = key;
+  const view = (v, l) => `<button type="button" class="view" data-act="view" data-v="${v}" data-k="v-${v}" aria-pressed="${S.view === v}">${l}</button>`;
+  $('post').innerHTML = `<div class="phead"><div class="ptop"><h2>Preview</h2>${view('post', 'Post')}${view('html', 'HTML')}${view('src', 'Feed item')}</div>
+    <div class="nav"><button type="button" class="arrow" data-act="go" data-v="-1" data-k="prev" aria-label="Previous item">${icon.l}</button><button type="button" class="arrow" data-act="go" data-v="1" data-k="next" aria-label="Next item">${icon.r}</button><span><b>${esc(it.t)}</b><span class="fact">Item ${S.i + 1} of ${items.length}</span></span></div>${strip}</div>
+    <div class="board">${{post: sheet, html, src}[S.view]}</div>`;
+  document.querySelector('.board').scrollTop = top;
+}
+
+/* ---------- Guide ---------- */
+const scenes = {
+  before: ['Before', 'The page as it is now. Press <b>Run test</b> in the head and follow it from there; everything works.', () => {}],
+  testing: ['Testing', 'No page takes over. The Publish step opens, and results arrive one at a time as the server answers.', () => { start(); }],
+  results: ['Results', 'Five items, one answer each. Pick a row and the post beside it follows. The arrows move the list too.', () => finish(0)],
+  held: ['Held', 'The reason and the fix sit together, and the post marks the part that caused it. <b>Decide who this is</b> opens Authors on that name.', () => finish(1)],
+  skipped: ['Skipped', 'A skip is a setting working, so it’s quieter than a hold. The post fades because it would never exist.', () => finish(2)],
+  changed: ['Settings changed', 'The map changed, so the test is out of date: results dim, and the verdict leaves the preview. Save, then Run test. (Assigning an author saves itself.)', () => { finish(4); S.html = 'extract'; dirty(); }],
+  clear: ['All clear', 'Nothing left to fix. The list says plainly that turning on publishes new items, not these five.', () => { S.ruiz = true; S.html = 'extract'; S.only = false; finish(0); }],
+  failed: ['Couldn’t test', 'Today a failed server test falls back to the browser’s own preview. Here it says that it didn’t run, and why.', () => { S.step = 'publish'; S.test = {state:'error'}; }],
+};
+function drawGuide(){
+  $('guide').innerHTML = '<b>Run test, redesigned</b>' + Object.entries(scenes).map(([k, s]) => `<button type="button" data-act="scene" data-v="${k}" data-k="g-${k}" class="${S.scene === k ? 'on' : ''}">${s[0]}</button>`).join('') + (S.scene ? `<p>${scenes[S.scene][1]}</p>` : '');
+}
+
+function draw(){
+  const k = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
+  const st = $('settings').scrollTop;
+  drawGuide(); drawHead(); drawSteps(); drawSettings(); drawPost();
+  $('settings').scrollTop = st;
+  if (k) { const el = document.querySelector(`[data-k="${k}"]`); if (el && !el.disabled) el.focus({preventScroll:true}); }
+}
+
+/* ---------- Behaviour ---------- */
+function dirty(){ S.saved = false; if (S.test) { if (done()) S.test.stale = true; else S.test = null; } }
+function finish(i){
+  S.step = 'publish'; S.i = 0; const ids = picks(); S.i = i;
+  S.test = {state:'done', ids, res:Object.fromEntries(ids.map(n => [n, outcome(n)]))};
+}
+function start(){
+  clearTimeout(timer); const me = ++run;
+  S.step = 'publish'; S.from = null; S.view = 'post';
+  const ids = picks(), order = [S.i, ...ids.filter(n => n !== S.i)];
+  S.test = {state:'running', ids, res:{}, at:order[0]};
+  $('live').textContent = 'Testing';
+  const next = x => { timer = setTimeout(() => {
+    if (me !== run) return;
+    S.test.res[order[x]] = outcome(order[x]);
+    if (x + 1 < order.length) { S.test.at = order[x + 1]; next(x + 1); }
+    else { S.test.state = 'done'; $('live').textContent = 'Test finished. ' + tally(); }
+    draw();
+  }, 850); };
+  next(0);
+}
+function halt(){ clearTimeout(timer); run++; }
+const acts = {
+  scene: v => { halt(); Object.assign(S, fresh(), {scene:v}); scenes[v][2](); $('settings').scrollTop = 0; },
+  step: v => { S.step = v; },
+  save: () => { S.saved = true; },
+  test: () => { S.scene = null; start(); },
+  stop: () => { halt(); const ids = Object.keys(S.test.res).map(Number); S.test = ids.length ? {...S.test, state:'done', ids} : null; },
+  on: () => { S.on = true; S.step = 'publish'; },
+  pause: () => { S.on = false; },
+  pick: v => { S.i = +v; if (innerWidth <= 1080 && !running()) setTimeout(() => $('post').scrollIntoView({behavior:'smooth'}), 0); },
+  go: v => { S.i = (S.i + +v + items.length) % items.length; },
+  view: v => { S.view = v; },
+  only: v => { S.only = !!v; dirty(); },
+  back: () => { S.i = S.from.n; S.step = 'publish'; },
+  fix: () => { const r = resultOf(S.i); S.from = {...r, n:S.i}; S.step = r.fix; S.view = 'post'; },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b) { acts[b.dataset.act](b.dataset.v); draw(); return; }
+  const f = e.target.closest('[data-f]');
+  if (f && !running()) { S.step = owner(f.dataset.f); draw(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'ruiz') { S.ruiz = !!e.target.value; if (done()) S.test.stale = true; draw(); }
+  if (e.target.id === 'html') { S.html = e.target.value; dirty(); draw(); }
+});
+const owner = f => f === '@publication' ? 'publication' : f === 'authors' ? 'authors' : 'shape';
+$('panels').addEventListener('pointerover', e => {
+  const el = e.target.closest('[data-f],[data-row]'), f = el ? el.dataset.f || el.dataset.row : null;
+  document.querySelectorAll('.linked').forEach(x => x.classList.remove('linked'));
+  if (!f) return;
+  document.querySelectorAll(`[data-f="${f}"],[data-row="${f}"]`).forEach(x => x.classList.add('linked'));
+  if (owner(f) !== S.step) { const s = document.querySelector(`.step[data-v="${owner(f)}"]`); if (s) s.classList.add('linked'); }
+});
+draw();
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 # 0158 — Delete auto-publish is a delayed commit behind an Undo window, offered on or paused
 
-- **Status** — Accepted
+- **Status** — Accepted; *Pause does not stop a run* **superseded for a queued post past the window by
+  [0344](./0344-a-post-whose-worker-stops-is-settled-by-the-server.md)**
 - **Date** — 2026-10-06
 - **Argued in** — no study — decided in review of the click-through
   `prototype/permapress-imprint-auto-publish-delete-app.html`

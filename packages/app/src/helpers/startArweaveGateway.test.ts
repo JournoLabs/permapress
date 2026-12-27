@@ -42,7 +42,6 @@ test('a resolved gateway sets the scheme-aware host, the Hyper read base and the
   expect(endpoints).toEqual({
     uploadApiBaseUrl: 'http://127.0.0.1:1984',
     arweaveGraphqlUrl: 'http://127.0.0.1:1984/graphql',
-    gatewayTransport: 'hybrid',
   })
 })
 
@@ -59,6 +58,5 @@ test('on desktop, a failed resolve falls back to the HTTP gateway its shell env 
   expect(setHost).toHaveBeenCalledWith('https://gw.example.com')
   expect(getPreferredArweaveReadBaseUrls()).toEqual([])
   expect(endpoints.arweaveGraphqlUrl).toBe('https://gw.example.com/graphql')
-  expect(endpoints.gatewayTransport).toBe('http-gateway')
   expect(endpoints.uploadApiBaseUrl).toBe('http://127.0.0.1:1984')
 })

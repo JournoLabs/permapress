@@ -67,8 +67,11 @@ export function usePipeline({
     })
   }, [disconnectAutomation, pipeline, setStatusNote])
 
-  /** `publicationName` goes with every pipeline write, so the server can name the feed (0222). */
-  const handlePausePipeline = useCallback(async (publicationName: string | undefined) => {
+  /**
+   * Sends what is saved. The publication and its name are left out, so the server keeps its own
+   * pair: the page's may be a choice not saved yet.
+   */
+  const handlePausePipeline = useCallback(async () => {
     if (!pipeline?.id) return
     await withSession('Sign in to billing to pause the pipeline.', async (token) => {
       // PUT replaces the pipeline. Pausing sends When too, or an older API clears it.
@@ -76,7 +79,6 @@ export function usePipeline({
         feedUrl: pipeline.feedUrl ?? '',
         mappingDocument: pipeline.mappingDocument,
         publishWhen: parsePublishWhen(pipeline.publishWhen),
-        publicationName,
         enabled: false,
       })
       setPipeline(saved)

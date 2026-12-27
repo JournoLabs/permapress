@@ -7,7 +7,7 @@ import {
   getUploadApiBaseUrlFromRuntime,
 } from '~/helpers/seedGatewayConfig'
 
-export type PublishEndpoints = Pick<PublishConfig, 'uploadApiBaseUrl' | 'arweaveGraphqlUrl' | 'gatewayTransport'>
+export type PublishEndpoints = Pick<PublishConfig, 'uploadApiBaseUrl' | 'arweaveGraphqlUrl'>
 
 /**
  * Points reads at the resolved gateway and returns where publishing uploads. If the resolve
@@ -23,7 +23,6 @@ export async function startArweaveGateway(): Promise<PublishEndpoints> {
     return {
       uploadApiBaseUrl: publish.uploadApiBaseUrl,
       arweaveGraphqlUrl: readPrimary.arweaveGraphqlUrl,
-      gatewayTransport: publish.mode,
     }
   } catch (err) {
     console.error('[bootstrap] gateway resolve failed; using the HTTP gateway', err)
@@ -32,7 +31,6 @@ export async function startArweaveGateway(): Promise<PublishEndpoints> {
     return {
       uploadApiBaseUrl: getUploadApiBaseUrlFromRuntime(),
       arweaveGraphqlUrl: `${base}/graphql`,
-      gatewayTransport: 'http-gateway',
     }
   }
 }

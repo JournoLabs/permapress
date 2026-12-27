@@ -1,4 +1,4 @@
-import type { CSSProperties, FC, ReactNode } from 'react'
+import { useState, type CSSProperties, type FC, type ReactNode } from 'react'
 import {
   coverFocalStyle,
   parseCoverFocal,
@@ -27,16 +27,24 @@ export type HeadBandProps = {
  * A head's band (0203, 0212): the cover at its sealed focal point and scale (0072, 0279), or the
  * band drawn from the seed in the accent. The local cover's `<img>` takes the point through
  * variables, so the authoring app's image and the public one show the same part of the photograph.
+ * A public cover that can't load gives way to the drawn band, as with no cover (0212): through
+ * `onError` where React runs, and on a static page through the page's own script, which draws the
+ * band kept in the `<template>` after the image (`PublicLayout` in `apps/reader`).
  */
 export const HeadBand: FC<HeadBandProps> = ({ kind, seed, accent, coverUrl, coverNode, bandTools }) => {
   const focal = coverFocalStyle(parseCoverFocal(sealedCoverFocal(seed.data)))
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const publicCover = coverUrl && coverUrl !== failedUrl ? coverUrl : null
+  const drawnBand = (
+    <EmptyBand kind={kind} seedUid={seed.seedUid} accent={accent} bannerStyle={sealedBannerStyle(seed.data)} />
+  )
   const vars = { '--cover-at': focal.objectPosition, '--cover-scale': focal.transform ?? 'none' } as CSSProperties
   return (
     <div
       data-head-band=""
       className={cn(
         'relative h-[100px] w-full overflow-hidden sm:h-[120px] md:h-[160px]',
-        (coverNode || coverUrl) && 'bg-wash',
+        (coverNode || publicCover) && 'bg-wash',
       )}
     >
       {coverNode ? (
@@ -46,10 +54,20 @@ export const HeadBand: FC<HeadBandProps> = ({ kind, seed, accent, coverUrl, cove
         >
           {coverNode}
         </span>
-      ) : coverUrl ? (
-        <img src={coverUrl} alt="" className="absolute inset-0 h-full w-full" style={focal} />
+      ) : publicCover ? (
+        <>
+          <img
+            src={publicCover}
+            alt=""
+            className="absolute inset-0 h-full w-full"
+            style={focal}
+            data-cover=""
+            onError={() => setFailedUrl(publicCover)}
+          />
+          <template>{drawnBand}</template>
+        </>
       ) : (
-        <EmptyBand kind={kind} seedUid={seed.seedUid} accent={accent} bannerStyle={sealedBannerStyle(seed.data)} />
+        drawnBand
       )}
       {bandTools}
     </div>

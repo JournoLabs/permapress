@@ -40,6 +40,15 @@ describe('feedMapSteps', () => {
     expect(steps[0]!.fact).toBe('Paste the feed’s address')
   })
 
+  test('a test speaks for the Publish step until the feed is on', () => {
+    const publish = (over: Partial<FeedMapStepState>) =>
+      feedMapSteps({ ...loaded, pipelineSaved: true, ...over }).find((s) => s.id === 'publish')!.fact
+    expect(publish({})).toBe('Saved · off')
+    expect(publish({ testFact: null })).toBe('Saved · off')
+    expect(publish({ testFact: 'Testing…' })).toBe('Testing…')
+    expect(publish({ testFact: '2 would publish', pipelineEnabled: true })).toBe('On')
+  })
+
   test('a loaded feed with a publication opens every step and says what each is set to', () => {
     const steps = feedMapSteps(loaded)
     expect(steps.every((s) => s.open)).toBe(true)

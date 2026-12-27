@@ -111,6 +111,12 @@ export function useFeedAuthors({
     (mapping) => mapping.propertyName === 'authors' && mapping.resolve === 'lookup',
   )
   const authorEntries = useMemo(() => lookupEntriesOf(authorsMapping), [authorsMapping])
+  // The server takes entries only for a saved lookup. Until Save has made the authors row one, they
+  // are part of the unsaved map, as on a feed never saved (0185).
+  const savedAuthors = pipeline?.mappingDocument.mappings.find(
+    (mapping) => mapping.propertyName === 'authors' && mapping.resolve === 'lookup',
+  )
+  const writesAtOnce = Boolean(savedAuthors)
   // Every name the feed holds, not just the sample's (0183).
   const feedNames = useMemo(
     () => feedAuthorNames(feedItems.length > 0 ? feedItems : [sources], authorsMapping?.sourceId),
@@ -155,13 +161,19 @@ export function useFeedAuthors({
   )
 
   /** A saved pipeline's entries are written at once, never by Save, and never pause it (0185). */
+  const [writingEntries, setWritingEntries] = useState(0)
   const writeAuthorEntries = useCallback(
     async (entries: LookupEntry[]) => {
       if (!pipeline?.id) return
-      const token = await ensureSession()
-      if (!token) throw new Error('Sign in to billing to assign authors.')
-      const res = await putFeedAuthors(token, pipeline.id, entries)
-      setPipeline(res.pipeline)
+      setWritingEntries((n) => n + 1)
+      try {
+        const token = await ensureSession()
+        if (!token) throw new Error('Sign in to billing to assign authors.')
+        const res = await putFeedAuthors(token, pipeline.id, entries)
+        setPipeline(res.pipeline)
+      } finally {
+        setWritingEntries((n) => n - 1)
+      }
     },
     [ensureSession, pipeline?.id, setPipeline],
   )
@@ -180,13 +192,22 @@ export function useFeedAuthors({
 
   /** `fromRunId`: the held run whose Assign made this change, so the ask can offer it alone. */
   const handleAuthorEntries = useCallback(
-    (entries: LookupEntry[], fromRunId: number | null = null) => {
+    (picked: LookupEntry[], fromRunId: number | null = null) => {
       setError(null)
-      const before = lookupEntriesOf(
-        mappingsRef.current.find((mapping) => mapping.propertyName === 'authors'),
+      const onScreen = mappingsRef.current.find((mapping) => mapping.propertyName === 'authors')
+      const before = lookupEntriesOf(onScreen)
+      if (!writesAtOnce && onScreen?.resolve !== 'lookup') {
+        setError('Map a source to authors first, then assign names.')
+        return
+      }
+      // The write replaces the saved list, so names this page didn't show stay on it: an unsaved map
+      // that dropped the authors row and mapped it again starts with none.
+      const unseen = lookupEntriesOf(savedAuthors).filter(
+        (entry) => !lookupEntryFor(before, entry.value) && !lookupEntryFor(picked, entry.value),
       )
+      const entries = [...unseen, ...picked]
       applyAuthorEntriesLocally(entries)
-      if (!pipeline?.id) return
+      if (!writesAtOnce) return
       // Ingest names a uid, so a draft identity is published before the entry is written.
       const known = new Set(before.flatMap((entry) => entry.refs))
       const drafts: { ref: string; entry: LookupEntry }[] = []
@@ -238,7 +259,7 @@ export function useFeedAuthors({
           setError(errorMessage(err))
         })
     },
-    [applyAuthorEntriesLocally, heldNames, mappingsRef, ownedIdentities, pipeline, releaseFor, setError, writeAuthorEntries],
+    [applyAuthorEntriesLocally, heldNames, mappingsRef, ownedIdentities, releaseFor, savedAuthors, setError, writeAuthorEntries, writesAtOnce],
   )
 
   const replaceRuns = useCallback(
@@ -277,10 +298,10 @@ export function useFeedAuthors({
 
   const dismissRelease = useCallback(() => setReleaseAsk(null), [])
 
-  /** Runs: a held name with an entry offers Try again, not Assign (0248). */
+  /** Runs: a held name the server has an entry for offers Try again, not Assign (0248). */
   const isAuthorAssigned = useCallback(
-    (name: string) => Boolean(lookupEntryFor(authorEntries, name)),
-    [authorEntries],
+    (name: string) => Boolean(lookupEntryFor(lookupEntriesOf(savedAuthors), name)),
+    [savedAuthors],
   )
 
   /** A held run's **Assign**: every pick at once, so a joint name isn't half assigned (0244). */
@@ -307,7 +328,7 @@ export function useFeedAuthors({
         onChange={(entries) => handleAuthorEntries(entries)}
         unassigned={unassignedAuthor}
         onUnassignedChange={handleUnassignedAuthor}
-        saved={Boolean(pipeline)}
+        saved={writesAtOnce}
         disabled={busy}
         identities={ownedIdentities}
       />
@@ -321,7 +342,7 @@ export function useFeedAuthors({
         onChange={(entries) => handleAuthorEntries(entries)}
         unassigned={unassignedAuthor}
         onUnassignedChange={handleUnassignedAuthor}
-        offerBulk={!pipeline}
+        offerBulk={!writesAtOnce}
         disabled={busy}
         identities={ownedIdentities}
       />
@@ -335,15 +356,15 @@ export function useFeedAuthors({
       heldNames,
       oneAtATime,
       ownedIdentities,
-      pipeline,
       unassignedAuthor,
+      writesAtOnce,
     ],
   )
 
 
   /** The Authors step's list, outside the mapper (0298): the split is set as the mapper sets it. */
   const renderAuthorsStep = useCallback(
-    () => (
+    (focusName: string | null = null) => (
       <AuthorsSection
         feedNames={feedNames}
         split={parseLookupSplit(authorsMapping?.split)}
@@ -361,9 +382,10 @@ export function useFeedAuthors({
         onChange={(entries) => handleAuthorEntries(entries)}
         unassigned={unassignedAuthor}
         onUnassignedChange={handleUnassignedAuthor}
-        saved={Boolean(pipeline)}
+        saved={writesAtOnce}
         disabled={busy}
         identities={ownedIdentities}
+        focusName={focusName}
       />
     ),
     [
@@ -377,8 +399,8 @@ export function useFeedAuthors({
       heldNames,
       mappingsRef,
       ownedIdentities,
-      pipeline,
       unassignedAuthor,
+      writesAtOnce,
     ],
   )
 
@@ -602,5 +624,7 @@ export function useFeedAuthors({
     releaseHeld,
     dismissRelease,
     isAuthorAssigned,
+    /** An assignment is on its way to the server, so the saved entries are about to change. */
+    writing: writingEntries > 0,
   }
 }

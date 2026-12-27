@@ -66,7 +66,7 @@ type Publication = Pick<
 export function useFeedMapPersist({
   ensureSession,
   status: { setBusy, setRunLive, setError, setStatusNote },
-  sample: { feedUrl, sources, feedItems, feedXml, sampleIndex },
+  sample: { feedUrl, sources, feedItems, feedXml, sampleIndex, keepMapFor },
   map: { mappings, publishWhen, unassignedAuthor, setUnassignedAuthor, replaceMappings },
   publication: {
     publicationSeedUid,
@@ -95,6 +95,7 @@ export function useFeedMapPersist({
     feedItems: SourceNode[][]
     feedXml: string
     sampleIndex: number
+    keepMapFor: (url: string) => void
   }
   map: {
     mappings: FieldMapping[]
@@ -132,7 +133,9 @@ export function useFeedMapPersist({
   const [startedSubject, setStartedSubject] = useState<string | null>(null)
   const subject = startedSubject ?? (pipeline?.id ? `feed-map:${pipeline.id}` : `feed-map:draft:${draftId}`)
   const [latestRun] = useRuns(runs, { kind: FEED_MAP_CLOSE_KIND, subject })
-  const closeRun = latestRun && !latestRun.dismissedAt ? latestRun : undefined
+  // An ended run this page is done with. Its dismissal lands later, so the page keeps its own note.
+  const [putAwayId, setPutAwayId] = useState<string | null>(null)
+  const closeRun = latestRun && !latestRun.dismissedAt && latestRun.id !== putAwayId ? latestRun : undefined
   const closeRunId = closeRun?.id
   const closeRunUpdated = closeRun?.updatedAt
   const closeLive = closeRun?.status === 'pending' || closeRun?.status === 'running' || closeRun?.status === 'waiting'
@@ -173,6 +176,7 @@ export function useFeedMapPersist({
     setRunHidden(false)
     setStartedSubject(null)
     if (!closeRunId) return
+    if (closeRun?.status !== 'pending' && closeRun?.status !== 'running') setPutAwayId(closeRunId)
     void (closeRun?.status === 'waiting' ? runs.abandon(closeRunId) : Promise.resolve()).then(() =>
       runs.dismiss(closeRunId),
     )
@@ -199,6 +203,7 @@ export function useFeedMapPersist({
       setUnassignedAuthor(output.unassignedAuthor)
     }
     replaceMappings(output.mappingDocument.mappings)
+    keepMapFor(output.saved.feedUrl ?? '')
     // The write returns the pipeline as the GET does (pipeline_to_dict), so no re-read.
     const previousId = pipeline?.id
     const savedId = output.pipelineId ?? previousId
@@ -237,6 +242,15 @@ export function useFeedMapPersist({
         closingStepIndex: PUBLISH_RUN_STEPS.length,
       })
     : notStarted
+
+  // A Save or Turn on with nothing to publish has no confirm to fail in, so the page's error line
+  // says why, whichever page finds it. A run with a confirm keeps its failure there (0242).
+  const failure = confirmRun?.state === 'failed' ? confirmRun.error : undefined
+  useEffect(() => {
+    if (!closeRunId || closeLive || closeStatus === 'completed' || closeInput?.confirm) return
+    setError(errorMessage(new Error(failure)))
+    clearConfirm()
+  }, [closeStatus, closeRunId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The chip beside the verbs: a record publishing, else the verb at work.
   const publishChipLabel = runProgress
@@ -294,7 +308,10 @@ export function useFeedMapPersist({
         mappings,
         publicationSeedUid,
         publicationNamed,
-        publicationName: publicationNameForWrite,
+        // An unnamed publication must not keep the last one's name (0222).
+        publicationName:
+          publicationNameForWrite ??
+          (pipeline && pipeline.publicationSeedUid !== publicationSeedUid ? null : undefined),
         unassignedAuthor,
         publishWhen,
         feedUrl: typedUrl,
@@ -322,7 +339,7 @@ export function useFeedMapPersist({
       feedless,
       feedUrl,
       mappings,
-      pipeline?.id,
+      pipeline,
       publicationNamed,
       publicationNameForWrite,
       publicationSeedUid,
@@ -442,6 +459,19 @@ export function useFeedMapPersist({
         setError('Enter an RSS feed URL.')
         return
       }
+      // The server takes any ref, and a local id means nothing to it.
+      const { mode, ref, name } = unassignedAuthor
+      if (
+        mode === 'as_identity' &&
+        ref &&
+        !ref.startsWith('0x') &&
+        !unsealedRecords.some((record) => record.seedLocalId === ref)
+      ) {
+        setError(`Couldn’t find ${name || 'the identity'} to publish unassigned names as. Choose an identity again.`)
+        return
+      }
+      // Try again would send an ended run's own map, so this press starts a new one.
+      if (closeRunId && !closeLive) clearConfirm()
       const copy = confirmCopy({
         records: unsealedRecords,
         intent,
@@ -457,12 +487,16 @@ export function useFeedMapPersist({
       setConfirmCopyState(copy)
     },
     [
+      clearConfirm,
+      closeLive,
+      closeRunId,
       feedless,
       feedUrl,
       finishPersist,
       publicationName,
       setError,
       setStatusNote,
+      unassignedAuthor,
       unsealedRecords,
     ],
   )

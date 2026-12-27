@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type FC, type MouseEvent, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FC,
+  type MouseEvent,
+  type ReactNode,
+  type SyntheticEvent,
+} from 'react'
 import { SeedImage, useItemProperty } from '@seedprotocol/react'
 import type { IItemProperty } from '@seedprotocol/sdk'
 import { Camera, ImageIcon, Move, Palette, X } from 'lucide-react'
@@ -20,6 +29,7 @@ import FormFieldAccent from '~/components/Form/FormFieldAccent'
 import FormFieldBannerStyle from '~/components/Form/FormFieldBannerStyle'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '~/components/ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '~/components/ui/popover'
+import { seedImageRetriesGateway } from '~/helpers/image'
 import { clearProperty } from '~/helpers/propertySave'
 import { failureToast } from '~/helpers/toast'
 import { usePropertyWrite } from '~/hooks/usePropertyWrite'
@@ -61,10 +71,23 @@ function stringValue(property: { value?: unknown } | undefined): string {
   return typeof property?.value === 'string' ? property.value : ''
 }
 
-/** A local image, which has no public URL until Publish. The header sizes and crops it. */
-function image(property: IItemProperty<any> | undefined): ReactNode {
-  if (typeof property?.value !== 'string' || !property.value) return undefined
-  return <SeedImage imageProperty={property} alt="" />
+/**
+ * A local image, which has no public URL until Publish. The header sizes and crops it. One that
+ * can't load is left out, so the head draws what it draws without one (0002, 0212).
+ */
+function useLocalImage(property: IItemProperty<any> | undefined): ReactNode {
+  const [failed, setFailed] = useState('')
+  const value = stringValue(property)
+  if (!property || !value || value === failed) return undefined
+  return (
+    <SeedImage
+      imageProperty={property}
+      alt=""
+      onError={(e: SyntheticEvent<HTMLImageElement>) => {
+        if (!seedImageRetriesGateway(e)) setFailed(value)
+      }}
+    />
+  )
 }
 
 /**
@@ -81,6 +104,9 @@ export function useHeadSpecimen(model: ManageModel, ids: HeadIds, overrides: Hea
   const { property: bannerStyle } = useItemProperty({ propertyName: 'bannerStyle', ...ids })
   const { property: accent } = useItemProperty({ propertyName: 'accent', ...ids })
   const { property: coverFocal } = useItemProperty({ propertyName: 'coverFocal', ...ids })
+
+  const markImage = useLocalImage(mark)
+  const coverImage = useLocalImage(cover)
 
   const stored: Stored = {
     bannerStyle: stringValue(bannerStyle),
@@ -102,10 +128,10 @@ export function useHeadSpecimen(model: ManageModel, ids: HeadIds, overrides: Hea
   return {
     seed,
     stored,
-    cover: image(cover),
-    mark: image(mark),
-    hasCover: typeof cover?.value === 'string' && cover.value !== '',
-    hasMark: typeof mark?.value === 'string' && mark.value !== '',
+    cover: coverImage,
+    mark: markImage,
+    hasCover: stringValue(cover) !== '',
+    hasMark: stringValue(mark) !== '',
     coverProperty: cover,
     markProperty: mark,
   }

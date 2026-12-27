@@ -2,6 +2,7 @@ import type { MigrationStatus, PausedReason } from '~/helpers/republishApi'
 import type { MappingDocument } from '@seedprotocol/mapping'
 import type { LookupEntry } from '~/helpers/feedMapLookup'
 import type { UnassignedAuthorMode } from '~/helpers/unassignedAuthor'
+import type { TestAnswerKind } from '~/helpers/testAnswer'
 import { apiFetch, apiResponse } from '~/helpers/permapressApi'
 import type { PublishWhen } from '~/helpers/feedMapWhen'
 
@@ -49,8 +50,10 @@ export type FeedPipelineWriteBody = {
   unassignedAuthor?: UnassignedAuthorMode
   unassignedAuthorRef?: string
   unassignedAuthorName?: string
-  /** The selected publication's current name (0222). Absent keeps the stored name. */
-  publicationName?: string
+  /** The selected publication's current name (0222). Absent keeps the stored name; null clears it. */
+  publicationName?: string | null
+  /** Where new posts go. Absent keeps the stored one; posts already published stay where they are. */
+  publicationSeedUid?: string
   enabled: boolean
 }
 
@@ -133,9 +136,10 @@ export async function deleteFeedPipeline(token: string, pipelineId: number): Pro
 
 /**
  * A pipeline write body with `publicationName` trimmed (0222). A blank name is dropped, so the
- * server keeps the one it has.
+ * server keeps the one it has; null clears it.
  */
-export function feedPipelineWriteBody<T extends { publicationName?: string }>(body: T): T {
+export function feedPipelineWriteBody<T extends { publicationName?: string | null }>(body: T): T {
+  if (body.publicationName === null) return body
   const { publicationName, ...rest } = body
   const name = publicationName?.trim()
   return (name ? { ...rest, publicationName: name } : rest) as T
@@ -227,6 +231,33 @@ export function testFeedPipeline(
   body?: { itemIndex?: number; feedUrl?: string },
 ): Promise<FeedPipelineTestResponse> {
   return apiFetch(pipelinePath(pipelineId, '/test'), { token, body: body ?? {} })
+}
+
+/** One item's answer in a Run test over several. */
+export type FeedItemTestResponse = {
+  outcome: TestAnswerKind
+  /** The held or failure sentence; null for `publish` and `skip`. */
+  reason: string | null
+  /** The property behind a hold. */
+  field: 'authors' | 'title' | 'slug' | 'html' | null
+  /** For a skip, the indexes of the When conditions the item didn't meet. */
+  unmet: number[] | null
+  heldAuthor: string | null
+  /** The mapped post, with each file's address in place of its bytes. */
+  bag: Record<string, unknown> | null
+  missing: string[]
+}
+
+/**
+ * Dry-run one item with the saved settings. Requests that share a `testId` read one copy of the
+ * feed, and none writes a run. The item is found by its guid, id or link; `itemIndex` settles a tie.
+ */
+export function testFeedItem(
+  token: string,
+  pipelineId: number,
+  body: { testId: string; item: { guid?: string; id?: string; link?: string }; itemIndex: number },
+): Promise<FeedItemTestResponse> {
+  return apiFetch(pipelinePath(pipelineId, '/test'), { token, body })
 }
 
 /**

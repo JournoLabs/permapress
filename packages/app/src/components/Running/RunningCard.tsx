@@ -2,7 +2,7 @@ import type { FC } from 'react'
 import { Link } from 'react-router'
 import Seal from '~/components/imprint/Seal'
 import type { CardModel, CardRow } from '~/helpers/runningCard'
-import { dismissCardRun } from '~/hooks/useRunningCard'
+import { dismissCardRun, openCardRun } from '~/hooks/useRunningCard'
 import { cn } from '~/lib/utils'
 import { inkVerbClass } from '~/components/ui/button'
 
@@ -17,9 +17,7 @@ const RunningCard: FC<{ card: CardModel | null; onNavigate?: () => void }> = ({ 
   if (!card) return null
 
   const open = (row: CardRow) => {
-    // Opening a row that has ended is how it's put away (0159). One waiting for the next load
-    // hasn't ended (0295).
-    if (row.phase !== 'live' && row.phase !== 'stopped') dismissCardRun(row)
+    openCardRun(row)
     onNavigate?.()
   }
 

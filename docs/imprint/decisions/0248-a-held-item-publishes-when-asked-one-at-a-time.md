@@ -1,7 +1,8 @@
 # 0248 — A held item publishes only when the author asks, and Auto-publish publishes one item at a time
 
 - **Status** — Accepted; *owner only, like Retry* **superseded by
-  [0250](./0250-try-again-is-turn-ons-trust.md)**
+  [0250](./0250-try-again-is-turn-ons-trust.md)**; *a publish that dies mid-way still leaves its run
+  Publishing…* **superseded by [0344](./0344-a-post-whose-worker-stops-is-settled-by-the-server.md)**
 - **Date** — 2026-10-28
 - **Argued in** — no study — decided in review, after a release on staging
 - **Supersedes** — [0184](./0184-a-name-nobody-assigned-holds-its-item.md)'s **Release** clause
