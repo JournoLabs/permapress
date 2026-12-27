@@ -98,15 +98,25 @@ export async function loadPortfolioPage(portfolio: SeedRecord) {
 /** What both post routes decide by: the title in the path, or null at `/posts/…` (0132, 0135). */
 type PostTitle = SeedRecord | null
 
+/**
+ * The page search should index, for a post's page and its version pages alike (0334, 0343): the
+ * post's page here, unless the title names its original page. Always read from the post as it is
+ * now, never from the version shown.
+ */
+function postCanonical(post: SeedRecord, publication: PostTitle) {
+  return {
+    canonicalPath: postPath(post, publication),
+    canonicalUrl: postCanonicalUrl({ post: post.data, publication: publication?.data }) ?? undefined,
+  }
+}
+
 export async function loadPostPage(post: SeedRecord, publication: PostTitle, { time = untimed }: { time?: Time } = {}) {
   const [authors, { history, failed: historyFailed }] = await Promise.all([
     time('authors', postAuthors(post)),
     time('history', readPostHistory(post)),
   ])
   return {
-    canonicalPath: postPath(post, publication),
-    // The title may name the post's original page as its home (P12); otherwise it is this page.
-    canonicalUrl: postCanonicalUrl({ post: post.data, publication: publication?.data }) ?? undefined,
+    ...postCanonical(post, publication),
     social: socialMetaForPost(post, publication),
     publication,
     post,
@@ -134,7 +144,7 @@ export async function loadPostVersionPage(
   const view = await readPostVersion(post, history, version, changes)
   if (!view) return 'not_found'
   return {
-    canonicalPath: postPath(post, publication),
+    ...postCanonical(post, publication),
     social: socialMetaForPost(post, publication),
     publication,
     post,

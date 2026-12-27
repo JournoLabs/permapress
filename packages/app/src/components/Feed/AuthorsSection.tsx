@@ -1,4 +1,4 @@
-import { type FC, type ReactNode, useId, useMemo, useRef, useState } from 'react'
+import { type FC, type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 import {
   DEFAULT_LOOKUP_SEPARATORS,
@@ -63,11 +63,13 @@ type Props = {
   onSplitChange: (separators: LookupSeparator[] | null) => void
   unassigned: UnassignedAuthor
   onUnassignedChange: (next: UnassignedAuthor) => void
-  /** Whether a saved pipeline exists: new identities publish when picked then, at Save before. */
+  /** Whether the saved map has this lookup: new identities publish when picked then, at Save before. */
   saved: boolean
   disabled?: boolean
   /** From `useOwnedIdentityRows`, read once by the page. */
   identities: OwnedIdentity[]
+  /** The author a feed test held an item for: drawn past the fold and a search, and marked. */
+  focusName?: string | null
 }
 
 const itemCount = (n: number) => `${n} item${n === 1 ? '' : 's'}`
@@ -515,6 +517,7 @@ const AuthorsSection: FC<Props> = ({
   saved,
   disabled,
   identities,
+  focusName = null,
 }) => {
   const support = useSupportSession()
   const splitLabel = useId()
@@ -557,7 +560,14 @@ const AuthorsSection: FC<Props> = ({
   const shown = sorted.filter(matches)
   // Authors that point nowhere are always above the fold (0138).
   const room = Math.max(FOLD, need)
-  const visible = showAll || q ? shown : shown.slice(0, room)
+  const focusKey = focusName ? lookupKey(focusName) : null
+  const isFocus = (name: AuthorName) => focusKey !== null && lookupKey(name.value) === focusKey
+  const unfolded = new Set(showAll || q ? shown : shown.slice(0, room))
+  const visible = sorted.filter((name) => unfolded.has(name) || isFocus(name))
+  const focusRow = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    if (focusKey) focusRow.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+  }, [focusKey])
 
   const point = (name: AuthorName, refs: string[] | null) =>
     onChange(refs && refs.length > 0 ? upsertLookupEntry(entries, name.value, refs) : removeLookupEntry(entries, name.value))
@@ -593,7 +603,9 @@ const AuthorsSection: FC<Props> = ({
         {visible.map((name) => (
           <li
             key={name.key}
-            className="grid grid-cols-[minmax(0,1fr)_18px_minmax(0,1.4fr)] items-center gap-x-2.5 border-b border-rule px-1 py-1.5"
+            ref={isFocus(name) ? focusRow : undefined}
+            data-flagged={isFocus(name) ? '' : undefined}
+            className="grid grid-cols-[minmax(0,1fr)_18px_minmax(0,1.4fr)] items-center gap-x-2.5 border-b border-rule px-1 py-1.5 data-flagged:bg-rule"
           >
             <span className="min-w-0">
               <code
@@ -652,7 +664,7 @@ const AuthorsSection: FC<Props> = ({
         </div>
       ) : (
         <div className="mt-2.5 flex flex-wrap items-baseline gap-4">
-          {!showAll && !q && shown.length > visible.length ? (
+          {!showAll && !q && shown.length > unfolded.size ? (
             <button type="button" className={`text-[12.5px] ${underlineActionClass}`} onClick={() => setShowAll(true)}>
               Show all {names.length}
             </button>

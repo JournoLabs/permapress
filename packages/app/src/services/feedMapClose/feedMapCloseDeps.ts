@@ -85,7 +85,7 @@ export const feedMapCloseDeps: FeedMapCloseDeps = {
       enabled: write.enabled,
     }
     return input.pipelineId
-      ? upsertFeedPipeline(token, input.pipelineId, body)
+      ? upsertFeedPipeline(token, input.pipelineId, { ...body, publicationSeedUid: write.publicationSeedUid })
       : createFeedPipeline(token, write.publicationSeedUid, input.draftId, body, { keepEnabled: input.support })
   },
   clearDraft: (input) => clearFeedMapDraft(input.walletLower, input.draftId),

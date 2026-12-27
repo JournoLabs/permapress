@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import react from '@vitejs/plugin-react'
-import { seedVitePlugin } from '@seedprotocol/sdk/vite'
+import { seedVitePlugin } from '@seedprotocol/vite'
 import tailwindcss from '@tailwindcss/vite'
 import type { Plugin, PluginOption } from 'vite'
 

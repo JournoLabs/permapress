@@ -339,18 +339,19 @@ not only the latest. The chooser is a labeled hairline (title only); *n of N* is
 [`0119`](./decisions/0119-html-is-archival-at-ingest.md),
 [`0120`](./decisions/0120-feed-map-chrome-after-wells.md)
 
-**61 — Run test opens a plan guest. Page, HTML, and Sample are the other named views.**
-Plan is the default after Run test. Its heading is *Publish preview*, then the would-write
-sentence with no count until Seed exposes the publish graph
-([0236](./decisions/0236-plan-prints-no-count.md)), then the two lists. If this sample fails
-When, the summary is *Would skip* ([0141](./decisions/0141-plan-would-skip-when.md)); if the
-server's dry run holds it, *Would hold* ([0232](./decisions/0232-plan-would-hold.md)). Either way
-the lists are omitted. It does not name seal, Save, or Turn on
-([0124](./decisions/0124-plan-is-a-publish-preview.md)). Page typesets the archival
-`html` fragment; HTML is the same string; Sample is the item XML. Chrome is the frame.
-Not a modal, not a disclosure, not an SPA route with the sidebar. Per-well extract
-Preview stays Page and HTML and defaults to HTML
-([0123](./decisions/0123-run-test-is-a-plan-guest.md)).
+**61 — Run test says what would happen to each item, beside the post.**
+In the Publish step it lists up to five feed items, each *Would publish*, *Would hold*, *Would
+skip* or *Would fail*, with the reason and an action that opens the setting behind it. Every
+answer is the server's dry run of the saved settings; the browser never composes one. The post
+stays on the right, with Post, HTML and Feed item as its views. No answer is green or blue, and
+there is no count of attestations until Seed exposes the publish graph
+([0342](./decisions/0342-run-test-answers-beside-the-preview.md),
+[0236](./decisions/0236-plan-prints-no-count.md)). The older layout and Re-publish's tests open a
+full-viewport guest instead, with Plan, Page, HTML and Sample as its views
+([0123](./decisions/0123-run-test-is-a-plan-guest.md)); its Plan omits the lists for *Would skip*
+([0141](./decisions/0141-plan-would-skip-when.md)) and *Would hold*
+([0232](./decisions/0232-plan-would-hold.md)). Per-well extract Preview stays Page and HTML and
+defaults to HTML.
 `S18 §03, §05; review` · [`0115`](./decisions/0115-sample-preview-is-a-guest.md),
 [`0116`](./decisions/0116-resolved-wells-name-origin-and-preview.md),
 [`0119`](./decisions/0119-html-is-archival-at-ingest.md),
@@ -358,7 +359,8 @@ Preview stays Page and HTML and defaults to HTML
 [`0124`](./decisions/0124-plan-is-a-publish-preview.md),
 [`0141`](./decisions/0141-plan-would-skip-when.md),
 [`0232`](./decisions/0232-plan-would-hold.md),
-[`0236`](./decisions/0236-plan-prints-no-count.md)
+[`0236`](./decisions/0236-plan-prints-no-count.md),
+[`0342`](./decisions/0342-run-test-answers-beside-the-preview.md)
 
 **62 — A sample may not wear the seal, say Published, or open a record panel.**
 The dateline is Sample plus reading time. If images still point at the publisher, the

@@ -1,6 +1,7 @@
 # 0263 — A run past its time doesn't block Delete, and a publish's time starts when the worker claims it
 
-- **Status** — Accepted
+- **Status** — Accepted; the *Not now* on sweeping stuck runs **superseded by
+  [0344](./0344-a-post-whose-worker-stops-is-settled-by-the-server.md)**
 - **Date** — 2026-10-31
 - **Argued in** — no study — found building [0158](./0158-delete-auto-publish-is-a-delayed-commit.md)
 - **Supersedes** — —

@@ -2,12 +2,8 @@ import type { FieldMapping, SourceNode } from '@seedprotocol/mapping'
 import { POST_FEED_MAP_TARGETS } from '~/helpers/postFeedMapTargets'
 import { composeSamplePreview, type SamplePreviewModel } from '~/helpers/feedMapSamplePreview'
 import { sampleItemTitle } from '~/helpers/feedMapResolve'
-import {
-  isPublisherHttpUrl,
-  publisherImageUrls,
-  stringProp,
-  wellUrl,
-} from '~/helpers/feedMapSources'
+import { arweaveRows, FILE_PROPERTIES } from '~/helpers/arweaveRows'
+import { stringProp, wellUrl } from '~/helpers/feedMapSources'
 import { itemMatchesWhen, type PublishWhen } from '~/helpers/feedMapWhen'
 import { ANSWER_LABEL, type TestAnswer } from '~/helpers/testAnswer'
 
@@ -60,27 +56,6 @@ export type FeedMapTestPlan = {
   attestations: FeedMapTestPlanRow[]
   arweave: FeedMapTestPlanRow[]
   sampleXml: string | null
-}
-
-const FILE_PROPERTIES = ['featureImage', 'audio', 'video'] as const
-
-function filenameFromUrl(url: string): string {
-  try {
-    const path = new URL(url).pathname
-    const last = path.split('/').filter(Boolean).pop()
-    return last ? decodeURIComponent(last) : url
-  } catch {
-    return url
-  }
-}
-
-function formatObservedBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  return `${Math.round(bytes / 1024)} KB`
-}
-
-function htmlByteLength(html: string): number {
-  return new TextEncoder().encode(html).length
 }
 
 function mappedMediaUrl(
@@ -162,43 +137,13 @@ export function composeFeedMapTestPlan(input: {
     },
   ]
 
-  const arweave: FeedMapTestPlanRow[] = []
-  const seenUrls = new Set<string>()
-
-  if (preview.storedHtml) {
-    const bytes = htmlByteLength(preview.storedHtml)
-    arweave.push({
-      kind: 'html',
-      detail: `Stored field after sanitize · ${formatObservedBytes(bytes)}`,
-      fact: 'would upload',
-    })
-  }
-
-  for (const mapping of input.mappings) {
-    if (!FILE_PROPERTIES.includes(mapping.propertyName as (typeof FILE_PROPERTIES)[number])) {
-      continue
-    }
-    const url = mappedMediaUrl(mapping, input.sources, bag)
-    if (!url || seenUrls.has(url)) continue
-    seenUrls.add(url)
-    const name = filenameFromUrl(url)
-    const atPublisher = isPublisherHttpUrl(url)
-    arweave.push({
-      kind: mapping.propertyName,
-      detail: atPublisher ? `${name} · still at the publisher` : name,
-      fact: 'would upload',
-    })
-  }
-
-  for (const src of publisherImageUrls(preview.storedHtml)) {
-    if (seenUrls.has(src)) continue
-    seenUrls.add(src)
-    arweave.push({
-      kind: 'inline image',
-      detail: `${filenameFromUrl(src)} · still at the publisher`,
-      fact: 'would upload',
-    })
-  }
+  const arweave = arweaveRows(
+    preview.storedHtml,
+    input.mappings.flatMap((mapping) => {
+      const property = FILE_PROPERTIES.find((name) => name === mapping.propertyName)
+      return property ? [{ property, url: mappedMediaUrl(mapping, input.sources, bag) }] : []
+    }),
+  )
 
   return {
     title,

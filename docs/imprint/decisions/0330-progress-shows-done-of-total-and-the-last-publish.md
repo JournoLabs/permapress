@@ -1,6 +1,7 @@
 # 0330 — Re-publish progress shows done of total and the time of the last publish
 
-- **Status** — Accepted
+- **Status** — Accepted; the consequence for a run whose worker died **superseded by
+  [0344](./0344-a-post-whose-worker-stops-is-settled-by-the-server.md)**
 - **Date** — 2026-12-19
 - **Argued in** — no study — decided in review
 - **Supersedes** — —

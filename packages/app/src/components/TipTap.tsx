@@ -20,6 +20,16 @@ const logger = debug('permaPress:components:TipTap')
  */
 const latestSaves = new WeakMap<object, symbol>()
 
+/** The srcs of the images in a body, in order. */
+const imageSrcs = (doc: ProseMirrorNode): string[] => {
+  const srcs: string[] = []
+  doc.descendants((node: ProseMirrorNode) => {
+    const src = node.type.name === 'image' || node.type.name === 'figure' ? node.attrs.src : undefined
+    if (src) srcs.push(src)
+  })
+  return srcs
+}
+
 type TipTapProps = {
   postId?: string
   editable?: boolean
@@ -50,8 +60,19 @@ const TipTap: FC<TipTapProps> = ({ postId, editable = false }) => {
   // property. (Item.properties is an array: no .html.)
   const htmlContent = postHtmlProperty?.value ?? (post as { html?: string } | undefined)?.html ?? ''
 
-  /** The first image src last tried as the feature image; one that failed isn't fetched per keystroke. */
-  const featureSrcTriedRef = useRef<string | undefined>(undefined)
+  /**
+   * Every image src this editor has held. Only one it hasn't can become the feature image, so an
+   * image that was there when the author removed the feature image doesn't bring it back, and one
+   * that failed isn't fetched per keystroke.
+   */
+  const seenImagesRef = useRef(new Set<string>())
+
+  /**
+   * The title this editor last took from the heading. While the post still has it, the title
+   * follows the heading; any other title is the author's, an import's or a sync's, and is kept.
+   * Not known after a reload, so the title is kept then too.
+   */
+  const headingTitleRef = useRef<string | undefined>(undefined)
 
   const savePost = useCallback(async (editor: Editor) => {
     if (!post) return
@@ -60,18 +81,18 @@ const TipTap: FC<TipTapProps> = ({ postId, editable = false }) => {
     // Read before anything waits: the author may leave for another post, which destroys the editor.
     const body = editor.getHTML()
     let firstHeadingNode: ProseMirrorNode | undefined
-    let firstImageNode: ProseMirrorNode | undefined
 
     editor.state.doc.descendants((node: ProseMirrorNode, pos,) => {
       if (!firstHeadingNode && pos === 0 && node.type.name === 'heading') {
         firstHeadingNode = node
       }
-      if (!firstImageNode && (node.type.name === 'image' || node.type.name === 'figure')) {
-        firstImageNode = node
-      }
     },)
-    const headingText = (firstHeadingNode as { textContent?: string } | undefined)?.textContent
-    const imageSrc = (firstImageNode as { attrs?: { src?: string } } | undefined)?.attrs?.src
+    // Undefined when the body doesn't open with a heading: the title it gave stays. An emptied
+    // heading empties it, so backspacing through a title doesn't leave its first letter.
+    const headingText = (firstHeadingNode as { textContent?: string } | undefined)?.textContent?.trim()
+    const srcs = imageSrcs(editor.state.doc)
+    const newFirstImage = srcs[0] && !seenImagesRef.current.has(srcs[0]) ? srcs[0] : undefined
+    for (const src of srcs) seenImagesRef.current.add(src)
 
     // The editor holds the body; html is the archive around it (0174).
     const fields = post as {
@@ -83,12 +104,18 @@ const TipTap: FC<TipTapProps> = ({ postId, editable = false }) => {
       html?: unknown
     }
     const writeBody = async () => {
-      const title = fields.title || headingText
+      const titleBefore = fields.title
+      if (titleBefore && titleBefore !== headingTitleRef.current) headingTitleRef.current = undefined
+      const followsHeading = !titleBefore || titleBefore === headingTitleRef.current
+      const title = followsHeading ? headingText ?? titleBefore : titleBefore
       const currentHtml = typeof fields.html === 'string' ? fields.html : ''
       const html = await postArchiveForSave({ ...fields, title }, body, currentHtml)
       if (latestSaves.get(post) !== save) return
       fields.html = html
-      fields.title = title || ''
+      // Details may have set a title while the archive was built.
+      if (title === undefined || title === titleBefore || fields.title !== titleBefore) return
+      headingTitleRef.current = title
+      fields.title = title
     }
 
     // Held until the save is done: Seed unloads an item no page shows, and then refuses its writes.
@@ -97,10 +124,8 @@ const TipTap: FC<TipTapProps> = ({ postId, editable = false }) => {
       // The text first: fetching the image can take seconds.
       await writeBody()
 
-      if (imageSrc && !fields.featureImage) {
-        const untried = imageSrc !== featureSrcTriedRef.current
-        featureSrcTriedRef.current = imageSrc
-        const featureImage = untried ? await featureImageFromSrc(imageSrc,) : undefined
+      if (newFirstImage && !fields.featureImage) {
+        const featureImage = await featureImageFromSrc(newFirstImage,)
         if (featureImage && !fields.featureImage) {
           fields.featureImage = featureImage
           await writeBody()
@@ -153,10 +178,15 @@ const TipTap: FC<TipTapProps> = ({ postId, editable = false }) => {
   // body opens the editor empty, and the property re-reads its file when the file is saved.
   const isHtmlSettled = !isPostHtmlLoading && htmlValueStatus !== 'fetching'
 
+  const loadBody = (into: Editor, body: string) => {
+    into.commands.setContent(body)
+    loadedHtmlRef.current = body
+    for (const src of imageSrcs(into.state.doc)) seenImagesRef.current.add(src)
+  }
+
   useEffect(() => {
     if (isPostLoading || !post || !editor || isPostLoaded || !isHtmlSettled) return
-    editor.commands.setContent(editorBody)
-    loadedHtmlRef.current = editorBody
+    loadBody(editor, editorBody)
     setIsPostLoaded(true)
   }, [isPostLoading, editor, post, isPostLoaded, isHtmlSettled, editorBody])
 
@@ -170,8 +200,7 @@ const TipTap: FC<TipTapProps> = ({ postId, editable = false }) => {
     }
     // Late html never replaces the author's edits.
     if (userEditedRef.current) return
-    editor.commands.setContent(editorBody)
-    loadedHtmlRef.current = editorBody
+    loadBody(editor, editorBody)
   }, [editor, isPostLoaded, editorBody])
 
   const showLoading = !isPostLoaded

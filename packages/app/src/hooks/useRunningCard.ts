@@ -27,6 +27,10 @@ let putAwayVersion = 0
 function putAwayRow(key: string) {
   if (putAway.has(key)) return
   putAway.add(key)
+  putAwayChanged()
+}
+
+function putAwayChanged() {
   putAwayVersion += 1
   for (const listener of putAwayListeners) listener()
 }
@@ -41,7 +45,7 @@ function usePutAwayVersion(): number {
   )
 }
 
-/** Dismiss, or opening a row that has ended. An app run remembers it across loads. */
+/** An app run remembers it across loads. */
 export function dismissCardRun(row: CardRun): void {
   putAwayRow(row.key)
   if (row.key.startsWith('run:')) void runs.dismiss(row.key.slice('run:'.length))
@@ -52,6 +56,27 @@ export function dismissCardRun(row: CardRun): void {
       }
     }
   }
+}
+
+/** Runs whose page says why they stopped, then dismisses them itself. */
+const PAGE_SAYS_WHY = new Set(['feed-map-close', 'feed-map-authors'])
+/** Those opened from the card, by the `updatedAt` they had: tried again, a run is on the card again. */
+const openedAt = new Map<string, number>()
+
+/**
+ * Opening a row that has ended is how it's put away (0159). A feed map run that didn't finish only
+ * leaves the card: dismissing it here would take the reason from the page it opens.
+ */
+export function openCardRun(row: CardRun): void {
+  // One waiting for the next load hasn't ended (0295).
+  if (row.phase === 'live' || row.phase === 'stopped') return
+  const run = row.phase === 'failed' ? runs.snapshot().find((found) => `run:${found.id}` === row.key) : undefined
+  if (!run || !PAGE_SAYS_WHY.has(run.kind)) {
+    dismissCardRun(row)
+    return
+  }
+  openedAt.set(run.id, run.updatedAt)
+  putAwayChanged()
 }
 
 /* ------------------------------------------------------------------ names and seconds */
@@ -155,7 +180,7 @@ export function useRunningCard(): { card: CardModel | null; runs: CardRun[] } {
             : run.kind === 'support-request'
               ? supportRequestCardRun(run, LOADED_AT)
               : null
-      if (row) out.push(row)
+      if (row && openedAt.get(run.id) !== run.updatedAt) out.push(row)
     }
     const addWork = addWorkCardRun(
       appRuns.filter((run) => run.kind === 'add-work'),

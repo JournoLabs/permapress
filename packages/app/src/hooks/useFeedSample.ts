@@ -58,12 +58,18 @@ export function useFeedSample({
   const [feedXml, setFeedXml] = useState('')
   const [channelTitle, setChannelTitle] = useState<string | null>(null)
   const [sampleIndex, setSampleIndex] = useState(0)
+  /** Another item was picked and `sources` is still the last one's. */
+  const [switching, setSwitching] = useState(false)
   const [samplePickerOpen, setSamplePickerOpen] = useState(false)
   const [sources, setSources] = useState<SourceNode[]>([])
   const sourcesRef = useRef(sources)
   sourcesRef.current = sources
   const [resolveFacts, setResolveFacts] = useState<ResolveFact[]>([])
-  const sampleUrlRef = useRef('')
+  /**
+   * The address the current map was made for or saved with: Load sample keeps the map for it, and
+   * maps any other address afresh. Empty when the map belongs to no address.
+   */
+  const mapUrlRef = useRef('')
   /**
    * A pipeline with no feed takes its sample from its Re-publish's posts (plan 4): one post at a
    * time, `index` of `count` in the server's order.
@@ -75,6 +81,11 @@ export function useFeedSample({
     candidateId: number
   } | null>(null)
 
+  /** The map on the page was saved with this address, whether or not its sample ever loads. */
+  const keepMapFor = useCallback((url: string) => {
+    mapUrlRef.current = url.trim()
+  }, [])
+
   /** loadPipeline starts from no sample. */
   const reset = useCallback(() => {
     setRepublishSample(null)
@@ -84,7 +95,7 @@ export function useFeedSample({
     setChannelTitle(null)
     setSampleIndex(0)
     setResolveFacts([])
-    sampleUrlRef.current = ''
+    mapUrlRef.current = ''
   }, [])
 
   const enrichSampleItem = useCallback(
@@ -132,10 +143,26 @@ export function useFeedSample({
     [],
   )
 
+  /**
+   * Another item under the page's map. Reading the item can take seconds and the map can change
+   * meanwhile, so the map stays as it is now, not as it was when the item was picked.
+   */
+  const enrichUnderPageMap = useCallback(
+    async (token: string, itemSources: SourceNode[]) => {
+      const before = getMappings()
+      const result = await enrichSampleItem(token, itemSources, { keepMappings: true, existingMappings: before })
+      const now = getMappings()
+      if (now.length === 0 && now === before) return result
+      return { ...result, nextMappings: undefined, gaps: mappingGapFacts(now, result.nextSources) }
+    },
+    [enrichSampleItem, getMappings],
+  )
+
   const commitEnrichResult = useCallback(
     (result: {
       nextSources: SourceNode[]
-      nextMappings: FieldMapping[]
+      /** Undefined keeps the page's map. */
+      nextMappings: FieldMapping[] | undefined
       facts: ResolveFact[]
     }) => {
       setSources(result.nextSources)
@@ -164,7 +191,7 @@ export function useFeedSample({
         setFeedXml(preview.xml)
         setChannelTitle(preview.channelTitle)
         setSampleIndex(index)
-        sampleUrlRef.current = url
+        mapUrlRef.current = url
       }
       // Enrich turns a failed URL into a fact, so this catches only a mapping helper's throw
       // (G18-06). The feed still shows; the sample and, unless kept, the map go.
@@ -192,16 +219,18 @@ export function useFeedSample({
       token: string,
       migrationId: number,
       index: number,
-      opts?: { keepMappings?: boolean; existingMappings?: FieldMapping[] },
+      /** Which map to use with it: `page` is the one on the page, else as for a feed's sample. */
+      map?: 'page' | { keepMappings?: boolean; existingMappings?: FieldMapping[] },
     ) => {
       const found = await getSample(token, migrationId, index)
       const items = [rssItemToSources(found.rawItem)]
-      const result = await enrichSampleItem(token, items[0]!, opts)
+      const result =
+        map === 'page' ? await enrichUnderPageMap(token, items[0]!) : await enrichSampleItem(token, items[0]!, map)
       setFeedItems(items)
       setFeedXml('')
       setChannelTitle(null)
       setSampleIndex(0)
-      sampleUrlRef.current = ''
+      mapUrlRef.current = ''
       setRepublishSample({ migrationId, index: found.index, count: found.count, candidateId: found.candidateId })
       commitEnrichResult(result)
       const title = sampleItemTitle(items[0] ?? [])
@@ -213,7 +242,7 @@ export function useFeedSample({
         ].join(' '),
       )
     },
-    [commitEnrichResult, enrichSampleItem, setStatusNote],
+    [commitEnrichResult, enrichSampleItem, enrichUnderPageMap, setStatusNote],
   )
 
   /** The arrows over a Re-publish sample: the next or previous found post, keeping the map. */
@@ -223,13 +252,10 @@ export function useFeedSample({
       if (!current || current.count < 2) return
       await withSession('Sign in to billing to change the sample item.', async (token) => {
         const next = (current.index + delta + current.count) % current.count
-        await loadRepublishSample(token, current.migrationId, next, {
-          keepMappings: true,
-          existingMappings: getMappings(),
-        })
+        await loadRepublishSample(token, current.migrationId, next, 'page')
       })
     },
-    [getMappings, loadRepublishSample, republishSample, withSession],
+    [loadRepublishSample, republishSample, withSession],
   )
 
   const selectSampleIndex = useCallback(
@@ -241,19 +267,20 @@ export function useFeedSample({
       await withSession('Sign in to billing to change the sample item.', async (token) => {
         setSampleIndex(index)
         setSamplePickerOpen(false)
-        const result = await enrichSampleItem(token, feedItems[index] ?? [], {
-          keepMappings: true,
-          existingMappings: getMappings(),
-        })
-        commitEnrichResult(result)
-        setStatusNote(sampleNote(feedItems, index, result))
+        setSwitching(true)
+        try {
+          const result = await enrichUnderPageMap(token, feedItems[index] ?? [])
+          commitEnrichResult(result)
+          setStatusNote(sampleNote(feedItems, index, result))
+        } finally {
+          setSwitching(false)
+        }
       })
     },
     [
       commitEnrichResult,
-      enrichSampleItem,
+      enrichUnderPageMap,
       feedItems,
-      getMappings,
       sampleIndex,
       setStatusNote,
       withSession,
@@ -271,7 +298,7 @@ export function useFeedSample({
       }
       const mappings = getMappings()
       await loadSampleForUrl(token, typedUrl, {
-        keepMappings: mappings.length > 0 && sampleUrlRef.current === typedUrl,
+        keepMappings: mappings.length > 0 && mapUrlRef.current === typedUrl,
         existingMappings: mappings,
       })
     })
@@ -284,6 +311,7 @@ export function useFeedSample({
     feedXml,
     channelTitle,
     sampleIndex,
+    switching,
     samplePickerOpen,
     setSamplePickerOpen,
     sources,
@@ -295,6 +323,7 @@ export function useFeedSample({
     stepRepublishSample,
     selectSampleIndex,
     handlePreview,
+    keepMapFor,
     reset,
   }
 }

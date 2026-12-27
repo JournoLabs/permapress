@@ -6,7 +6,7 @@ import {
   type SourceNode,
 } from '@seedprotocol/mapping'
 import type { FeedPipelineResponse } from '~/helpers/autoPublishApi'
-import { unsavedFeedMapParts } from '~/helpers/feedMapDraft'
+import { unsavedFeedMapParts, type FeedMapSavedConfig } from '~/helpers/feedMapDraft'
 import {
   applySlugDerive,
   toggleAssembleBlock,
@@ -15,6 +15,7 @@ import {
 import {
   HOLD_UNASSIGNED,
   parseUnassignedAuthor,
+  swapUnassignedRef,
   type UnassignedAuthor,
 } from '~/helpers/unassignedAuthor'
 import { lookupEntriesOf, swapLookupRefs } from '~/helpers/feedMapLookup'
@@ -125,18 +126,23 @@ export function useFeedMapDraft({
     )
   }, [mapperSources, mappings, sources])
 
-  useEffect(() => {
+  /** Published identities' uids by local id. A draft may be published here or on its own page. */
+  const uidSwaps = useMemo(() => {
     const swaps = new Map<string, string>()
     for (const row of identityRows) {
       if (row.seedLocalId && row.seedUid) swaps.set(row.seedLocalId, row.seedUid)
     }
-    if (swaps.size === 0) return
-    const next = swapLookupRefs(mappings, swaps)
-    if (next === mappings) return
-    mappingsRef.current = next
-    setMappings(next)
-    persistDraft()
-  }, [identityRows, mappings, persistDraft])
+    return swaps
+  }, [identityRows])
+  useEffect(() => {
+    const nextMappings = swapLookupRefs(mappings, uidSwaps)
+    const nextUnassigned = swapUnassignedRef(unassignedAuthor, uidSwaps)
+    if (nextMappings === mappings && nextUnassigned === unassignedAuthor) return
+    mappingsRef.current = nextMappings
+    setMappings(nextMappings)
+    setUnassignedAuthor(nextUnassigned)
+    persistDraft({ unassignedAuthor: nextUnassigned })
+  }, [mappings, persistDraft, uidSwaps, unassignedAuthor])
 
   const handleUnassignedAuthor = useCallback(
     (next: UnassignedAuthor) => {
@@ -154,21 +160,35 @@ export function useFeedMapDraft({
     [persistDraft],
   )
 
+  /** The settings as the page has them. */
+  const pageConfig = useCallback(
+    (page: { feedUrl: string; publicationSeedUid: string }): FeedMapSavedConfig => ({
+      feedUrl: page.feedUrl,
+      publicationSeedUid: page.publicationSeedUid,
+      mappings,
+      publishWhen,
+      unassignedAuthor,
+    }),
+    [mappings, publishWhen, unassignedAuthor],
+  )
+  /** The settings as the server has them. */
+  const savedConfig = useCallback(
+    (pipeline: FeedPipelineResponse): FeedMapSavedConfig => ({
+      feedUrl: pipeline.feedUrl ?? '',
+      publicationSeedUid: pipeline.publicationSeedUid,
+      mappings: pipeline.mappingDocument.mappings,
+      publishWhen: parsePublishWhen(pipeline.publishWhen),
+      // A feed saved under a local id isn't edited by the swap above.
+      unassignedAuthor: swapUnassignedRef(parseUnassignedAuthor(pipeline), uidSwaps),
+    }),
+    [uidSwaps],
+  )
+
   /** What differs from the saved pipeline; Run test and Turn on wait for Save (0150). */
   const unsavedAgainst = (
     pipeline: FeedPipelineResponse,
     page: { feedUrl: string; publicationSeedUid: string },
-  ) =>
-    unsavedFeedMapParts(
-      { ...page, mappings, publishWhen, unassignedAuthor },
-      {
-        feedUrl: pipeline.feedUrl ?? '',
-        publicationSeedUid: pipeline.publicationSeedUid,
-        mappings: pipeline.mappingDocument.mappings,
-        publishWhen: parsePublishWhen(pipeline.publishWhen),
-        unassignedAuthor: parseUnassignedAuthor(pipeline),
-      },
-    )
+  ) => unsavedFeedMapParts(pageConfig(page), savedConfig(pipeline))
 
   return {
     mappings,
@@ -189,6 +209,9 @@ export function useFeedMapDraft({
     handleToggleAssembleBlock,
     handleUnassignedAuthor,
     handleWhenChange,
+    pageConfig,
+    savedConfig,
+    uidSwaps,
     unsavedAgainst,
     reset,
   }

@@ -20,6 +20,10 @@ type Props = {
   /** Nothing to save; Run test is for a saved map that isn't running (0153). */
   pageSaved: boolean
   canRunTest: boolean
+  /** A feed test is running, so the saved settings must stay as they are. */
+  testing?: boolean
+  /** Why Run test can't use the previewed item. */
+  testHold?: string | null
   hasPipeline: boolean
   pipelineEnabled: boolean
   persistWorking: FeedMapPersistIntent | null
@@ -46,6 +50,8 @@ const CommitRow: FC<Props> = ({
   busy,
   pageSaved,
   canRunTest,
+  testing = false,
+  testHold = null,
   hasPipeline,
   pipelineEnabled,
   persistWorking,
@@ -67,7 +73,7 @@ const CommitRow: FC<Props> = ({
         <Button
           type="button"
           variant="outline"
-          disabled={busy || pageSaved}
+          disabled={busy || testing || pageSaved}
           onClick={onSave}
           aria-busy={persistWorking === 'save'}
           aria-describedby={saveFirst ? 'feed-map-save-first' : undefined}
@@ -79,11 +85,14 @@ const CommitRow: FC<Props> = ({
         <Button
           type="button"
           variant="outline"
-          disabled={busy || !canRunTest}
+          disabled={busy || testing || !canRunTest || Boolean(testHold)}
           onClick={onRunTest}
-          aria-describedby={!canRunTest && saveFirst ? 'feed-map-save-first' : undefined}
+          aria-busy={testing}
+          aria-describedby={
+            testHold ? 'feed-map-test-hold' : !canRunTest && saveFirst ? 'feed-map-save-first' : undefined
+          }
         >
-          Run test
+          {testing ? 'Testing…' : 'Run test'}
         </Button>
       )}
       {canPersist ? (
@@ -105,7 +114,7 @@ const CommitRow: FC<Props> = ({
         ) : (
           <Button
             type="button"
-            disabled={busy || Boolean(saveFirst)}
+            disabled={busy || testing || Boolean(saveFirst)}
             aria-describedby={saveFirst ? 'feed-map-save-first' : undefined}
             onClick={onTurnOn}
             size="verb"
@@ -116,6 +125,11 @@ const CommitRow: FC<Props> = ({
         )
       ) : null}
       {chipLabel ? <PublishRunChip label={chipLabel} live /> : null}
+      {testHold && !supportRunning ? (
+        <p id="feed-map-test-hold" className="text-[12.5px] text-ink-3">
+          {testHold}
+        </p>
+      ) : null}
       {saveFirst && (canPersist || hasPipeline) ? (
         <p id="feed-map-save-first" className="text-[12.5px] text-ink-3">
           {saveFirst}

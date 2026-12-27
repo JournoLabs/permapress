@@ -4,6 +4,7 @@ import {
   clearFeedMapDraftsForPipeline,
   feedMapDraftHasWork,
   feedMapDraftKey,
+  feedTestSettingsKey,
   listFeedMapDrafts,
   readFeedMapDraft,
   saveFirstFact,
@@ -242,6 +243,54 @@ assert.equal(saveFirstFact([], { enabled: false }), null)
   writeFeedMapDraft(wallet, 'other', { feedUrl: 'https://example.com/b.xml', pipelineId: 13 })
   clearFeedMapDraftsForPipeline(wallet, 12)
   assert.deepEqual(listFeedMapDrafts(wallet).map((draft) => draft.draftId), ['other'])
+}
+
+{
+  // What a feed test ran on: every setting it reads, the authors' entries included (0185).
+  const base: FeedMapSavedConfig = {
+    feedUrl: 'https://example.com/rss',
+    publicationSeedUid: '0xpub',
+    mappings: [
+      { propertyName: 'title', sourceId: 'rss-title' },
+      {
+        propertyName: 'authors',
+        sourceId: 'rss-creator',
+        resolve: 'lookup',
+        lookup: { entries: [{ value: 'Sam and Ada', refs: ['0x1', '0x2'] }, { value: 'Ada', refs: ['0x2'] }] },
+      },
+    ],
+    publishWhen: { join: 'all', conditions: [{ field: 'rss-category', op: 'is', value: 'News' }] },
+    unassignedAuthor: { mode: 'as_identity', ref: 'local-9', name: 'Desk' },
+  }
+  const key = feedTestSettingsKey(base)
+  const withEntries = (entries: { value: string; refs: string[] }[]): FeedMapSavedConfig => ({
+    ...base,
+    mappings: [base.mappings[0]!, { ...base.mappings[1]!, lookup: { entries } }],
+  })
+  const ada = { value: 'Ada', refs: ['0x2'] }
+  for (const [what, changed] of Object.entries({
+    feed: { ...base, feedUrl: 'https://example.com/other' },
+    publication: { ...base, publicationSeedUid: '0xother' },
+    mapping: { ...base, mappings: [{ propertyName: 'title', sourceId: 'rss-link' }, base.mappings[1]!] },
+    'an entry’s identities': withEntries([{ value: 'Sam and Ada', refs: ['0x1'] }, ada]),
+    'the order of an entry’s identities': withEntries([{ value: 'Sam and Ada', refs: ['0x2', '0x1'] }, ada]),
+    'an entry gone': withEntries([ada]),
+    When: { ...base, publishWhen: { join: 'all', conditions: [] } },
+    'the unassigned rule': { ...base, unassignedAuthor: { mode: 'hold' } },
+    'the unassigned identity': { ...base, unassignedAuthor: { mode: 'as_identity', ref: 'local-8', name: 'Desk' } },
+  } satisfies Record<string, FeedMapSavedConfig>)) {
+    assert.notEqual(feedTestSettingsKey(changed), key, what)
+  }
+  assert.equal(feedTestSettingsKey(withEntries([ada, { value: 'Sam and Ada', refs: ['0x1', '0x2'] }])), key)
+  assert.equal(feedTestSettingsKey({ ...base, feedUrl: ' https://example.com/rss ' }), key)
+  assert.equal(feedTestSettingsKey(structuredClone(base)), key)
+
+  // An identity published since: its local id and its uid are the same setting.
+  const swaps = new Map([['local-9', '0x9']])
+  assert.equal(
+    feedTestSettingsKey({ ...base, unassignedAuthor: { mode: 'as_identity', ref: '0x9', name: 'Desk' } }, swaps),
+    feedTestSettingsKey(base, swaps),
+  )
 }
 
 console.log('feed-map-draft: ok')

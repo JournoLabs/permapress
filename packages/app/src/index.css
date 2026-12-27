@@ -447,7 +447,8 @@ button.imprint-connect.imprint-connect--linked:hover,
   border-radius: 4px;
   transition: background-color 180ms ease-out, box-shadow 180ms ease-out;
 }
-.setup-post [data-map-field][data-linked] {
+/* `data-flagged`: the part, or its row, behind a test's answer. */
+.setup-post [data-map-field]:is([data-linked], [data-flagged]) {
   background-color: var(--rule);
   box-shadow: 0 0 0 6px var(--rule);
 }
@@ -455,7 +456,7 @@ button.imprint-connect.imprint-connect--linked:hover,
 .setup-settings .seed-field-mapper.imprint-mapper [data-property-name] {
   transition: background-color 180ms ease-out, box-shadow 180ms ease-out;
 }
-.setup-settings .seed-field-mapper.imprint-mapper [data-property-name][data-linked] {
+.setup-settings .seed-field-mapper.imprint-mapper [data-property-name]:is([data-linked], [data-flagged]) {
   background-color: var(--rule);
   box-shadow: -8px 0 0 var(--rule), 8px 0 0 var(--rule);
 }

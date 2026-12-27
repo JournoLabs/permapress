@@ -33,7 +33,8 @@ export type FeedMapCloseInput = {
   mappings: FieldMapping[]
   publicationSeedUid: string
   publicationNamed: boolean
-  publicationName: string
+  /** Absent keeps the stored name; null clears it, for a new choice that has none. */
+  publicationName?: string | null
   unassignedAuthor: UnassignedAuthor
   publishWhen: PublishWhen
   feedUrl: string
@@ -298,7 +299,7 @@ export function feedMapRunCardRow(
   if (run.dismissedAt) return null
   const live = run.status === 'pending' || run.status === 'running' || run.status === 'waiting'
   if (!live && run.updatedAt < loadedAt) return null
-  const input = run.input as unknown as PublishesRecords & { publicationName: string }
+  const input = run.input as unknown as PublishesRecords & { publicationName?: string | null }
   const key = run.currentStep?.key ?? run.failedStep ?? undefined
   const record = recordOf(input, key)
   const base = {

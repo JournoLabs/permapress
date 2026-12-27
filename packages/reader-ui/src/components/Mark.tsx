@@ -1,4 +1,4 @@
-import type { CSSProperties, FC, ReactNode } from 'react'
+import { useState, type CSSProperties, type FC, type ReactNode } from 'react'
 import { NO_SEED_ACCENT, identityAccent, initials, markLetter } from '@permapress/imprint'
 import { cn } from '../cn'
 
@@ -24,7 +24,12 @@ type Props = {
   children?: ReactNode
 }
 
-/** Circles sign; squares contain (1:4 radius). Locked 40px slot by default. */
+/**
+ * Circles sign; squares contain (1:4 radius). Locked 40px slot by default. An image that can't load
+ * gives way to the letter or initials (0002): through `onError` where React runs, and on a static
+ * page through the page's own script, which builds the same span from the `data-mark-*` attributes
+ * and the image's style (`PublicLayout` in `apps/reader`).
+ */
 const Mark: FC<Props> = ({
   kind = 'pub',
   title,
@@ -41,41 +46,42 @@ const Mark: FC<Props> = ({
   const label = children ?? (isIdentity ? initials(name || '') : markLetter(title || name || ''))
   const radius = isIdentity ? '9999px' : kind === 'media' ? '16px' : `${Math.round(size / 4)}px`
 
-  if (imageUrl) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const ground = isIdentity
+    ? (accent ?? (seedUid ? identityAccent(seedUid) : NO_SEED_ACCENT))
+    : accent || 'var(--pub-6)'
+  // The ground is a class, not an inline background, so a caller's bg-* replaces it.
+  const markClass = cn(
+    'inline-flex shrink-0 items-center justify-center overflow-hidden bg-[var(--mark-ground)] font-bold leading-none text-white',
+    className,
+  )
+  const style = {
+    width: size,
+    height: size,
+    borderRadius: radius,
+    fontSize: Math.round(size * 0.42),
+    '--mark-ground': ground,
+    ...styleProp,
+  } as CSSProperties
+
+  if (imageUrl && imageUrl !== failedUrl) {
     return (
       <img
         src={imageUrl}
         alt=""
         className={cn('block shrink-0 object-cover', className)}
-        style={{ width: size, height: size, borderRadius: radius, ...styleProp }}
+        style={style}
         width={size}
         height={size}
+        data-mark-label={typeof label === 'string' ? label : undefined}
+        data-mark-class={markClass}
+        onError={() => setFailedUrl(imageUrl)}
       />
     )
   }
 
-  const ground = isIdentity
-    ? (accent ?? (seedUid ? identityAccent(seedUid) : NO_SEED_ACCENT))
-    : accent || 'var(--pub-6)'
   return (
-    <span
-      className={cn(
-        // The ground is a class, not an inline background, so a caller's bg-* replaces it.
-        'inline-flex shrink-0 items-center justify-center overflow-hidden bg-[var(--mark-ground)] font-bold leading-none text-white',
-        className,
-      )}
-      style={
-        {
-          width: size,
-          height: size,
-          borderRadius: radius,
-          fontSize: Math.round(size * 0.42),
-          '--mark-ground': ground,
-          ...styleProp,
-        } as CSSProperties
-      }
-      aria-hidden={typeof label === 'string'}
-    >
+    <span className={markClass} style={style} aria-hidden={typeof label === 'string'}>
       {label}
     </span>
   )

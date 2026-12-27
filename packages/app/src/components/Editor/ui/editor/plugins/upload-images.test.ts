@@ -94,3 +94,142 @@ test('an image whose place was deleted while it was read is dropped without a to
   expect(editor.getHTML()).not.toContain('<img')
   expect(toasts).toEqual([])
 })
+
+// Entry 19: the image went in at the position after the one asked for, so it split off a
+// paragraph's first letter, and pasting over a last image deleted it and then threw.
+const { defaultEditorProps } = await import('../props')
+const { NodeSelection, Plugin } = await import('@tiptap/pm/state')
+
+/** Runs until the file is read, then gives the body with the new image as [img]. */
+const bodyAfter = async (editor: any) => {
+  await settle()
+  return editor.getHTML().replace(/<img src="data:image\/png[^>]*>/g, '[img]')
+}
+const paste = (editor: any, type = 'image/png') =>
+  (defaultEditorProps.handlePaste as any)(editor.view, { clipboardData: { files: [png(type)] }, preventDefault() {} })
+const drop = (editor: any, pos: number | null) => {
+  editor.view.posAtCoords = () => (pos === null ? null : { pos, inside: -1 })
+  return (defaultEditorProps.handleDrop as any)(editor.view, { dataTransfer: { files: [png()] }, preventDefault() {}, clientX: 0, clientY: 0 }, null, false)
+}
+const OLD = '<img src="https://example.com/old.png">'
+
+for (const [where, content, pos, expected] of [
+  ['the start of a paragraph', '<p>The story</p>', 1, '[img]<p>The story</p>'],
+  ['the middle of a paragraph', '<p>The story</p>', 4, '<p>The</p>[img]<p> story</p>'],
+  ['the end of a paragraph', '<p>one</p><p>two</p>', 4, '<p>one</p>[img]<p>two</p>'],
+  ['the end of the document', '<p>one</p><p>two</p>', 9, '<p>one</p><p>two</p>[img]'],
+  // The empty paragraph stays under the image: there is no other place to type after it.
+  ['an empty paragraph', '<p>one</p><p></p>', 6, '<p>one</p>[img]<p></p>'],
+  ['an empty post', '', 1, '[img]<p></p>'],
+  ['the end of a list item', '<ul><li><p>one</p></li><li><p>two</p></li></ul>', 6, '<ul><li><p>one</p>[img]</li><li><p>two</p></li></ul>'],
+] as const) {
+  test(`an image pasted at ${where}`, async () => {
+    const editor = editorWith(content)
+    editor.commands.setTextSelection(pos)
+    paste(editor)
+    expect(await bodyAfter(editor)).toBe(expected)
+  })
+  test(`an image dropped at ${where}`, async () => {
+    const editor = editorWith(content)
+    drop(editor, pos)
+    expect(await bodyAfter(editor)).toBe(expected)
+  })
+}
+
+test('an image dropped outside the text goes at the top', async () => {
+  const editor = editorWith('<p>one</p>')
+  drop(editor, null)
+  expect(await bodyAfter(editor)).toBe('[img]<p>one</p>')
+})
+
+test('an image dropped after a last image goes under it', async () => {
+  const editor = editorWith(`<p>one</p>${OLD}`)
+  drop(editor, editor.state.doc.content.size)
+  expect(await bodyAfter(editor)).toBe(`<p>one</p>${OLD}[img]`)
+})
+
+for (const [where, content, pos, expected] of [
+  ['last', `<p>one</p>${OLD}`, 5, '<p>one</p>[img]'],
+  ['first', `${OLD}<p>one</p>`, 0, '[img]<p>one</p>'],
+  ['only', OLD, 0, '[img]'],
+] as const) {
+  test(`an image pasted over the selected ${where} image replaces it, and one undo brings it back`, async () => {
+    const editor = editorWith(content)
+    editor.commands.setNodeSelection(pos)
+    paste(editor)
+    expect(await bodyAfter(editor)).toBe(expected)
+    editor.commands.undo()
+    expect(editor.getHTML()).toBe(content)
+  })
+}
+
+test('an image pasted over selected text replaces the text', async () => {
+  const editor = editorWith('<p>one two three</p>')
+  editor.commands.setTextSelection({ from: 5, to: 8 })
+  paste(editor)
+  expect(await bodyAfter(editor)).toBe('<p>one </p>[img]<p> three</p>')
+})
+
+test('an image pasted over the whole post leaves a paragraph to type in', async () => {
+  const editor = editorWith('<p>one</p><p>two</p>')
+  editor.commands.selectAll()
+  paste(editor)
+  expect(await bodyAfter(editor)).toBe('[img]<p></p>')
+})
+
+test('an image pasted in a caption goes under the figure', async () => {
+  const figure = '<figure><img src="https://example.com/old.png" draggable="false" contenteditable="false"><figcaption>Caption</figcaption></figure>'
+  const editor = editorWith(`${figure}<p>one</p>`)
+  editor.commands.setTextSelection(4)
+  paste(editor)
+  expect(await bodyAfter(editor)).toBe(`${figure}[img]<p>one</p>`)
+})
+
+test('a dropped image leaves what was selected elsewhere', async () => {
+  const editor = editorWith('<p>one</p><p>two</p>')
+  editor.commands.setTextSelection({ from: 1, to: 4 })
+  drop(editor, 9)
+  expect(await bodyAfter(editor)).toBe('<p>one</p><p>two</p>[img]')
+})
+
+test('text typed over the selection while the image is read is kept', async () => {
+  const editor = editorWith('<p>one two</p>')
+  editor.commands.setTextSelection({ from: 5, to: 8 })
+  paste(editor)
+  editor.view.dispatch(editor.state.tr.insertText('typed'))
+  expect(await bodyAfter(editor)).toBe('<p>one typed</p>[img]')
+})
+
+test('an image that cannot be read leaves what was selected', async () => {
+  const editor = editorWith(`<p>one</p>${OLD}`)
+  editor.commands.setNodeSelection(5)
+  paste(editor, 'image/x-bad')
+  expect(await bodyAfter(editor)).toBe(`<p>one</p>${OLD}`)
+  expect(editor.state.selection).toBeInstanceOf(NodeSelection)
+  expect(toasts).toEqual(['Couldn’t read that image. Nothing was added.'])
+})
+
+test('an insert that fails says so, removes the placeholder and keeps what was selected', async () => {
+  const editor = editorWith(`<p>one</p>${OLD}`)
+  editor.registerPlugin(new Plugin({ filterTransaction: (tr: any) => { if (tr.docChanged) throw new RangeError('no'); return true } }))
+  editor.commands.setNodeSelection(5)
+  paste(editor)
+  expect(editor.view.dom.querySelector('.img-placeholder')).not.toBeNull()
+  expect(await bodyAfter(editor)).toBe(`<p>one</p>${OLD}`)
+  expect(editor.view.dom.querySelector('.img-placeholder')).toBeNull()
+  expect(toasts).toEqual(['Couldn’t add that image. Nothing changed.'])
+})
+
+test('leaving the post while the image is read does nothing', async () => {
+  const editor = editorWith('<p>one</p>')
+  const errors: unknown[] = []
+  const onError = (e: unknown) => errors.push(e)
+  process.on('unhandledRejection', onError)
+  paste(editor)
+  editors.splice(0)
+  editor.destroy()
+  await settle()
+  process.off('unhandledRejection', onError)
+  expect(errors).toEqual([])
+  expect(toasts).toEqual([])
+})

@@ -4,8 +4,10 @@ import { SeedImage, useItemProperty } from '@seedprotocol/react'
 import { Item, getCorrectId, type IItemProperty } from '@seedprotocol/sdk'
 import { normalizeRelationPropertyValue } from '@seedprotocol/arweave'
 import { HostFooter, HostMasthead, Masthead, PostArticle, type PostAuthorSeed } from '@permapress/reader-ui'
-import { UNNAMED, postArticleFields, publicationName, seedAccent } from '@permapress/imprint'
+import { UNNAMED, identityName, postArticleFields, publicationName, seedAccent } from '@permapress/imprint'
+import { Mark } from '~/components/imprint'
 import { useHeadSpecimen } from '~/components/Manage/ManageHead'
+import SeedImageOrMark from '~/components/Page/SeedImageOrMark'
 import { useSetPreviewStatus } from '~/components/Preview/PreviewGuest'
 import { isFilePropertyValueResolved } from '~/helpers/filePropertyValue'
 import { isValidEasAttestationUid } from '~/helpers/easAttestationUrl'
@@ -42,13 +44,24 @@ function usePreviewAuthors(authors: unknown) {
           | undefined
         if (!identity) continue
         const avatar = identity.allProperties?.avatarImage
-        seeds.push({
+        const seed = {
           seedUid: identity.seedUid || identity.seedLocalId || id,
           data: {
             displayName: typeof identity.displayName === 'string' ? identity.displayName : '',
             accent: typeof identity.accent === 'string' ? identity.accent : '',
           },
-          avatar: hasImage(avatar) ? <SeedImage imageProperty={avatar} alt="" /> : undefined,
+        }
+        seeds.push({
+          ...seed,
+          // The byline's slot is 32px, and draws this mark itself when there is no portrait.
+          avatar: hasImage(avatar) ? (
+            <SeedImageOrMark
+              property={avatar}
+              mark={
+                <Mark kind="identity" name={identityName(seed.data)} accent={seedAccent('identity', seed)} size={32} />
+              }
+            />
+          ) : undefined,
         })
       }
       return seeds

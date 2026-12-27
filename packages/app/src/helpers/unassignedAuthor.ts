@@ -45,6 +45,15 @@ export function sameUnassignedAuthor(a: UnassignedAuthor, b: UnassignedAuthor): 
   return a.mode === b.mode && (a.mode !== 'as_identity' || a.ref === b.ref)
 }
 
+/** The choice with its identity's local id swapped for its uid; the same object when it isn't. */
+export function swapUnassignedRef(
+  choice: UnassignedAuthor,
+  swaps: ReadonlyMap<string, string>,
+): UnassignedAuthor {
+  const uid = choice.mode === 'as_identity' && choice.ref ? swaps.get(choice.ref) : undefined
+  return uid ? { ...choice, ref: uid } : choice
+}
+
 /** The fact under the 0184 sentence. */
 export function unassignedAuthorFact(choice: UnassignedAuthor): string {
   switch (choice.mode) {

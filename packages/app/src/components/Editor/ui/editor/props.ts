@@ -25,9 +25,9 @@ export const defaultEditorProps: EditorProps = {
     ) {
       event.preventDefault()
       const file = event.clipboardData.files[0]
-      const pos = view.state.selection.from
+      const { from, to, } = view.state.selection
 
-      startImageUpload(file, view, pos,)
+      startImageUpload(file, view, from, to,)
       return true
     }
     return false

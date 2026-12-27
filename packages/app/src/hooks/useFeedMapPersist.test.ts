@@ -61,7 +61,7 @@ const Harness = () => {
       setError: (next: unknown) => void errors.push(next as string | null),
       setStatusNote: (next: unknown) => void notes.push(next as string | null),
     },
-    sample: { feedUrl: 'https://example.com/rss', sources, feedItems: [sources], feedXml: '', sampleIndex: 0 },
+    sample: { feedUrl: 'https://example.com/rss', sources, feedItems: [sources], feedXml: '', sampleIndex: 0, keepMapFor: () => undefined },
     map: {
       mappings,
       publishWhen: { join: 'all', conditions: [] },

@@ -163,6 +163,12 @@ export function itemMatchesWhen(
   return when!.join === 'any' ? hits.some(Boolean) : hits.every(Boolean)
 }
 
+/** One condition as it reads: *category is not Links*. */
+export function whenConditionText(cond: WhenCondition, sources: SourceNode[] = []): string {
+  const tail = whenNeedsValue(cond.op) ? ` ${cond.value ?? ''}` : ''
+  return `${whenFieldLabel(cond.field, sources)} ${WHEN_OP_LABELS[cond.op]}${tail}`
+}
+
 export function whenSentence(
   when: PublishWhen | null | undefined,
   sources: SourceNode[] = [],
@@ -170,12 +176,7 @@ export function whenSentence(
   if (!isWhenActive(when)) return 'All items.'
   const join = when!.join === 'all' ? ' and ' : ' or '
   return when!.conditions
-    .map((cond) => {
-      const field = whenFieldLabel(cond.field, sources)
-      const op = WHEN_OP_LABELS[cond.op]
-      const tail = whenNeedsValue(cond.op) ? ` ${cond.value ?? ''}` : ''
-      return `${field} ${op}${tail}`
-    })
+    .map((cond) => whenConditionText(cond, sources))
     .join(join)
 }
 

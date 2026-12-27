@@ -63,6 +63,8 @@ export type BillingSessionValue = {
   token: string | null
   /** The wallet the token was signed for, lowercased; null without a token. */
   sessionAddress: string | null
+  /** The connected wallet, lowercased, signed in or not: it outlasts an expired token. */
+  walletAddress: string | null
   status: BillingStatusResponse | null
   loading: boolean
   error: string | null
@@ -81,6 +83,7 @@ const noop: BillingSessionValue = {
   billingEnabled: false,
   token: null,
   sessionAddress: null,
+  walletAddress: null,
   status: null,
   loading: false,
   error: null,
@@ -225,6 +228,7 @@ export function BillingSessionProvider({ children }: { children: ReactNode }) {
       billingEnabled: true,
       token,
       sessionAddress,
+      walletAddress: address?.toLowerCase() ?? null,
       status,
       loading,
       error,
@@ -237,6 +241,7 @@ export function BillingSessionProvider({ children }: { children: ReactNode }) {
     billingEnabled,
     token,
     sessionAddress,
+    address,
     status,
     loading,
     error,
