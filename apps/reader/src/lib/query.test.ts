@@ -14,7 +14,7 @@ mock.module('@seedprotocol/query', () => ({
   },
   getSeed: async () => null,
   getSeeds: async () => new Map(),
-  queryBySchema: async () => ({}),
+  queryBySchema: async () => ({ items: [], hasMore: false }),
 }))
 mock.module('@seedprotocol/eas', () => ({ configureEasReadChain: () => {} }))
 

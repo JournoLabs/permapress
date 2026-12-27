@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@permapress/vite-config": "workspace:*",
-    "@seedprotocol/gateway-hyper": "0.8.4"
+    "@seedprotocol/gateway-hyper": "0.8.5"
   },
   "build": {
     "appId": "xyz.permapress.desktop",
