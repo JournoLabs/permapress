@@ -355,6 +355,34 @@ identifier and Bluesky shipped as a custom-domain handle. It now needs its own f
 host handles, and a rule for how the two meet when a person has both. Until it exists, do not draw a
 handle under the name; host handles stay out of the head too (0281). **A resolution dependency and a schema/product cost, not a blocker.**
 
+Two candidate answers, not decided:
+
+**Host handles as ENS subnames.** permapress-api runs an offchain resolver (ENSIP-10, CCIP-read)
+for a parent name such as `permapress.eth`, answering from the handles table: `kaxline.permapress.eth`
+resolves to the holder's wallet, with `url` set to `permapress.xyz/@kaxline`. The table stays the
+source of truth and nothing is sealed (0281). No-transfer
+([0283](./decisions/0283-a-handle-is-never-given-to-another-account.md)), the year a retired handle
+keeps resolving ([0284](./decisions/0284-a-retired-handle-keeps-its-page-for-a-year.md)) and the
+superuser delete ([0306](./decisions/0306-a-superuser-can-delete-a-handle.md)) hold, because the host
+controls the resolver. It costs no gas per handle. This makes host handles readable outside
+PermaPress but not portable: they still end with the host. Onchain wrapped subnames with
+`PARENT_CANNOT_CONTROL` and `CANNOT_TRANSFER` burned would outlive the host and still refuse
+transfer, but would end 0284's retire and 0306's delete, so they need their own record.
+
+**Names a person owns, at `/@{name}`.** 0283 allows only `a–z`, `0–9` and `-` in a host handle, so
+a name with a dot can never collide with one: `/@kaxline.eth` and `/@kaxline.com` can share the `/@`
+path without a new prefix. It is checked both ways: the name resolves to the wallet behind the
+identity (ENS `addr`, or a DNS TXT record for a domain), and the identity or the wallet's ENS
+primary name names it back. The identity is attested by the managed account while a name usually
+points at the person's own wallet, so the check needs that link. ENS is read from mainnet (or an L2
+through CCIP-read), a resolution dependency separate from the attesting chain. A verified pointer
+fits [0049](./decisions/0049-pull-revalidation.md) like the slug-trunc pointer. ArNS names have
+no dot form, so they would need a notation such as `/@ar:kaxline` and a change to 0283's shape.
+
+Either way, what is still to decide is whether a name the person owns, checked both ways, may be
+drawn under the name in the head where 0281 keeps host handles out, and whether it may be seal
+blue (principle 08).
+
 ### 15. Assemble as Auto-map default
 
 **Raised in study 19 §12. Closed for v1 by
