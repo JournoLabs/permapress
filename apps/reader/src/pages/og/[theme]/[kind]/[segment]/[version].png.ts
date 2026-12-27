@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro'
 import { DEFAULT_PUBLIC_HOST } from '@permapress/imprint'
 import {
+  identityKeeper,
   resolveIdentitySegment,
   resolvePublicationSegment,
   resolveSlugTrunc,
@@ -57,7 +58,7 @@ export const GET: APIRoute = async ({ params, url, site }) => {
     kind === 'publications'
       ? publicationCardHead(seed, host)
       : kind === 'identities'
-        ? identityCardHead(seed, host)
+        ? identityCardHead(seed, host, await identityKeeper(seed))
         : portfolioCardHead(seed, host)
   const { png, complete } = await renderCard(head)
   return new Response(png, {

@@ -167,19 +167,19 @@ export function publicationCardHead(publication: SeedRef, host: string): CardHea
 }
 
 /** What the card shows of an identity head, from the same fields the page reads. */
-export function identityCardHead(identity: SeedRef, host: string): CardHead {
+export function identityCardHead(identity: SeedRef, host: string, keptBy?: SeedRef | null): CardHead {
   const name = identityName(identity.data)
   return {
     kind: 'identity',
     seedUid: identity.seedUid,
     name,
-    text: identityBio(identity.data),
+    text: keptBy ? `Kept by ${publicationName(keptBy.data)}, not claimed yet.` : identityBio(identity.data),
     address: `${host}${identityPath(identity)}`,
     accent: seedAccent('identity', identity),
     bannerStyle: sealedBannerStyle(identity.data),
     coverFocal: sealedCoverFocal(identity.data),
-    cover: identityCoverUrl(identity.data),
-    mark: identityAvatarUrl(identity.data),
+    cover: keptBy ? null : identityCoverUrl(identity.data),
+    mark: keptBy ? null : identityAvatarUrl(identity.data),
   }
 }
 

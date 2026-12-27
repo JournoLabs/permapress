@@ -84,9 +84,9 @@ describe('the feed map closing write', () => {
     const deps = world(ledger)
     const runs = engine({
       ...deps,
-      publishRecord: (record, account) => {
+      publishRecord: (record, account, publicationSeedUid) => {
         order.push(record.seedLocalId)
-        return deps.publishRecord(record, account)
+        return deps.publishRecord(record, account, publicationSeedUid)
       },
       enroll: async (token) => {
         order.push('enroll')
@@ -114,6 +114,28 @@ describe('the feed map closing write', () => {
       exactlyOnce: ['publish:pub-local', 'publish:ada-local', 'pipeline'],
     })
     expect(cases.length).toBeGreaterThanOrEqual(20)
+  })
+
+  test('a stand-in is published for the title this run published, whatever the run was stopped at', async () => {
+    const standIn = { ...author, standIn: true }
+    const keepers: unknown[] = []
+    const cases = await crashMatrix<FeedMapCloseInput>({
+      definition: (ledger) => {
+        const deps = world(ledger)
+        return createFeedMapCloseRun({
+          ...deps,
+          publishRecord: (record, account, publicationSeedUid) => {
+            if (record.standIn) keepers.push(publicationSeedUid)
+            return deps.publishRecord(record, account, publicationSeedUid)
+          },
+        })
+      },
+      input: { ...INPUT, records: [publication, standIn] },
+      resources,
+      exactlyOnce: ['publish:pub-local', 'publish:ada-local', 'pipeline'],
+    })
+    expect(keepers.length).toBeGreaterThanOrEqual(cases.length)
+    expect(new Set(keepers)).toEqual(new Set(['uid-pub-local']))
   })
 
   test('with no wallet it waits, and carries on when one connects', async () => {
@@ -149,9 +171,9 @@ describe('the feed map closing write', () => {
     let broken = true
     const runs = engine({
       ...deps,
-      publishRecord: async (record, account) => {
+      publishRecord: async (record, account, publicationSeedUid) => {
         if (record.seedLocalId === 'ada-local' && broken) throw new Error('out of gas')
-        return deps.publishRecord(record, account)
+        return deps.publishRecord(record, account, publicationSeedUid)
       },
     })
     const { id } = await runs.start('feed-map-close', INPUT)

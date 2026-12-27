@@ -88,6 +88,8 @@ export function composeFeedMapTestPlan(input: {
   preview?: SamplePreviewModel
   /** What the server's dry run said of this item (0232). */
   answer?: TestAnswer
+  /** Stand-ins the server's dry run would publish first (0251). */
+  newStandIns?: string[]
 }): FeedMapTestPlan {
   const titleHint = sampleItemTitle(input.sources)
   // Re-publish's tests don't check When on the server, so the browser's check stands beside its
@@ -125,6 +127,11 @@ export function composeFeedMapTestPlan(input: {
     stringProp(bag, 'title') || sampleItemTitle(input.sources)
 
   const attestations: FeedMapTestPlanRow[] = [
+    ...(input.newStandIns ?? []).map((name) => ({
+      kind: 'Identity',
+      detail: name,
+      fact: 'new stand-in · would attest',
+    })),
     {
       kind: 'Post',
       detail: title,

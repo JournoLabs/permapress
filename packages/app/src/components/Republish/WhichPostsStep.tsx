@@ -20,7 +20,9 @@ const MODE_NAME: Record<Mode, string> = {
   manual: 'Posts I pick',
 }
 
-const MODE_LABEL: Record<UnassignedAuthorMode, string> = {
+/** Not a new stand-in: the server makes none for a Re-publish. */
+type Mode0184 = Exclude<UnassignedAuthorMode, 'as_stand_in'>
+const MODE_LABEL: Record<Mode0184, string> = {
   hold: 'hold the post for me',
   as_identity: 'publish it as',
   name_only: 'publish it with the name only',
@@ -270,7 +272,7 @@ const WhichPostsStep: FC<Props> = ({
                   value={unassigned.mode}
                   disabled={busy}
                   onChange={(e) => {
-                    const mode = e.target.value as UnassignedAuthorMode
+                    const mode = e.target.value as Mode0184
                     const first = published[0]
                     setUnassigned(
                       mode === 'as_identity'
@@ -279,7 +281,7 @@ const WhichPostsStep: FC<Props> = ({
                     )
                   }}
                 >
-                  {(Object.keys(MODE_LABEL) as UnassignedAuthorMode[]).map((value) => (
+                  {(Object.keys(MODE_LABEL) as Mode0184[]).map((value) => (
                     <option key={value} value={value} disabled={value === 'as_identity' && published.length === 0}>
                       {MODE_LABEL[value]}
                     </option>

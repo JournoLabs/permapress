@@ -4,6 +4,7 @@ import { and, desc, eq } from 'drizzle-orm'
 import type { Account } from 'thirdweb/wallets'
 import { isRecoverableAttestationRecord } from '~/components/PublishProcess/publishRunSteps'
 import { createFeedPipeline, putFeedAuthors, upsertFeedPipeline } from '~/helpers/autoPublishApi'
+import { keepStandInFor } from '~/helpers/createIdentity'
 import { enrollAutomation } from '~/helpers/enrollAutomation'
 import { clearFeedMapDraft } from '~/helpers/feedMapDraft'
 import type { FeedMapPublishRecord } from '~/helpers/feedMapFirstPublish'
@@ -64,9 +65,10 @@ export const feedMapCloseDeps: FeedMapCloseDeps = {
     const status = PublishManager.getRestoreStatus()
     return status.outcome === 'failed' || !!status.unreadableSeedLocalIds?.includes(record.seedLocalId)
   },
-  publishRecord: async (record, account) => {
+  publishRecord: async (record, account, publicationSeedUid) => {
     const item = (await findItem(MODEL_OF[record.kind], record.seedLocalId)) as IItem<any> | undefined
     if (!item) throw new Error(`Could not load ${record.name}.`)
+    if (record.standIn) await keepStandInFor(item, publicationSeedUid)
     return publishRecordAndWait({
       item: item as never,
       account: account as Account,

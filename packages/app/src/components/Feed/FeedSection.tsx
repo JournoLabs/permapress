@@ -34,6 +34,8 @@ type Props = {
   inStep?: boolean
   /** P9: under a loaded feed, the way to the posts older than it, on the Re-publish tab. */
   onRepublishEarlier?: () => void
+  /** Under the address: whether the feed's site links back (0345). */
+  linkBack?: ReactNode
 }
 
 /** Feed (0139): the feed URL, Load sample, and which item is the sample. */
@@ -52,6 +54,7 @@ const FeedSection: FC<Props> = ({
   children,
   inStep = false,
   onRepublishEarlier,
+  linkBack,
 }) => (
   <section>
     {inStep ? null : <SectionLabel>Feed</SectionLabel>}
@@ -90,6 +93,7 @@ const FeedSection: FC<Props> = ({
         </button>
       </p>
     ) : null}
+    {linkBack}
     {feedItems.length > 0 ? (
       <div className="mt-3 max-w-xl">
         <label

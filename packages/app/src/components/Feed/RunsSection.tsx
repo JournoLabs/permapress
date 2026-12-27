@@ -1,11 +1,11 @@
 import type { FC } from 'react'
-import { ArrowUpRight } from 'lucide-react'
 import { shortenHex } from '@permapress/imprint'
 import { Button, inkVerbClass } from '~/components/ui/button'
 import { Seal } from '~/components/imprint'
 import SectionLabel from '~/components/imprint/SectionLabel'
 import { AuthorSlots } from '~/components/Feed/AuthorSlots'
-import type { OwnedIdentity } from '~/hooks/useOwnedIdentityRows'
+import RunPageLink from '~/components/Feed/RunPageLink'
+import type { OwnedIdentity, StandInKeeper } from '~/hooks/useOwnedIdentityRows'
 import { dayjs } from '~/helpers'
 import type { FeedItemRunResponse, FeedPipelineResponse } from '~/helpers/autoPublishApi'
 import {
@@ -19,9 +19,10 @@ import {
   type RunRepublish,
 } from '~/helpers/feedRunRows'
 import { createIdentity } from '~/helpers/createIdentity'
+import { holdsForAssign } from '~/helpers/unassignedAuthor'
 import { suggestIdentityFor } from '~/helpers/feedMapLookup'
 import { sourceLabel } from '~/helpers/feedMapSources'
-import { openExternalUrl } from '~/helpers/openExternalUrl'
+import { isRecent } from '~/helpers/publicPageProbe'
 import { publicHostOrigin } from '~/helpers/publicHost'
 import { cn } from '~/lib/utils'
 
@@ -58,12 +59,14 @@ type Props = {
   /** The authors edge's source, named under a held run's name. */
   authorsSourceId?: string
   identities: OwnedIdentity[]
+  /** Who keeps a stand-in made here (0246); absent while stand-ins are off. */
+  keeper?: StandInKeeper | null
   /** `ref` null creates an identity for the name (absent in support mode, 0219). */
   /** Every person the held name credits, in byline order (0244). */
   onAssign: (name: string, refs: string[]) => void
 }
 
-/** Runs (0139, 0153, 0182, 0184, 0248): one row per feed item, Check now, Try again, Assign, Cancel. */
+/** Runs (0139, 0153, 0182, 0184, 0248, 0290): one row per feed item, Check now, Try again, Assign, Cancel. */
 const RunsSection: FC<Props> = ({
   runs,
   pipeline,
@@ -90,12 +93,12 @@ const RunsSection: FC<Props> = ({
   onAssigningRunIdChange,
   authorsSourceId,
   identities,
+  keeper,
   onAssign,
 }) => {
   // Re-evaluated on each render; the 15 s Runs refresh re-renders while on.
   const checkBlockedUntil = pipeline?.enabled ? nextCheckAt(pipeline) : null
   const places = queuePlaces(runs)
-  const holding = (pipeline?.unassignedAuthor ?? 'hold') === 'hold'
   // A Re-publish's runs are listed on its tab; here only those waiting on the author (plan 4).
   const { needsYou } = itemsRuns(runs)
   const waiting = new Set(needsYou.map((run) => run.id))
@@ -144,7 +147,7 @@ const RunsSection: FC<Props> = ({
           const row = runRowState(run, Boolean(pipeline?.enabled), {
             queuePlace: places.get(run.id),
             isAssigned: isAuthorAssigned,
-            holding,
+            holding: holdsForAssign(pipeline?.unassignedAuthor, { standIns: keeper !== undefined, error: run.error }),
             republish: republishes.find((r) => r.id === run.migrationId),
           })
           const cancelling = cancellingRunId === run.id
@@ -197,22 +200,15 @@ const RunsSection: FC<Props> = ({
                   {row.retryFact ? ` · ${row.retryFact}` : ''}
                 </span>
               </div>
-              {/* The right column's one action: the live page once published (0182). */}
+              {/* The right column's one action: the live page once the host serves it (0182, 0290). */}
               {pageUrl ? (
-                <a
-                  href={pageUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`View page: ${run.itemTitle || run.itemKey} (opens in a new tab)`}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    void openExternalUrl(pageUrl)
-                  }}
-                  className={`${pageArrived ? 'imprint-fade-in ' : ''}shrink-0 self-center whitespace-nowrap px-0.5 py-1 text-[12.5px] font-semibold text-ink-2 underline-offset-[3px] hover:text-ink hover:underline focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`}
-                >
-                  View page
-                  <ArrowUpRight className="ml-0.5 inline size-3 align-[-1px]" aria-hidden />
-                </a>
+                <RunPageLink
+                  seedUid={run.seedUid}
+                  url={pageUrl}
+                  recent={isRecent([run.createdAt, run.queuedAt, run.publishingAt])}
+                  arrived={pageArrived}
+                  title={run.itemTitle || run.itemKey}
+                />
               ) : null}
               {/* Queued and not started: Cancel needs no Premium, it publishes nothing (0248). */}
               {row.canCancel && !supportActive ? (
@@ -285,8 +281,10 @@ const RunsSection: FC<Props> = ({
                     onCreate={
                       supportActive
                         ? undefined
-                        : async (name) => (await createIdentity({ displayName: name })).seedLocalId
+                        : async (name) =>
+                            (await createIdentity({ displayName: name, keptFor: keeper?.ref })).seedLocalId
                     }
+                    keeper={keeper}
                   />
                 </div>
               ) : null}

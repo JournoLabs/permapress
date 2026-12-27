@@ -186,7 +186,7 @@ const FeedMapPublishConfirm: FC<Props> = ({
                 <span className="font-semibold tracking-tight">{record.name}</span>
                 <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-3">
                   {!run ? (
-                    record.kind
+                    record.standIn ? 'Stand-in' : record.kind
                   ) : published ? (
                     <>
                       <Seal label="Has a record" />

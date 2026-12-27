@@ -69,3 +69,19 @@ describe('composeFeedMapTestPlan with the dry run’s answer (G07-11, 0232)', ()
     expect(plan.summary).toBe('Would skip.')
   })
 })
+
+describe('composeFeedMapTestPlan with new stand-ins (0251)', () => {
+  test('lists each before the post', () => {
+    const plan = composeFeedMapTestPlan({
+      sources,
+      mappings,
+      answer: { kind: 'publish', reason: null },
+      newStandIns: ['Jane Doe'],
+    })
+    expect(plan.attestations.map((row) => [row.kind, row.detail])).toEqual([
+      ['Identity', 'Jane Doe'],
+      ['Post', expect.any(String)],
+      ['Version', expect.any(String)],
+    ])
+  })
+})

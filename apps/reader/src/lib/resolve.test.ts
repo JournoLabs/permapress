@@ -9,6 +9,8 @@ const uid = (prefix: string, n: number) => `0x${prefix}${n.toString(16).padStart
 
 const seeds = new Map<string, SeedRecord>()
 const revoked = new Set<string>()
+/** Seeds `getSeed` reads but the indexer doesn't list yet, as in the seconds after a Publish. */
+const unlisted = new Set<string>()
 const reads: { uid: string; cache?: boolean }[] = []
 const add = (seed: SeedRecord) => (seeds.set(seed.seedUid.toLowerCase(), seed), seed)
 const seed = (seedUid: string, schemaName: string, data: Record<string, unknown>, attester = OWNER): SeedRecord =>
@@ -17,7 +19,10 @@ const seed = (seedUid: string, schemaName: string, data: Record<string, unknown>
 mock.module('./query', () => ({
   siteQueryBySchema: async (schema: string, { uidPrefix }: { uidPrefix: string }) => ({
     items: [...seeds.values()].filter(
-      (s) => s.schemaName === schema && s.seedUid.toLowerCase().startsWith(`0x${uidPrefix.toLowerCase()}`),
+      (s) =>
+        s.schemaName === schema &&
+        !unlisted.has(s.seedUid.toLowerCase()) &&
+        s.seedUid.toLowerCase().startsWith(`0x${uidPrefix.toLowerCase()}`),
     ),
   }),
   siteGetSeed: async (u: string, options?: { cache?: boolean }) => {
@@ -34,6 +39,8 @@ const {
   resolveIdentitySegment,
   resolvePostUnderPublication,
   resolveHostPost,
+  identityKeeper,
+  resolvePostLocation,
   postAuthors,
   postBodyUnread,
 } = await import('./resolve')
@@ -46,6 +53,7 @@ let pub: SeedRecord
 beforeEach(() => {
   seeds.clear()
   revoked.clear()
+  unlisted.clear()
   reads.length = 0
   pub = add(seed(ledger, 'publication', { name: 'The Ledger' }))
   add(seed(ana, 'identity', { display_name: 'Ana Ruiz' }))
@@ -133,8 +141,51 @@ describe('posts', () => {
     expect(postBodyUnread(seed(postUid, 'post', {}))).toBe(false)
   })
 
+  test('resolvePostLocation names the page the post routes serve, and nothing before they can', async () => {
+    add(seed(postUid, 'post', { title: 'Tender', publication: ledger }))
+    expect(await resolvePostLocation(postUid)).toBe('/the-ledger-aaaaaaaa/tender-dddddddd')
+    expect(await resolvePostLocation(postUid.toUpperCase().replace('0X', '0x'))).toBe('/the-ledger-aaaaaaaa/tender-dddddddd')
+
+    // Its title isn't listed yet: the title's route would 404, so there is no page.
+    unlisted.add(ledger)
+    expect(await resolvePostLocation(postUid)).toBeNull()
+    unlisted.clear()
+
+    // The post isn't listed yet, or is revoked: its routes 404.
+    unlisted.add(postUid)
+    expect(await resolvePostLocation(postUid)).toBeNull()
+    unlisted.clear()
+    revoked.add(postUid)
+    expect(await resolvePostLocation(postUid)).toBeNull()
+    revoked.clear()
+
+    // A claim on a title is a host post; another post sharing the trunc doesn't stand in for it.
+    add(seed(postUid, 'post', { title: 'Tender', publication: ledger }, OTHER))
+    expect(await resolvePostLocation(postUid)).toBe('/posts/tender-dddddddd')
+    add(seed(uid('dddddddd', 2), 'post', { title: 'Other' }))
+    expect(await resolvePostLocation(uid('dddddddd', 3))).toBeNull()
+  })
+
   test('postAuthors reads the authors in order', async () => {
     const post = add(seed(postUid, 'post', { title: 'Tender', authors: [ana, uid('ffffffff', 9)] }))
     expect((await postAuthors(post)).map((a) => a.seedUid)).toEqual([ana])
+  })
+
+  test('postAuthors names the title keeping a stand-in, only when one attester made both', async () => {
+    const title = add(seed(uid('dddddddd', 7), 'publication', { name: 'Saltline Press' }))
+    const kept = add(seed(uid('eeeeeeee', 7), 'identity', { name: 'Jane Doe', keptFor: title.seedUid }))
+    const forged = add(
+      seed(uid('eeeeeeee', 8), 'identity', { name: 'Not Jane', keptFor: title.seedUid }, '0x00000000000000000000000000000000000000ff'),
+    )
+    const post = add(seed(postUid, 'post', { authors: [kept.seedUid, forged.seedUid, ana] }))
+    const authors = await postAuthors(post)
+    expect(authors.map((a) => a.keptBy?.seedUid ?? null)).toEqual([title.seedUid, null, null])
+  })
+
+  test('identityKeeper reads the keeping title, or null', async () => {
+    const title = add(seed(uid('dddddddd', 6), 'publication', { name: 'Saltline Press' }))
+    const kept = add(seed(uid('eeeeeeee', 6), 'identity', { keptFor: title.seedUid }))
+    expect((await identityKeeper(kept))?.seedUid).toBe(title.seedUid)
+    expect(await identityKeeper(add(seed(uid('eeeeeeee', 5), 'identity', {})))).toBeNull()
   })
 })

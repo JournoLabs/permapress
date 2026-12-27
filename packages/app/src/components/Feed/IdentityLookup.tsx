@@ -39,6 +39,7 @@ const MODE_LABEL: Record<UnassignedAuthorMode, string> = {
   hold: 'hold the item for me',
   as_identity: 'publish it as',
   name_only: 'publish it with the name only',
+  as_stand_in: 'publish it under a new stand-in',
 }
 
 const SEPARATOR_LABEL: Record<LookupSeparator, string> = { and: '“ and ”', '&': '“ & ”', ',': '“, ”' }
@@ -599,7 +600,10 @@ const IdentityLookup: FC<Props> = ({
               }
             }}
           >
-            {(Object.keys(MODE_LABEL) as UnassignedAuthorMode[]).map((mode) => (
+            {/* Offered once claims ship, because its fact promises them (0251). */}
+            {(Object.keys(MODE_LABEL) as UnassignedAuthorMode[])
+              .filter((mode) => mode !== 'as_stand_in' || unassigned.mode === mode)
+              .map((mode) => (
               <option
                 key={mode}
                 value={mode}

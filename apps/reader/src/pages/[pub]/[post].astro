@@ -4,7 +4,7 @@ export const prerender = false
 import PostView from '../../components/public/PostView.astro'
 import { resolvePublicationSegment, resolvePostUnderPublication } from '../../lib/resolve'
 import { loadPostPage } from '../../lib/recordPages'
-import { applyCache, negativeCacheHeaders } from '../../lib/cacheHeaders'
+import { applyCache, postNegativeCacheHeaders } from '../../lib/cacheHeaders'
 import { serverTiming } from '../../lib/serverTiming'
 
 const { pub, post: postSeg } = Astro.params
@@ -15,7 +15,7 @@ if (!pub || !postSeg) {
 const timing = serverTiming(Astro.url.pathname, Astro.locals.requestStart)
 const pubResolved = await timing.time('pub', resolvePublicationSegment(pub))
 if (pubResolved.status === 'not_found') {
-  return new Response(null, { status: 404, headers: negativeCacheHeaders() })
+  return new Response(null, { status: 404, headers: postNegativeCacheHeaders() })
 }
 if (pubResolved.status === 'redirect') {
   const location = `${pubResolved.location}/${postSeg}`
@@ -25,7 +25,7 @@ if (pubResolved.status === 'redirect') {
 const publication = pubResolved.seed
 const postResolved = await timing.time('post', resolvePostUnderPublication(publication, postSeg))
 if (postResolved.status === 'not_found') {
-  return new Response(null, { status: 404, headers: negativeCacheHeaders() })
+  return new Response(null, { status: 404, headers: postNegativeCacheHeaders() })
 }
 if (postResolved.status === 'redirect') {
   return Astro.redirect(postResolved.location, 301)

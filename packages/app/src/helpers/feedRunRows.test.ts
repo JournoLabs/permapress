@@ -105,3 +105,16 @@ test('an unpublished post has no page link', () => {
   expect(runPageUrl(sealed, 'https://permapress.xyz')).toContain('/posts/item-9-')
   expect(runPageUrl(sealed, 'https://permapress.xyz', true)).toBeNull()
 })
+
+test('a published run names the stand-ins it made (0251)', () => {
+  expect(runRowState(run(8), true).detail).toBeNull()
+  expect(runRowState(run(8, { newStandIns: ['Jane Doe'] }), true).detail).toBe('by Jane Doe, a new stand-in')
+  expect(runRowState(run(8, { newStandIns: ['A', 'B', 'C'] }), true).detail).toBe('by A, B and C, new stand-ins')
+})
+
+test('an item waiting for its site to be read again says so', () => {
+  const error = "Couldn't read mag.test to check its link. Trying again."
+  const waiting = { status: 'detected', error, heldAuthor: null, newStandIns: [], migrationId: null, needsCheck: false }
+  expect(runRowState(waiting, true)).toMatchObject({ label: 'Preparing…', detail: error, canRetry: false })
+  expect(runRowState({ ...waiting, error: '' }, true).detail).toBeNull()
+})

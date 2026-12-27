@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { JSDOM } from 'jsdom'
 import type { FieldMapping, LookupEntry } from '@seedprotocol/mapping'
 import type PostPreviewType from '~/components/Feed/setup/PostPreview'
+import type { FeedLink } from '~/helpers/feedLinkApi'
 import type { FeedItemRunResponse, FeedItemTestResponse, FeedPipelineResponse } from '~/helpers/autoPublishApi'
 import type { useFeedMapPersist } from '~/hooks/useFeedMapPersist'
 
@@ -24,6 +25,9 @@ Object.assign(globalThis, {
   IS_REACT_ACT_ENVIRONMENT: true,
 })
 
+// jsdom doesn't lay out, so it has nothing to scroll.
+dom.window.Element.prototype.scrollIntoView = () => {}
+
 const WALLET = '0xada'
 const pipeline = (id: number, over: Partial<FeedPipelineResponse> = {}) =>
   ({
@@ -36,6 +40,8 @@ const pipeline = (id: number, over: Partial<FeedPipelineResponse> = {}) =>
     enabled: false,
     ...over,
   }) as unknown as FeedPipelineResponse
+/** Over the pipeline the server has. */
+let saved: Partial<FeedPipelineResponse> = {}
 const withAuthors = (entries: LookupEntry[]): FieldMapping[] => [
   { sourceId: 'rss-title', propertyName: 'title' },
   { sourceId: 'rss-guid', propertyName: 'authors', resolve: 'lookup', lookup: { entries } },
@@ -50,6 +56,17 @@ const xml = (url: string) =>
 let tested: (guid: string) => Partial<FeedItemTestResponse> | null = () => ({})
 
 let redesign = false
+/** The feed-link-back flag, with its capability. */
+let linkOn = false
+/** What the server says of a feed's link; a check answers with `afterCheck`. */
+let link: Partial<FeedLink> = {}
+let afterCheck: Partial<FeedLink> = {}
+const linkOf = (over: Partial<FeedLink>): FeedLink => ({
+  id: 1, feedUrl: '', publicationSeedUid: '', site: 'feed7.example.com', siteUrl: null, ownPage: null, namesMany: false,
+  state: 'not_checked', passed: false, checkedAt: null, pages: [], error: null, passedAt: null, foundOn: null,
+  phrase: 'permapress-ab12', phraseExpiresAt: null, ...over,
+})
+const PASSED: Partial<FeedLink> = { state: 'passed', passed: true, foundOn: 'https://feed7.example.com/about' }
 /** The API hasn't said which layout it can serve. */
 let layoutPending = false
 /** Held back until the test lets it go; everything else answers at once. */
@@ -72,7 +89,7 @@ const answer = async <T,>(path: string, value: T): Promise<T> => {
 const api = await import('~/helpers/autoPublishApi')
 mock.module('~/helpers/autoPublishApi', () => ({
   ...api,
-  fetchFeedPipeline: (_t: string, id: number) => answer(`pipeline:${id}`, pipeline(id)),
+  fetchFeedPipeline: (_t: string, id: number) => answer(`pipeline:${id}`, pipeline(id, saved)),
   fetchFeedRuns: (_t: string, id: number) =>
     answer(`runs:${id}`, [{ id, itemKey: 'k', itemTitle: `Run of ${id}`, status: 'held', error: null, seedUid: null, createdAt: '2026-12-24T10:00:00Z' } as unknown as FeedItemRunResponse]),
   previewFeed: (_t: string, url: string) => answer(`sample:${url}`, { xml: xml(url), channelTitle: `Channel ${url}` }),
@@ -95,6 +112,15 @@ const billingOf = (over: Partial<Billing> = {}) => {
   return { ...now, ensureSession: async () => now.token }
 }
 let billing = billingOf()
+mock.module('~/helpers/feedLinkApi', () => ({
+  openFeedLink: (_t: string, body: { feedUrl: string }) => answer(`link:${body.feedUrl}`, linkOf(link)),
+  getFeedLink: async () => linkOf(link),
+  checkFeedLink: async () => {
+    link = afterCheck
+    return answer('check', linkOf(link))
+  },
+}))
+mock.module('~/components/Handles/useHandles', () => ({ useHandles: () => ({ list: null }) }))
 const billingReaders = new Set<() => void>()
 const setBilling = async (over: Partial<Billing>) => {
   await act(async () => {
@@ -111,19 +137,22 @@ mock.module('~/billing/BillingSessionContext', () => ({
   useBillingSession: () => useSyncExternalStore(subscribeBilling, () => billing),
 }))
 mock.module('~/support/SupportSessionContext', () => ({ useSupportSession: () => support }))
-const support = { active: false }
+let support: Record<string, unknown> = { active: false }
 mock.module('~/hooks/usePremiumEntitlement', () => ({
   usePremiumEntitlement: () => ({ billingEnabled: true, isPremium: true, loading: false }),
 }))
 const features = await import('~/helpers/features')
 mock.module('~/helpers/features', () => ({
   ...features,
-  useFeature: (name: string) => redesign && (name === 'auto-publish-redesign' || name === 'archive-migration'),
+  useFeature: (name: string) =>
+    name === 'feed-link-back' ? linkOn : redesign && (name === 'auto-publish-redesign' || name === 'archive-migration'),
   useFeatureState: () => ({ on: redesign && !layoutPending, pending: layoutPending }),
 }))
 const items: never[] = []
+/** Turn on is drawn only for a title with a name, so the link's tests have one. */
+const titles = [{ seedUid: '0xpub7', name: 'The Mag' }]
 const seedReact = await import('@seedprotocol/react')
-mock.module('@seedprotocol/react', () => ({ ...seedReact, useItems: () => ({ items, isLoading: false }) }))
+mock.module('@seedprotocol/react', () => ({ ...seedReact, useItems: ({ modelName }: { modelName: string }) => ({ items: linkOn && modelName === 'Publication' ? titles : items, isLoading: false }) }))
 const trash = await import('~/helpers/trash')
 const noTrash = {}
 mock.module('~/helpers/trash', () => ({ ...trash, useTrashItems: () => noTrash, isInTrash: () => false }))
@@ -236,6 +265,11 @@ const warn = console.warn
 beforeEach(() => {
   console.warn = () => {}
   redesign = false
+  linkOn = false
+  link = {}
+  afterCheck = {}
+  saved = {}
+  support = { active: false }
   layoutPending = false
   moreItems = []
   tested = () => ({})
@@ -643,4 +677,119 @@ test('focus follows a fix to its note and back to the test', async () => {
   expect(document.activeElement!.textContent).toContain('Would hold. Missing html.')
   await press('Back to the test')
   expect(document.activeElement!.textContent).toBe('1 would hold')
+})
+
+// --- the link back (0345) ---------------------------------------------------------
+
+/** The link is asked for once the address has settled. */
+const linkRead = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 700))))
+const LINK_FIRST = 'Link feed7.example.com to your PermaPress page first'
+const openLinked = async () => {
+  linkOn = true
+  await open('/auto-publish/7')
+  await linkRead()
+}
+
+for (const layout of ['steps', 'one page'] as const) {
+  test(`Turn on waits for the link, and opens once a check finds it (${layout})`, async () => {
+    redesign = layout === 'steps'
+    afterCheck = PASSED
+    await openLinked()
+    expect(button('Turn on')!.disabled).toBe(true)
+    await press(LINK_FIRST)
+    if (redesign) {
+      expect(step('Feed').getAttribute('aria-current')).toBe('step')
+      expect(step('Feed').textContent).toContain('· not linked yet')
+    } else expect(document.activeElement).toBe(field())
+    expect(button('Check')!.className).toContain('border-ink')
+
+    await press('Check')
+    expect(said()).toContain('Linked · feed7.example.com')
+    expect(said()).toContain('Found on feed7.example.com/about')
+    expect(button('Check')).toBeUndefined()
+    expect(button(LINK_FIRST)).toBeUndefined()
+    expect(button('Turn on')!.disabled).toBe(false)
+    if (redesign) expect(step('Feed').textContent).toContain('· linked')
+  })
+}
+
+test('with the flag off nothing is asked, drawn or held back', async () => {
+  saved = { enabled: true, link: null }
+  await open('/auto-publish/7')
+  await linkRead()
+  expect(asked.some((path) => path.startsWith('link:'))).toBe(false)
+  expect(said()).not.toContain('PermaPress page')
+  expect(said()).not.toContain('Linked')
+})
+
+test('a publication that isn’t published can’t be linked to, so Turn on waits for a save', async () => {
+  linkOn = true
+  writeFeedMapDraft(WALLET, 'a', {
+    feedUrl: 'https://a.example.com/rss',
+    mappings: [{ sourceId: 'rss-title', propertyName: 'title' }],
+    publicationSeedUid: '',
+    publicationLocalId: 'local-1',
+  })
+  await open('/auto-publish/draft/a')
+  await linkRead()
+  expect(said()).toContain('Choose a publication and save to see which pages count.')
+  expect(asked.some((path) => path.startsWith('link:'))).toBe(false)
+})
+
+test('a refused Turn on reads the link again', async () => {
+  link = PASSED
+  await openLinked()
+  expect(button('Turn on')!.disabled).toBe(false)
+  link = { state: 'not_found', pages: ['https://feed7.example.com/'], passedAt: '2026-12-01T00:00:00Z' }
+  await act(async () => persist.status.setError('feed7.example.com no longer links to your PermaPress page.'))
+  await settle()
+  expect(said()).toContain('feed7.example.com no longer links to your PermaPress page.')
+  expect(said()).toContain('No link to your PermaPress page on feed7.example.com.')
+  expect(button('Turn on')!.disabled).toBe(true)
+})
+
+test('a link that can’t be read says so, and leaves Turn on to the server', async () => {
+  failing.add('link:https://feed7.example.com/rss')
+  await openLinked()
+  expect(said()).toContain('link:https://feed7.example.com/rss failed')
+  expect(button('Turn on')!.disabled).toBe(false)
+  failing.clear()
+  await press('Read the link again')
+  expect(button('Turn on')!.disabled).toBe(true)
+})
+
+for (const layout of ['steps', 'one page'] as const) {
+  test(`a feed already on says by when it needs the link, until it has one (${layout})`, async () => {
+    redesign = layout === 'steps'
+    const requiredFrom = new Date(Date.now() + 20 * 86_400_000).toISOString()
+    const notice = `Link feed7.example.com to your PermaPress page by ${new Date(requiredFrom).toLocaleDateString()}. After that, new items are held.`
+    afterCheck = PASSED
+    saved = { enabled: true, link: { id: 1, site: 'feed7.example.com', passed: false, requiredFrom } }
+    await openLinked()
+    expect(said()).toContain(notice)
+    if (redesign) await act(async () => step('Feed').click())
+    await press('Check')
+    expect(said()).toContain('Linked · feed7.example.com')
+    expect(said()).not.toContain(notice)
+  })
+}
+
+test('support sees the same hold', async () => {
+  const session = { ownerAddress: WALLET, premium: true, canTurnOn: true, grantActive: true, canCreate: true }
+  const records = { publications: titles, identities: [] }
+  support = { active: true, token: 's', session, records, refusal: null, noteRefusal: () => null }
+  await openLinked()
+  expect(button('Turn on')!.disabled).toBe(true)
+  expect(button(LINK_FIRST)).toBeDefined()
+})
+
+test('typing an address while an error shows doesn’t read a link for each keystroke', async () => {
+  link = PASSED
+  await openLinked()
+  await act(async () => persist.status.setError('Couldn’t read the feed.'))
+  await settle()
+  asked.length = 0
+  for (const url of ['https://o', 'https://other.ex', 'https://other.example.com/rss']) await type(url)
+  await linkRead()
+  expect(asked.filter((path) => path.startsWith('link:'))).toEqual([])
 })

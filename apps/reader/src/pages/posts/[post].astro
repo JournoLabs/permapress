@@ -4,7 +4,7 @@ export const prerender = false
 import PostView from '../../components/public/PostView.astro'
 import { resolveHostPost } from '../../lib/resolve'
 import { loadPostPage } from '../../lib/recordPages'
-import { applyCache, negativeCacheHeaders } from '../../lib/cacheHeaders'
+import { applyCache, postNegativeCacheHeaders } from '../../lib/cacheHeaders'
 
 const { post: postSeg } = Astro.params
 if (!postSeg) {
@@ -13,7 +13,7 @@ if (!postSeg) {
 
 const postResolved = await resolveHostPost(postSeg)
 if (postResolved.status === 'not_found') {
-  return new Response(null, { status: 404, headers: negativeCacheHeaders() })
+  return new Response(null, { status: 404, headers: postNegativeCacheHeaders() })
 }
 if (postResolved.status === 'redirect') {
   return Astro.redirect(postResolved.location, 301)

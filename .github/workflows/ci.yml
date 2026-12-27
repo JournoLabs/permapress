@@ -1,7 +1,7 @@
 name: CI
 
 # Every push to every branch (0171). Deploys gate on the `verify` job's check run, so it runs on
-# every commit; a docs-only push skips its steps (see "What changed").
+# every commit; a docs-only push skips most of its steps (see "What changed").
 on:
   push:
     branches: ['**']
@@ -31,6 +31,7 @@ jobs:
 
       # Docs-only when every changed path is docs/, prototype/ or *.md AND the previous commit passed
       # this job. Without the second half, a docs push on top of a red commit would pass the gate.
+      # The decision register is docs, so its test runs on a docs-only push too.
       - name: What changed
         id: changes
         env:
@@ -46,12 +47,16 @@ jobs:
             if [ "${before_ok:-0}" -gt 0 ]; then code=false; fi
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          [ "$code" = true ] || echo "Docs-only on top of a passing commit: skipping install, tests and builds." >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" = true ] || echo "Docs-only on top of a passing commit: running only the decision register test." >> "$GITHUB_STEP_SUMMARY"
 
       - uses: oven-sh/setup-bun@v2
-        if: steps.changes.outputs.code == 'true'
         with:
           bun-version: ${{ env.BUN_VERSION }}
+
+      # Needs no install. With code changes, the Tests step runs it.
+      - name: Decision register
+        if: steps.changes.outputs.code != 'true'
+        run: bun run test:decision-register
 
       - uses: actions/setup-node@v4
         if: steps.changes.outputs.code == 'true'

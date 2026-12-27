@@ -190,8 +190,8 @@ Who pays for each half is open question 24.
 [0247](./decisions/0247-a-stand-in-is-claimed-by-ask-and-agree.md),
 [0293](./decisions/0293-a-claim-answers-an-ask-attestation.md)
 
-Identity has no field that says a publication keeps it. A stand-in needs `keptFor`, an optional
-Relation to Publication, set when the owner makes it and never changed.
+`Identity.keptFor`, an optional Relation to Publication, is in schema v10: set when the stand-in is
+made and never changed. It counts only when the same attester made both seeds (0132's rule).
 
 There are no Ask or Claim schemas
 ([0293](./decisions/0293-a-claim-answers-an-ask-attestation.md)). The Ask is attested by the

@@ -100,7 +100,18 @@ export function isRunInFlight(
   return now - moved < IN_FLIGHT_MS
 }
 
-type RunRowInput = Pick<FeedItemRunResponse, 'status' | 'error' | 'heldAuthor' | 'migrationId' | 'needsCheck'>
+type RunRowInput = Pick<
+  FeedItemRunResponse,
+  'status' | 'error' | 'heldAuthor' | 'newStandIns' | 'migrationId' | 'needsCheck'
+>
+
+/** A run that published stand-ins says so (0251). */
+export function newStandInsFact(names: string[] | undefined): string | null {
+  if (!names?.length) return null
+  return names.length === 1
+    ? `by ${names[0]}, a new stand-in`
+    : `by ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}, new stand-ins`
+}
 
 /** How one run reads in Runs (0153, 0248). */
 export function runRowState(
@@ -167,7 +178,7 @@ function baseRunRowState(
     queuePlace?: QueuePlace
     /** The held name has an entry now: the row offers Try again, not Assign (0248). */
     isAssigned?: (name: string) => boolean
-    /** The saved 0184 sentence is Hold. Off Hold, an author-held row offers Try again too. */
+    /** `holdsForAssign` of the saved 0184 sentence. When false, an author-held row offers Try again too. */
     holding?: boolean
     /** The Re-publish that made the run. Its own rule for the name comes before `holding`. */
     republish?: RunRepublish | null
@@ -194,7 +205,8 @@ function baseRunRowState(
   switch (run.status) {
     case 'detected':
     case 'mapped':
-      return { kind: 'active', label: 'Preparing…', detail: null, ...plain }
+      // The server says why it waits: the feed's site can't be read yet (0347).
+      return { kind: 'active', label: 'Preparing…', detail, ...plain }
     case 'awaiting_signer': {
       const place = context.queuePlace
       return {
@@ -208,7 +220,7 @@ function baseRunRowState(
     case 'publishing':
       return { kind: 'active', label: 'Publishing…', detail: null, ...plain }
     case 'sealed':
-      return { kind: 'published', label: 'Published', detail: null, ...plain }
+      return { kind: 'published', label: 'Published', detail: newStandInsFact(run.newStandIns), ...plain }
     case 'failed':
       return retryable('failed', 'Failed')
     case 'held': {

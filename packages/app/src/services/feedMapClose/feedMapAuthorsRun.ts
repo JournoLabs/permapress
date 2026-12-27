@@ -20,6 +20,8 @@ import {
 export type FeedMapAuthorsInput = {
   pipelineId: number
   publicationName: string
+  /** The feed's publication, which keeps a stand-in made here (0246). Absent on a run begun before those. */
+  publicationSeedUid?: string
   records: FeedMapPublishRecord[]
   /** The entries as picked, naming a draft identity by its local id. */
   entries: LookupEntry[]
@@ -72,7 +74,7 @@ export function createFeedMapAuthorsRun(
         const { seedUid } = await ctx.step(
           `publish:${record.seedLocalId}`,
           { onResume: { reconcile: () => reconcilePublish(record, deps) } },
-          () => deps.publishRecord(record, account),
+          () => deps.publishRecord(record, account, input.publicationSeedUid),
         )
         uids.set(record.seedLocalId, seedUid)
       }

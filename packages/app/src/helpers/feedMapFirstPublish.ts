@@ -13,6 +13,8 @@ export type FeedMapPublishRecord = {
   name: string
   seedLocalId: string
   seedUid?: string
+  /** A stand-in (0246): the confirm says what it is before it is public. */
+  standIn?: boolean
 }
 
 /** The row a publish record names, from the publications or identities by its kind. */
@@ -29,6 +31,7 @@ export type FeedMapNamedSeed = {
   displayName?: string
   seedLocalId?: string
   seedUid?: string
+  keptFor?: unknown
 }
 
 export type FeedMapPublishProgress = {
@@ -87,6 +90,7 @@ export function listUnsealedRecords(input: {
       kind: 'identity',
       name: recordName(identity, UNNAMED.Identity),
       seedLocalId: identity.seedLocalId,
+      ...(identity.keptFor ? { standIn: true } : {}),
     })
   }
   return out
@@ -129,6 +133,16 @@ export function canShowPersistActions(input: {
   hasMappings: boolean
 }): boolean {
   return input.publicationNamed && input.hasMappings
+}
+
+/** What a stand-in is, before it is public (0246). Null when the confirm lists none. */
+export function standInSentence(records: FeedMapPublishRecord[], publicationName: string): string | null {
+  const names = records.filter((record) => record.standIn).map((record) => record.name)
+  if (names.length === 0) return null
+  const who = names.length === 1 ? names[0] : 'each of them'
+  const what = names.length === 1 ? 'A stand-in: an identity' : 'Stand-ins: identities'
+  const [is, its, shows] = names.length === 1 ? ['It’s', 'it’s', 'it'] : ['They’re', 'they’re', 'one']
+  return `${what} ${publicationName} keeps for ${who}. ${is} public the moment ${its} published, and every page that shows ${shows} says ${publicationName} keeps it.`
 }
 
 export function confirmCopy(input: {
@@ -176,6 +190,8 @@ export function confirmCopy(input: {
               ? `These identities are public the moment they’re published. The feed stays paused: Run test, then Turn on.`
               : 'The feed stays paused.',
         ]
+  const standIn = standInSentence(records, publicationName)
+  if (standIn) body.push(standIn)
   if (input.unassignedFact) body.push(input.unassignedFact)
 
   return {
@@ -207,7 +223,8 @@ export type FeedMapFirstPublishInput<P = unknown> = {
   publicationNamed: boolean
   /** The 0184 choice; its identity's local ref is swapped for the uid after publish. */
   unassignedAuthor?: UnassignedAuthor
-  publishOne: (record: FeedMapPublishRecord) => Promise<{ seedUid: string }>
+  /** `publicationSeedUid` is the title's, once it has one: its record is published first. */
+  publishOne: (record: FeedMapPublishRecord, publicationSeedUid: string) => Promise<{ seedUid: string }>
   upsertPipeline: (input: {
     publicationSeedUid: string
     mappingDocument: MappingDocument
@@ -255,7 +272,7 @@ export async function runFeedMapFirstPublish<P = unknown>(
   }
 
   for (const record of unsealed) {
-    const { seedUid } = await input.publishOne(record)
+    const { seedUid } = await input.publishOne(record, publicationSeedUid)
     const uid = seedUid.trim()
     if (!uid) {
       throw new Error(`Publish did not return a uid for ${record.name}.`)

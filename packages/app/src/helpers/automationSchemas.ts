@@ -5,8 +5,12 @@ import {
 } from '@seedprotocol/publish'
 import seedSchema from '../../seedSchema.json'
 
-/** What Auto-publish attests: a Post, and with refs the Identity, Image and Html it reaches. */
-export const AUTOMATION_MODELS = ['Post']
+/**
+ * What Auto-publish attests: a Post, and a stand-in for a name nobody assigned (0251). Seed follows
+ * a Post's refs to Identity, Image and Html, so `Identity` adds nothing to the check today; it is
+ * named because the key publishes one by itself.
+ */
+export const AUTOMATION_MODELS = ['Post', 'Identity']
 /** Model names are scoped to a schema; without it, a second loaded schema with a Post throws. */
 export const AUTOMATION_SCHEMA_NAME = seedSchema.metadata.name
 

@@ -1,0 +1,3 @@
+# Every new decision record adds a row at the end of one table, so keep both sides' rows instead of
+# conflicting. `bun run test:decision-register` fails on a row kept twice.
+docs/imprint/decisions/README.md merge=union

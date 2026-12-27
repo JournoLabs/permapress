@@ -85,3 +85,12 @@ test("support mode reads the owner's identities, not this browser's", async () =
   support = { active: true, records: { publications: [], identities: [{ seedUid: '0xO1', name: 'Owner' }] } }
   expect((await read()).owned.map((o) => o.name)).toEqual(['Owner'])
 })
+
+test('a stand-in says which publication keeps it, by its ref', async () => {
+  const row: Row & { keptFor?: unknown } = { seedLocalId: 'L4', displayName: 'Jane' }
+  items = [row]
+  trash = { identities: [] }
+  expect((await read()).owned[0].keptFor).toBeUndefined()
+  row.keptFor = '0xpub'
+  expect((await read()).owned[0].keptFor).toBe('0xpub')
+})

@@ -57,6 +57,14 @@ describe('feedMapSteps', () => {
     expect(steps.find((s) => s.id === 'publication')!.fact).toBe('Harbor Notes')
   })
 
+  test('Feed says whether its site links back, once that is known (0345)', () => {
+    const feed = (linked?: boolean | null) => feedMapSteps({ ...loaded, linked })[0]!.fact
+    expect(feed(true)).toBe('harbornotes.substack.com/feed · 24 items · linked')
+    expect(feed(false)).toBe('harbornotes.substack.com/feed · 24 items · not linked yet')
+    expect(feed(null)).toBe(feed())
+    expect(feedMapSteps({ ...fresh, linked: false })[0]!.fact).toBe('Paste the feed’s address')
+  })
+
   test('Authors waits for an author field mapped through a lookup', () => {
     const steps = feedMapSteps({ ...loaded, hasAuthorsLookup: false })
     const authors = steps.find((s) => s.id === 'authors')!

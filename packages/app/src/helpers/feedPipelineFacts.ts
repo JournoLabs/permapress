@@ -57,6 +57,21 @@ export function premiumEndedFact(turnedOffAt: string | null | undefined): string
 export const NOT_CHECKED_FACT =
   'On, but not checked while Premium isn’t active. Once it is, items still in the feed are published.'
 
+/**
+ * On a feed that was on before the rule, until its site links back or its date passes (0345). After
+ * the date its held items say why.
+ */
+export function linkNeededFact(
+  pipeline: Pick<FeedPipelineResponse, 'enabled' | 'link'> | null,
+  now: Date = new Date(),
+): string | null {
+  const link = pipeline?.link
+  if (!pipeline?.enabled || !link || link.passed || !link.requiredFrom) return null
+  const by = new Date(link.requiredFrom)
+  if (by <= now) return null
+  return `Link ${link.site} to your PermaPress page by ${by.toLocaleDateString()}. After that, new items are held.`
+}
+
 /** On the owner's page when support has changed this feed (0219). */
 export function supportChangedFact(supportChangedAt: string | null | undefined): string | null {
   if (!supportChangedAt) return null

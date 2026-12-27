@@ -42,6 +42,9 @@ Closed in review: whether PermaPress draws platform marks, the old question 43
 ([0318](./decisions/0318-change-image-offers-platform-icons.md)).
 Closed in review: whether an imported post's `rel=canonical` points at its source, the old question
 42 ([0334](./decisions/0334-a-publication-names-its-posts-home.md)).
+Closed in review: a 404 in the seconds after a Publish, the old question 28
+([0290](./decisions/0290-view-page-waits-for-the-host.md)), and a stale slug must 301, the old
+question 29 ([0289](./decisions/0289-a-stale-slug-301s.md)).
 
 Numbers are never reused. [0072](./decisions/0072-banner-keeps-source-and-focal-point.md) closed an
 older question 15 (the banner crop); today's 15 is a different question. The next free record number
@@ -232,23 +235,6 @@ Still to decide, each in the study 23 tuner or its own click-through:
   Proposed: fade in on `--motion-fade`, no slide. Today it is sonner's default.
 - **Hover colour** uses 200 and 300 ms with mixed curves; a `--motion-quick` token would settle it.
 
-### 28. A 404 in the seconds after a seal
-
-**Raised in [0182](./decisions/0182-view-page-goes-to-the-live-page.md).** View page appears the
-moment a run reads Published. The host reads EAS through `@seedprotocol/query`, and if the indexer
-is behind, that first request is a 404. [0156](./decisions/0156-cache-keys-name-the-chain.md) caches
-404s, so the first click could cache a broken page for everyone. **Decide whether the host skips
-caching a 404 for a trunc it has never resolved, or caches it for seconds rather than the normal
-TTL.**
-
-### 29. A stale slug must 301
-
-**Raised in [0182](./decisions/0182-view-page-goes-to-the-live-page.md).**
-[0083](./decisions/0083-slug-and-uid-trunc.md) §4 says a slug that no longer matches *may* 301 to
-`{currentSlug}-{trunc}` or 404. View page builds the address from the last published slug. Any link
-an author copied before a later version renamed the post only keeps working if this is a 301.
-**Make it a *must*, in a record that supersedes 0083 §4.**
-
 ### 30. Reaching an author about a held item
 
 **Raised in [0184](./decisions/0184-a-name-nobody-assigned-holds-its-item.md).** Hold is the default
@@ -257,7 +243,9 @@ nav count, which nobody sees unless they open the app. A daily writer on a share
 days for a byline. There is no server session and no notifications centre
 ([0138](./decisions/0138-inclusion-at-scale.md) refused one). **Decide whether a held item may reach
 the author outside the app (email on the pipeline, a webhook), and whether a hold should have a
-deadline after which the 0184 sentence's fallback applies.**
+deadline after which the 0184 sentence's fallback applies.** Items held because the site lost its
+link back are answered by [0345](./decisions/0345-a-feed-publishes-only-while-its-site-links-back.md):
+one email when the first is held.
 
 ### 31. An item with more than one author
 
@@ -497,11 +485,10 @@ fit an older item. It is a second screen for something an author may do often, a
 downloaded.
 
 The redesign will change the page this sits on, so the flow is reconsidered there, with 0176's
-reasons as the constraints. The built version is parked unmerged
-in both repos, with `staging` merged in on 2026-10-24: everything in 0176 except the estimate,
-plus *Open as draft* and *Open page*. It has never been walked end to end. Until this is
-answered, 0149's *to publish a missed item, the author publishes it by hand* has only Bring-in
-(0080) behind it.
+reasons as the constraints. A first version, with everything in 0176 except the estimate, plus
+*Open as draft* and *Open page*, was built in both repos but never walked end to end or merged. Its
+branches were deleted on 2026-12-27, so building this starts again. Until this is answered, 0149's
+*to publish a missed item, the author publishes it by hand* has only Bring-in (0080) behind it.
 
 ### 41. May readers open a screenshot of the page a post came from?
 

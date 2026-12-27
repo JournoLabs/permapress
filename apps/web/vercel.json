@@ -12,7 +12,7 @@
   ],
   "rewrites": [
     {
-      "source": "/api/(auth|billing|beta|auto-publish|handles|portfolio|support-requests)/(.+/.+)",
+      "source": "/api/(auth|billing|beta|auto-publish|handles|migrations|portfolio|support-requests)/(.+/.+)",
       "destination": "/api/$1/proxy?__path=$1/$2"
     },
     {

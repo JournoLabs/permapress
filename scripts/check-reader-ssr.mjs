@@ -13,7 +13,8 @@
  * page, and when that page is prerendered Astro fetches it from the request's own origin. The
  * function doesn't trust the Host header, so that origin is localhost, the fetch fails and the
  * path answers 500. The probe runs the function on a plain socket, as Vercel does, with fetch
- * refused, and expects each path to answer 404 with the Not found page and the negative cache.
+ * refused, and expects each path to answer 404 with the Not found page and its negative cache: a
+ * post route's own ten seconds (0290), or the 404 page's two minutes.
  *
  * Run after `bun run build:reader` (or `vercel build`):
  *   bun run check:reader-ssr [path/to/.vercel/output]
@@ -102,9 +103,21 @@ for (const file of readdirSync(serverDir, { recursive: true })) {
   }
 }
 
-// Paths no record answers, each reaching a different server-rendered route, and one no route matches.
-const MISSES = ['/abc', '/nonexistent-page', '/abc-12345678x', '/abc/def', '/abc/def/v/ghi', '/posts/abc', '/identities/abc', '/a/b/c']
+// Paths no record answers, each reaching a different server-rendered route, and one no route matches,
+// with the Cache-Control each answers.
 const NEGATIVE_CACHE = 'public, s-maxage=120, stale-while-revalidate=600'
+const POST_NEGATIVE_CACHE = 'public, s-maxage=10'
+const MISSES = {
+  '/abc': NEGATIVE_CACHE,
+  '/nonexistent-page': NEGATIVE_CACHE,
+  '/abc-12345678x': NEGATIVE_CACHE,
+  '/abc/def': POST_NEGATIVE_CACHE,
+  '/abc/def/v/ghi': NEGATIVE_CACHE,
+  '/posts/abc': POST_NEGATIVE_CACHE,
+  '/identities/abc': NEGATIVE_CACHE,
+  '/a/b/c': NEGATIVE_CACHE,
+}
+const missCount = Object.keys(MISSES).length
 const missProbe = `
 import { createServer, request } from 'node:http'
 globalThis.fetch = async (input) => { throw new TypeError('fetch refused in check-reader-ssr: ' + String(input?.url ?? input)) }
@@ -124,7 +137,7 @@ const get = (path) => new Promise((ok, fail) => {
   req.end()
 })
 const results = []
-for (const path of ${JSON.stringify(MISSES)}) results.push(await get(path))
+for (const path of ${JSON.stringify(Object.keys(MISSES))}) results.push(await get(path))
 server.close()
 process.stdout.write('\\n@@MISSES@@' + JSON.stringify(results))
 process.exit(0)
@@ -135,7 +148,7 @@ const missOut = execFileSync(process.execPath, ['--no-experimental-require-modul
   stdio: ['ignore', 'pipe', 'ignore'],
 })
 const misses = JSON.parse(missOut.slice(missOut.lastIndexOf('@@MISSES@@') + '@@MISSES@@'.length)).filter(
-  (r) => r.status !== 404 || r.cache !== NEGATIVE_CACHE || !r.notFoundPage,
+  (r) => r.status !== 404 || r.cache !== MISSES[r.path] || !r.notFoundPage,
 )
 
 if (failed.length > 0 || unresolved.length > 0 || misses.length > 0) {
@@ -155,16 +168,16 @@ if (failed.length > 0 || unresolved.length > 0 || misses.length > 0) {
     )
   }
   for (const { path, status, cache, notFoundPage } of misses) {
-    console.error(`✗ ${path}\n  answered ${status}, Cache-Control ${cache ?? 'unset'}${notFoundPage ? '' : ', without the Not found page'}`)
+    console.error(`✗ ${path}\n  answered ${status}, Cache-Control ${cache ?? 'unset'} (expected ${MISSES[path]})${notFoundPage ? '' : ', without the Not found page'}`)
   }
   if (misses.length > 0) {
     console.error(
-      `\n${misses.length} of ${MISSES.length} unknown paths don't answer 404 with the Not found page and ` +
-        `Cache-Control: ${NEGATIVE_CACHE}.`,
+      `\n${misses.length} of ${missCount} unknown paths don't answer 404 with the Not found page and ` +
+        'the Cache-Control expected.',
     )
   }
   process.exit(1)
 }
 console.log(
-  `✓ ${pages.length} pages and the entry load with require(esm) refused, runtime requires resolve, and ${MISSES.length} unknown paths answer 404 (${relative(process.cwd(), funcDir)})`,
+  `✓ ${pages.length} pages and the entry load with require(esm) refused, runtime requires resolve, and ${missCount} unknown paths answer 404 (${relative(process.cwd(), funcDir)})`,
 )

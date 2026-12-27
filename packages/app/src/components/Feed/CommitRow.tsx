@@ -1,5 +1,5 @@
 import type { FC, ReactNode } from 'react'
-import { Button } from '~/components/ui/button'
+import { Button, underlineActionClass } from '~/components/ui/button'
 import PublishRunChip from '~/components/PublishProcess/PublishRunChip'
 import type { FeedMapPersistIntent } from '~/helpers/feedMapFirstPublish'
 import { SUPPORT_GRANT_INACTIVE } from '~/support/supportCopy'
@@ -16,6 +16,8 @@ type Props = {
   turnOnWithheld: 'hidden' | 'inactive' | null
   /** Another feed is turning on, so this one's Turn on waits (0262). */
   turnOnHold: string | null
+  /** The feed's site doesn't link back yet, so Turn on waits (0345). `onOpen` goes to the link. */
+  linkHold?: { site: string; onOpen: () => void } | null
   busy: boolean
   /** Nothing to save; Run test is for a saved map that isn't running (0153). */
   pageSaved: boolean
@@ -47,6 +49,7 @@ const CommitRow: FC<Props> = ({
   supportRunning,
   turnOnWithheld,
   turnOnHold,
+  linkHold = null,
   busy,
   pageSaved,
   canRunTest,
@@ -114,8 +117,8 @@ const CommitRow: FC<Props> = ({
         ) : (
           <Button
             type="button"
-            disabled={busy || testing || Boolean(saveFirst)}
-            aria-describedby={saveFirst ? 'feed-map-save-first' : undefined}
+            disabled={busy || testing || Boolean(saveFirst) || Boolean(linkHold)}
+            aria-describedby={saveFirst ? 'feed-map-save-first' : linkHold ? 'feed-map-link-first' : undefined}
             onClick={onTurnOn}
             size="verb"
             aria-busy={persistWorking === 'turnOn'}
@@ -133,6 +136,13 @@ const CommitRow: FC<Props> = ({
       {saveFirst && (canPersist || hasPipeline) ? (
         <p id="feed-map-save-first" className="text-[12.5px] text-ink-3">
           {saveFirst}
+        </p>
+      ) : null}
+      {canPersist && linkHold && !pipelineEnabled && turnOnWithheld !== 'hidden' ? (
+        <p id="feed-map-link-first" className="text-[12.5px] text-ink-3">
+          <button type="button" className={underlineActionClass} onClick={linkHold.onOpen}>
+            Link {linkHold.site} to your PermaPress page first
+          </button>
         </p>
       ) : null}
       {canPersist && unassignedFact && !pipelineEnabled ? (

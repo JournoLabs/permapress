@@ -23,7 +23,7 @@ import {
 } from './listings'
 import { postCacheHeaders } from './cacheHeaders'
 import { readPortfolioHistory, readPostHistory, readPostVersion } from './postHistory'
-import { postAuthors, postBodyUnread } from './resolve'
+import { identityKeeper, postAuthors, postBodyUnread } from './resolve'
 import {
   socialMetaForIdentity,
   socialMetaForPortfolio,
@@ -58,11 +58,16 @@ export async function loadPublicationPage(
 }
 
 export async function loadIdentityPage(identity: SeedRecord) {
-  const [posts, pubs] = await Promise.all([postsForIdentity(identity.seedUid), publicationsByUid()])
+  const [posts, pubs, keptBy] = await Promise.all([
+    postsForIdentity(identity.seedUid),
+    publicationsByUid(),
+    identityKeeper(identity),
+  ])
   return {
     canonicalPath: identityPath(identity),
-    social: socialMetaForIdentity(identity),
+    social: socialMetaForIdentity(identity, keptBy),
     identity,
+    keptBy,
     publications: publicationsFromPosts(posts, pubs),
     cards: posts.map((post) => {
       const publication = homePublication(post, pubs)

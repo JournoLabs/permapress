@@ -7,15 +7,16 @@ import { JSDOM } from 'jsdom'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { PortfolioHeader, PublicationHeader } from '@permapress/reader-ui'
+import { MEDIA_ROUTE_PATH } from './mediaGateways'
 
 const TX = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcde'
 const UID = `0x${'a'.repeat(64)}`
 const layout = readFileSync(new URL('../layouts/PublicLayout.astro', import.meta.url), 'utf8')
-const script = /<script is:inline define:vars=\{\{ maxMediaAttempt \}\}>([\s\S]*?)<\/script>/.exec(layout)![1]
+const script = /<script is:inline define:vars=\{\{ maxMediaAttempt, mediaRoutePath: MEDIA_ROUTE_PATH \}\}>([\s\S]*?)<\/script>/.exec(layout)![1]
 
-function page(html: string, maxMediaAttempt = 2) {
+function page(html: string, maxMediaAttempt = 2, mediaRoutePath = MEDIA_ROUTE_PATH) {
   const dom = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' })
-  dom.window.eval(`const maxMediaAttempt = ${maxMediaAttempt};${script}`)
+  dom.window.eval(`const maxMediaAttempt = ${maxMediaAttempt};const mediaRoutePath = ${JSON.stringify(mediaRoutePath)};${script}`)
   dom.window.document.body.innerHTML = html
   const { body } = dom.window.document
   const fail = (el: Element) => el.dispatchEvent(new dom.window.Event('error'))
@@ -85,4 +86,12 @@ test('an image that is not a mark is left where it is', () => {
   const { body, fail } = page('<img src="https://example.com/photo.jpg" alt="A pier">')
   fail(body.querySelector('img')!)
   expect(body.innerHTML).toBe('<img src="https://example.com/photo.jpg" alt="A pier">')
+})
+
+test('the script retries under the path it is given, in src and srcset', () => {
+  const { body, fail } = page(`<img src="/m/${TX}" srcset="/m/${TX} 1x, /media/${TX} 2x">`, 2, '/m')
+  const img = body.querySelector('img')!
+  fail(img)
+  expect(img.getAttribute('src')).toBe(`/m/${TX}?attempt=1`)
+  expect(img.getAttribute('srcset')).toBe(`/m/${TX}?attempt=1 1x, /media/${TX} 2x`)
 })

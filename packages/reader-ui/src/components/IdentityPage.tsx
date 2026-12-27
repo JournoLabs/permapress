@@ -12,6 +12,8 @@ export type IdentityPageProps = {
   identity: IdentityHeaderSeed
   /** Each post's home title, once (`publicationsFromPosts`). */
   publications?: SeedRef[]
+  /** See `IdentityHeader`. */
+  keptBy?: SeedRef | null
   /** Null while the list is still arriving (0164). */
   cards: IdentityPageCard[] | null
   /** Preview of unpublished words (0188); see `IdentityHeader`. */
@@ -27,6 +29,7 @@ export type IdentityPageProps = {
 const IdentityPage: FC<IdentityPageProps> = ({
   identity,
   publications,
+  keptBy,
   cards,
   specimen,
   cover,
@@ -38,6 +41,7 @@ const IdentityPage: FC<IdentityPageProps> = ({
       identity={identity}
       postCount={cards?.length}
       publications={publications}
+      keptBy={keptBy}
       specimen={specimen}
       cover={cover}
       avatar={avatar}

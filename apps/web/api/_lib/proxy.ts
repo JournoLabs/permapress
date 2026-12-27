@@ -6,9 +6,18 @@ function apiOrigin(): string | null {
   return raw.replace(/\/$/, '')
 }
 
+/** Response headers the browser gets from the API. The last two say how it may treat the body. */
+const FORWARDED_HEADERS = [
+  'Content-Type',
+  'Cache-Control',
+  'Content-Security-Policy',
+  'X-Content-Type-Options',
+]
+
 /**
- * Forward /api/auth/*, /api/billing/*, /api/beta/*, /api/auto-publish/* and /api/fetch-text to
- * Django at PERMAPRESS_API_ORIGIN. Does not proxy Stripe webhooks (those hit api.permapress.xyz directly).
+ * Forward a request to Django at PERMAPRESS_API_ORIGIN under its own path. Every function in `api/`
+ * calls this, so the files there are the list of forwarded paths; vercelRoutes.test.ts checks they
+ * cover what the app calls. Does not proxy Stripe webhooks (those hit api.permapress.xyz directly).
  */
 export async function proxyBillingRequest(
   req: VercelRequest,
@@ -61,9 +70,9 @@ export async function proxyBillingRequest(
 
   // Bytes, not text: resolve-media returns images and audio.
   const body = Buffer.from(await upstream.arrayBuffer())
-  const upstreamType = upstream.headers.get('content-type')
-  if (upstreamType) res.setHeader('Content-Type', upstreamType)
-  const cacheControl = upstream.headers.get('cache-control')
-  if (cacheControl) res.setHeader('Cache-Control', cacheControl)
+  for (const name of FORWARDED_HEADERS) {
+    const value = upstream.headers.get(name)
+    if (value) res.setHeader(name, value)
+  }
   res.status(upstream.status).send(body)
 }

@@ -33,6 +33,8 @@ export type FeedMapStepState = {
   heldAuthorItems: number
   pipelineSaved: boolean
   pipelineEnabled: boolean
+  /** Whether the feed's site links back (0345), once that is known. */
+  linked?: boolean | null
   /** What Run test last said, while it still holds. */
   testFact?: string | null
 }
@@ -48,6 +50,9 @@ function hostOf(url: string): string {
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
+const linkFact = (linked: boolean | null | undefined) =>
+  linked == null ? '' : linked ? ' · linked' : ' · not linked yet'
+
 /** The steps down Setup's left, with their facts and gates (0298, 0139). */
 export function feedMapSteps(s: FeedMapStepState): FeedMapStep[] {
   const steps: FeedMapStep[] = [
@@ -55,7 +60,7 @@ export function feedMapSteps(s: FeedMapStepState): FeedMapStep[] {
       id: 'feed',
       name: 'Feed',
       fact: s.feedUrl.trim()
-        ? `${hostOf(s.feedUrl)}${s.feedItemCount ? ` · ${plural(s.feedItemCount, 'item')}` : ''}`
+        ? `${hostOf(s.feedUrl)}${s.feedItemCount ? ` · ${plural(s.feedItemCount, 'item')}` : ''}${linkFact(s.linked)}`
         : 'Paste the feed’s address',
       open: true,
       waiting: 0,

@@ -1,10 +1,9 @@
-import { useState, type FC } from 'react'
+import type { FC } from 'react'
 import { hostAddress, type SeedRef } from '@permapress/imprint'
-import CopyButton from '~/components/Republish/CopyButton'
-import LinkablePages, { type OwnedIdentityRows } from '~/components/Republish/LinkablePages'
-import { Button, underlineActionClass } from '~/components/ui/button'
+import LinkBack from '~/components/Republish/LinkBack'
+import type { OwnedIdentityRows } from '~/components/Republish/LinkablePages'
 import type { Migration } from '~/helpers/republishApi'
-import { formatDayTime, formatDay, formatTime } from '~/helpers/republishView'
+import { formatDayTime } from '~/helpers/republishView'
 
 /** A subdomain or a path: a link on the rest of the domain doesn't count for it. */
 function narrowScope(m: Migration): boolean {
@@ -16,9 +15,6 @@ function narrowScope(m: Migration): boolean {
     return false
   }
 }
-
-const joinOr = (items: string[]) =>
-  items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`
 
 /**
  * UX §1: the link back comes first. The step names what to add and where, Check reads the site,
@@ -34,8 +30,6 @@ const SiteStep: FC<{
   onCheck: () => void
 }> = ({ m, identities, publication, publicationName, busy, onCheck }) => {
   const lb = m.linkBack
-  const [phraseOpen, setPhraseOpen] = useState(false)
-  const checking = lb.state === 'checking'
 
   if (lb.state === 'passed') {
     return (
@@ -53,71 +47,29 @@ const SiteStep: FC<{
     )
   }
 
-  const checkedPages = lb.pages.length ? lb.pages.map(hostAddress) : [m.site]
-
   return (
     <div className="max-w-xl text-[13.5px] text-ink">
       <p className="m-0 font-mono text-[13px]">{m.site}</p>
-      <h3 className="mt-5 text-[15px] font-bold tracking-tight">Link {m.site} to your PermaPress page</h3>
-      <p className="mt-2 text-ink-2">
-        Add a link to one of these on your site’s home page or About page, or in a recent post, then check. Anyone
-        reading your site can follow it, which is how PermaPress knows the site is yours.
-      </p>
-      <LinkablePages identities={identities} publication={publication} publicationName={publicationName} />
-      {narrowScope(m) ? (
-        <p className="mt-3 text-[12.5px] text-ink-3">
-          The link has to be on {m.site} itself. A link elsewhere on its domain doesn’t count for it.
-        </p>
-      ) : null}
-
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Button type="button" variant="outline" className="border-ink" disabled={busy || checking} onClick={onCheck}>
-          Check
-        </Button>
-        <span className="text-[12.5px] text-ink-3" aria-live="polite">
-          {checking ? `Looking at ${m.site}, its About page and its recent posts…` : null}
-        </span>
-      </div>
-
-      {lb.state === 'not_found' ? (
-        <div className="mt-3 text-[12.5px]" role="status">
-          <p className="m-0 text-ink-2">
-            No link to your PermaPress page on {joinOr(checkedPages)}.
-            {lb.checkedAt ? ` Checked ${formatTime(lb.checkedAt)}.` : ''}
-          </p>
-          <p className="mt-1 text-ink-3">
-            The link can be anywhere on your home page or About page, in a menu or the footer, or in one of your five
-            newest posts.
-          </p>
-        </div>
-      ) : lb.state === 'failed' ? (
-        <p className="mt-3 text-[12.5px] text-ink-2" role="status">
-          Couldn’t read {m.site}
-          {lb.error ? `: ${lb.error.replace(/\.$/, '')}` : ''}.
-        </p>
-      ) : null}
-
-      <div className="mt-6 text-[12.5px]">
-        {phraseOpen ? (
-          <div>
-            <p className="m-0 text-ink-2">
-              Publish a public post on {m.site} containing this phrase, then check.
-              {lb.phraseExpiresAt ? ` It works until ${formatDay(lb.phraseExpiresAt)}.` : ''}
-            </p>
-            <p className="mt-2 flex items-baseline gap-3">
-              <span className="font-mono text-[13px] text-ink">{lb.phrase}</span>
-              <CopyButton text={lb.phrase} label="the phrase" />
-            </p>
-          </div>
-        ) : (
-          <p className="m-0 text-ink-3">
-            Can’t add a link?{' '}
-            <button type="button" className={underlineActionClass} onClick={() => setPhraseOpen(true)}>
-              Use a phrase in a post instead.
-            </button>
-          </p>
-        )}
-      </div>
+      <LinkBack
+        site={m.site}
+        state={lb.state}
+        checking={lb.state === 'checking'}
+        pages={lb.pages}
+        checkedAt={lb.checkedAt}
+        error={lb.error}
+        phrase={lb.phrase}
+        phraseExpiresAt={lb.phraseExpiresAt}
+        identities={identities}
+        publication={publication}
+        publicationName={publicationName}
+        scopeFact={
+          narrowScope(m)
+            ? `The link has to be on ${m.site} itself. A link elsewhere on its domain doesn’t count for it.`
+            : null
+        }
+        busy={busy}
+        onCheck={onCheck}
+      />
     </div>
   )
 }

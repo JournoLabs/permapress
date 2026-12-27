@@ -14,7 +14,14 @@ import { Popover, PopoverContent, PopoverTrigger } from '~/components/ui/popover
 import { Seal } from '~/components/imprint'
 import { IdentityAvatar } from '~/components/Identity/IdentityAvatar'
 import { bylineOf, namedParts } from '~/helpers/feedMapLookup'
-import { identityForRef, type OwnedIdentity } from '~/hooks/useOwnedIdentityRows'
+import { identityForRef, type OwnedIdentity, type StandInKeeper } from '~/hooks/useOwnedIdentityRows'
+
+/** The line under **New stand-in** (0246). */
+export const keptByLine = (keeper: StandInKeeper, name: string) =>
+  `Kept by ${keeper.name} until ${name} claims it with an identity of their own.`
+
+/** In place of **New stand-in** while the map has no publication (0246). */
+export const NO_KEEPER_FACT = 'Choose a publication to make a stand-in. A publication keeps it.'
 
 export const quietButton = 'text-[12.5px] font-semibold text-ink-3 hover:text-ink disabled:opacity-50'
 
@@ -30,8 +37,13 @@ type PickerProps = {
   onAssign: (identity: OwnedIdentity) => void
   /** Absent in support mode: the owner creates identities (0219). */
   onCreate?: () => void
-  /** The name **New identity** uses. The string, or this person's part of a joint one. */
+  /** The name **New identity** or **New stand-in** uses. The string, or this person's part of a joint one. */
   createName?: string
+  /**
+   * Who keeps a new stand-in, null until there is a publication (0246). Absent while stand-ins are
+   * off: the picker makes an identity instead.
+   */
+  keeper?: StandInKeeper | null
   onClear?: () => void
   /** One more person on this name (0244). */
   onAnother?: () => void
@@ -44,7 +56,7 @@ type PickerProps = {
 
 /**
  * Who one author string is (0183): identities you own, *Looks like* first when there is a
- * resemblance, then New identity named for the string. A hairline on `--field`, never a well.
+ * resemblance, then New identity or New stand-in named for the string. A hairline on `--field`, never a well.
  * On a name that credits several people, it also moves and removes this one (0244).
  */
 export const AuthorPicker: FC<PickerProps> = ({
@@ -57,6 +69,7 @@ export const AuthorPicker: FC<PickerProps> = ({
   onAssign,
   onCreate,
   createName = value,
+  keeper,
   onClear,
   onAnother,
   onMoveFirst,
@@ -147,17 +160,26 @@ export const AuthorPicker: FC<PickerProps> = ({
             <p className="border-t border-rule px-3 py-2.5 text-[12.5px] text-ink-3">
               The owner creates publications and identities.
             </p>
+          ) : keeper === null ? (
+            <p className="border-t border-rule px-3 py-2.5 text-[12.5px] text-ink-3">{NO_KEEPER_FACT}</p>
           ) : (
             <button
               type="button"
-              className="flex w-full items-baseline justify-between gap-3 border-t border-rule px-3 py-2.5 text-left text-[13.5px] font-bold text-ink hover:bg-wash"
+              className="block w-full border-t border-rule px-3 py-2.5 text-left hover:bg-wash"
               onClick={() => {
                 setOpen(false)
                 onCreate()
               }}
             >
-              <span className="truncate">New identity “{createName}”</span>
-              <span className="text-[12px] font-medium text-ink-3">Draft</span>
+              <span className="flex items-baseline justify-between gap-3 text-[13.5px] font-bold text-ink">
+                <span className="truncate">
+                  New {keeper ? 'stand-in' : 'identity'} “{createName}”
+                </span>
+                <span className="text-[12px] font-medium text-ink-3">Draft</span>
+              </span>
+              {keeper ? (
+                <span className="mt-0.5 block text-[12px] text-ink-3">{keptByLine(keeper, createName)}</span>
+              ) : null}
             </button>
           )}
           {onAnother || onMoveFirst || onRemove || (onClear && (assigned || assignedRef)) ? (
@@ -190,8 +212,13 @@ type SlotsProps = {
   /** Picks wait for **Assign**: the name holds items, and a joint name mustn't go half done (0244). */
   staged?: boolean
   onChange: (refs: string[]) => void
-  /** Absent in support mode. Makes a draft identity with this name and returns its ref. */
+  /** Absent in support mode. Makes a draft identity or stand-in with this name and returns its ref. */
   onCreate?: (name: string) => Promise<string | undefined>
+  /**
+   * Who keeps a new stand-in, null until there is a publication (0246). Absent while stand-ins are
+   * off: the picker makes an identity instead.
+   */
+  keeper?: StandInKeeper | null
   /** The row already offers who these people look like, so the staged hint stays quiet. */
   suggested?: boolean
 }
@@ -209,6 +236,7 @@ export const AuthorSlots: FC<SlotsProps> = ({
   staged,
   onChange,
   onCreate,
+  keeper,
   suggested,
 }) => {
   const [pending, setPending] = useState<string[] | null>(null)
@@ -247,6 +275,7 @@ export const AuthorSlots: FC<SlotsProps> = ({
                   suggestion={list.length === 0 ? suggestion : undefined}
                   disabled={disabled}
                   createName={parts.length > 1 && parts[k] ? parts[k] : value}
+                  keeper={keeper}
                   onAssign={(identity) => put(k, identity.ref)}
                   onCreate={
                     onCreate

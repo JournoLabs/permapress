@@ -384,6 +384,7 @@ export function useFeedMapPersist({
         publishWhen,
         preview: model,
         answer: testAnswer(remote),
+        newStandIns: remote.run?.newStandIns,
       })
       openTestPlan(model, plan)
 

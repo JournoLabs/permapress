@@ -1,3 +1,4 @@
+import { formatShortDateMs } from './format'
 import { mediaUrl } from './media'
 import { stringField } from './seedData'
 
@@ -174,12 +175,7 @@ function dateMs(raw: string): number | null {
 export function formatClipDate(raw: string): string {
   const ms = dateMs(raw)
   if (ms == null) return raw.trim()
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(ms))
+  return formatShortDateMs(ms)
 }
 
 /** The year a clip ran, for List's year groups; '' when undated. */

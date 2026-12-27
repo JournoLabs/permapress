@@ -244,8 +244,11 @@ Desktop, Tablet and Phone widths, with no seal and no Published dateline
 ([0179](./decisions/0179-post-preview-is-a-guest.md)). Once there is a page, *View page ↗* opens it:
 the address in the editor's head fact, an item in More, the right column of a Published run. Ink,
 and never drawn when there is no page ([0182](./decisions/0182-view-page-goes-to-the-live-page.md)).
+A recent page is offered once the host serves it, after *Waiting for the page…*
+([0290](./decisions/0290-view-page-waits-for-the-host.md)).
 `S15; review` · [`0077`](./decisions/0077-publish-starts-a-run.md), [`0242`](./decisions/0242-a-confirm-the-page-waits-on-shows-its-run.md), [`0179`](./decisions/0179-post-preview-is-a-guest.md),
 [`0182`](./decisions/0182-view-page-goes-to-the-live-page.md),
+[`0290`](./decisions/0290-view-page-waits-for-the-host.md),
 [`0097`](./decisions/0097-more-opens-a-menu.md),
 [`0098`](./decisions/0098-post-details-is-a-guest.md)
 
@@ -448,10 +451,13 @@ item at a time or several under one confirm.**
 saved map applies, When does not, the wallet signs. The result is a *by hand* run, so
 Auto-publish never publishes that item again. Older than the feed’s window is Bring-in. A
 Re-publish is the one way posts already there publish in bulk, and only through its signed approval.
+A feed publishes only while its site links back to the author’s PermaPress page; a lost link holds
+items and leaves the feed on.
 `Review` · [`0149`](./decisions/0149-off-means-missed.md),
 [`0176`](./decisions/0176-earlier-items-are-published-by-hand.md),
 [`0320`](./decisions/0320-a-re-publish-publishes-only-posts-the-author-signed-for.md),
-[`0332`](./decisions/0332-the-feeds-closing-fact-points-to-re-publish.md)
+[`0332`](./decisions/0332-the-feeds-closing-fact-points-to-re-publish.md),
+[`0345`](./decisions/0345-a-feed-publishes-only-while-its-site-links-back.md)
 
 **79 — A byline is a person the author chose. A name nobody chose waits.**
 The authors lookup lists every name the feed holds, one row per name; a resemblance is a suggestion,

@@ -1,5 +1,5 @@
 /** What a name nobody assigned does (0184). Lives on the pipeline, beside When. */
-export type UnassignedAuthorMode = 'hold' | 'as_identity' | 'name_only'
+export type UnassignedAuthorMode = 'hold' | 'as_identity' | 'name_only' | 'as_stand_in'
 
 export type UnassignedAuthor = {
   mode: UnassignedAuthorMode
@@ -17,7 +17,7 @@ export function parseUnassignedAuthor(input: {
   unassignedAuthorName?: string | null
 }): UnassignedAuthor {
   const mode = input.unassignedAuthor
-  if (mode === 'name_only') return { mode }
+  if (mode === 'name_only' || mode === 'as_stand_in') return { mode }
   if (mode === 'as_identity' && input.unassignedAuthorRef?.trim()) {
     return {
       mode,
@@ -54,9 +54,27 @@ export function swapUnassignedRef(
   return uid ? { ...choice, ref: uid } : choice
 }
 
+/**
+ * Whether a run the server holds for a name needs Assign, not Try again. Under a stand-in choice
+ * Try again makes the stand-in, unless stand-ins are off or the name looks like someone's (0251).
+ */
+export const holdsForAssign = (
+  mode: UnassignedAuthorMode | null | undefined,
+  { standIns = false, error }: { standIns?: boolean; error?: string | null } = {},
+): boolean => {
+  if (mode === 'as_stand_in') return !standIns || / looks like .+ Say who wrote it\.$/.test(error ?? '')
+  return !mode || mode === 'hold'
+}
+
+/** What a Re-publish that follows the feed's choice does: the server makes no stand-in for one, and holds. */
+export const republishDefault = (choice: UnassignedAuthor): UnassignedAuthor =>
+  choice.mode === 'as_stand_in' ? HOLD_UNASSIGNED : choice
+
 /** The fact under the 0184 sentence. */
-export function unassignedAuthorFact(choice: UnassignedAuthor): string {
+export function unassignedAuthorFact(choice: UnassignedAuthor, publicationName = 'This publication'): string {
   switch (choice.mode) {
+    case 'as_stand_in':
+      return `${publicationName} publishes a public stand-in for each new name, with nobody checking it first, and keeps it until that person claims it. Their posts move to them when they do, and nothing is republished.`
     case 'as_identity':
       return 'The byline is that identity, for good: a published version can’t change. Assigning the real author later changes their next items, not that one.'
     case 'name_only':
@@ -86,6 +104,8 @@ export function unassignedNamesFact(
       ? `their items will publish as ${choice.name?.trim() || 'the identity you chose'}`
       : choice.mode === 'name_only'
         ? 'their items will publish with the name only'
-        : 'their items will be held for you when they arrive'
+        : choice.mode === 'as_stand_in'
+          ? 'their items will publish under new stand-ins'
+          : 'their items will be held for you when they arrive'
   return `${names} assigned yet; ${then}.`
 }

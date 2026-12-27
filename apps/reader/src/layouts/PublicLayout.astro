@@ -3,7 +3,7 @@ import '@permapress/reader-ui/host.css'
 import { HOST_BODY_CLASS } from '@permapress/reader-ui'
 import { DEFAULT_PUBLIC_HOST } from '@permapress/imprint'
 import { HOST_CARD, seedUidMeta } from '../lib/socialMeta'
-import { mediaReadBaseUrls } from '../lib/mediaGateways'
+import { MEDIA_ROUTE_PATH, mediaReadBaseUrls } from '../lib/mediaGateways'
 
 interface Props {
   title: string
@@ -95,14 +95,14 @@ const seedUidContent = seedUid ? seedUidMeta(seedUid) : null
       left gives way to its letter or initials, as reader-ui's Mark draws them (0002), and a cover to
       the band HeadBand keeps in the template after it (0212).
     -->
-    <script is:inline define:vars={{ maxMediaAttempt }}>
+    <script is:inline define:vars={{ maxMediaAttempt, mediaRoutePath: MEDIA_ROUTE_PATH }}>
       ;(() => {
-        const MEDIA = /\/media\/([A-Za-z0-9_-]{43})(?:\?attempt=(\d+))?(?=[\s,]|$)/g
+        const MEDIA = new RegExp(`${mediaRoutePath}/([A-Za-z0-9_-]{43})(?:\\?attempt=(\\d+))?(?=[\\s,]|$)`, 'g')
         const MAX_ATTEMPT = maxMediaAttempt
         const bump = (value) =>
           value.replace(MEDIA, (whole, tx, n) => {
             const next = Number(n || 0) + 1
-            return next > MAX_ATTEMPT ? whole : `/media/${tx}?attempt=${next}`
+            return next > MAX_ATTEMPT ? whole : `${mediaRoutePath}/${tx}?attempt=${next}`
           })
         const retry = (el) => {
           let moved = false
