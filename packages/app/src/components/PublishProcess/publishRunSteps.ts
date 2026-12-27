@@ -7,7 +7,7 @@ import { publishStateValue } from '~/helpers/persistedSnapshot'
  * has ended or waits for Retry comes from Seed's `describePublishRun` (0.7.13). The step table
  * stays the app's: Seed's phases put `creatingArweaveDataItems` in uploading, where 0077 shows
  * Preparing. Seed still types the actor's context as `any`
- * ("Change request: describe a publish run for display, so hosts stop mapping machine states" §2). Read against @seedprotocol/publish 0.8.4's machine;
+ * ("Change request: describe a publish run for display, so hosts stop mapping machine states" §2). Read against @seedprotocol/publish 0.8.5's machine;
  * `publishRunSteps.test.ts` fails when Seed adds a working state this table doesn't name.
  */
 

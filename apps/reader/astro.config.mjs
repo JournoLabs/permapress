@@ -40,7 +40,7 @@ export default defineConfig({
       // In dev, noExternal hands its raw CJS to the module runner (`require is not
       // defined` on every page), so it is pre-bundled below as well.
       // That inlines its `postcss` too, whose `nanoid/non-secure` would then resolve from
-      // the chunk to the hoisted nanoid 5 (ESM, no default) instead of postcss's nanoid 3,
+      // the chunk to the hoisted nanoid 6 (ESM, no default) instead of postcss's nanoid 3,
       // so bundle `nanoid` as well. `bun run check:reader-ssr` catches the next one.
       noExternal: [
         '@permapress/imprint',

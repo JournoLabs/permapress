@@ -368,7 +368,7 @@ const fakeGetSeeds =
     return out
   }
 const fxListings = createListings({
-  queryBySchema: async () => ({ items: [] }),
+  queryBySchema: async () => ({ items: [], hasMore: false }),
   getSeeds: fakeGetSeeds((uid) => fxSeeds.get(uid.toLowerCase())),
 })
 const listing = await fxListings.portfolioListing(fx.portfolio)
@@ -446,7 +446,7 @@ assert.deepEqual(portfolioClipFacts(postClip), ['PermaPress', '1 Mar 2026'])
 // A post another wallet attested is not the portfolio's (0132): the clip stands alone.
 const strangerPost = { ...fxSeeds.get('0xd000000000000000000000000000000000000000000000000000000000000001')!, attester: STRANGER }
 const strangerListings = createListings({
-  queryBySchema: async () => ({ items: [] }),
+  queryBySchema: async () => ({ items: [], hasMore: false }),
   getSeeds: fakeGetSeeds((uid) =>
     uid.toLowerCase().startsWith('0xd') ? strangerPost : fxSeeds.get(uid.toLowerCase()),
   ),
@@ -464,7 +464,7 @@ const pinnedTwice: FixtureSeed = {
 const twiceSeeds = new Map([...fxSeeds, [clipId(6), pinnedTwice]])
 getSeedsCalls.length = 0
 const twice = await createListings({
-  queryBySchema: async () => ({ items: [] }),
+  queryBySchema: async () => ({ items: [], hasMore: false }),
   getSeeds: fakeGetSeeds((uid) => twiceSeeds.get(uid.toLowerCase())),
 }).portfolioListing({ ...fx.portfolio, data: { ...fx.portfolio.data, featured: [clipId(5), clipId(6)] } })
 assert.deepEqual(twice.featured.map((c) => c.post?.title), [
@@ -500,7 +500,7 @@ assert.deepEqual(
   ]
   const bySchema: Record<string, unknown[]> = { publication: pubs, identity: idents, post: posts }
   const dir = createListings({
-    queryBySchema: async (schema) => ({ items: bySchema[schema] as never }),
+    queryBySchema: async (schema) => ({ items: bySchema[schema] as never, hasMore: false }),
     getSeeds: async () => new Map(),
   })
   const rows = (r: { seed: { seedUid: string }; latestChildSeal: number; postCount: number }[]) =>
