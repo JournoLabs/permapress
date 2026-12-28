@@ -27,6 +27,7 @@ const React = await import('react')
 const { act } = React
 const { createRoot } = await import('react-dom/client')
 const { default: LoadingScreen } = await import('./LoadingScreen')
+const { requireDevSettings } = await import('~/helpers/devSettings')
 
 let root: ReturnType<typeof createRoot> | null = null
 async function render(error: Error | null, stoppedByReset = false) {
@@ -57,6 +58,24 @@ test('missing isolation headers are named as a hosting fault, without Start fres
   const text = await render(coded('DB_NOT_PERSISTENT'))
   expect(text).toContain('The fault is ours')
   expect(text).not.toContain('Start fresh')
+})
+
+test('a dev server without a client ID names the setting, without Start fresh', async () => {
+  let error: Error | null = null
+  try {
+    requireDevSettings({ VITE_THIRDWEB_CLIENT_ID: ' ' })
+  } catch (err) {
+    error = err as Error
+  }
+  const text = await render(error)
+  expect(text).toContain('VITE_THIRDWEB_CLIENT_ID isn’t set')
+  expect(text).toContain('.env')
+  expect(text).not.toContain('Something in this browser')
+  expect(text).not.toContain('Start fresh')
+})
+
+test('a client ID passes the dev settings check', () => {
+  expect(() => requireDevSettings({ VITE_THIRDWEB_CLIENT_ID: 'abc' })).not.toThrow()
 })
 
 test('any other startup error still offers Start fresh', async () => {
