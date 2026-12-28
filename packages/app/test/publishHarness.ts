@@ -15,8 +15,8 @@
  * registered. A mined `multiPublish` emits EAS `Attested` events in the contract's order, which is
  * what Seed records the publish from.
  *
- * After an upload Seed also follows its data items to Arweave, from a 45 s timer that outlives any one
- * test. The upload API's status route and the Arweave gateway answer it here, so it stays on loopback
+ * After an upload Seed also follows its data items to Arweave, from a 45 s timer that runs until the
+ * client stops. The upload API's status route and the Arweave gateway answer it here, so it stays on loopback
  * whenever it fires; {@link PublishHarness.followUploads} fires it at once.
  */
 import { mock } from 'bun:test'
@@ -127,12 +127,15 @@ mock.module('@seedprotocol/publish/thirdweb', () => ({
 /** The period of the timer `initPublish` starts to follow uploads to Arweave (Seed's arweaveL1Finalize worker). */
 const FOLLOW_UPLOADS_MS = 45_000
 const FOLLOW_UPLOADS_WAIT_MS = 30_000
-/** That timer's callback. Seed starts it once per process, so a second harness finds it here. */
+/** That timer's callback. Seed stops the timer with the client and starts another for the next one. */
 let followUploadsTick: (() => void) | undefined
 
-/** Keeps the callback of Seed's follow-up timer when `initPublish` starts it. The timer itself runs as usual. */
+/**
+ * Keeps the callback of Seed's follow-up timer when it starts: in the process's first harness with
+ * `initPublish`, in later ones with `client.init`. The timer itself runs as usual.
+ */
 function captureFollowUploadsTick() {
-  if (followUploadsTick) return
+  followUploadsTick = undefined
   const original = globalThis.setInterval
   globalThis.setInterval = ((fn: () => void, ms?: number, ...args: unknown[]) => {
     if (ms === FOLLOW_UPLOADS_MS) {
@@ -543,13 +546,10 @@ export async function startPublishHarness(opts: PublishHarnessOptions = {}): Pro
     rpcUrls: { default: { http: [rpcUrl] } },
   })
 
-  // The follow-up tries the graphql URL's host without its port, then this list, by default public gateways.
-  const readGateways = process.env.ARWEAVE_READ_GATEWAYS
-  process.env.ARWEAVE_READ_GATEWAYS = `127.0.0.1:${server.port}`
-
   // Seed's node client on a fresh directory with the app's schema.
   const dir = mkdtempSync(path.join(tmpdir(), 'permapress-publish-harness-'))
   const { client, Item } = await import('@seedprotocol/sdk/node')
+  captureFollowUploadsTick()
   await client.init({
     config: {
       schema: path.resolve(import.meta.dir, '../seedSchema.json'),
@@ -563,7 +563,6 @@ export async function startPublishHarness(opts: PublishHarnessOptions = {}): Pro
   })
 
   const { initPublish, fromViemWalletClient, setPublishWallet, PublishManager } = await import('@seedprotocol/publish')
-  captureFollowUploadsTick()
   // As main.tsx, without thirdweb's in-app wallet: the harness wallet sends as the ManagedAccount.
   initPublish({
     chain,
@@ -635,8 +634,6 @@ export async function startPublishHarness(opts: PublishHarnessOptions = {}): Pro
       await setPublishWallet(null)
       await client.stop()
       server.stop(true)
-      if (readGateways === undefined) delete process.env.ARWEAVE_READ_GATEWAYS
-      else process.env.ARWEAVE_READ_GATEWAYS = readGateways
       rmSync(dir, { recursive: true, force: true })
       const unexpected = [...new Set(unhandled)].filter((r) => !allowedUnhandled.has(r))
       if (unexpected.length > 0) {

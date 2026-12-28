@@ -3,6 +3,7 @@ import {
   estimatePublishCost,
   getCachedTokenPrices,
   getPublishPublicClient,
+  PUBLISH_GAS_HEURISTICS,
   repricePublishCostEstimate,
   type MarketRates,
   type PublishCostEstimate,
@@ -72,6 +73,20 @@ export async function getHostMarketRates(): Promise<MarketRates> {
   return inflight
 }
 
+/**
+ * `estimate` with `extra` more transactions. Seed prices a `work` it is given as one transaction,
+ * and each one costs the account's validation and EntryPoint's overhead again.
+ */
+export function withExtraTransactions(
+  estimate: PublishCostEstimate,
+  extra: number,
+  rates: MarketRates,
+): PublishCostEstimate {
+  if (extra <= 0) return estimate
+  const gas = estimate.evm.gas + PUBLISH_GAS_HEURISTICS.BASE * BigInt(extra)
+  return repricePublishCostEstimate({ ...estimate, evm: { ...estimate.evm, gas } }, rates)
+}
+
 export async function estimateHostPublishCost(
   item: IItem<any>,
   options?: {
@@ -87,7 +102,12 @@ export async function estimateHostPublishCost(
     summarizePublishWork(item, { publishMode: options?.publishMode }),
     ...first.map((child) => summarizePublishWork(child, { publishMode: 'patch' })),
   ])
-  return estimatePublishCost(item, { publishMode: options?.publishMode, rates, work: mergePublishWork(own!, children) })
+  const estimate = await estimatePublishCost(item, {
+    publishMode: options?.publishMode,
+    rates,
+    work: mergePublishWork(own!, children),
+  })
+  return withExtraTransactions(estimate, children.length, rates)
 }
 
 /** The SDK's reprice, on the host's rates (its default reads them with `getPrice`, above). */
