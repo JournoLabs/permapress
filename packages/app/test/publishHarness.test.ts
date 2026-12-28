@@ -97,6 +97,28 @@ describe('publishHarness', () => {
   )
 })
 
+// Seed starts a new follow-up timer for each client, so a later harness must not fire the first one's.
+describe('a second publishHarness in the process', () => {
+  beforeAll(async () => {
+    h = await startPublishHarness()
+  }, SETUP_TIMEOUT_MS)
+
+  afterAll(async () => {
+    await h?.stop()
+  })
+
+  test(
+    'follows its own upload',
+    async () => {
+      const post = await h.createDraft('Post', { title: 'Second Followed Post', html: '<p>More text to follow.</p>' })
+      await publish(post)
+
+      await h.followUploads()
+    },
+    PUBLISH_TIMEOUT_MS,
+  )
+})
+
 describe('publishHarness with a small block gas limit', () => {
   beforeAll(async () => {
     h = await startPublishHarness({ blockGasLimit: 300_000n })

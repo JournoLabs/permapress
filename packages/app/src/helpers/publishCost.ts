@@ -14,7 +14,8 @@ const MAX_COST_DECIMALS = 6
 
 /**
  * The work of several runs as one estimate's work: a portfolio's Publish runs its edited
- * published children first (0205). Each run's fixed gas overhead is counted once.
+ * published children first (0205). An estimate of it counts one transaction; add the other runs'
+ * with `withExtraTransactions`.
  */
 export function mergePublishWork(first: PublishWork, rest: readonly PublishWork[]): PublishWork {
   const all = [first, ...rest]
