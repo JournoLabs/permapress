@@ -5,6 +5,9 @@ Arweave, and each publication is attested on Ethereum via EAS. This repository h
 app (web and desktop), the public site that renders published posts, and the Imprint design system.
 [`AGENTS.md`](./AGENTS.md) maps the workspaces.
 
+The [documentation](https://permapress.xyz/docs) covers running the app, the Reader and the API, and what
+can be self-hosted today.
+
 ```bash
 bun install
 bun run dev
