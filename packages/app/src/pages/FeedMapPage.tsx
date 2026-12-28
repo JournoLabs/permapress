@@ -8,6 +8,7 @@ import FeedMapMore from '~/components/Feed/FeedMapMore'
 import CommitRow from '~/components/Feed/CommitRow'
 import FeedMapPublishConfirm from '~/components/Feed/FeedMapPublishConfirm'
 import HeldReleaseDialog from '~/components/Feed/HeldReleaseDialog'
+import FeedLink from '~/components/Feed/FeedLink'
 import FeedSection from '~/components/Feed/FeedSection'
 import { useOwnedIdentityRows } from '~/hooks/useOwnedIdentityRows'
 import MapSection from '~/components/Feed/MapSection'
@@ -49,6 +50,7 @@ import {
   DELETE_REPUBLISH_FACT,
   feedMapDescription,
   feedMapTitle,
+  linkNeededFact,
   pipelineStatusLine,
   supportChangedFact,
 } from '~/helpers/feedPipelineFacts'
@@ -72,6 +74,7 @@ import { useFeature, useFeatureState } from '~/helpers/features'
 import { RUN_KINDS } from '~/helpers/runKinds'
 import { useTrashItems } from '~/helpers/trash'
 import { useFeedAuthors } from '~/hooks/useFeedAuthors'
+import { useFeedLink } from '~/hooks/useFeedLink'
 import { useFeedMapDraft } from '~/hooks/useFeedMapDraft'
 import { useFeedMapPersist } from '~/hooks/useFeedMapPersist'
 import { useFeedMapRoute } from '~/hooks/useFeedMapRoute'
@@ -94,7 +97,7 @@ import { composeFeedMapTestPlan, itemXmlFromFeed } from '~/helpers/feedMapTestPl
 import { testAnswer } from '~/helpers/testAnswer'
 import { testedPreview } from '~/helpers/testedPreview'
 import { POST_FEED_MAP_TARGETS } from '~/helpers/postFeedMapTargets'
-import { parseUnassignedAuthor } from '~/helpers/unassignedAuthor'
+import { parseUnassignedAuthor, republishDefault } from '~/helpers/unassignedAuthor'
 import { settingsPath } from '~/pages/settingsTabs'
 
 /**
@@ -280,6 +283,9 @@ const FeedMap: FC<{
     walletLower,
     onSaved,
   })
+  // A draft title's local id until it is published; Save points a stand-in at the uid (0246).
+  const standIns = useFeature('stand-ins')
+  const keeperRef = publication.publicationSeedUid || publication.publicationLocalId
   const authors = useFeedAuthors({
     ensureSession,
     mayPublish,
@@ -292,6 +298,11 @@ const FeedMap: FC<{
     setRuns,
     identityRows: identities.rows,
     ownedIdentities: identities.owned,
+    publication: standIns
+      ? keeperRef
+        ? { ref: keeperRef, name: publication.displayName || 'this publication' }
+        : null
+      : undefined,
   })
 
   // Behind its flag, Setup is steps, one step's settings and the post (0298).
@@ -311,6 +322,33 @@ const FeedMap: FC<{
   const [republishHome, setRepublishHome] = useState<CanonicalHome>('source')
   // A pipeline with no feed shapes its map from the Re-publish's posts (plan 4).
   const feedless = Boolean(republishOn && pipeline && !pipeline.feedUrl)
+  // The feed's site has to link back before Turn on (0345). Its row names a published title, so a
+  // draft publication has none yet.
+  const linkOn = useFeature('feed-link-back') && !feedless
+  const pageFeedUrl = sample.feedUrl.trim()
+  const savedFeed = Boolean(pipeline && pipeline.feedUrl === pageFeedUrl)
+  const feedLink = useFeedLink({
+    feedUrl: pageFeedUrl,
+    publicationSeedUid: publication.publicationSeedUid,
+    enabled: linkOn && isPremium && (savedFeed || sample.loadedUrl === pageFeedUrl),
+    token,
+    ensureSession,
+  })
+  const savedLink =
+    linkOn && savedFeed && pipeline?.publicationSeedUid === publication.publicationSeedUid ? pipeline.link : null
+  /** Null while nobody has said. */
+  const linked = !linkOn
+    ? null
+    : publication.publicationSeedUid
+      ? (feedLink.link?.passed ?? savedLink?.passed ?? null)
+      : false
+  // A refused Turn on may have found the link gone.
+  const reloadFeedLink = useRef(feedLink.reload)
+  reloadFeedLink.current = feedLink.reload
+  const saveFailed = persist.confirmRun?.state === 'failed' || Boolean(status.error)
+  useEffect(() => {
+    if (saveFailed) void reloadFeedLink.current()
+  }, [saveFailed])
   const republishReady = republish.migration && isInspected(republish.migration) ? republish.migration.id : null
   const loadedRepublishSample = useRef<number | null>(null)
   useEffect(() => {
@@ -553,6 +591,35 @@ const FeedMap: FC<{
     navigate('/auto-publish')
   }
 
+  const linkBack =
+    linkOn && !needsPremium && feedAnswered && pageFeedUrl ? (
+      <FeedLink
+        feedLink={feedLink}
+        identities={identities}
+        publication={
+          publicationSeedUid
+            ? {
+                seedUid: publicationSeedUid,
+                data: (publication.selectedPublication ?? {}) as unknown as Record<string, unknown>,
+              }
+            : null
+        }
+        publicationName={publication.displayName || UNNAMED.Publication}
+        busy={busy}
+      />
+    ) : undefined
+  const linkFact = linkOn && !(savedLink && linked) ? linkNeededFact(pipeline) : null
+  const openLink = () => {
+    if (redesign) {
+      setTab('setup')
+      setChosenStep('feed')
+      return
+    }
+    const address = document.getElementById('feed-url')
+    address?.scrollIntoView({ block: 'start' })
+    address?.focus({ preventScroll: true })
+  }
+
   // The dialogs both layouts share: Run test's guest, the confirms and the held-items ask.
   const dialogs = (
     <>
@@ -637,6 +704,11 @@ const FeedMap: FC<{
         support.active && !supportMayPublish ? (supportSession?.canTurnOn ? 'inactive' : 'hidden') : null
       }
       turnOnHold={automationHold?.turnOn ?? null}
+      linkHold={
+        linked === false
+          ? { site: feedLink.link?.site ?? savedLink?.site ?? siteOfFeed(pageFeedUrl), onOpen: openLink }
+          : null
+      }
       busy={busy}
       pageSaved={pageSaved}
       canRunTest={canRunTest}
@@ -683,6 +755,7 @@ const FeedMap: FC<{
       onAssigningRunIdChange={authors.setAssigningRunId}
       authorsSourceId={authors.authorsMapping?.sourceId}
       identities={identities.owned}
+      keeper={authors.keeper}
       onAssign={(name, ref) => void authors.assignHeldAuthor(name, ref)}
     />
   )
@@ -709,6 +782,7 @@ const FeedMap: FC<{
       heldAuthorItems: authors.heldItemCount,
       pipelineSaved: Boolean(pipeline),
       pipelineEnabled: Boolean(pipeline?.enabled),
+      linked,
       testFact: testing
         ? 'Testing…'
         : !shownTest || feedTest.stale
@@ -751,6 +825,7 @@ const FeedMap: FC<{
           onSelectSample={(index) => void sample.selectSampleIndex(index)}
           resolveFacts={sample.resolveFacts}
           inStep
+          linkBack={linkBack}
           onRepublishEarlier={republishOn && !sample.republishSample ? () => setTab('republish') : undefined}
         >
           {feedless ? (
@@ -847,7 +922,9 @@ const FeedMap: FC<{
             ) : undefined
           }
           title={feedMapTitle({ channelTitle: sample.channelTitle, feedUrl })}
-          description={supportChangedFact(pipeline?.supportChangedAt) || undefined}
+          description={
+            [linkFact, supportChangedFact(pipeline?.supportChangedAt)].filter(Boolean).join(' ') || undefined
+          }
           verbs={tab !== 'republish' && hasPublication && sources.length > 0 ? <div className="[&>div]:mt-0 [&>div]:border-0 [&>div]:pt-0">{commitRow}</div> : null}
           more={more}
           tab={tab}
@@ -869,7 +946,7 @@ const FeedMap: FC<{
                             }
                           : null
                       }
-                      unassignedDefault={parseUnassignedAuthor(pipeline)}
+                      unassignedDefault={republishDefault(parseUnassignedAuthor(pipeline))}
                       onOpenTest={openTestResult}
                       onOpenInSetup={openInSetup}
                       onAssignInSetup={() => {
@@ -1001,6 +1078,7 @@ const FeedMap: FC<{
       {supportChangedFact(pipeline?.supportChangedAt) ? (
         <p className="mt-1.75 text-[12.5px] text-ink-3">{supportChangedFact(pipeline?.supportChangedAt)}</p>
       ) : null}
+      {linkFact ? <p className="mt-1.75 text-[12.5px] text-ink">{linkFact}</p> : null}
 
       <fieldset disabled={Boolean(supportRefusal)} className="m-0 min-w-0 border-0 p-0">
       <div className="mt-9 space-y-8">
@@ -1019,6 +1097,7 @@ const FeedMap: FC<{
           onSamplePickerOpenChange={sample.setSamplePickerOpen}
           onSelectSample={(index) => void sample.selectSampleIndex(index)}
           resolveFacts={sample.resolveFacts}
+          linkBack={linkBack}
         >
           {sources.length === 0 && pipeline ? (
             <>

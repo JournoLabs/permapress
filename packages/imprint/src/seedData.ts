@@ -64,6 +64,21 @@ export function homePublication<T extends AttestedSeed>(
   return publicationRelationKind(post, publication) === 'match' ? publication : null
 }
 
+/**
+ * The title keeping a stand-in (0246), or null. `keptFor` is a pointer anyone can seal, so it holds
+ * under 0132's rule: the same attester on both seeds. Otherwise the identity is an ordinary one.
+ */
+export function standInKeeper<T extends AttestedSeed>(
+  identity: AttestedSeed,
+  pubs: ReadonlyMap<string, T>,
+): T | null {
+  const pubUid = relationUid(identity.data.keptFor)
+  if (!pubUid) return null
+  const publication = pubs.get(pubUid.toLowerCase())
+  if (!publication) return null
+  return sameAttester(identity.attester, publication.attester) ? publication : null
+}
+
 export function relationUids(value: unknown): string[] {
   if (typeof value === 'string') {
     const trimmed = value.trim()

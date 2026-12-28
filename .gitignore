@@ -29,6 +29,10 @@ dist-ssr
 # @seedprotocol/query disk cache (created at CWD during site SSR)
 /cache/
 
+# Wrangler's local state, and CPU profiles saved from the Reader
+.wrangler/
+*.cpuprofile
+
 # Local HTTPS certs from `bun dev:web` (mkcert)
 .local-ssl/
 

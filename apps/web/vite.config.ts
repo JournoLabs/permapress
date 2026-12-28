@@ -64,6 +64,10 @@ export default defineConfig(({ mode }) => {
       target: permapressApiOrigin,
       changeOrigin: true,
     },
+    '/api/migrations': {
+      target: permapressApiOrigin,
+      changeOrigin: true,
+    },
     '/api/notifications': {
       target: permapressApiOrigin,
       changeOrigin: true,

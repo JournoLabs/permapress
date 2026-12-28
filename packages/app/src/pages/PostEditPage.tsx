@@ -12,6 +12,8 @@ import PublishHeadActions from '~/components/Manage/PublishHeadActions'
 import { PublishPendingDiffProvider } from '~/contexts/PublishPendingDiffContext'
 import { useManagePublish } from '~/hooks/useManagePublish'
 import { usePostLivePage } from '~/hooks/usePostLivePage'
+import { usePublicPage } from '~/hooks/usePublicPage'
+import { isRecent } from '~/helpers/publicPageProbe'
 import { useRestorePostFromTrashFromItem } from '~/hooks/useRestorePostFromTrashOnPublish'
 import { easAttestationViewUrl } from '~/helpers/easAttestationUrl'
 import { moveToTrash } from '~/helpers/trash'
@@ -91,6 +93,14 @@ const PostEditor: FC = () => {
     pendingDiff,
     seedPublishState,
   })
+  // A page published in the last half hour may not be on the host yet: ask before linking (0290).
+  const { page: publicPage, checkAgain } = usePublicPage({
+    seedUid: post?.seedUid || seedUid,
+    url: livePage?.url,
+    recent: isRecent([publish.liveFact.lastPublishedAt]),
+    exact: true,
+  })
+  const viewPageUrl = publicPage?.state === 'ready' ? publicPage.url : null
 
   const handleMoveToTrash = async () => {
     if (!post) return
@@ -128,7 +138,7 @@ const PostEditor: FC = () => {
                 noteKey="live"
                 block
                 align="start"
-                when={justPublished && livePage != null && !publishButtonBusy}
+                when={justPublished && viewPageUrl != null && !publishButtonBusy}
                 content={
                   <>
                     <p>
@@ -145,7 +155,12 @@ const PostEditor: FC = () => {
               >
                 {(describedBy) => (
                   <div aria-describedby={describedBy}>
-                    <LiveFact livePage={livePage} {...publish.liveFact} />
+                    <LiveFact
+                      livePage={livePage}
+                      {...publish.liveFact}
+                      page={publicPage}
+                      onCheckAgain={checkAgain}
+                    />
                   </div>
                 )}
               </FirstTimeNote>
@@ -158,7 +173,7 @@ const PostEditor: FC = () => {
               onDetails={() => setDetailsOpen(true)}
               detailsDisabled={!post}
               preview={post ? preview : undefined}
-              viewPageUrl={livePage?.url}
+              viewPageUrl={viewPageUrl}
               publishAsk={
                 post
                   ? {

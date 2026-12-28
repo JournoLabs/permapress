@@ -113,6 +113,9 @@ mock.module('~/helpers/autoPublishApi', () => ({
   putFeedAuthors: async (_t: string, _id: number, entries: LookupEntry[]) => ({ pipeline: putAuthors(entries) }),
   fetchFeedRuns: async () => [],
 }))
+const madeNow = new Map<string, { displayName: string; keptFor?: string }>()
+const creating = await import('~/helpers/createIdentity')
+mock.module('~/helpers/createIdentity', () => ({ ...creating, madeIdentity: (ref: string) => madeNow.get(ref) }))
 mock.module('~/hooks/useRecordPublishStep', () => ({ useRecordPublishStep: () => ({ label: null, index: 0 }) }))
 mock.module('~/components/Feed/AuthorsSection', () => ({ default: () => null }))
 mock.module('~/components/Feed/IdentityLookup', () => ({ default: () => null }))
@@ -124,7 +127,8 @@ const { useFeedAuthors } = await import('./useFeedAuthors')
 const { useFeedMapDraft } = await import('./useFeedMapDraft')
 const { useFeedMapPersist } = await import('./useFeedMapPersist')
 
-let rows: { seedLocalId: string; seedUid?: string; displayName: string }[] = []
+let rows: { seedLocalId: string; seedUid?: string; displayName: string; keptFor?: string }[] = []
+let publication: { ref: string; name: string } | null | undefined
 let pipeline: FeedPipelineResponse | null = null
 let held: string[] = []
 let error: string | null = null
@@ -181,7 +185,9 @@ const Harness = () => {
       published: Boolean(row.seedUid),
       seedLocalId: row.seedLocalId,
       seedUid: row.seedUid,
+      keptFor: row.keptFor,
     })),
+    publication,
   })
   return null
 }
@@ -222,6 +228,7 @@ beforeEach(() => {
     { seedLocalId: 'grace-local', displayName: 'Grace' },
   ]
   held = []
+  publication = undefined
   error = refuseSave = pipeline = null
   published.length = authorsPuts.length = saves.length = drafts.length = 0
   root = createRoot(document.body.appendChild(document.createElement('div')))
@@ -370,4 +377,44 @@ test('a feed saved with a local id isn’t edited because its ref was swapped', 
   await settle()
   expect(map.unassignedAuthor.ref).toBe('0xada')
   expect(unsaved()).toEqual([])
+})
+
+test('a stand-in on a saved feed is kept by the feed’s publication, and the confirm says so', async () => {
+  publication = { ref: '0xother', name: 'Not Saved Yet' }
+  rows = [...rows, { seedLocalId: 'jane-local', displayName: 'Jane', keptFor: '0xpub' }]
+  const saved = [TITLE, lookup('rss-creator', [BEA])]
+  await open(saved, saved)
+  expect(authors.keeper?.ref).toBe('0xpub')
+  await assign('Jane', ['jane-local'])
+  expect(authors.authorPublish?.copy.records).toMatchObject([{ name: 'Jane', standIn: true }])
+  expect(authors.authorPublish?.copy.body[0]).toStartWith('A stand-in: an identity this feed’s publication keeps for Jane.')
+})
+
+test('a feed not saved yet has the page’s publication keep one; with none chosen, nobody does', async () => {
+  publication = { ref: 'pub-local', name: 'The Paper' }
+  await open(null, [TITLE, lookup('rss-creator')])
+  expect(authors.keeper).toEqual(publication)
+  publication = null
+  await settle()
+  expect(authors.keeper).toBeNull()
+})
+
+test('while stand-ins are off there is no keeper, on a saved feed either', async () => {
+  const saved = [TITLE, lookup('rss-creator', [BEA])]
+  await open(saved, saved)
+  expect(authors.keeper).toBeUndefined()
+})
+
+test('a stand-in made by the press is confirmed as one before the list shows it', async () => {
+  publication = { ref: '0xpub', name: 'The Paper' }
+  madeNow.set('jane-local', { displayName: 'Jane', keptFor: '0xpub' })
+  madeNow.set('kim-local', { displayName: 'Kim' })
+  const saved = [TITLE, lookup('rss-creator', [BEA])]
+  await open(saved, saved)
+  await assign('Jane and Ada', ['jane-local', '0xada'])
+  expect(authors.authorPublish?.copy.records).toMatchObject([{ name: 'Jane', standIn: true }])
+  expect(authors.authorPublish?.copy.body[0]).toStartWith('A stand-in:')
+  await act(async () => authors.cancelAuthorPublish?.())
+  await assign('Kim', ['kim-local'])
+  expect(authors.authorPublish?.copy.records.find((record) => record.name === 'Kim')?.standIn).toBeUndefined()
 })

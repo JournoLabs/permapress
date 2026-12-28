@@ -14,6 +14,7 @@ import { PUBLISH_RUN_STEPS } from '~/components/PublishProcess/publishRunSteps'
 import AuthorsSection from '~/components/Feed/AuthorsSection'
 import type { HeldReleaseAsk } from '~/components/Feed/HeldReleaseDialog'
 import IdentityLookup from '~/components/Feed/IdentityLookup'
+import { madeIdentity } from '~/helpers/createIdentity'
 import {
   putFeedAuthors,
   releaseHeldAuthor,
@@ -24,6 +25,7 @@ import {
 import {
   recordsRunLabel,
   rowForRecord,
+  standInSentence,
   type FeedMapConfirmCopy,
   type FeedMapConfirmRun,
   type FeedMapPublishRecord,
@@ -40,7 +42,7 @@ import {
 import { useFeature } from '~/helpers/features'
 import { outcomeToast } from '~/helpers/toast'
 import { errorMessage, type FeedMapStatus } from '~/hooks/useFeedMapStatus'
-import { identityForRef, type IdentityRow, type OwnedIdentity } from '~/hooks/useOwnedIdentityRows'
+import { identityForRef, type IdentityRow, type OwnedIdentity, type StandInKeeper } from '~/hooks/useOwnedIdentityRows'
 import { useRecordPublishStep } from '~/hooks/useRecordPublishStep'
 import {
   authorsConfirmRunOf,
@@ -70,6 +72,7 @@ export function useFeedAuthors({
   setRuns,
   identityRows,
   ownedIdentities,
+  publication,
 }: {
   ensureSession: () => Promise<string | null>
   /** False for support without Turn on: the name is written and the item stays held (0250). */
@@ -91,6 +94,8 @@ export function useFeedAuthors({
   setRuns: (update: (prev: FeedItemRunResponse[]) => FeedItemRunResponse[]) => void
   identityRows: IdentityRow[]
   ownedIdentities: OwnedIdentity[]
+  /** The page's publication, null until it has one. Absent while stand-ins are off (0246). */
+  publication?: StandInKeeper | null
 }) {
   const [assigningRunId, setAssigningRunId] = useState<number | null>(null)
   const [authorPublish, setAuthorPublish] = useState<{
@@ -117,6 +122,14 @@ export function useFeedAuthors({
     (mapping) => mapping.propertyName === 'authors' && mapping.resolve === 'lookup',
   )
   const writesAtOnce = Boolean(savedAuthors)
+  // An entry written at once is the saved feed's, so its publication keeps the stand-in, even
+  // while the page has another one chosen and not saved.
+  const savedKeeperRef = writesAtOnce ? pipeline?.publicationSeedUid : undefined
+  const savedKeeperName = pipeline?.publicationName?.trim()
+  const keeper = useMemo<StandInKeeper | null | undefined>(() => {
+    if (!publication || !savedKeeperRef || savedKeeperRef === publication.ref) return publication
+    return { ref: savedKeeperRef, name: savedKeeperName || 'this feed’s publication' }
+  }, [publication?.ref, publication?.name, publication === null, savedKeeperName, savedKeeperRef]) // eslint-disable-line react-hooks/exhaustive-deps
   // Every name the feed holds, not just the sample's (0183).
   const feedNames = useMemo(
     () => feedAuthorNames(feedItems.length > 0 ? feedItems : [sources], authorsMapping?.sourceId),
@@ -219,13 +232,20 @@ export function useFeedAuthors({
         }
       }
       if (drafts.length > 0) {
-        const records: FeedMapPublishRecord[] = drafts.map(({ ref, entry }) => ({
-          kind: 'identity',
-          name:
-            identityForRef(ownedIdentities, ref)?.name ??
-            (entry.refs.length === 1 ? entry.value : UNNAMED.Identity),
-          seedLocalId: ref,
-        }))
+        const records: FeedMapPublishRecord[] = drafts.map(({ ref, entry }) => {
+          const listed = identityForRef(ownedIdentities, ref)
+          // One made by this press isn't on the list yet.
+          const made = listed ? undefined : madeIdentity(ref)
+          return {
+            kind: 'identity',
+            name:
+              listed?.name ??
+              (made?.displayName || (entry.refs.length === 1 ? entry.value : UNNAMED.Identity)),
+            seedLocalId: ref,
+            ...((listed ?? made)?.keptFor ? { standIn: true } : {}),
+          }
+        })
+        const standIn = standInSentence(records, keeper?.name || pipeline?.publicationName?.trim() || 'this publication')
         const held = drafts.some(({ entry }) => heldNames.has(lookupKey(entry.value)))
         setNotStarted(null)
         setAuthorPublish({
@@ -238,9 +258,14 @@ export function useFeedAuthors({
             title:
               records.length === 1 ? `Publish ${records[0]!.name}…` : `Publish ${records.length} records…`,
             body: [
-              records.length === 1
-                ? 'A new identity, public the moment it’s published.'
-                : 'New identities, public the moment they’re published.',
+              ...(records.every((record) => record.standIn)
+                ? []
+                : [
+                    records.length === 1
+                      ? 'A new identity, public the moment it’s published.'
+                      : 'New identities, public the moment they’re published.',
+                  ]),
+              ...(standIn ? [standIn] : []),
               held
                 ? 'Items held for this name stay in Runs until you publish them. Later items by this name won’t be held.'
                 : 'New items by this name will publish under it.',
@@ -259,7 +284,7 @@ export function useFeedAuthors({
           setError(errorMessage(err))
         })
     },
-    [applyAuthorEntriesLocally, heldNames, mappingsRef, ownedIdentities, releaseFor, savedAuthors, setError, writeAuthorEntries, writesAtOnce],
+    [applyAuthorEntriesLocally, heldNames, keeper?.name, mappingsRef, ownedIdentities, pipeline?.publicationName, releaseFor, savedAuthors, setError, writeAuthorEntries, writesAtOnce],
   )
 
   const replaceRuns = useCallback(
@@ -331,6 +356,7 @@ export function useFeedAuthors({
         saved={writesAtOnce}
         disabled={busy}
         identities={ownedIdentities}
+        keeper={keeper}
       />
     ) : (
       <IdentityLookup
@@ -354,6 +380,7 @@ export function useFeedAuthors({
       handleAuthorEntries,
       handleUnassignedAuthor,
       heldNames,
+      keeper,
       oneAtATime,
       ownedIdentities,
       unassignedAuthor,
@@ -385,6 +412,7 @@ export function useFeedAuthors({
         saved={writesAtOnce}
         disabled={busy}
         identities={ownedIdentities}
+        keeper={keeper}
         focusName={focusName}
       />
     ),
@@ -397,6 +425,7 @@ export function useFeedAuthors({
       handleMappingsChange,
       handleUnassignedAuthor,
       heldNames,
+      keeper,
       mappingsRef,
       ownedIdentities,
       unassignedAuthor,
@@ -554,6 +583,7 @@ export function useFeedAuthors({
     const input: FeedMapAuthorsInput = {
       pipelineId: pipeline.id,
       publicationName: pipeline.publicationName ?? '',
+      publicationSeedUid: pipeline.publicationSeedUid,
       records: pending.copy.records,
       entries: pending.entries,
       before: pending.before,
@@ -570,7 +600,7 @@ export function useFeedAuthors({
       console.warn('Assigning authors didn’t start', err)
       setError('Couldn’t start publishing these identities.')
     }
-  }, [authorPublish, ensureSession, pipeline?.id, pipeline?.publicationName, setError, subject])
+  }, [authorPublish, ensureSession, pipeline?.id, pipeline?.publicationName, pipeline?.publicationSeedUid, setError, subject])
 
   /** Try again from the record that failed; those already published keep their uids. */
   const retryAuthorPublish = useCallback(() => {
@@ -599,6 +629,8 @@ export function useFeedAuthors({
 
   return {
     authorsMapping,
+    /** Who keeps a stand-in made now (0246). */
+    keeper,
     unassignedFact,
     assigningRunId,
     setAssigningRunId,

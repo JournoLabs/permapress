@@ -10,10 +10,12 @@ import { UNNAMED } from '@permapress/imprint'
 type Props = {
   /** The row from the list query. */
   item: IItem<any>
+  /** The publication that keeps it, for a stand-in (0246). */
+  keptBy?: string
 }
 
 /** No post count: no model holds one, and the product prints only what it can observe (principle 14). */
-const IdentityListItem: FC<Props> = ({ item }) => {
+const IdentityListItem: FC<Props> = ({ item, keptBy }) => {
   const identity = useListRowItem('Identity', item)
   const { pendingDiffLoading, isPublishedDisplay } = usePublishPendingDiff({
     seedLocalId: identity.seedLocalId,
@@ -40,7 +42,15 @@ const IdentityListItem: FC<Props> = ({ item }) => {
       titleClassName={!storedName ? 'text-ink-3' : undefined}
       mark={<IdentityAvatar identityId={identity.seedLocalId} width={40} height={40} />}
       meta={
-        identity.attestationCreatedAt ? (
+        keptBy && identity.seedUid ? (
+          <span>
+            Kept by {keptBy}
+            {identity.attestationCreatedAt
+              ? ` since ${dayjs(identity.attestationCreatedAt).format('D MMM YYYY')}`
+              : ''}
+            . Not claimed.
+          </span>
+        ) : identity.attestationCreatedAt ? (
           <span>Created {dayjs(identity.attestationCreatedAt).fromNow()}</span>
         ) : (
           <span>Local only</span>

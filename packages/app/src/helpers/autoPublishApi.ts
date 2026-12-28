@@ -1,3 +1,4 @@
+import type { PipelineLink } from '~/helpers/feedLinkApi'
 import type { MigrationStatus, PausedReason } from '~/helpers/republishApi'
 import type { MappingDocument } from '@seedprotocol/mapping'
 import type { LookupEntry } from '~/helpers/feedMapLookup'
@@ -41,6 +42,8 @@ export type FeedPipelineResponse = {
   supportChangedAt?: string | null
   /** The newest Re-publish on it that isn't done, cancelled or failed; null when none. */
   republish?: { id: number; status: MigrationStatus; pausedReason: PausedReason | null } | null
+  /** Its site's link back (0345). Null where the server doesn't ask for one; absent on older servers. */
+  link?: PipelineLink | null
 }
 
 export type FeedPipelineWriteBody = {
@@ -66,6 +69,8 @@ export type FeedItemRunResponse = {
   seedUid: string | null
   /** The name a held run waits on (0184). */
   heldAuthor?: string | null
+  /** Names this run published a stand-in for, or on a test would (0251). */
+  newStandIns?: string[]
   createdAt: string
   /** When the run joined the one-at-a-time publish queue: its place in line (0248). */
   queuedAt?: string | null
@@ -243,6 +248,8 @@ export type FeedItemTestResponse = {
   /** For a skip, the indexes of the When conditions the item didn't meet. */
   unmet: number[] | null
   heldAuthor: string | null
+  /** Names it would publish a stand-in for first (0251). Absent on older servers. */
+  newStandIns?: string[]
   /** The mapped post, with each file's address in place of its bytes. */
   bag: Record<string, unknown> | null
   missing: string[]

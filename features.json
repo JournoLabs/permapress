@@ -4,5 +4,7 @@
   "authors-one-at-a-time": { "on": ["development", "preview", "staging"], "decision": "0294" },
   "owner-removes-key": { "on": ["development", "preview", "staging"], "api": ["keys-to-remove"], "decision": "0301" },
   "auto-publish-redesign": { "on": ["development", "preview", "staging"], "api": ["auto-publish.test-outcome"], "decision": "0298" },
+  "feed-link-back": { "on": ["development", "preview", "staging"], "api": ["feed-link-back"], "decision": "0345" },
+  "stand-ins": { "on": ["development", "preview", "staging"], "api": ["stand-ins"], "decision": "0251" },
   "sign-in-options": { "on": ["development", "preview"] }
 }

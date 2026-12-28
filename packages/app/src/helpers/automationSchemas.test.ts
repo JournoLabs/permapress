@@ -19,7 +19,7 @@ function stubEnsure(missing: string[]) {
 describe('ensureAutomationSchemas', () => {
   test('names the PermaPress schema, as seedSchema.json does', () => {
     expect(AUTOMATION_SCHEMA_NAME).toBe('PermaPress')
-    expect(AUTOMATION_MODELS).toEqual(['Post'])
+    expect(AUTOMATION_MODELS).toEqual(['Post', 'Identity'])
   })
 
   test('everything registered: one dry run, no note, nothing sent', async () => {
@@ -32,7 +32,7 @@ describe('ensureAutomationSchemas', () => {
     })
     expect(result).toEqual({ missing: [], registered: [] })
     expect(calls).toEqual([
-      { models: ['Post'], options: { schemaName: 'PermaPress', dryRun: true } },
+      { models: ['Post', 'Identity'], options: { schemaName: 'PermaPress', dryRun: true } },
     ])
     expect(notes).toEqual([])
   })

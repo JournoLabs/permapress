@@ -1,5 +1,6 @@
 import { useEffect, useState, type FC } from 'react'
 import { ArrowUpRight } from 'lucide-react'
+import { PageLink } from '~/components/Feed/RunPageLink'
 import { Seal } from '~/components/imprint'
 import SectionLabel from '~/components/imprint/SectionLabel'
 import { RepublishNeedsPremium } from '~/components/Republish/RepublishLapsed'
@@ -9,8 +10,18 @@ import type { FeedItemRunResponse } from '~/helpers/autoPublishApi'
 import { runRowState } from '~/helpers/feedRunRows'
 import { openExternalUrl } from '~/helpers/openExternalUrl'
 import { publicHostOrigin } from '~/helpers/publicHost'
+import { isRecent } from '~/helpers/publicPageProbe'
 import type { Candidate, Migration } from '~/helpers/republishApi'
-import { candidateOutcome, formatDay, isUnfinished, postRows, progressCells, statusLine } from '~/helpers/republishView'
+import {
+  candidateOutcome,
+  formatDay,
+  isUnfinished,
+  postRows,
+  progressCells,
+  statusLine,
+  type PostRow,
+} from '~/helpers/republishView'
+import { usePublicPage } from '~/hooks/usePublicPage'
 import { useRevokedSeeds } from '~/hooks/useRevokedSeeds'
 
 type Props = {
@@ -44,6 +55,37 @@ type Props = {
   onGoToSetup?: () => void
   /** The server pauses on grant_inactive; Set up the key is the way back. */
   onSetUpKey?: () => void
+}
+
+/**
+ * All posts' Outcome: the word, its sentence and the page. *Live on {publication}* waits for the
+ * page with the link (0290). An *Already published* post has no run times, so its page is assumed up.
+ */
+const PostOutcome: FC<{ row: PostRow }> = ({ row: { c, outcome, pageUrl } }) => {
+  const { page, checkAgain } = usePublicPage({
+    seedUid: outcome.seedUid,
+    url: pageUrl,
+    recent: isRecent([c.run?.createdAt, c.run?.queuedAt, c.run?.publishingAt]),
+  })
+  const up = !page || page.state === 'ready'
+  return (
+    <>
+      <span className="inline-flex items-center gap-1.5">
+        {outcome.tone === 'seal' ? <Seal size={13} /> : null}
+        <span className={outcome.tone === 'muted' ? 'text-ink-3' : 'text-ink'}>{outcome.label}</span>
+      </span>
+      {outcome.sentence && up ? <span className="block text-[12px] text-ink-3">{outcome.sentence}</span> : null}
+      <div>
+        <PageLink
+          page={page}
+          onCheckAgain={checkAgain}
+          title={c.title || c.url}
+          className="text-[12px]"
+          linkClassName={underlineActionClass}
+        />
+      </div>
+    </>
+  )
 }
 
 /** UX §6: the Re-publish tab after the first approval. Only what the server observes. */
@@ -248,32 +290,14 @@ const ProgressView: FC<Props> = ({
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ c, outcome, pageUrl }) => {
+            {rows.map((row) => {
+              const { c } = row
               const processed = c.run?.createdAt ?? null
               return (
                 <tr key={c.id} className="border-t border-rule align-baseline">
                   <td className="max-w-[16rem] truncate py-2 pr-3 font-semibold">{c.title || c.url}</td>
                   <td className="py-2 pr-3">
-                    <span className="inline-flex items-center gap-1.5">
-                      {outcome.tone === 'seal' ? <Seal size={13} /> : null}
-                      <span className={outcome.tone === 'muted' ? 'text-ink-3' : 'text-ink'}>{outcome.label}</span>
-                    </span>
-                    {outcome.sentence ? <span className="block text-[12px] text-ink-3">{outcome.sentence}</span> : null}
-                    {pageUrl ? (
-                      <a
-                        href={pageUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`text-[12px] ${underlineActionClass}`}
-                        onClick={(e) => {
-                          e.preventDefault()
-                          void openExternalUrl(pageUrl)
-                        }}
-                      >
-                        View page
-                        <ArrowUpRight className="ml-0.5 inline size-3 align-[-1px]" aria-hidden />
-                      </a>
-                    ) : null}
+                    <PostOutcome row={row} />
                   </td>
                   <td className="py-2 pr-3 text-ink-2">{c.authorNames?.join(', ') || ''}</td>
                   <td className="py-2 text-ink-3">{processed ? formatDay(processed) : ''}</td>

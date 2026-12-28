@@ -59,7 +59,8 @@ const LinkablePages: FC<Props> = (props) => {
       {pages.map((p) => (
         <li key={p.key} className="flex items-baseline gap-3 border-t border-line py-2 first:border-t-0">
           {p.label ? <span className="w-40 shrink-0 truncate">{p.label}</span> : null}
-          <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-ink-2">{hostAddress(p.url)}</span>
+          {/* w-0: a long address must not widen the page on a phone. */}
+          <span className="w-0 min-w-0 flex-1 truncate font-mono text-[12.5px] text-ink-2">{hostAddress(p.url)}</span>
           <CopyButton text={p.url} label={hostAddress(p.url)} />
         </li>
       ))}

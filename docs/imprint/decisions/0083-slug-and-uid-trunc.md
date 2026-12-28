@@ -1,6 +1,6 @@
 # 0083 — Slug is a sealed field; the URL disambiguates with a truncated seed uid
 
-- **Status** — Accepted; the pointer-store consequence narrowed by [0281](./0281-a-handle-is-a-short-address-the-account-holds.md)
+- **Status** — Accepted; the pointer-store consequence narrowed by [0281](./0281-a-handle-is-a-short-address-the-account-holds.md); step 4's *may 301 … or 404* **superseded by [0289](./0289-a-stale-slug-301s.md)** (a stale slug 301s)
 - **Date** — 2026-09-03
 - **Argued in** — no study — decided in review (raised in studies 04 §09, 10 §12, 14 §09)
 - **Supersedes** — the schema-gaps blocker for `slug` on Publication and Post; closes the “until

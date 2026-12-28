@@ -35,6 +35,16 @@ export function postCacheHeaders(read: { bodyUnread: boolean; historyFailed: boo
   return read.bodyUnread || read.historyFailed ? bodyUnreadCacheHeaders() : postPageCacheHeaders()
 }
 
+/**
+ * A post route that found nothing. A post published seconds ago may not be in the indexer yet, so
+ * its 404 is held for seconds, not minutes, and never served stale (0290).
+ */
+export function postNegativeCacheHeaders(): CacheHeaders {
+  return {
+    'Cache-Control': 'public, s-maxage=10',
+  }
+}
+
 export function negativeCacheHeaders(): CacheHeaders {
   return {
     'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',

@@ -76,7 +76,12 @@ export type FeedMapCloseDeps = {
   retryPublish: (record: FeedMapPublishRecord) => void
   /** Seed's restore failed, or couldn't read this record's saved publish, so a `live` row isn't running. */
   restoreGaveUp: (record: FeedMapPublishRecord) => boolean
-  publishRecord: (record: FeedMapPublishRecord, account: unknown) => Promise<{ seedUid: string }>
+  /** A stand-in is first pointed at `publicationSeedUid`, which keeps it (0246). */
+  publishRecord: (
+    record: FeedMapPublishRecord,
+    account: unknown,
+    publicationSeedUid: string | undefined,
+  ) => Promise<{ seedUid: string }>
   enroll: (token: string) => Promise<unknown>
   savePipeline: (
     token: string,
@@ -144,11 +149,11 @@ export function createFeedMapCloseRun(deps: FeedMapCloseDeps): RunDefinition<Fee
         publicationNamed: input.publicationNamed,
         unassignedAuthor: input.unassignedAuthor,
         publishWhen: input.publishWhen,
-        publishOne: (record) =>
+        publishOne: (record, publicationSeedUid) =>
           ctx.step(
             `publish:${record.seedLocalId}`,
             { onResume: { reconcile: () => reconcilePublish(record, deps) } },
-            () => deps.publishRecord(record, account),
+            () => deps.publishRecord(record, account, publicationSeedUid),
           ),
         enroll: enrolls
           ? async () => {

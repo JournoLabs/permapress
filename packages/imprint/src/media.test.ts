@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { arweaveTxFromMedia, configureMediaRoute, mediaUrl, readerMediaSrc, readerMediaSrcset } from './media'
+import { arweaveTxFromMedia, configureMediaRoute, isArweaveTxId, mediaUrl, readerMediaSrc, readerMediaSrcset } from './media'
 import { sanitizeHtml } from './sanitize.server'
 
 const TX = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcde'
@@ -77,4 +77,11 @@ test('arweaveTxFromMedia reads a /raw/ URL under a path prefix', () => {
 test('arweaveTxFromMedia reads an ar:// link', () => {
   expect(arweaveTxFromMedia(`ar://${TX}`)).toBe(TX)
   expect(arweaveTxFromMedia('ar://not-a-tx')).toBeNull()
+})
+
+test('a transaction id is 43 base64url characters and nothing else', () => {
+  expect(isArweaveTxId(TX)).toBe(true)
+  for (const value of ['', TX.slice(1), `${TX}a`, ` ${TX}`, `${TX.slice(1)}+`, `ar://${TX}`]) {
+    expect(isArweaveTxId(value)).toBe(false)
+  }
 })

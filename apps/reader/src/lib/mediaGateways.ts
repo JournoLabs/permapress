@@ -1,3 +1,4 @@
+import { isArweaveTxId } from '@permapress/imprint'
 import {
   beginGatewayHostHalfOpenProbe,
   configureGatewayCircuitBreaker,
@@ -12,7 +13,6 @@ import {
 /** The host's media route (0239): `/media/{tx}` redirects to a gateway that has the transaction. */
 export const MEDIA_ROUTE_PATH = '/media'
 
-const ARWEAVE_TX_ID = /^[a-zA-Z0-9_-]{43}$/
 /** Per gateway. A hung gateway must not hold up the next one. */
 const PROBE_TIMEOUT_MS = 3000
 /**
@@ -22,10 +22,6 @@ const PROBE_TIMEOUT_MS = 3000
  */
 const CIRCUIT_FAILURE_THRESHOLD = 3
 const CIRCUIT_OPEN_MS = 15_000
-
-export function isArweaveTxId(value: string): boolean {
-  return ARWEAVE_TX_ID.test(value)
-}
 
 /** The tx id of a `/media/{tx}` path, or null. */
 export function mediaRouteTx(url: string): string | null {

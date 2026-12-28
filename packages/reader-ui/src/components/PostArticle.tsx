@@ -1,10 +1,31 @@
 import type { FC, ReactNode } from 'react'
-import { identityAvatarUrl, identityName, identityPath, seedAccent, type SeedRef } from '@permapress/imprint'
+import {
+  identityAvatarUrl,
+  identityName,
+  identityPath,
+  publicationName,
+  seedAccent,
+  type SeedRef,
+} from '@permapress/imprint'
 import Mark from './Mark'
 
 export type PostAuthorSeed = SeedRef & {
   /** The app's local portrait, a bare `<img>`; drawn in the mark's place (0179). */
   avatar?: ReactNode
+  /** The title keeping this stand-in (0246): printed under the byline, and no portrait. */
+  keptBy?: SeedRef | null
+}
+
+/** *byline kept by {title}*, naming the people when only some of a joint byline are stand-ins. */
+function keptByLine(authors: PostAuthorSeed[]): string | null {
+  const kept = authors.filter((a) => a.keptBy)
+  if (kept.length === 0) return null
+  const titles = [...new Set(kept.map((a) => publicationName(a.keptBy!.data)))]
+  const by = titles.join(' and ')
+  if (kept.length === authors.length && titles.length === 1) return `byline kept by ${by}`
+  return kept
+    .map((a) => `${identityName(a.data)}: byline kept by ${publicationName(a.keptBy!.data)}`)
+    .join(' · ')
 }
 
 export type PostArticleProps = {
@@ -46,6 +67,7 @@ const PostArticle: FC<PostArticleProps> = ({
   fieldMarks = false,
 }) => {
   const mark = (field: string) => (fieldMarks ? { 'data-map-field': field } : {})
+  const keptBy = keptByLine(authors)
   return (
     <article className="mx-auto max-w-[720px] px-5 pb-4 pt-10 sm:px-8">
       {olderVersion ? (
@@ -82,7 +104,7 @@ const PostArticle: FC<PostArticleProps> = ({
                   kind="identity"
                   name={identityName(a.data)}
                   accent={seedAccent('identity', a)}
-                  imageUrl={identityAvatarUrl(a.data)}
+                  imageUrl={a.keptBy ? null : identityAvatarUrl(a.data)}
                   size={32}
                   className="ring-2 ring-paper"
                 />
@@ -101,6 +123,7 @@ const PostArticle: FC<PostArticleProps> = ({
               ))}
             </div>
           ) : null}
+          {keptBy ? <p className="mt-[3px] text-[12.5px] text-ink-3">{keptBy}</p> : null}
           <div className="mt-[3px] flex flex-wrap items-center gap-[7px] text-[12.5px] font-normal text-ink-3">
             {specimen ? (
               <span>Preview</span>

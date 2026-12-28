@@ -79,15 +79,18 @@ Record assembly is `@seedprotocol/query`
 
 **HTML caching runs Phase 1 today, not 0049.** Each record page, directory and share image sends a
 URL-keyed `s-maxage` with `stale-while-revalidate` (`apps/reader/src/lib/cacheHeaders.ts`): 60 s on
-post pages, 15 s on publication, identity and portfolio pages and the directories, 120 s on 404s,
-300 s on share images. A share image missing an image it names gets the directories' 15 s, and
-`/@{handle}` answers a 404 with 15 s and no stale serve when the API is unavailable. A post page
-whose body no gateway served yet gets 15 s and no stale serve;
+post pages, 15 s on publication, identity and portfolio pages and the directories, 120 s on other
+404s, 300 s on share images. A post route's 404 gets 10 s and no stale serve, so a click in the
+seconds after a Publish doesn't cache it for every reader
+([0290](./docs/imprint/decisions/0290-view-page-waits-for-the-host.md)). A share image missing an
+image it names gets the directories' 15 s, and `/@{handle}` answers a 404 with 15 s and no stale
+serve when the API is unavailable. A post page whose body no gateway served yet gets 15 s and no stale serve;
 Query reads that body again on its next read, cached or not. When EAS doesn't answer for a
 post's history, its post page gets the same 15 s and no stale serve, and its `/v/{version}` pages
 answer 503 with those headers rather than a 404.
-There is no probe, no render key and no KV store. Query's item cache checks EAS before it
-reuses an assembled record, so a fresh render reads the current head, but a cached page does not:
+There is no head probe, no render key and no KV store. `/posts/live?post={uid}`, which the app asks
+before it offers View page (0290), says only whether a post's page is up. Query's item cache
+checks EAS before it reuses an assembled record, so a fresh render reads the current head, but a cached page does not:
 a new version, a masthead change or an Unpublish reaches it after up to its `s-maxage` plus one
 stale serve. The target is [`decisions/0049`](./docs/imprint/decisions/0049-pull-revalidation.md),
 with the render key from [0136](./docs/imprint/decisions/0136-render-key-includes-the-publication.md),

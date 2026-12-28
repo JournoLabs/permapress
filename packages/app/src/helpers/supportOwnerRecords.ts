@@ -1,3 +1,4 @@
+import { relationUid } from '@permapress/imprint'
 import { queryBySchema } from '@seedprotocol/query'
 
 /**
@@ -11,6 +12,7 @@ export type OwnerRecordRow = {
   seedUid: string
   name?: string
   displayName?: string
+  keptFor?: string
 }
 
 type RecordLike = {
@@ -32,6 +34,7 @@ export function ownerRows(records: readonly RecordLike[]): OwnerRecordRow[] {
     seedUid: r.seedUid,
     name: text(r.data, 'name', 'displayName', 'display_name'),
     displayName: text(r.data, 'displayName', 'display_name', 'name'),
+    keptFor: relationUid(r.data.keptFor) ?? undefined,
   }))
 }
 

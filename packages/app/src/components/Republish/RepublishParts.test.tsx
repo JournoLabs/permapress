@@ -135,6 +135,39 @@ test('an unpublished post loses its seal and its page link', async () => {
   expect(gone!.querySelector('a, svg')).toBeNull()
 })
 
+test('a post published minutes ago says it is live, and links, once the host has the page', async () => {
+  const realFetch = globalThis.fetch
+  let answer = () => {}
+  const asked: string[] = []
+  globalThis.fetch = ((url: string) => {
+    asked.push(url)
+    return new Promise((resolve) => {
+      answer = () => resolve(new Response(JSON.stringify({ ready: true, path: '/field-notes-aaaaaaaa/post-1-abababab' })))
+    })
+  }) as unknown as typeof fetch
+  try {
+    await progressView({ status: 'running' }, [
+      post(1, { status: 'sealed', seedUid: UP, createdAt: '2026-12-10T14:00:00Z', publishingAt: new Date().toISOString() }),
+      post(2, { status: 'sealed', seedUid: `0x${'ef'.repeat(32)}` }),
+    ])
+    await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 5))))
+    const [recent, older] = [...host.querySelectorAll('tbody tr')]
+    expect(recent!.textContent).toContain('Waiting for the page…')
+    expect(recent!.textContent).not.toContain('Live on')
+    expect(recent!.querySelector('a')).toBeNull()
+    // The older post links at once, and nobody asked about it.
+    expect(older!.textContent).toContain('Live on Field Notes')
+    expect(older!.querySelector('a')).not.toBeNull()
+    expect(asked).toHaveLength(1)
+    await act(async () => answer())
+    await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 5))))
+    expect(recent!.textContent).toContain('Live on Field Notes')
+    expect(recent!.querySelector('a')!.getAttribute('href')).toEndWith('/field-notes-aaaaaaaa/post-1-abababab')
+  } finally {
+    globalThis.fetch = realFetch
+  }
+})
+
 test('Which posts: a hand edit starts from the preset and says what it would tick', async () => {
   const saved: unknown[] = []
   const candidates = [1, 2, 3].map((id) => candidate(id, { selected: true }))

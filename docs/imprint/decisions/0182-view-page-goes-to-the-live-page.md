@@ -1,6 +1,6 @@
 # 0182 — View page opens the live page. Runs offer it in the right column; the post editor prints the address
 
-- **Status** — Accepted
+- **Status** — Accepted; *when* the link appears is **superseded by [0290](./0290-view-page-waits-for-the-host.md)** (it waits for the host)
 - **Date** — 2026-10-09
 - **Argued in** — no study — mockup `prototype/permapress-imprint-view-page-app.html`
 - **Supersedes** — —

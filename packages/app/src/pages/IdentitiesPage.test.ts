@@ -25,14 +25,20 @@ Object.assign(globalThis, {
 const React = await import('react')
 const { act } = React
 
-type Row = { seedLocalId: string; seedUid?: string; displayName?: string; versionsCount: number; attestationCreatedAt?: number }
+type Row = { seedLocalId: string; seedUid?: string; displayName?: string; versionsCount: number; attestationCreatedAt?: number; keptFor?: string }
 let identities: Row[] = []
+let publications: { seedLocalId: string; seedUid: string; name: string }[] = []
 let published = false
-const calls = { useItems: 0, pull: 0 }
+let standIns = false
+const calls = { useItems: 0, publications: 0, pull: 0 }
 
 mock.module('@seedprotocol/react', () => ({
-  useItems: () => {
+  useItems: ({ modelName }: { modelName: string }) => {
     calls.useItems += 1
+    if (modelName === 'Publication') {
+      calls.publications += 1
+      if (standIns) return { items: publications, isLoading: false, error: null }
+    }
     return { items: identities, isLoading: false, error: null }
   },
   useItem: () => ({ item: undefined, isLoading: true, error: null }),
@@ -41,6 +47,7 @@ mock.module('thirdweb/react', () => ({
   useActiveAccount: () => undefined,
   useActiveWalletChain: () => undefined,
 }))
+mock.module('~/helpers/features', () => ({ useFeature: () => standIns, featureOn: () => standIns }))
 mock.module('~/helpers/easSync', () => ({
   useEasPullOnView: () => {
     calls.pull += 1
@@ -114,7 +121,10 @@ afterEach(() => {
   identities = []
   published = false
   premium = { billingEnabled: false, isPremium: false, loading: false }
+  publications = []
+  standIns = false
   calls.useItems = 0
+  calls.publications = 0
   calls.pull = 0
 })
 
@@ -173,4 +183,25 @@ test('the Premium line is on Publications only, and only without Premium', async
   act(() => root?.unmount())
   premium = { billingEnabled: true, isPremium: true, loading: false }
   expect((await renderAt('/publications')).textContent).not.toContain('Upgrade to Premium')
+})
+
+test('stand-ins are listed apart with who keeps each, only while the flag is on (0246)', async () => {
+  published = true
+  publications = [{ seedLocalId: 'P1', seedUid: '0xPUB', name: 'Saltline Press' }]
+  identities = [
+    { seedLocalId: 'L1', seedUid: '0xU1', displayName: 'Ada', versionsCount: 1 },
+    { seedLocalId: 'L2', seedUid: '0xU2', displayName: 'Jane', versionsCount: 1, keptFor: '0xpub' },
+  ]
+  const off = await renderAt('/identities')
+  expect(off.textContent).toContain('Jane')
+  expect(off.textContent).not.toContain('Stand-ins')
+  expect(off.textContent).not.toContain('Kept by')
+  expect(calls.publications).toBe(0)
+  act(() => root?.unmount())
+
+  standIns = true
+  const on = await renderAt('/identities')
+  expect(on.querySelector('h2')?.textContent).toBe('Stand-ins')
+  expect(on.querySelector('section')?.textContent).toContain('Kept by Saltline Press')
+  expect(on.querySelector('section')?.textContent).not.toContain('Ada')
 })

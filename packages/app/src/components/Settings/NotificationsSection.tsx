@@ -22,6 +22,7 @@ const NotificationsSection: FC = () => {
   const [preferences, setPreferences] = useState<Preferences | null>(null)
   const [error, setError] = useState<string | null>(null)
   const republishOn = useFeature('archive-migration')
+  const feedLinkOn = useFeature('feed-link-back')
 
   useEffect(() => {
     setError(null)
@@ -142,6 +143,21 @@ const NotificationsSection: FC = () => {
                   next,
                   label: 'Re-publish',
                   done: next ? 'Re-publish emails on.' : 'Re-publish emails off.',
+                })
+              }
+            />
+          ) : null}
+          {feedLinkOn && preferences.feedLink !== undefined ? (
+            <SettingRow
+              label="Held for a link"
+              sentence="An email when new items are held because their site doesn’t link to your PermaPress page."
+              checked={preferences.feedLink}
+              onCheckedChange={(next) =>
+                void flip({
+                  key: 'feedLink',
+                  next,
+                  label: 'Held for a link',
+                  done: next ? 'Held for a link emails on.' : 'Held for a link emails off.',
                 })
               }
             />

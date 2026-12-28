@@ -24,6 +24,8 @@ export type IdentityHeaderProps = {
   /** Omitted while the list is still arriving: the head never prints a count it hasn't read. */
   postCount?: number
   publications?: SeedRef[]
+  /** The title keeping this stand-in (0246). It has nothing true to put in a bio, portrait or banner. */
+  keptBy?: SeedRef | null
   /** Not published (0188): no attested date, no attestation link. */
   specimen?: boolean
   /** The authoring app's local images, which have no public URL until Publish. Bare `<img>`s. */
@@ -43,6 +45,7 @@ const IdentityHeader: FC<IdentityHeaderProps> = ({
   identity,
   postCount,
   publications = [],
+  keptBy,
   specimen = false,
   cover: coverNode,
   avatar: avatarNode,
@@ -51,9 +54,9 @@ const IdentityHeader: FC<IdentityHeaderProps> = ({
   actions,
 }) => {
   const name = identityName(identity.data)
-  const bio = identityBio(identity.data)
-  const cover = identityCoverUrl(identity.data)
-  const avatar = identityAvatarUrl(identity.data)
+  const bio = keptBy ? '' : identityBio(identity.data)
+  const cover = keptBy ? null : identityCoverUrl(identity.data)
+  const avatar = keptBy ? null : identityAvatarUrl(identity.data)
   const countLabel = postCount === 1 ? 'post' : 'posts'
   // The uid's colour or a sealed family; never the name (0216).
   const accent = seedAccent('identity', identity)
@@ -88,6 +91,11 @@ const IdentityHeader: FC<IdentityHeaderProps> = ({
         <h1 className="mt-3.5 flex flex-wrap items-center gap-2 text-[27px] font-extrabold leading-none tracking-[-0.03em] text-ink">
           {name}
         </h1>
+        {keptBy ? (
+          <p className="mt-[9px] text-[14.5px] text-ink-2">
+            kept by {publicationName(keptBy.data)}, not claimed yet.
+          </p>
+        ) : null}
         {bio ? (
           <p className="mt-[9px] max-w-[60ch] text-[14.5px] leading-[1.6] text-ink-2">{bio}</p>
         ) : null}

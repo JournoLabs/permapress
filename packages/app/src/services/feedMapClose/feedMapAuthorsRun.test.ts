@@ -91,6 +91,26 @@ describe('assigning authors whose identities are drafts', () => {
     runs.close()
   })
 
+  test('a stand-in is published for the feed’s publication', async () => {
+    const keepers: unknown[] = []
+    const deps = world(new EffectLedger())
+    const runs = engine({
+      ...deps,
+      publishRecord: (record, account, publicationSeedUid) => {
+        keepers.push(publicationSeedUid)
+        return deps.publishRecord(record, account, publicationSeedUid)
+      },
+    })
+    const { id } = await runs.start(FEED_MAP_AUTHORS_KIND, {
+      ...INPUT,
+      publicationSeedUid: '0xpub',
+      records: [{ ...ada, standIn: true }],
+    })
+    expect((await runs.wait(id, { ended: true })).status).toBe('completed')
+    expect(keepers).toEqual(['0xpub'])
+    runs.close()
+  })
+
   test('a record that already has a uid isn’t published again', async () => {
     const ledger = new EffectLedger()
     const runs = engine(world(ledger))

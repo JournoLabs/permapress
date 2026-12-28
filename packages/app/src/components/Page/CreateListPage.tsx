@@ -2,7 +2,7 @@ import type { FC, ReactNode } from 'react'
 import type { IItem } from '@seedprotocol/sdk'
 import { Loader2 } from 'lucide-react'
 import ListCreateNew from '~/components/Page/ListCreateNew'
-import OwnedListRows from '~/components/Page/OwnedListRows'
+import OwnedListRows, { type ListSection } from '~/components/Page/OwnedListRows'
 import PageContainer from '~/components/Page/PageContainer'
 import PageHeader from '~/components/Page/PageHeader'
 import { Button } from '~/components/ui/button'
@@ -23,6 +23,7 @@ type Props = {
   /** Rows to leave out. A module-level function. */
   keep?: (item: IItem<any>) => boolean
   row: (item: IItem<any>) => ReactNode
+  section?: ListSection
   /** A line between the header and the rows. */
   notice?: ReactNode
 }
@@ -40,6 +41,7 @@ const CreateListPage: FC<Props> = ({
   create,
   keep,
   row,
+  section,
   notice,
 }) => {
   const [one, many] = noun
@@ -85,6 +87,7 @@ const CreateListPage: FC<Props> = ({
           />
         }
         row={row}
+        section={section}
       />
     </PageContainer>
   )

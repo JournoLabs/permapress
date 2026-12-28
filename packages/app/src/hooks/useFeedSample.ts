@@ -56,6 +56,8 @@ export function useFeedSample({
   const [feedUrl, setFeedUrl] = useState('')
   const [feedItems, setFeedItems] = useState<SourceNode[][]>([])
   const [feedXml, setFeedXml] = useState('')
+  /** The address `feedItems` were read from; the field can have been edited since. */
+  const [loadedUrl, setLoadedUrl] = useState('')
   const [channelTitle, setChannelTitle] = useState<string | null>(null)
   const [sampleIndex, setSampleIndex] = useState(0)
   /** Another item was picked and `sources` is still the last one's. */
@@ -92,6 +94,7 @@ export function useFeedSample({
     setSources([])
     setFeedItems([])
     setFeedXml('')
+    setLoadedUrl('')
     setChannelTitle(null)
     setSampleIndex(0)
     setResolveFacts([])
@@ -189,6 +192,7 @@ export function useFeedSample({
         setRepublishSample(null)
         setFeedItems(items)
         setFeedXml(preview.xml)
+        setLoadedUrl(url.trim())
         setChannelTitle(preview.channelTitle)
         setSampleIndex(index)
         mapUrlRef.current = url
@@ -228,6 +232,7 @@ export function useFeedSample({
         map === 'page' ? await enrichUnderPageMap(token, items[0]!) : await enrichSampleItem(token, items[0]!, map)
       setFeedItems(items)
       setFeedXml('')
+      setLoadedUrl('')
       setChannelTitle(null)
       setSampleIndex(0)
       mapUrlRef.current = ''
@@ -309,6 +314,7 @@ export function useFeedSample({
     setFeedUrl,
     feedItems,
     feedXml,
+    loadedUrl,
     channelTitle,
     sampleIndex,
     switching,

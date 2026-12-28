@@ -129,8 +129,12 @@ export function skipReason(when: PublishWhen, unmet: number[], sources: SourceNo
   return said.length > 0 ? `Doesn’t meet “${said.join(' or ')}”.` : 'Which items leaves it out.'
 }
 
-/** The second half of an answer's line; a publishing item has none. */
+/** The second half of an answer's line; a publishing item has one only for its new stand-ins (0251). */
 export function answerReason(answer: FeedTestAnswer): string | null {
+  if (answer.outcome === 'publish' && answer.newStandIns?.length) {
+    const names = answer.newStandIns
+    return `Under ${names.length === 1 ? 'a new stand-in' : 'new stand-ins'}: ${names.join(', ')}.`
+  }
   return answer.outcome === 'skip' ? answer.skipReason : answer.reason
 }
 
@@ -155,7 +159,8 @@ export function previewLine(test: FeedTest | null, key: string, stale: boolean):
   if (!row) return 'Not in this test. Run test again to include this item.'
   if (row.state === 'testing') return 'Testing this item…'
   if (!row.answer) return 'Waiting to be tested'
-  return row.answer.outcome === 'publish' ? 'Would publish as shown here.' : answerLine(row.answer)
+  if (row.answer.outcome !== 'publish') return answerLine(row.answer)
+  return ['Would publish as shown here.', answerReason(row.answer)].filter(Boolean).join(' ')
 }
 
 /**

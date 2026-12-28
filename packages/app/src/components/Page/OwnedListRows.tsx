@@ -4,6 +4,12 @@ import ArrivingRow from '~/components/Page/ArrivingRow'
 import ListStatus from '~/components/Page/ListStatus'
 import { listRowId, type OwnedList } from '~/hooks/useOwnedList'
 
+/** Rows drawn apart, after the list's own, under a heading of theirs. */
+export type ListSection = {
+  has: (item: IItem<any>) => boolean
+  draw: (rows: ReactNode[]) => ReactNode
+}
+
 type Props = {
   list: OwnedList
   /** Plural, lower case, for the load failure. */
@@ -11,16 +17,19 @@ type Props = {
   /** Shown once the list is known to be empty. */
   empty: ReactNode
   row: (item: IItem<any>) => ReactNode
+  section?: ListSection
 }
 
 /** A list page's status line, then its rows, each able to arrive and leave (0166, 0168). */
-const OwnedListRows: FC<Props> = ({ list, nouns, empty, row }) => {
+const OwnedListRows: FC<Props> = ({ list, nouns, empty, row, section }) => {
   // A loop, not `rows.map`: the map's callback made tsc measure IItem's variance here, and the
   // relations it left behind pushed later Item/ItemProperty checks past its instantiation limit.
   const rows: ReactNode[] = []
+  const apart: ReactNode[] = []
   for (const item of list.rows) {
     const id = listRowId(item)
-    rows.push(
+    const into = section?.has(item) ? apart : rows
+    into.push(
       <ArrivingRow
         key={id}
         delayMs={list.arrivals.get(id)}
@@ -44,6 +53,7 @@ const OwnedListRows: FC<Props> = ({ list, nouns, empty, row }) => {
         )}
         {list.isEmpty && empty}
       </div>
+      {!list.error && apart.length > 0 ? section?.draw(apart) : null}
     </>
   )
 }

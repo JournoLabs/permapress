@@ -173,9 +173,11 @@ export function socialMetaForPortfolio(portfolio: SeedRecord): SocialMeta {
 }
 
 /** Social head fields for a public identity page. */
-export function socialMetaForIdentity(identity: SeedRecord): SocialMeta {
+export function socialMetaForIdentity(identity: SeedRecord, keptBy?: SeedRecord | null): SocialMeta {
   const name = identityName(identity.data)
-  const description = identityBio(identity.data) || `Identity ${name}`
+  const description = keptBy
+    ? `Kept by ${publicationName(keptBy.data)}, not claimed yet.`
+    : identityBio(identity.data) || `Identity ${name}`
   return shareCard(
     {
       title: `${name} · PermaPress`,

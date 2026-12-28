@@ -1,10 +1,11 @@
 import type { APIRoute } from 'astro'
+import { isArweaveTxId } from '@permapress/imprint'
 import {
   mediaRedirectCacheHeaders,
   mediaUnavailableCacheHeaders,
   negativeCacheHeaders,
 } from '../../lib/cacheHeaders'
-import { isArweaveTxId, mediaReadBaseUrls, resolveMedia } from '../../lib/mediaGateways'
+import { mediaReadBaseUrls, resolveMedia } from '../../lib/mediaGateways'
 
 export const prerender = false
 

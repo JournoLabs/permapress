@@ -7,6 +7,8 @@ import { bodyUnreadCacheHeaders, postPageCacheHeaders } from './cacheHeaders'
 const uid = (c: string) => `0x${c.repeat(64)}`
 let failed = false
 let bodyUnread = false
+/** The title keeping the identity, when it is a stand-in (0246). */
+let keeper: SeedRecord | null = null
 /** What the shown version said, where it differs from the post now. */
 let versionData: Record<string, unknown> | null = null
 const publish = { versionUid: uid('d'), at: 100 }
@@ -20,7 +22,11 @@ mock.module('./listings', () => ({
   publicationsByUid: async () => new Map(),
   publicationsFromPosts: () => [],
 }))
-mock.module('./resolve', () => ({ postAuthors: async () => [], postBodyUnread: () => bodyUnread }))
+mock.module('./resolve', () => ({
+  identityKeeper: async () => keeper,
+  postAuthors: async () => [],
+  postBodyUnread: () => bodyUnread,
+}))
 mock.module('./postHistory', () => ({
   readPortfolioHistory: async () => [],
   readPostHistory: async () => ({ history: failed ? [] : [publish], failed }),
@@ -28,7 +34,7 @@ mock.module('./postHistory', () => ({
     version === 'known' ? { ...view, read: versionData ? { ...post, data: versionData } : post } : null,
 }))
 
-const { loadPostPage, loadPostVersionPage } = await import('./recordPages')
+const { loadIdentityPage, loadPostPage, loadPostVersionPage } = await import('./recordPages')
 
 const seed = (c: string, data: Record<string, unknown>) =>
   ({ seedUid: uid(c), timeCreated: 100, data }) as unknown as SeedRecord
@@ -39,6 +45,19 @@ beforeEach(() => {
   failed = false
   bodyUnread = false
   versionData = null
+  keeper = null
+})
+
+test('a stand-in’s page names the title keeping it, and shares no bio (0246)', async () => {
+  const jane = seed('c', { displayName: 'Jane Doe', profile: 'Writes about tides.' })
+  const own = await loadIdentityPage(jane)
+  expect(own.keptBy).toBeNull()
+  expect(own.social.description).toBe('Writes about tides.')
+
+  keeper = title()
+  const kept = await loadIdentityPage(jane)
+  expect(kept.keptBy).toBe(keeper)
+  expect(kept.social.description).toBe('Kept by Field Notes, not claimed yet.')
 })
 
 test('a title gives the page its path, name and canonical home; the host gives none', async () => {
