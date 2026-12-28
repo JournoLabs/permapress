@@ -67,3 +67,9 @@ test('without the twin neither child is given its chain', () => {
   expect(reader.PUBLIC_CHAIN_ID).toBeUndefined()
   expect(isTwinRequested(app)).toBe(false)
 })
+
+test('the Reader never writes the Astro settings file another dev server in the clone watches', () => {
+  expect(envs().reader.ASTRO_DISABLE_UPDATE_CHECK).toBe('true')
+  const { scripts } = JSON.parse(fs.readFileSync(path.join(import.meta.dir, '../../../apps/reader/package.json'), 'utf8'))
+  expect(scripts.dev).toContain('ASTRO_DISABLE_UPDATE_CHECK=true')
+})

@@ -5,7 +5,7 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "dev": "bun --bun astro dev",
+    "dev": "ASTRO_DISABLE_UPDATE_CHECK=true bun --bun astro dev",
     "build": "bun --bun astro build",
     "preview": "bun --bun astro preview",
     "type-check": "astro sync && astro check"
