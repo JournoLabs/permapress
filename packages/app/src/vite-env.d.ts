@@ -68,6 +68,8 @@ interface ImportMetaEnv {
    * Defaults to `PERMAPRESS_API_ORIGIN`. Unused when the base URL is absolute.
    */
   readonly VITE_SEED_GATEWAY_PROXY_ORIGIN?: string
+  /** Client ID of a thirdweb project, for sign-in and transactions. The app can't start without it. */
+  readonly VITE_THIRDWEB_CLIENT_ID?: string
   /** Thirdweb account factory; required for smart-wallet address sync to the Seed client. */
   readonly VITE_THIRDWEB_ACCOUNT_FACTORY_ADDRESS?: string
   /** Shared modular module contract on the app chain; passed to `initPublish`. */

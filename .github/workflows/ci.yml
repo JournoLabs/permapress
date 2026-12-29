@@ -2,9 +2,16 @@ name: CI
 
 # Every push to every branch (0171). Deploys gate on the `verify` job's check run, so it runs on
 # every commit; a docs-only push skips most of its steps (see "What changed").
+#
+# A fork's pull request has no push here, so `pull_request` runs CI on it, with a read-only token and
+# no secrets. Never use `pull_request_target`, which would give a fork's code both. A pull request
+# from a branch here runs CI twice: skipping its jobs would make skipped check runs, which branch
+# protection counts as passed.
 on:
   push:
     branches: ['**']
+  pull_request:
+    branches: [staging]
   workflow_dispatch:
 
 concurrency:

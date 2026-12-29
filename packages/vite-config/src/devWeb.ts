@@ -37,7 +37,14 @@ export function devWebEnvs(
   return {
     apiOrigin,
     publicHost,
-    reader: { ...env, ...readerTwinEnv(env, options.workspaceRoot) },
+    reader: {
+      ...env,
+      ...readerTwinEnv(env, options.workspaceRoot),
+      // Astro's update check writes `.astro/settings.json`, which restarts any other Astro running
+      // from this clone (`dev:reader`, whose script sets this too). Under Bun a restarted server
+      // keeps its old port and no longer answers on it, so `dev:web` never becomes ready.
+      ASTRO_DISABLE_UPDATE_CHECK: 'true',
+    },
     app: {
       ...env,
       // Internal listen port (vite.config prefers PERMAPRESS_DEV_INTERNAL_PORT)

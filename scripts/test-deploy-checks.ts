@@ -139,6 +139,28 @@ for (const file of readdirSync('.github/workflows').filter((f) => /\.ya?ml$/.tes
 }
 assert.deepEqual(unguarded, [], `jobs that would run in a fork:\n${unguarded.join('\n')}`)
 
+// CI runs on a fork's pull request, so it may hold nothing a stranger's code shouldn't: no secrets, a
+// read-only token, and no workflow that runs such code with the base repository's rights.
+const ciWorkflow = Bun.YAML.parse(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
+  on: Record<string, { branches?: string[] } | null>
+  permissions?: Record<string, string>
+  jobs: Record<string, { permissions?: unknown }>
+}
+assert.deepEqual(ciWorkflow.on.pull_request?.branches, ['staging'], 'CI runs on pull requests to staging')
+assert.ok(ciWorkflow.permissions, 'ci.yml sets its token permissions')
+for (const [scope, access] of Object.entries(ciWorkflow.permissions)) {
+  assert.ok(access === 'read' || access === 'none', `ci.yml has ${scope}: ${access}`)
+}
+for (const [id, job] of Object.entries(ciWorkflow.jobs)) {
+  assert.equal(job.permissions, undefined, `ci.yml's ${id} sets its own permissions`)
+}
+assert.doesNotMatch(readFileSync('.github/workflows/ci.yml', 'utf8'), /\bsecrets(\.\w|\[)/, 'ci.yml reads a secret')
+for (const file of readdirSync('.github/workflows').filter((f) => /\.ya?ml$/.test(f))) {
+  const { on } = Bun.YAML.parse(readFileSync(`.github/workflows/${file}`, 'utf8')) as { on: unknown }
+  const triggers = typeof on === 'string' ? [on] : Array.isArray(on) ? on : Object.keys(on as object)
+  assert.ok(!triggers.includes('pull_request_target'), `${file} runs on pull_request_target`)
+}
+
 // promote and release.js read and push the remote whose URL is this repository, whatever the clone
 // calls it (0324, 0339). scripts/public-remote runs here in a temp repo; nothing is fetched.
 const PUBLIC_REMOTE = resolve('scripts/public-remote')

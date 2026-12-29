@@ -1,6 +1,7 @@
 import '~/components/LoadingScreen.css'
 import { checkBrowserSupport } from '@seedprotocol/sdk'
 import ErrorScreen from '~/components/ErrorScreen'
+import { MissingSettingError } from '~/helpers/devSettings'
 import { useStartFresh } from '~/helpers/startFresh'
 
 type LoadingScreenProps = {
@@ -64,6 +65,16 @@ export default function LoadingScreen({ error, stoppedByReset = false }: Loading
         title="PermaPress can’t store your work in this browser"
         message="This copy of PermaPress was served without the settings it needs to keep data in this browser. The fault is ours, not your browser’s. Try again later."
         detail={error.message}
+        offerStartFresh={false}
+      />
+    )
+  }
+  // A clone without its `.env`: only a contributor sees this one.
+  if (error instanceof MissingSettingError) {
+    return (
+      <ErrorScreen
+        title={`${error.setting} isn’t set`}
+        message={`The app can’t start without it. Copy .env.example to .env at the root of the repository, set ${error.setting}, then restart the dev server.`}
         offerStartFresh={false}
       />
     )

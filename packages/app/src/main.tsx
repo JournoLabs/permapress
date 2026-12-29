@@ -57,6 +57,7 @@ import { startArweaveGateway } from '~/helpers/startArweaveGateway'
 import { TooltipProvider } from '~/components/ui/tooltip'
 import { isDesktopRuntime } from '~/platform/runtimeEnv'
 import { deployManagedAccountForPublish } from '~/helpers/deployManagedAccountForPublish'
+import { requireDevSettings } from '~/helpers/devSettings'
 import { warnOnExecutorConfigMismatch } from '~/helpers/executorConfigCheck'
 import { syncInAppWalletAuthToken } from '~/helpers/syncInAppWalletAuthToken'
 import { isBetaGateEnabled } from '~/helpers/betaAccess'
@@ -76,6 +77,10 @@ syncInAppWalletAuthToken()
 void initLogRocket()
 
 async function bootstrap(publishChain: PublishChainConfig): Promise<void> {
+  if (import.meta.env.DEV) {
+    requireDevSettings({ VITE_THIRDWEB_CLIENT_ID: import.meta.env.VITE_THIRDWEB_CLIENT_ID })
+  }
+
   initPublish({
     ...publishChain,
     ...(await startArweaveGateway()),
