@@ -29,7 +29,7 @@ mock.module('~/helpers/autoPublishApi', () => ({
     return { ...saved, enabled: body.enabled }
   },
 }))
-mock.module('~/helpers/enrollAutomation', () => ({ enrollAutomation: async () => ({}) }))
+mock.module('~/wallet/seedAccount', () => ({ enrollAutomation: async () => ({}) }))
 mock.module('~/hooks/useDisconnectAutomation', () => ({ useDisconnectAutomation: () => async () => {} }))
 
 const React = await import('react')

@@ -6,7 +6,7 @@ import { join, relative } from 'node:path'
 
 const SRC = join(import.meta.dir, '..')
 // The Toaster itself, and the helpers.
-const ALLOWED = new Set(['App.tsx', 'helpers/toast.ts'])
+const ALLOWED = new Set(['components/Shell/AppToaster.tsx', 'helpers/toast.ts'])
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

@@ -21,7 +21,8 @@ export function postPageCacheHeaders(): CacheHeaders {
 /**
  * A post whose body no gateway served yet, so the page prints its transaction URL, or whose
  * history EAS didn't answer for, so the record panel prints the head alone (and a `/v/{version}`
- * page answers 503). No stale serve: a day of SWR kept such a render up long after the gateways
+ * page answers 503). Also any page whose claims EAS didn't answer for, so a claimed stand-in prints
+ * as itself (0348). No stale serve: a day of SWR kept such a render up long after the gateways
  * had the body.
  */
 export function bodyUnreadCacheHeaders(): CacheHeaders {
@@ -30,9 +31,28 @@ export function bodyUnreadCacheHeaders(): CacheHeaders {
   }
 }
 
-/** A post page: the short headers while its body or its history is unread, else 60 s. */
-export function postCacheHeaders(read: { bodyUnread: boolean; historyFailed: boolean }): CacheHeaders {
-  return read.bodyUnread || read.historyFailed ? bodyUnreadCacheHeaders() : postPageCacheHeaders()
+/** A publication's or identity's page, or the directory: the short headers when EAS didn't answer for claims. */
+export function indexCacheHeaders(read: { claimsUnread: boolean }): CacheHeaders {
+  return read.claimsUnread ? bodyUnreadCacheHeaders() : liveIndexCacheHeaders()
+}
+
+/**
+ * An identity address that redirects: to its own canonical path, or to the identity that claimed
+ * the stand-in. A claim can end, so no browser keeps the 301 and it is never served stale (0348).
+ */
+export function redirectCacheHeaders(): CacheHeaders {
+  return {
+    'Cache-Control': 'public, max-age=0, s-maxage=15',
+  }
+}
+
+/** A post page: the short headers while its body, its history or its byline's claims are unread, else 60 s. */
+export function postCacheHeaders(read: {
+  bodyUnread: boolean
+  historyFailed: boolean
+  claimsUnread: boolean
+}): CacheHeaders {
+  return read.bodyUnread || read.historyFailed || read.claimsUnread ? bodyUnreadCacheHeaders() : postPageCacheHeaders()
 }
 
 /**

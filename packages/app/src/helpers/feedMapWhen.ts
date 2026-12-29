@@ -93,6 +93,13 @@ export function originWhenFields(sources: SourceNode[]): {
   return out
 }
 
+/** The choices for a condition's field: the sample's, and the condition's own when the sample lacks it. */
+export function whenFieldChoices(field: string, sources: SourceNode[]): { id: string; label: string }[] {
+  const fields = originWhenFields(sources)
+  if (!field || fields.some((row) => row.id === field)) return fields
+  return [...fields, { id: field, label: whenFieldLabel(field, sources) }]
+}
+
 export function whenFieldLabel(
   field: string,
   sources: SourceNode[] = [],

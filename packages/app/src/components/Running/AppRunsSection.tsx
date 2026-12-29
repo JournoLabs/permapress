@@ -2,6 +2,7 @@ import type { FC } from 'react'
 import { Link } from 'react-router'
 import { useRuns } from 'durable-runs/react'
 import { cn } from '~/lib/utils'
+import { claimCardRun, STAND_IN_CLAIM_KIND } from '~/claim/claimRun'
 import { addWorkCardRun } from '~/services/addPortfolioWork/addPortfolioWorkRun'
 import { authorsCardRun } from '~/services/feedMapClose/feedMapAuthorsRun'
 import { feedMapCardRun } from '~/services/feedMapClose/feedMapCloseRun'
@@ -29,6 +30,10 @@ const AppRunsSection: FC = () => {
       const row = supportRequestCardRun({ ...run, dismissedAt: null }, 0)
       if (row) rows.push(row)
     }
+    if (run.kind === STAND_IN_CLAIM_KIND) {
+      const row = claimCardRun({ ...run, dismissedAt: null }, 0)
+      if (row) rows.push(row)
+    }
   }
   const addWork = addWorkCardRun(
     all.filter((run) => run.kind === 'add-work').map((run) => ({ ...run, dismissedAt: null })),
@@ -39,7 +44,7 @@ const AppRunsSection: FC = () => {
 
   return (
     <section aria-label="Other runs" className="space-y-3 border-t border-rule pt-8">
-      <h2 className="text-sm font-semibold text-ink-2">Feed maps, Add work and support requests</h2>
+      <h2 className="text-sm font-semibold text-ink-2">Feed maps, Add work, support requests and claims</h2>
       {rows.map((row) => (
         <Link
           key={row.key}

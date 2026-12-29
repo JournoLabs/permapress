@@ -11,6 +11,8 @@ import {
   stringField,
   uniqueUids,
 } from './seedData'
+import { claimersOf, claimsOr, resolveClaimed, standInsClaimedBy, type ClaimReads } from './claims'
+import { everySeed, type SeedPage, type SeedPageOptions } from './everySeed'
 import { sealTimeMs } from './format'
 import { postPath } from './paths'
 import {
@@ -40,14 +42,7 @@ export type ListedPin = { versionUid?: string; asOf?: number }
 
 /** The query calls the listings need, bound to a source by the caller. */
 export type ListingsQuery = {
-  /**
-   * `hydrateStorage: false` skips fetching each post's Html body from Arweave. `relations: 'uids'`
-   * skips fetching related seeds: each relation is its uid, under its schema key (query 0.7.13).
-   */
-  queryBySchema: (
-    schemaName: string,
-    options: { limit: number; hydrateStorage?: boolean; relations?: 'expand' | 'uids' },
-  ) => Promise<{ items: ListedSeed[] }>
+  queryBySchema: (schemaName: string, options: SeedPageOptions) => Promise<SeedPage>
   /**
    * Many seeds in one set of requests, keyed by uid as passed. A seed is read at its pin when it
    * has one, and left out when it has no such version. One pin per seed per call.
@@ -56,7 +51,7 @@ export type ListingsQuery = {
     seedUids: readonly string[],
     options?: { hydrateStorage?: boolean; pins?: ReadonlyMap<string, ListedPin> },
   ) => Promise<Map<string, ListedSeed>>
-}
+} & ClaimReads
 
 /** What a portfolio's public page lists: Featured, then each section's clips in its order (0200). */
 export type PortfolioListing = {
@@ -77,6 +72,8 @@ export type DirectoryRow = {
 }
 
 const LIST_CAP = 500
+/** How many posts' bodies one request asks for. */
+const BODIES_AT_ONCE = 250
 
 function byNewestPublished(a: ListedSeed, b: ListedSeed): number {
   return (
@@ -170,7 +167,9 @@ function pinKey(seedUid: string, pin: ListedPin): string {
  * The host's lists of sealed records (0082). `apps/reader` binds them to its server query; the
  * authoring app's Preview binds them to the browser's (0188, 0189), so both list the same posts.
  */
-export function createListings({ queryBySchema, getSeeds }: ListingsQuery) {
+export function createListings(query: ListingsQuery) {
+  const { queryBySchema, getSeeds } = query
+
   async function listPosts(heads: boolean): Promise<ListedSeed[]> {
     const { items } = await queryBySchema(
       'post',
@@ -218,27 +217,53 @@ export function createListings({ queryBySchema, getSeeds }: ListingsQuery) {
     })
   }
 
-  /** The title’s archive: posts that are in it, not posts that point at it (0132). */
+  /**
+   * The title’s archive: every post that is in it, not posts that point at it (0132), newest first.
+   * Only the title's wallet can put a post in it, so its posts are read by wallet: heads first, then
+   * the bodies of those in the title, which the item cache may have. A post unpublished between the
+   * two is left out. Rejects if any read fails, so a short archive is never cached as the whole.
+   */
   async function postsForPublication(
     publication: { seedUid: string; attester?: string; data: Record<string, unknown> },
   ): Promise<ListedSeed[]> {
-    const posts = await allPosts()
-    return posts.filter((p) => publicationRelationKind(p, publication) === 'match')
+    if (!publication.attester) return []
+    const heads = (await everySeed(queryBySchema, 'post', { attesters: [publication.attester] }))
+      .filter((p) => publicationRelationKind(p, publication) === 'match' && hasNonEmptyTitle('post', p.data))
+      .sort(byNewestPublished)
+    const posts: ListedSeed[] = []
+    for (let i = 0; i < heads.length; i += BODIES_AT_ONCE) {
+      const uids = heads.slice(i, i + BODIES_AT_ONCE).map((p) => p.seedUid)
+      const read = byUid(await getSeeds(uids))
+      posts.push(...uids.flatMap((uid) => read.get(uid.toLowerCase()) ?? []))
+    }
+    return posts
   }
 
-  async function postsForIdentity(identitySeedUid: string): Promise<ListedSeed[]> {
-    const posts = await allPosts()
-    const needle = identitySeedUid.toLowerCase()
-    return posts.filter((p) =>
-      relationUids(p.data.authors).some((u) => u.toLowerCase() === needle),
-    )
+  /** The posts that name this identity, or a stand-in it has claimed (0348). */
+  async function postsForIdentity(
+    identitySeedUid: string,
+  ): Promise<{ posts: ListedSeed[]; claimsUnread: boolean }> {
+    const own = identitySeedUid.toLowerCase()
+    const claimed = async (): Promise<string[]> => {
+      const identity = byUid(await getSeeds([own], { hydrateStorage: false })).get(own)
+      return identity ? (await standInsClaimedBy(identity, query)).map((s) => s.seedUid.toLowerCase()) : []
+    }
+    const [posts, { value: standIns, claimsUnread }] = await Promise.all([allPosts(), claimsOr([], claimed())])
+    const names = new Set([own, ...standIns])
+    return {
+      posts: posts.filter((p) => relationUids(p.data.authors).some((u) => names.has(u.toLowerCase()))),
+      claimsUnread,
+    }
   }
 
-  /** The faces in a title's head: its admins and staff, else the authors of its posts. */
+  /**
+   * The faces in a title's head: its admins and staff, else the authors of its posts. A claimed
+   * stand-in is its claimer (0348).
+   */
   async function publicationPeople(
     publication: { data: Record<string, unknown> },
     posts: ListedSeed[],
-  ): Promise<ListedSeed[]> {
+  ): Promise<{ people: ListedSeed[]; claimsUnread: boolean }> {
     const roster = uniqueUids([
       ...relationUids(publication.data.admins),
       ...relationUids(publication.data.staff),
@@ -246,9 +271,13 @@ export function createListings({ queryBySchema, getSeeds }: ListingsQuery) {
     const uids = roster.length
       ? roster
       : uniqueUids(posts.flatMap((p) => relationUids(p.data.authors)))
-    if (!uids.length) return []
+    if (!uids.length) return { people: [], claimsUnread: false }
     const read = byUid(await getSeeds(uids))
-    return uids.flatMap((uid) => read.get(uid.toLowerCase()) ?? [])
+    const { identities, claimsUnread } = await resolveClaimed(
+      uids.flatMap((uid) => read.get(uid.toLowerCase()) ?? []),
+      query,
+    )
+    return { people: identities, claimsUnread }
   }
 
   /**
@@ -382,16 +411,29 @@ export function createListings({ queryBySchema, getSeeds }: ListingsQuery) {
     })
   }
 
-  /** Identities that have signed ≥1 sealed post, sorted by latest child seal. */
-  async function identityDirectory(): Promise<DirectoryRow[]> {
+  /**
+   * Identities that have signed ≥1 sealed post, sorted by latest child seal. A claimed stand-in has
+   * no row: its posts count toward its claimer (0348).
+   */
+  async function identityDirectory(): Promise<{ rows: DirectoryRow[]; claimsUnread: boolean }> {
     const [idents, posts] = await Promise.all([allIdentities(), postHeads()])
-    return directoryRows(idents, 'identity', posts, (post) =>
-      relationUids(post.data.authors).map((uid) => uid.toLowerCase()),
+    const { value: claimers, claimsUnread } = await claimsOr(new Map<string, ListedSeed>(), claimersOf(idents, query))
+    // A claimer past the list's cap still gets the row its stand-in had.
+    const listed = byUid([...claimers.values(), ...idents])
+    const rows = directoryRows([...listed.values()], 'identity', posts, (post) =>
+      uniqueUids(
+        relationUids(post.data.authors).map((uid) => {
+          const own = uid.toLowerCase()
+          return claimers.get(own)?.seedUid.toLowerCase() ?? own
+        }),
+      ),
     )
+    return { rows, claimsUnread }
   }
 
   return {
     allPosts,
+    postHeads,
     allPublications,
     allIdentities,
     publicationsByUid,

@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config'
+import { defineConfig, passthroughImageService } from 'astro/config'
 import react from '@astrojs/react'
 import tailwindcss from '@tailwindcss/vite'
 import vercel from '@astrojs/vercel'
@@ -14,6 +14,9 @@ export default defineConfig({
   // Built assets under their own folder, so they never share a path with another app's `/_astro`
   // on the same domain.
   build: { assets: '_reader' },
+  // No page uses Astro's images, but its `/_image` route is in every server build. This service
+  // hands a file back as it is, so the route never decodes one.
+  image: { service: passthroughImageService() },
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],

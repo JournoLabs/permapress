@@ -16,6 +16,10 @@
  * refused, and expects each path to answer 404 with the Not found page and its negative cache: a
  * post route's own ten seconds (0290), or the 404 page's two minutes.
  *
+ * The same probe sends a request that names another path in `x-astro-path`, which must be refused
+ * uncached (see `apps/reader/src/lib/pathOverride.ts`), and asks Astro's `/_image` for a file,
+ * which must come back as it was: nothing here uses Astro's images, so nothing should decode one.
+ *
  * Run after `bun run build:reader` (or `vercel build`):
  *   bun run check:reader-ssr [path/to/.vercel/output]
  * With no path it uses .vercel/output, then apps/reader/.vercel/output.
@@ -118,28 +122,37 @@ const MISSES = {
   '/a/b/c': NEGATIVE_CACHE,
 }
 const missCount = Object.keys(MISSES).length
+// Not an image, so a service that decodes what it is given fails on it.
+const IMAGE_BYTES = 'not an image'
 const missProbe = `
 import { createServer, request } from 'node:http'
-globalThis.fetch = async (input) => { throw new TypeError('fetch refused in check-reader-ssr: ' + String(input?.url ?? input)) }
+globalThis.fetch = async (input) => {
+  if (String(input?.url ?? input).endsWith('/check-reader-ssr.png')) return new Response(${JSON.stringify(IMAGE_BYTES)})
+  throw new TypeError('fetch refused in check-reader-ssr: ' + String(input?.url ?? input))
+}
 const { default: handler } = await import(${JSON.stringify(pathToFileURL(join(funcDir, handler)).href)})
 // A handler that throws is a 500 on Vercel.
 const server = createServer((req, res) => handler(req, res).catch(() => { res.statusCode = 500; res.end() }))
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
 const { port } = server.address()
-const get = (path) => new Promise((ok, fail) => {
-  const req = request({ host: '127.0.0.1', port, path, headers: { host: 'permapress.xyz', 'x-forwarded-host': 'permapress.xyz', 'x-forwarded-proto': 'https' } }, (res) => {
+const get = (path, headers = {}) => new Promise((ok, fail) => {
+  const req = request({ host: '127.0.0.1', port, path, headers: { host: 'permapress.xyz', 'x-forwarded-host': 'permapress.xyz', 'x-forwarded-proto': 'https', ...headers } }, (res) => {
     let body = ''
     res.setEncoding('utf8')
     res.on('data', (chunk) => { body += chunk })
-    res.on('end', () => ok({ path, status: res.statusCode, cache: res.headers['cache-control'] ?? null, notFoundPage: body.includes('Not found') }))
+    res.on('end', () => ok({ path, status: res.statusCode, cache: res.headers['cache-control'] ?? null, body, notFoundPage: body.includes('Not found') }))
   })
   req.on('error', fail)
   req.end()
 })
 const results = []
 for (const path of ${JSON.stringify(Object.keys(MISSES))}) results.push(await get(path))
+const overrides = []
+// Another page, a path no route matches, and Astro's own route.
+for (const to of ['/identities/abc', '/a/b/c', '/_image']) overrides.push({ to, ...(await get('/posts/abc', { 'x-astro-path': to })) })
+const image = await get('/_image?href=%2Fcheck-reader-ssr.png&w=1&f=webp')
 server.close()
-process.stdout.write('\\n@@MISSES@@' + JSON.stringify(results))
+process.stdout.write('\\n@@MISSES@@' + JSON.stringify({ results, overrides, image }))
 process.exit(0)
 `
 const missOut = execFileSync(process.execPath, ['--no-experimental-require-module', '--input-type=module', '-e', missProbe], {
@@ -147,11 +160,25 @@ const missOut = execFileSync(process.execPath, ['--no-experimental-require-modul
   encoding: 'utf8',
   stdio: ['ignore', 'pipe', 'ignore'],
 })
-const misses = JSON.parse(missOut.slice(missOut.lastIndexOf('@@MISSES@@') + '@@MISSES@@'.length)).filter(
+const probed = JSON.parse(missOut.slice(missOut.lastIndexOf('@@MISSES@@') + '@@MISSES@@'.length))
+const misses = probed.results.filter(
   (r) => r.status !== 404 || r.cache !== MISSES[r.path] || !r.notFoundPage,
 )
+const refusals = []
+for (const { to, status, cache } of probed.overrides) {
+  if (status === 400 && cache === 'no-store') continue
+  refusals.push(
+    `/posts/abc with x-astro-path ${to} answered ${status}, Cache-Control ${cache ?? 'unset'} (expected 400, no-store)`,
+  )
+}
+if (probed.image.status !== 200 || probed.image.body !== IMAGE_BYTES) {
+  refusals.push(
+    `/_image answered ${probed.image.status} (${probed.image.body.slice(0, 120)}) (expected the file unchanged, not decoded)`,
+  )
+}
 
-if (failed.length > 0 || unresolved.length > 0 || misses.length > 0) {
+if (failed.length > 0 || unresolved.length > 0 || misses.length > 0 || refusals.length > 0) {
+  for (const refusal of refusals) console.error(`✗ ${refusal}`)
   for (const { module, error } of failed) {
     console.error(`✗ ${relative(funcDir, new URL(module).pathname)}\n  ${error.split('\n')[0].replaceAll(funcDir + '/', '')}`)
   }
@@ -179,5 +206,5 @@ if (failed.length > 0 || unresolved.length > 0 || misses.length > 0) {
   process.exit(1)
 }
 console.log(
-  `✓ ${pages.length} pages and the entry load with require(esm) refused, runtime requires resolve, and ${missCount} unknown paths answer 404 (${relative(process.cwd(), funcDir)})`,
+  `✓ ${pages.length} pages and the entry load with require(esm) refused, runtime requires resolve, and ${missCount} unknown paths answer 404, x-astro-path is refused and /_image decodes nothing (${relative(process.cwd(), funcDir)})`,
 )

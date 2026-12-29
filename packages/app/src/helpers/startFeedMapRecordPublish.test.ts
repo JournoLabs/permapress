@@ -5,6 +5,9 @@ import type { StartPublishResult } from './startPublish'
 let start: (...args: unknown[]) => Promise<StartPublishResult>
 const real = await import('./startPublish')
 mock.module('~/helpers/startPublish', () => ({ ...real, startPublish: (...args: unknown[]) => start(...args) }))
+// A page to leave: Seed stops its publishes on `beforeunload`.
+const page = new EventTarget()
+Object.assign(globalThis, { window: page })
 const { publishRecordAndWait, waitForPublishSeedUid } = await import('./startFeedMapRecordPublish')
 
 function fakePublish(value: string, error?: unknown, status = 'active'): ActorRef<any, any> {
@@ -35,6 +38,26 @@ describe('waitForPublishSeedUid', () => {
     await expect(
       waitForPublishSeedUid({ publish, seedLocalId: 'local-1', name: 'The Ledger', getSeedUid: () => null }),
     ).rejects.toThrow('Publishing The Ledger was stopped before it finished.')
+  })
+
+  test('a publish stopped because the page is leaving says nothing, so a durable run carries on after it', async () => {
+    const setTimeout = globalThis.setTimeout
+    let stayed = () => {}
+    globalThis.setTimeout = ((f: () => void) => void (stayed = f)) as never
+    let said: unknown
+    try {
+      page.dispatchEvent(new Event('beforeunload'))
+      const publish = fakePublish('uploading', undefined, 'stopped')
+      const wait = waitForPublishSeedUid({ publish, seedLocalId: 'local-1', name: 'The Ledger', getSeedUid: () => null })
+      wait.catch((err) => (said = err))
+      await new Promise((done) => setTimeout(done, 20))
+      expect(said).toBeUndefined()
+      // The person stayed on the page after all.
+      stayed()
+      await expect(wait).rejects.toThrow('Publishing The Ledger was stopped before it finished.')
+    } finally {
+      globalThis.setTimeout = setTimeout
+    }
   })
 
   test('returns the uid once the publish succeeds', async () => {

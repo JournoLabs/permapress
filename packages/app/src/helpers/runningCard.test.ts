@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { PublishProcessRecord } from '@seedprotocol/publish'
 import { NO_TAB_LINE, publishCardRun } from './publishCardRun'
-import { cardModel, type CardRun } from './runningCard'
+import { cardModel, leavesWhenOpened, type CardRun } from './runningCard'
 import type { RunView } from 'durable-runs'
 import { addWorkCardRun } from '~/services/addPortfolioWork/addPortfolioWorkRun'
 import { feedMapCardRun } from '~/services/feedMapClose/feedMapCloseRun'
@@ -115,9 +115,31 @@ describe('a publish as a row', () => {
     expect(waiting?.line?.startsWith('Couldn’t')).toBe(true)
   })
 
-  test('caught by a closed tab', () => {
-    expect(row({ status: 'interrupted', completedAt: 1200 })?.line).toContain('Stopped when the tab closed')
+  test('waiting for Retry stays on the card when it’s opened; one that ended leaves', () => {
+    const waiting = row({ persistedSnapshot: JSON.stringify({ value: 'attestationFailureRecoverable' }) })!
+    expect(waiting.line).toBe('Couldn’t attest. Open it to try again.')
+    expect(leavesWhenOpened(waiting)).toBe(false)
+    expect(leavesWhenOpened(row({ status: 'completed', completedAt: 1200 })!)).toBe(true)
+    expect(leavesWhenOpened(row({})!)).toBe(false)
   })
+
+  test('one that failed while attesting has nothing to retry, so it says to publish again', () => {
+    const failed = row({
+      status: 'failed',
+      completedAt: 1200,
+      errorStep: 'creatingAttestations',
+      persistedSnapshot: JSON.stringify({ value: 'failure' }),
+    })!
+    expect(failed.line).toBe('Couldn’t attest. Publish again to start over.')
+    expect(leavesWhenOpened(failed)).toBe(true)
+  })
+
+  test('one that was stopped doesn’t say by what: Stop and a closed tab save the same row (0350)', () => {
+    expect(row({ status: 'interrupted', completedAt: 1200 })?.line).toBe(
+      'Stopped before it finished. Publish again to finish it.',
+    )
+  })
+
   describe('by the tab that runs it (0304)', () => {
     const held = (over: Partial<PublishProcessRecord>, holder: 'here' | 'other-tab' | 'none') =>
       publishCardRun({ record: record(over), name: 'Letters', loadedAt: 1000, stepSince: () => 500, holder })

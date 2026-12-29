@@ -1,5 +1,5 @@
 import { createListings } from '@permapress/imprint'
-import { siteGetSeeds, siteQueryBySchema } from './query'
+import { siteClaimsByIdentity, siteGetClaims, siteGetSeeds, siteQueryBySchema } from './query'
 
 /** The host's lists, read through the server query (0082). The same lists back Preview (0189). */
 export const {
@@ -17,6 +17,8 @@ export const {
 } = createListings({
   queryBySchema: siteQueryBySchema,
   getSeeds: siteGetSeeds,
+  getClaims: siteGetClaims,
+  claimsByIdentity: siteClaimsByIdentity,
 })
 
 export { publicationsFromPosts } from '@permapress/imprint'

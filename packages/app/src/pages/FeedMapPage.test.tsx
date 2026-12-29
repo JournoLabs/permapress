@@ -3,9 +3,14 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { JSDOM } from 'jsdom'
 import type { FieldMapping, LookupEntry } from '@seedprotocol/mapping'
+import type ConfirmType from '~/components/Feed/FeedMapPublishConfirm'
 import type PostPreviewType from '~/components/Feed/setup/PostPreview'
+import type SamplePageGuestType from '~/components/Feed/SamplePageGuest'
+import type RepublishTabType from '~/components/Republish/RepublishTab'
+import type { Candidate, Migration } from '~/helpers/republishApi'
 import type { FeedLink } from '~/helpers/feedLinkApi'
-import type { FeedItemRunResponse, FeedItemTestResponse, FeedPipelineResponse } from '~/helpers/autoPublishApi'
+import type { FeedItemRunResponse, FeedItemTestResponse, FeedPipelineResponse, FeedResolveResponse } from '~/helpers/autoPublishApi'
+import type { OwnedIdentity } from '~/hooks/useOwnedIdentityRows'
 import type { useFeedMapPersist } from '~/hooks/useFeedMapPersist'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' })
@@ -22,6 +27,15 @@ Object.assign(globalThis, {
   requestAnimationFrame: (fn: () => void) => setTimeout(fn, 0),
   cancelAnimationFrame: clearTimeout,
   getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
+  HTMLInputElement: dom.window.HTMLInputElement,
+  NodeFilter: dom.window.NodeFilter,
+  CustomEvent: dom.window.CustomEvent,
+  MutationObserver: dom.window.MutationObserver,
+  ResizeObserver: class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
   IS_REACT_ACT_ENVIRONMENT: true,
 })
 
@@ -52,6 +66,8 @@ const xml = (url: string) =>
   `<rss version="2.0"><channel><title>Channel ${url}</title>${[url, ...moreItems]
     .map((guid) => `<item><title>Item of ${guid}</title><guid>${guid}</guid></item>`)
     .join('')}</channel></rss>`
+/** The name the pipeline's one run is held for. */
+let heldAuthor: string | null = null
 /** What the server answers for each tested item, by guid; null is a request that fails. */
 let tested: (guid: string) => Partial<FeedItemTestResponse> | null = () => ({})
 
@@ -76,6 +92,8 @@ const holding = (path: string) => {
   const wait = new Promise<void>((resolve) => (release = resolve))
   hold = { path, release, wait }
 }
+/** What resolving an address answers, over a page nothing can be read from. */
+let probed: Record<string, Partial<FeedResolveResponse>> = {}
 /** Paths that answer with an error until the test clears them. */
 const failing = new Set<string>()
 /** Every path asked for, in order. */
@@ -91,7 +109,8 @@ mock.module('~/helpers/autoPublishApi', () => ({
   ...api,
   fetchFeedPipeline: (_t: string, id: number) => answer(`pipeline:${id}`, pipeline(id, saved)),
   fetchFeedRuns: (_t: string, id: number) =>
-    answer(`runs:${id}`, [{ id, itemKey: 'k', itemTitle: `Run of ${id}`, status: 'held', error: null, seedUid: null, createdAt: '2026-12-24T10:00:00Z' } as unknown as FeedItemRunResponse]),
+    answer(`runs:${id}`, [{ id, itemKey: 'k', itemTitle: `Run of ${id}`, status: 'held', error: null, seedUid: null, createdAt: '2026-12-24T10:00:00Z', heldAuthor } as unknown as FeedItemRunResponse]),
+  releaseHeldAuthor: (_t: string, id: number, name: string) => answer(`release:${id}:${name}`, []),
   previewFeed: (_t: string, url: string) => answer(`sample:${url}`, { xml: xml(url), channelTitle: `Channel ${url}` }),
   testFeedItem: async (_t: string, _id: number, body: { item: { guid?: string } }) => {
     const guid = body.item.guid!
@@ -99,9 +118,9 @@ mock.module('~/helpers/autoPublishApi', () => ({
     if (!said) throw new Error('The feed answered 503')
     return { outcome: 'publish', reason: null, field: null, unmet: null, heldAuthor: null, missing: [], bag: { title: `Server ${guid}` }, ...said }
   },
-  resolveFeedUrl: (_t: string, url: string) => answer(`probe:${url}`, { class: 'unknown', contentType: '' }),
+  resolveFeedUrl: (_t: string, url: string) => answer(`probe:${url}`, { class: 'unknown', contentType: '', ...probed[url] }),
   putFeedAuthors: (_t: string, id: number, entries: LookupEntry[]) =>
-    answer(`authors:${id}`, { pipeline: pipeline(id, { mappingDocument: { mappings: withAuthors(entries) } as never }) }),
+    answer(`authors:${id}`, { pipeline: pipeline(id, { ...saved, mappingDocument: { mappings: withAuthors(entries) } as never }) }),
   fetchAutomationGrant: async () => ({ status: 'missing', needsEnroll: true }),
 }))
 type Billing = { token: string | null; sessionAddress: string | null; walletAddress: string | null }
@@ -138,8 +157,17 @@ mock.module('~/billing/BillingSessionContext', () => ({
 }))
 mock.module('~/support/SupportSessionContext', () => ({ useSupportSession: () => support }))
 let support: Record<string, unknown> = { active: false }
+const PREMIUM = { billingEnabled: true, isPremium: true, loading: false }
+let premium = PREMIUM
+const setPremium = async (over: Partial<typeof PREMIUM>) => {
+  await act(async () => {
+    premium = { ...PREMIUM, ...over }
+    for (const reader of billingReaders) reader()
+  })
+  await settle()
+}
 mock.module('~/hooks/usePremiumEntitlement', () => ({
-  usePremiumEntitlement: () => ({ billingEnabled: true, isPremium: true, loading: false }),
+  usePremiumEntitlement: () => useSyncExternalStore(subscribeBilling, () => premium),
 }))
 const features = await import('~/helpers/features')
 mock.module('~/helpers/features', () => ({
@@ -156,19 +184,56 @@ mock.module('@seedprotocol/react', () => ({ ...seedReact, useItems: ({ modelName
 const trash = await import('~/helpers/trash')
 const noTrash = {}
 mock.module('~/helpers/trash', () => ({ ...trash, useTrashItems: () => noTrash, isInTrash: () => false }))
-const identities = { rows: [], owned: [] }
+const identities: { rows: never[]; owned: OwnedIdentity[] } = { rows: [], owned: [] }
 const identityRows = await import('~/hooks/useOwnedIdentityRows')
 mock.module('~/hooks/useOwnedIdentityRows', () => ({ ...identityRows, useOwnedIdentityRows: () => identities }))
 const noneRevoked = new Map()
 mock.module('~/hooks/useRevokedSeeds', () => ({ useRevokedSeeds: () => noneRevoked }))
 const holds = await import('~/hooks/useRunHold')
 mock.module('~/hooks/useRunHold', () => ({ ...holds, useAutomationHold: () => null }))
+/** The pipeline's Re-publish as the server has it; null is none. */
+let migration: Pick<Migration, 'id' | 'status'> | null = null
+const found = [31, 32].map((id) => ({ id, state: 'inspected', publishedAt: null })) as unknown as Candidate[]
 mock.module('~/hooks/useRepublish', () => ({
-  useRepublish: () => ({ migration: null, migrations: [], candidates: [], tests: [], reread: async () => {} }),
+  useRepublish: () => ({ migration, migrations: [], candidates: found, tests: [], reread: async () => {} }),
 }))
-mock.module('~/components/Republish/RepublishTab', () => ({ default: () => <p>republish tab</p> }))
-mock.module('~/components/Feed/FeedMapPublishConfirm', () => ({ default: () => null }))
-mock.module('~/components/Feed/SamplePageGuest', () => ({ default: () => null }))
+const republishApi = await import('~/helpers/republishApi')
+mock.module('~/helpers/republishApi', () => ({
+  ...republishApi,
+  getSample: (_t: string, id: number, index: number) =>
+    answer(`republish-sample:${id}:${index}`, { rawItem: { title: `Post ${index}` }, candidateId: 31, index, count: 2 }),
+}))
+let republishTab: React.ComponentProps<typeof RepublishTabType>
+mock.module('~/components/Republish/RepublishTab', () => ({
+  default: (props: typeof republishTab) => {
+    republishTab = props
+    return <p>republish tab</p>
+  },
+}))
+/** The confirm that is open, of the page's two. */
+let confirm: React.ComponentProps<typeof ConfirmType>
+mock.module('~/components/Feed/FeedMapPublishConfirm', () => ({
+  default: (props: typeof confirm) => {
+    if (props.open) confirm = props
+    return props.open ? <p>Confirm: {props.copy?.title}</p> : null
+  },
+}))
+const toasts: string[] = []
+const toast = await import('~/helpers/toast')
+mock.module('~/helpers/toast', () => ({ ...toast, outcomeToast: (text: string) => void toasts.push(text) }))
+const creating = await import('~/helpers/createIdentity')
+mock.module('~/helpers/createIdentity', () => ({
+  ...creating,
+  createIdentity: async ({ displayName }: { displayName: string }) => ({ seedLocalId: `${displayName}-local` }),
+  madeIdentity: (ref: string) => (ref.endsWith('-local') ? { displayName: ref.slice(0, -'-local'.length) } : undefined),
+}))
+let samplePage: React.ComponentProps<typeof SamplePageGuestType>
+mock.module('~/components/Feed/SamplePageGuest', () => ({
+  default: (props: typeof samplePage) => {
+    samplePage = props
+    return null
+  },
+}))
 let preview: React.ComponentProps<typeof PostPreviewType>
 mock.module('~/components/Feed/setup/PostPreview', () => ({
   default: (props: typeof preview) => {
@@ -192,6 +257,8 @@ mock.module('~/hooks/useRecordPublishStep', () => ({ useRecordPublishStep: () =>
 let persist: Parameters<typeof useFeedMapPersist>[0]
 /** An ended Save the page finds as it opens. */
 let failWith: string | null = null
+/** What Save's hook answers over a page with nothing to confirm. */
+let persisted: Partial<ReturnType<typeof useFeedMapPersist>> = {}
 mock.module('~/hooks/useFeedMapPersist', () => ({
   useFeedMapPersist: (args: typeof persist) => {
     persist = args
@@ -199,7 +266,7 @@ mock.module('~/hooks/useFeedMapPersist', () => ({
     useEffect(() => {
       if (failWith) setError(failWith)
     }, [setError])
-    return { unsealedRecords: [], confirmEstimateItems: [], confirmRun: null }
+    return { unsealedRecords: [], confirmEstimateItems: [], confirmRun: null, ...persisted }
   },
 }))
 
@@ -211,9 +278,12 @@ const { default: FeedMapPage } = await import('./FeedMapPage')
 
 let go: ReturnType<typeof useNavigate>
 let path = ''
+let search = ''
 const Router = () => {
   go = useNavigate()
-  path = useLocation().pathname
+  const at = useLocation()
+  path = at.pathname
+  search = at.search
   return (
     <Routes>
       <Route path="auto-publish">
@@ -269,14 +339,21 @@ beforeEach(() => {
   link = {}
   afterCheck = {}
   saved = {}
+  probed = {}
   support = { active: false }
   layoutPending = false
+  migration = null
   moreItems = []
   tested = () => ({})
   hold = null
   failWith = null
+  persisted = {}
+  heldAuthor = null
+  premium = PREMIUM
   failing.clear()
   asked.length = 0
+  toasts.length = 0
+  identities.owned = []
   billing = billingOf()
   localStorage.clear()
   host = document.body.appendChild(document.createElement('div'))
@@ -380,7 +457,130 @@ test('the chosen step starts again, and ?tab=republish still opens that tab', as
   expect(field()).toBeNull()
 })
 
+const currentStep = () => host.querySelector('.setup-steps [aria-current="step"]')?.getAttribute('data-step')
+
+test('Open in Setup shapes that post, and a reload stays on Setup', async () => {
+  redesign = true
+  linkOn = true
+  link = PASSED
+  migration = { id: 5, status: 'done' }
+  await open('/auto-publish/7?tab=republish')
+  await act(async () => republishTab.onOpenInSetup(31))
+  await settle()
+  expect(asked).toContain('republish-sample:5:0')
+  expect(currentStep()).toBe('shape')
+
+  // The address is what a reload opens.
+  expect(search).toBe('')
+})
+
+const wait = (ms: number) => act(async () => void (await new Promise((resolve) => setTimeout(resolve, ms))))
+const TYPED = 'https://typed.example.com/rss'
+
+test('Setup loads a typed address once typing pauses, and not a half-typed one', async () => {
+  redesign = true
+  await open('/auto-publish/new')
+  await type('https://typed')
+  await wait(900)
+  expect(asked.filter((p) => p.startsWith('sample:'))).toEqual([])
+  await type('https://typed.example.com/r')
+  await wait(400)
+  await type(TYPED)
+  await wait(600)
+  expect(asked.filter((p) => p.startsWith('sample:'))).toEqual([])
+  await wait(300)
+  expect(asked.filter((p) => p.startsWith('sample:'))).toEqual([`sample:${TYPED}`])
+  expect(page()).toMatchObject({ feedUrl: TYPED, sample: 1 })
+})
+
+test('a typed address waits while the page is busy', async () => {
+  redesign = true
+  await open('/auto-publish/new')
+  await type(TYPED)
+  await act(async () => persist.status.setBusy(true))
+  await wait(900)
+  expect(asked).not.toContain(`sample:${TYPED}`)
+  await act(async () => persist.status.setBusy(false))
+  await wait(600)
+  expect(asked).toContain(`sample:${TYPED}`)
+})
+
+test('leaving the page drops the load a typed address was waiting for', async () => {
+  redesign = true
+  await open('/auto-publish/new')
+  await type(TYPED)
+  await visit('/auto-publish')
+  await wait(900)
+  expect(asked).not.toContain(`sample:${TYPED}`)
+})
+
 const CUSTOM = [{ sourceId: 'rss-guid', propertyName: 'summary' }] as never
+/** A pipeline on a site with no feed, whose Re-publish has found its posts. */
+const openFeedless = async () => {
+  redesign = true
+  saved = { feedUrl: '' }
+  migration = { id: 5, status: 'done' }
+  await open('/auto-publish/7')
+}
+const FIRST_POST = 'republish-sample:5:0'
+const requests = (path: string) => asked.filter((p) => p === path).length
+const tryAgain = () => [...host.querySelectorAll('button')].find((b) => b.textContent === 'Try again')
+const pressTryAgain = async () => {
+  await act(async () => tryAgain()!.click())
+  await settle()
+}
+
+test('a site with no feed takes its sample from the Re-publish, once', async () => {
+  await openFeedless()
+  expect(page()).toMatchObject({ sample: 1, mappings: 1 })
+  expect(requests(FIRST_POST)).toBe(1)
+  expect(tryAgain()).toBeUndefined()
+})
+
+test('a Re-publish sample that fails is asked for once, until Try again is pressed', async () => {
+  failing.add(FIRST_POST)
+  await openFeedless()
+  expect(said()).toContain(`${FIRST_POST} failed`)
+  // Renders since then ask for nothing.
+  await act(async () => persist.status.setStatusNote('something else'))
+  await settle()
+  expect(requests(FIRST_POST)).toBe(1)
+
+  await pressTryAgain()
+  expect(requests(FIRST_POST)).toBe(2)
+  expect(tryAgain()).toBeDefined()
+
+  // An edit made meanwhile stays.
+  await act(async () => persist.map.replaceMappings(CUSTOM))
+  failing.clear()
+  await pressTryAgain()
+  expect(page()).toMatchObject({ sample: 1 })
+  expect(mapped()).toEqual(['summary'])
+  expect(tryAgain()).toBeUndefined()
+})
+
+test('a pipeline loaded again for another wallet takes its Re-publish sample again', async () => {
+  await openFeedless()
+  await setBilling({ token: 't2', sessionAddress: '0xbob', walletAddress: '0xbob' })
+  expect(requests('pipeline:7')).toBe(2)
+  expect(requests(FIRST_POST)).toBe(2)
+  expect(page()).toMatchObject({ sample: 1 })
+})
+
+test('Open in Setup that fails tries the same post again', async () => {
+  redesign = true
+  migration = { id: 5, status: 'done' }
+  failing.add('republish-sample:5:1')
+  await open('/auto-publish/7?tab=republish')
+  await act(async () => republishTab.onOpenInSetup(32))
+  await settle()
+  failing.clear()
+  await pressTryAgain()
+  expect(requests('republish-sample:5:1')).toBe(2)
+  expect(preview.itemIndex).toBe(1)
+  expect(tryAgain()).toBeUndefined()
+})
+
 const loadSample = async () => {
   const button = [...host.querySelectorAll('button')].find((b) => /load sample/i.test(b.textContent ?? ''))!
   await act(async () => button.click())
@@ -774,6 +974,13 @@ for (const layout of ['steps', 'one page'] as const) {
   })
 }
 
+test('support mode whose first load failed says so, not that it is still opening', async () => {
+  support = { active: true, token: 's', session: null, records: null, refusal: null, loadFailed: true, noteRefusal: () => false }
+  await open('/auto-publish/7')
+  expect(said()).toContain('Couldn’t load the owner’s Auto-publish. Reload to try again.')
+  expect(said()).not.toContain('Opening')
+})
+
 test('support sees the same hold', async () => {
   const session = { ownerAddress: WALLET, premium: true, canTurnOn: true, grantActive: true, canCreate: true }
   const records = { publications: titles, identities: [] }
@@ -793,3 +1000,341 @@ test('typing an address while an error shows doesn’t read a link for each keys
   await linkRead()
   expect(asked.filter((path) => path.startsWith('link:'))).toEqual([])
 })
+
+const chooseSample = async (title: string) => {
+  await act(async () => host.querySelector<HTMLButtonElement>('#feed-sample')!.click())
+  await act(async () => [...document.querySelectorAll<HTMLElement>('[cmdk-item]')].find((el) => el.textContent === title)!.click())
+  await settle()
+}
+/**
+ * Presses Preview on a row of the first item, which stays unanswered, then chooses the second.
+ * `answers` begin once the sample has loaded, or loading it would answer Preview already.
+ */
+const leaveSlowPreview = async (resolve: 'extract' | 'file', answers: typeof probed = {}) => {
+  moreItems = [B_URL]
+  saved = {
+    mappingDocument: {
+      mappings: [{ sourceId: 'rss-guid', propertyName: resolve === 'extract' ? 'html' : 'featureImage', resolve }],
+    } as never,
+  }
+  await open('/auto-publish/7')
+  probed = answers
+  holding(`probe:${FEED7}`)
+  await press('Preview')
+  await chooseSample(`Item of ${B_URL}`)
+}
+const landLate = async () => {
+  await act(async () => hold!.release())
+  await settle()
+}
+
+test('a failed Preview that lands after another item is chosen isn’t put on it', async () => {
+  await leaveSlowPreview('extract')
+  await landLate()
+  expect(said()).not.toContain('Could not extract this URL.')
+  expect(button('Retry')).toBeUndefined()
+})
+
+test('a file Preview that lands after another item is chosen isn’t shown under it', async () => {
+  await leaveSlowPreview('file', { [FEED7]: { class: 'image', contentType: 'image/png', mediaProxyUrl: 'https://api.example.com/media/first' } })
+  await landLate()
+  expect(host.querySelector('img[src*="/media/first"]')).toBeNull()
+  expect(said()).not.toContain('From the sample item')
+})
+
+test('a Preview that lands late doesn’t replace the next item’s', async () => {
+  await leaveSlowPreview('extract', {
+    [FEED7]: { class: 'html', extractHtml: '<p>First body</p>' },
+    [B_URL]: { class: 'html', extractHtml: '<p>Second body</p>' },
+  })
+  await press('Preview')
+  expect(samplePage).toMatchObject({ open: true, status: 'ready' })
+  expect(samplePage.model!.storedHtml).toContain('Second body')
+  await landLate()
+  expect(samplePage.model!.storedHtml).toContain('Second body')
+})
+
+test('a Preview that lands after Run test doesn’t replace its plan', async () => {
+  saved = { mappingDocument: { mappings: [{ sourceId: 'rss-guid', propertyName: 'html', resolve: 'extract' }] } as never }
+  await open('/auto-publish/7')
+  holding(`probe:${FEED7}`)
+  await press('Preview')
+  const plan = {} as Parameters<typeof persist.openTestPlan>[1]
+  await act(async () => persist.openTestPlan({ storedHtml: '<p>Tested</p>' } as never, plan))
+  await landLate()
+  expect(samplePage).toMatchObject({ mode: 'test', view: 'plan', status: 'ready' })
+  expect(samplePage.plan).toBe(plan)
+})
+
+test('a file Preview doesn’t stop a page Preview that is still loading', async () => {
+  saved = {
+    mappingDocument: {
+      mappings: [
+        { sourceId: 'rss-guid', propertyName: 'html', resolve: 'extract' },
+        { sourceId: 'rss-guid', propertyName: 'featureImage', resolve: 'file' },
+      ],
+    } as never,
+  }
+  await open('/auto-publish/7')
+  probed = { [FEED7]: { class: 'html', extractHtml: '<p>First body</p>' } }
+  holding(`probe:${FEED7}`)
+  const previews = () => [...host.querySelectorAll('button')].filter((b) => b.textContent === 'Preview')
+  expect(previews()).toHaveLength(2)
+  // The html row is above the image's.
+  const [page, file] = previews()
+  await act(async () => page!.click())
+  await act(async () => file!.click())
+  await landLate()
+  expect(samplePage).toMatchObject({ open: true, status: 'ready' })
+  expect(samplePage.model!.storedHtml).toContain('First body')
+})
+
+test('a row’s Preview error goes when another sample item is chosen', async () => {
+  moreItems = [B_URL]
+  saved = {
+    mappingDocument: {
+      mappings: [{ sourceId: 'rss-title', propertyName: 'title' }, { sourceId: 'rss-guid', propertyName: 'html', resolve: 'extract' }],
+    } as never,
+  }
+  await open('/auto-publish/7')
+  await press('Preview')
+  expect(said()).toContain('Could not extract this URL.')
+  expect(button('Retry')).toBeDefined()
+
+  await chooseSample(`Item of ${B_URL}`)
+  expect(host.querySelector('#feed-sample')!.textContent).toBe(`Item of ${B_URL}`)
+  expect(said()).not.toContain('Could not extract this URL.')
+  expect(button('Retry')).toBeUndefined()
+  expect(button('Preview')).toBeDefined()
+})
+
+for (const { list, mappings, toast, confirm } of [
+  {
+    list: 'a saved list',
+    mappings: withAuthors([]),
+    toast: '1 draft identity named from the feed.',
+    confirm: true,
+  },
+  {
+    list: 'a list Save hasn’t made yet',
+    mappings: [{ sourceId: 'rss-title', propertyName: 'title' }],
+    toast: '1 draft identity named from the feed. Published when you Save.',
+    confirm: false,
+  },
+]) {
+  test(`accepting a joint name on ${list} says when its draft is published`, async () => {
+    identities.owned = [{ ref: '0xada', name: 'Ada Reyes', published: true, seedUid: '0xada' }]
+    moreItems = ['Ada Reyes and Bo Lind']
+    saved = { mappingDocument: { mappings } as never }
+    await open('/auto-publish/7')
+    if (!confirm) {
+      await act(async () => persist.map.replaceMappings(withAuthors([])))
+      await settle()
+    }
+    await press('Assign both')
+    expect(toasts).toEqual([toast])
+    expect(said().includes('Confirm: Publish Bo Lind…')).toBe(confirm)
+  })
+}
+
+// --- what outlives the layouts ----------------------------------------------------
+
+/** The page draws "Checking subscription…" in place of either layout, then the layout again. */
+const checkSubscription = async (meanwhile: () => Promise<void> = async () => {}) => {
+  await setPremium({ loading: true })
+  expect(said()).toContain('Checking subscription…')
+  expect(host.querySelector('nav[aria-label="Sections"]')).toBeNull()
+  await meanwhile()
+  await setPremium({})
+}
+const currentTab = () => host.querySelector('nav[aria-label="Sections"] [aria-current="page"]')?.textContent
+
+test('the tab, the chosen step and the Re-publish home outlive a subscription check', async () => {
+  redesign = true
+  migration = { id: 5, status: 'done' }
+  await open('/auto-publish/7')
+  await act(async () => step('Which items').click())
+  await press('Items')
+  await checkSubscription()
+  expect(currentTab()).toBe('Items')
+  await press('Setup')
+  expect(currentStep()).toBe('when')
+
+  await act(async () => [...host.querySelectorAll<HTMLButtonElement>('nav[aria-label="Sections"] button')].at(-1)!.click())
+  expect(republishTab.home).toBe('source')
+  await act(async () => republishTab.onHome('publication'))
+  await checkSubscription()
+  expect(said()).toContain('republish tab')
+  expect(republishTab.home).toBe('publication')
+})
+
+test('a typed address still loads when a subscription check comes between', async () => {
+  redesign = true
+  await open('/auto-publish/new')
+  await type(TYPED)
+  await checkSubscription(() => wait(900))
+  expect(requests(`sample:${TYPED}`)).toBe(1)
+  expect(page()).toMatchObject({ feedUrl: TYPED, sample: 1 })
+})
+
+test('a fix, its test and the edit since outlive a subscription check, which moves no focus', async () => {
+  redesign = true
+  moreItems = ['b']
+  tested = (guid) => (guid === 'b' ? { outcome: 'hold', reason: 'Missing html.', field: 'html', missing: ['html'] } : {})
+  await open('/auto-publish/7')
+  await press('Run test')
+  await act(async () => row('Item of b').click())
+  await settle()
+  await press('Choose another source')
+  await edit()
+  await checkSubscription()
+  expect(currentStep()).toBe('shape')
+  expect(said()).toContain('Would hold. Missing html.')
+  expect(said()).toContain('Changed. Save, then run the test again to check it.')
+  expect(document.activeElement).toBe(document.body)
+
+  await press('Back to the test')
+  expect(currentStep()).toBe('publish')
+  expect(said()).toContain('Settings changed since this test')
+  expect(preview.itemIndex).toBe(1)
+  expect(document.activeElement!.textContent).toBe('Settings changed since this test')
+})
+
+test('a test goes on through a subscription check', async () => {
+  redesign = true
+  moreItems = ['b']
+  await open('/auto-publish/7')
+  holding('test:b')
+  await press('Run test')
+  await checkSubscription(landLate)
+  expect(currentStep()).toBe('publish')
+  expect(step('Publish').textContent).toContain('2 would publish')
+})
+
+test('unsaved edits on the one page outlive a subscription check', async () => {
+  await open('/auto-publish/7')
+  await edit()
+  await type('https://other.example.com/rss')
+  await checkSubscription()
+  expect(field().value).toBe('https://other.example.com/rss')
+  expect(mapped()).toEqual(['summary'])
+})
+
+// --- what each layout draws -------------------------------------------------------
+
+test('the preview’s arrows go round the feed, and are absent over one item', async () => {
+  redesign = true
+  moreItems = ['b', 'c']
+  await open('/auto-publish/7')
+  expect(preview).toMatchObject({ itemIndex: 0, itemCount: 3, itemTitle: `Item of ${FEED7}` })
+  await act(async () => preview.onPrev!())
+  await settle()
+  expect(preview).toMatchObject({ itemIndex: 2, itemTitle: 'Item of c' })
+  await act(async () => preview.onNext!())
+  await settle()
+  expect(preview.itemIndex).toBe(0)
+
+  moreItems = []
+  await visit('/auto-publish/8')
+  expect(preview).toMatchObject({ itemIndex: 0, itemCount: 1, onPrev: undefined, onNext: undefined })
+})
+
+test('over a Re-publish’s post the arrows go round its posts', async () => {
+  await openFeedless()
+  expect(preview).toMatchObject({ itemIndex: 0, itemCount: 2, itemTitle: 'Post 0', itemXml: null })
+  await act(async () => preview.onPrev!())
+  await settle()
+  expect(preview).toMatchObject({ itemIndex: 1, itemTitle: 'Post 1' })
+  await act(async () => preview.onNext!())
+  await settle()
+  expect(preview.itemIndex).toBe(0)
+})
+
+test('one page draws every section and no steps or tabs', async () => {
+  failing.add(`sample:${FEED7}`)
+  await open('/auto-publish/7')
+  expect(said()).toContain('Load sample to restore the map.')
+  failing.clear()
+  await loadSample()
+  await act(async () => persist.status.setError('Couldn’t read the feed.'))
+  await settle()
+  expect(host.querySelector('[role="alert"]')!.textContent).toBe('Couldn’t read the feed.')
+  expect([...host.querySelectorAll('[data-step], nav')]).toEqual([])
+  for (const text of ['Feed', 'When', 'Publication', 'Map', 'Runs', 'Run of 7']) expect(said()).toContain(text)
+  expect(host.querySelector('#feed-sample')).not.toBeNull()
+})
+
+test('Items says when nothing has come through, and repeats the page’s error', async () => {
+  redesign = true
+  await open('/auto-publish/new')
+  await press('Items')
+  expect(said()).toContain('Nothing has come through yet.')
+  await act(async () => persist.status.setError('Couldn’t read the feed.'))
+  await settle()
+  expect(host.querySelector('[role="alert"]')!.textContent).toBe('Couldn’t read the feed.')
+})
+
+const BOTH = 'Ada Reyes and Bo Lind'
+for (const layout of ['steps', 'one page'] as const) {
+  test(`Save’s confirm sends the records it lists, and can’t be cancelled while busy (${layout})`, async () => {
+    redesign = layout === 'steps'
+    const calls: unknown[] = []
+    const records = [{ kind: 'publication', name: 'The Mag', seedLocalId: 'local-1' }] as never
+    persisted = {
+      confirmIntent: 'save',
+      confirmCopyState: { needsConfirm: true, title: 'Publish The Mag…', body: [], confirmLabel: 'Publish', records },
+      publishStepIndex: 2,
+      cancelConfirm: () => void calls.push('cancel'),
+      finishPersist: async (...args) => void calls.push(args),
+    }
+    await open('/auto-publish/7')
+    expect(said()).toContain('Confirm: Publish The Mag…')
+    expect(confirm.liveStepIndex).toBe(2)
+    confirm.onConfirm()
+    confirm.onCancel()
+    expect(calls).toEqual([['save', records, true], 'cancel'])
+    await act(async () => persist.status.setBusy(true))
+    expect(confirm.busy).toBe(true)
+    confirm.onCancel()
+    expect(calls).toHaveLength(2)
+  })
+
+  test(`assigning a held name asks before it publishes the held item (${layout})`, async () => {
+    redesign = layout === 'steps'
+    identities.owned = [
+      { ref: '0xada', name: 'Ada Reyes', published: true, seedUid: '0xada' },
+      { ref: '0xbo', name: 'Bo Lind', published: true, seedUid: '0xbo' },
+    ]
+    moreItems = [BOTH]
+    heldAuthor = BOTH
+    saved = { enabled: true, mappingDocument: { mappings: withAuthors([]) } as never }
+    await open('/auto-publish/7')
+    if (redesign) {
+      await act(async () => step('Authors').click())
+      await act(async () => assignAuthor([{ value: BOTH, refs: ['0xada', '0xbo'] }]))
+      await settle()
+    } else await press('Assign both')
+    const dialog = () => document.querySelector('[role="dialog"]')
+    expect(dialog()!.textContent).toContain(`Publish the held item by ${BOTH}?`)
+    await act(async () => [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === 'Publish it')!.click())
+    await settle()
+    expect(asked).toContain(`release:7:${BOTH}`)
+    expect(dialog()).toBeNull()
+  })
+
+  test(`a refusal leaves support a page it can read and not change (${layout})`, async () => {
+    redesign = layout === 'steps'
+    const session = { ownerAddress: WALLET, premium: true, canTurnOn: true, grantActive: true, canCreate: true }
+    const records = { publications: titles, identities: [] }
+    support = { active: true, token: 's', session, records, refusal: 'access_off', noteRefusal: () => null }
+    await open('/auto-publish/7')
+    expect(said()).toContain('0xada')
+    if (redesign) await act(async () => step('Feed').click())
+    expect(field().closest('fieldset')!.disabled).toBe(true)
+    if (redesign) await press('Items')
+    expect(said()).toContain('Run of 7')
+    expect(host.querySelector('fieldset')!.disabled).toBe(true)
+    // Deleting is the owner's alone.
+    expect(host.querySelector('[aria-label*="More"]')).toBeNull()
+  })
+}

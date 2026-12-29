@@ -12,7 +12,7 @@ const SPECIMEN = 3
 const [pubs, posts, idents] = await Promise.all([
   publicationDirectory(),
   postDirectory(),
-  identityDirectory(),
+  identityDirectory().then(({ rows }) => rows),
 ])
 
 const pubRows = pubs.slice(0, SPECIMEN)

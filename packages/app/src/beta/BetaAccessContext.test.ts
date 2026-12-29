@@ -32,7 +32,10 @@ mock.module('~/platform/runtimeEnv', () => ({
   isDesktopRuntime: () => false,
   readRuntimeEnv: (name: string) => (name === 'BETA_GATE_ENABLED' ? '1' : undefined),
 }))
-mock.module('~/helpers/permapressApi', () => ({ apiFetch: async () => ({ token: 'beta-token' }) }))
+mock.module('~/helpers/permapressApi', () => ({
+  ApiError: class ApiError extends Error {},
+  apiFetch: async () => ({ token: 'beta-token' }),
+}))
 
 const { createRoot } = await import('react-dom/client')
 const { BetaAccessProvider, useBetaAccess } = await import('./BetaAccessContext')

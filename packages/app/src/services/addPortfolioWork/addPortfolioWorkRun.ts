@@ -1,4 +1,4 @@
-import { defineRun, type RunDefinition, type RunRow, type RunView } from 'durable-runs'
+import { defineRun, isLive, type RunDefinition, type RunRow, type RunView } from 'durable-runs'
 import { blobToDataUrl } from '~/helpers/image'
 import type { CardRun } from '~/helpers/runningCard'
 import type { PortfolioImageCandidate, PortfolioResolveResponse } from '~/helpers/portfolioApi'
@@ -283,7 +283,7 @@ export type AddWorkStep = 'fetching' | 'reading' | 'savingCopy' | 'readingFile' 
 
 /** The step a row names while its run is going. */
 export function stepOf(run: Pick<RunRow, 'status' | 'currentStep' | 'input'>): AddWorkStep {
-  if (run.status !== 'pending' && run.status !== 'running' && run.status !== 'waiting') return 'done'
+  if (!isLive(run.status)) return 'done'
   const source = (run.input as { source?: string } | undefined)?.source
   const key = run.currentStep?.key
   if (key === 'read') return 'reading'

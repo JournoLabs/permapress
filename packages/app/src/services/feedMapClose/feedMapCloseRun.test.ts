@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
-import { createLockTable, createRuns, type RunRow } from 'durable-runs'
+import { createLockTable, createRuns, type RunView } from 'durable-runs'
 import { memoryStore } from 'durable-runs/memory'
 import { crashMatrix, EffectLedger } from 'durable-runs/testing'
 import {
   confirmRunOf,
   createFeedMapCloseRun,
-  reconcilePublish,
+  feedMapCardRun,
   type FeedMapCloseDeps,
   type FeedMapCloseInput,
-  type PublishState,
 } from './feedMapCloseRun'
+import { reconcilePublish, type PublishState } from './feedMapRunShared'
 
 const publication = { kind: 'publication' as const, name: 'The Paper', seedLocalId: 'pub-local' }
 const author = { kind: 'identity' as const, name: 'Ada', seedLocalId: 'ada-local' }
@@ -250,9 +250,9 @@ describe('reconciling a record’s publish', () => {
 })
 
 describe('what the confirm shows', () => {
-  const row = (over: Partial<RunRow>): RunRow =>
-    ({ id: 'r', kind: 'feed-map-close', status: 'running', input: INPUT, ...over }) as RunRow
-  const show = (over: Partial<RunRow>) =>
+  const row = (over: Partial<RunView>): RunView =>
+    ({ id: 'r', kind: 'feed-map-close', status: 'running', input: INPUT, ...over }) as RunView
+  const show = (over: Partial<RunView>) =>
     confirmRunOf({ run: row(over), steps: [], hidden: false, publishStepIndex: 2, closingStepIndex: 5 })
 
   test('names the record publishing', () => {
@@ -273,13 +273,23 @@ describe('what the confirm shows', () => {
     expect(run.waitingOn).toContain('account')
   })
 
+  // As the engine parks it: no current or failed step, only the journal's unfinished one.
+  const unknownPublish: Partial<RunView> = {
+    status: 'waiting',
+    waitingFor: 'answer',
+    currentStep: null,
+    steps: [{ key: 'publish:pub-local', status: 'started', attempt: 1, startedAt: 1 }],
+  }
+
   test('an unknown publish says it wasn’t sent again', () => {
-    const run = show({
-      status: 'waiting',
-      waitingFor: 'answer',
-      failedStep: 'publish:pub-local',
-    })
+    const run = show(unknownPublish)
     expect(run.state).toBe('failed')
     expect(run.error).toContain('The Paper may already be published')
+  })
+
+  test('the card names the record an unknown publish was for', () => {
+    expect(feedMapCardRun(row(unknownPublish), 0)?.line).toBe(
+      'Couldn’t tell whether The Paper published. Open it to check.',
+    )
   })
 })

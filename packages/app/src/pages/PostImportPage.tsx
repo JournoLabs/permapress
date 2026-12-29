@@ -28,7 +28,7 @@ const PostImportPage: FC = () => {
 
   const pathname = location.pathname
 
-  const { importPost, isLoading, status, failedStep, importedPostId, } = useImportPost()
+  const { importPost, isLoading, status, failedStep, failureMessage, importedPostId, } = useImportPost()
 
   useEffect(() => {
     if (importedPostId && pathname === '/posts/import') {
@@ -102,7 +102,7 @@ const PostImportPage: FC = () => {
                     {
                       status === 'failure' && !isLoading && (
                         <p className={'text-sm text-ink'} role={'status'}>
-                          {failureCopy[failedStep ?? 'fetch']}
+                          {failureMessage ?? failureCopy[failedStep ?? 'fetch']}
                         </p>
                       )
                     }

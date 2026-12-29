@@ -1,4 +1,4 @@
-import { useCallback, useState, type MutableRefObject } from 'react'
+import { useCallback, useRef, useState, type MutableRefObject } from 'react'
 import type { FieldMapping, SourceNode } from '@seedprotocol/mapping'
 import type { FieldMapperRow } from '@seedprotocol/mapping/react'
 import AssembleStack, { SlugFact } from '~/components/Feed/AssembleStack'
@@ -73,8 +73,21 @@ export function useSampleGuest({
   const [sampleGuestView, setSampleGuestView] = useState<SampleGuestView>('html')
   const [sampleGuest, setSampleGuest] = useState<SampleGuestState>(IDLE_GUEST)
 
-  /** Closes the guest and drops the previews: the sample or the map they showed is gone. */
+  /**
+   * What the guest and the file preview were last asked to show. A Preview's answer can take
+   * seconds, so one that has been replaced meanwhile, or whose sample is gone, is dropped.
+   */
+  const guestTurn = useRef(0)
+  const fileTurn = useRef(0)
+
+  /**
+   * Closes the guest and drops the previews and their errors: the sample or the map they showed is
+   * gone, and the next item's sources have the same ids.
+   */
   const clear = useCallback(() => {
+    guestTurn.current += 1
+    fileTurn.current += 1
+    setResolveErrors({})
     setResolvePreview(null)
     setSampleGuestOpen(false)
     setSampleGuest(IDLE_GUEST)
@@ -82,6 +95,7 @@ export function useSampleGuest({
 
   /** Run test opens the guest on Plan. */
   const openTestPlan = useCallback((model: SamplePreviewModel, plan: FeedMapTestPlan) => {
+    guestTurn.current += 1
     setSampleGuestMode('test')
     setSampleGuestView('plan')
     setSampleGuestOpen(true)
@@ -114,6 +128,8 @@ export function useSampleGuest({
 
   const openExtractPreview = useCallback(
     async (source: SourceNode, options?: { force?: boolean }) => {
+      const turn = ++guestTurn.current
+      fileTurn.current += 1
       setSampleGuestMode('extract')
       setSampleGuestView('html')
       setSampleGuestOpen(true)
@@ -132,6 +148,7 @@ export function useSampleGuest({
       if (!extractHtml && url) {
         setSampleGuest({ status: 'loading', model: null, plan: null })
         const resolved = await resolveForPreview(url, EXTRACT_FAILED)
+        if (turn !== guestTurn.current) return
         if (typeof resolved.extractHtml === 'string') extractHtml = resolved.extractHtml
         if (resolved.error && !extractHtml) return fail(resolved.error)
       }
@@ -149,6 +166,7 @@ export function useSampleGuest({
 
   const openResolvedFilePreview = useCallback(
     async (source: SourceNode, options?: { force?: boolean }) => {
+      const turn = ++fileTurn.current
       const url = sourceUrl(source) || source.value || ''
       const fail = (message: string) => {
         noteResolveError(source.id, message)
@@ -167,6 +185,7 @@ export function useSampleGuest({
       if (!mediaProxyUrl && url) {
         setResolvePreview({ kind: 'file', url, status: 'loading' })
         const resolved = await resolveForPreview(url, FILE_FAILED)
+        if (turn !== fileTurn.current) return
         if (resolved.error && !resolved.mediaProxyUrl) return fail(resolved.error)
         mediaProxyUrl = typeof resolved.mediaProxyUrl === 'string' ? resolved.mediaProxyUrl : ''
         contentType = resolved.contentType || contentType
@@ -204,6 +223,7 @@ export function useSampleGuest({
   }, [noteResolveError, openResolvedFilePreview, resolvePreview])
 
   const openAssemblePreview = useCallback(() => {
+    guestTurn.current += 1
     const model = composeSamplePreview(sources, mappingsRef.current, POST_FEED_MAP_TARGETS)
     setSampleGuestMode('extract')
     setSampleGuestView('page')

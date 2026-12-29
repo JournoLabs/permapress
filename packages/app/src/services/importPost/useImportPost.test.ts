@@ -10,8 +10,9 @@ Object.assign(globalThis, { window: dom.window, document: dom.window.document, n
 const SRC = path.resolve(import.meta.dir, '../..')
 let fetchCalls = 0
 let needsSession = false
+let fetchError: Error = new Error('no /api/fetch-text')
 mock.module(path.join(SRC, 'platform/fetch.ts'), () => ({
-  fetchText: async () => { fetchCalls += 1; throw new Error('no /api/fetch-text') },
+  fetchText: async () => { fetchCalls += 1; throw fetchError },
   fetchTextNeedsSession: () => needsSession,
 }))
 // The author declines to sign in: no stored session, and ensureSession comes back empty.
@@ -26,6 +27,7 @@ const React = await import('react')
 const { createRoot } = await import('react-dom/client')
 const { act } = await import('react')
 const { useImportPost } = await import('./useImportPost')
+const { ApiError } = await import('~/helpers/permapressApi')
 
 test('a failed import reports failure, clears isLoading and accepts a new submit', async () => {
   let api: ReturnType<typeof useImportPost> | undefined
@@ -68,3 +70,23 @@ test('on web, an author who does not sign in gets the sign-in failure and no fet
   await act(async () => { root.unmount() })
   needsSession = false
 })
+
+for (const { status, message, told } of [
+  { status: 429, message: 'Too many requests. Try again later.', told: 'Too many requests. Try again later.' },
+  { status: 504, message: 'Page fetch timed out', told: undefined },
+]) {
+  test(`a fetch the API answers with ${status} ${told ? 'passes on what it said' : 'keeps our own words'}`, async () => {
+    fetchError = new ApiError(message, status)
+    let api: ReturnType<typeof useImportPost> | undefined
+    const Harness = () => { api = useImportPost(); return null }
+    const root = createRoot(document.getElementById('root')!)
+    await act(async () => { root.render(React.createElement(Harness)) })
+
+    await act(async () => { void api!.importPost('https://example.com/d') })
+    await act(async () => { await new Promise((r) => setTimeout(r, 100)) })
+    expect(api!.failedStep).toBe('fetch')
+    expect(api!.failureMessage).toBe(told)
+
+    await act(async () => { root.unmount() })
+  })
+}

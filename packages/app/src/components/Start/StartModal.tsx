@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState, type FC, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useCreateItem } from '@seedprotocol/react'
-import { useIsAutoConnecting } from 'thirdweb/react'
+import { signIn, useWalletStatus } from '~/wallet'
 import { X } from 'lucide-react'
 import HowCards from '~/components/Start/HowCards'
-import { useImprintSignIn } from '~/components/Wallet/ImprintConnectButton'
 import { startStore, type StartPath } from '~/helpers/gettingStarted'
 import { featureOn } from '~/helpers/features'
 import { requestEasSync, useEasSyncInProgress } from '~/helpers/easSync'
+import { postEditPath } from '~/helpers/publishRecordRoutes'
+import { useCreateAndOpen } from '~/hooks/useCreateAndOpen'
 import { useGettingStarted, type StepKey } from '~/hooks/useGettingStarted'
 import { cn } from '~/lib/utils'
 import { buttonVariants, inkVerbClass } from '~/components/ui/button'
@@ -46,6 +47,8 @@ type Step = {
   /** Where the step happens, when it can't be taken from here yet (0192). */
   wait?: string
   done?: ReactNode
+  /** Why its action didn't work. */
+  error?: string | null
 }
 
 /**
@@ -57,9 +60,18 @@ const StartModal: FC = () => {
   const { store } = g
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const { signIn } = useImprintSignIn()
-  const { createItem, isLoading: isCreating } = useCreateItem()
-  const isAutoConnecting = useIsAutoConnecting()
+  const { createItem } = useCreateItem()
+  const {
+    start: newPost,
+    isCreating,
+    error: newPostError,
+  } = useCreateAndOpen(
+    () => createItem('Post'),
+    postEditPath,
+    'Couldn’t create a post. Try again.',
+    startStore.close,
+  )
+  const restoring = useWalletStatus() === 'restoring'
   const syncing = useEasSyncInProgress()
   const [changing, setChanging] = useState(false)
 
@@ -69,7 +81,7 @@ const StartModal: FC = () => {
   // list its steps lead to (0196).
   // Signed out, there is nothing to pull, so the sync isn't waited on. Signed in, Start asks for the
   // pull itself rather than relying on the route to: only Posts pulls on view.
-  const settled = g.loaded && !isAutoConnecting && (!g.connected || !syncing)
+  const settled = g.loaded && !restoring && (!g.connected || !syncing)
   const needsDecision = g.shown && !store.autoOpened && !g.hasPublished
   useEffect(() => {
     if (needsDecision && g.connected) void requestEasSync({ minIntervalMs: 30_000 })
@@ -89,21 +101,15 @@ const StartModal: FC = () => {
     [navigate],
   )
 
-  const newPost = useCallback(async () => {
-    if (isCreating) return
-    const post = await createItem('Post')
-    if (post) go(`/posts/${post.seedLocalId}/edit`)
-  }, [createItem, go, isCreating])
-
   // Sign-in started here comes back here, so the step can be seen turning into a fact.
   const startSignIn = useCallback(async () => {
     startStore.close()
     await signIn()
     startStore.open()
-  }, [signIn])
+  }, [])
 
   const postLink = (p: { seedLocalId: string; title: string }) => (
-    <Link to={`/posts/${p.seedLocalId}/edit`} onClick={() => startStore.close()} className={factLinkClass}>
+    <Link to={postEditPath(p.seedLocalId)} onClick={() => startStore.close()} className={factLinkClass}>
       {p.title}
     </Link>
   )
@@ -121,7 +127,8 @@ const StartModal: FC = () => {
           : {
               title: 'Write a post',
               detail: 'Start a draft on this device. Write here, or paste from wherever you draft.',
-              action: { label: isCreating ? 'Creating…' : 'New post', run: () => void newPost() },
+              action: { label: isCreating ? 'Creating…' : 'New post', run: newPost },
+              error: newPostError,
               done: g.draft ? <>Draft · {postLink(g.draft)}</> : g.publishedPost ? <>Post · {postLink(g.publishedPost)}</> : null,
             }
       case 'signin':
@@ -141,7 +148,7 @@ const StartModal: FC = () => {
         return {
           title: 'Publish it',
           detail: 'Read it over, then press Publish. The price shows beside the button first.',
-          action: g.draft ? { label: 'Open draft', run: () => go(`/posts/${g.draft!.seedLocalId}/edit`) } : undefined,
+          action: g.draft ? { label: 'Open draft', run: () => go(postEditPath(g.draft!.seedLocalId)) } : undefined,
           wait: 'In the editor',
           done: g.publishedPost ? <>Published · {postLink(g.publishedPost)}</> : null,
         }
@@ -190,6 +197,11 @@ const StartModal: FC = () => {
             {s.title}
           </div>
           {!done ? <div className="max-w-[56ch] text-[13px] text-ink-2">{s.detail}</div> : null}
+          {!done && s.error ? (
+            <p className="mt-1.5 text-[12.5px] text-danger" role="alert">
+              {s.error}
+            </p>
+          ) : null}
         </div>
         <div className="col-start-2 mt-2 sm:col-start-auto sm:mt-0 sm:justify-self-end sm:text-right">{right}</div>
       </li>

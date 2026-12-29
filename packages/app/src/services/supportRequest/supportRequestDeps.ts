@@ -1,4 +1,3 @@
-import { revokePublishAutomation } from '@seedprotocol/publish/thirdweb'
 import {
   checkKeyToRemove,
   fetchAutomationGrant,
@@ -8,9 +7,8 @@ import {
   upsertFeedPipeline,
 } from '~/helpers/autoPublishApi'
 import { updateSupportAccess } from '~/helpers/billingApi'
-import { enrollAutomation } from '~/helpers/enrollAutomation'
 import { parsePublishWhen } from '~/helpers/feedMapWhen'
-import { loadRevokeSdk, revokeFor } from '~/helpers/keyRemoval'
+import { revokeFor } from '~/helpers/keyRemoval'
 import { ApiError } from '~/helpers/permapressApi'
 import { fetchSupportRequest, reportSupportAction } from '~/helpers/supportRequestApi'
 import {
@@ -19,6 +17,7 @@ import {
   turnFeedsOn,
   type SupportRequestDeps,
 } from '~/services/supportRequest/supportRequestRun'
+import { enrollAutomation, loadRevokeSdk, revokePublishAutomation } from '~/wallet/seedAccount'
 
 export const supportRequestDeps: SupportRequestDeps = {
   async removeOldKeys(token) {

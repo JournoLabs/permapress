@@ -7,19 +7,18 @@ import PageContainer from '~/components/Page/PageContainer'
 import PostsEmpty from '~/components/Post/PostsEmpty'
 import PageHeader from '~/components/Page/PageHeader'
 import OwnedListRows from '~/components/Page/OwnedListRows'
+import { postEditPath } from '~/helpers/publishRecordRoutes'
 import { useOwnedList } from '~/hooks/useOwnedList'
 import { useCreateAndOpen } from '~/hooks/useCreateAndOpen'
 import { Button, buttonVariants } from '~/components/ui/button'
 import { cn } from '~/lib/utils'
-
-const postPath = (id: string) => `/posts/${id}/edit`
 
 const PostsPage: FC = () => {
   const list = useOwnedList({ modelName: 'Post', noun: ['post', 'posts'] })
   const { createItem } = useCreateItem()
   const create = useCreateAndOpen(
     () => createItem('Post'),
-    postPath,
+    postEditPath,
     'Couldn’t create a post. Try again.',
   )
 

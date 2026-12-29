@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   ManagedAccountPublishError,
   PublishGasError,
+  PublishNotAuthorizedError,
   PublishServiceUnreachableError,
   UploadTooLargeError,
 } from '@seedprotocol/publish'
@@ -12,6 +13,7 @@ import {
   formatPublishRecordFailure,
   publishFailureTechnicalDetail,
   publishRecordTechnicalDetail,
+  withoutRetrySentences,
 } from './formatPublishFailureMessage'
 
 const developerText = 'UserOp reverted: tx 0xabc, revert Executor__NotAllowed()'
@@ -256,5 +258,56 @@ describe('coded service failures (Seed 0.8.4)', () => {
     expect(formatPublishRecordFailure({ errorMessage: 'estimate timed out', errorCode: 'GAS_ESTIMATE_UNAVAILABLE' })).toBe(
       formatPublishFailureMessage(error),
     )
+  })
+})
+
+describe('a line on a page with no Retry', () => {
+  test.each([
+    ['ATTESTATION_OUTCOME_UNKNOWN', undefined],
+    ['ATTESTATION_ATTEMPT_OPEN', undefined],
+    ['ATTESTATION_RECORD_FAILED', undefined],
+    ['GAS_ESTIMATE_UNAVAILABLE', undefined],
+    ['BUNDLER_UNREACHABLE', '{"userOpSent":false}'],
+    ['BUNDLER_UNREACHABLE', '{}'],
+  ])('%s %s loses what Retry does and keeps the rest', (errorCode, errorService) => {
+    const line = formatPublishRecordFailure({ errorMessage: 'x', errorCode, errorService }, { env: 'development' })
+    expect(line).toMatch(/\bRetry\b/)
+    const without = withoutRetrySentences(line)
+    expect(without).not.toMatch(/\bRetry\b/)
+    expect(without).toMatch(/^.{30,}\.$/)
+    expect(line.startsWith(without.slice(0, 30))).toBe(true)
+    if (errorService) expect(without).toContain('In development, check that the local twin')
+  })
+
+  test('a line that never named Retry is unchanged', () => {
+    const line = formatPublishRecordFailure({ errorMessage: 'x', errorCode: 'USEROP_REVERTED' })
+    expect(withoutRetrySentences(line)).toBe(line)
+  })
+})
+
+describe('the upload allowance (0354)', () => {
+  const words = 'This publish needs 12 MB and you have 4 MB left. Nothing was uploaded.'
+
+  test('a publish refused before it uploads shows the reason alone, live or saved', () => {
+    const error = new PublishNotAuthorizedError('seed-1', new Error(words))
+    expect(formatPublishFailureMessage(error)).toBe(words)
+    expect(formatPublishRecordFailure({ errorMessage: error.message })).toBe(words)
+  })
+
+  test('a refused upload says why instead of its status', () => {
+    for (const [status, line] of [
+      [401, 'This publish was started too long ago to finish. Publish again.'],
+      [402, 'This publish is larger than what is left of your publishing allowance.'],
+      [429, 'There have been too many uploads for now. Try again in an hour.'],
+    ] as const) {
+      const text = `Batch upload failed: ${status}`
+      expect(formatPublishFailureMessage(new Error(text))).toBe(line)
+      expect(formatPublishRecordFailure({ errorMessage: text })).toBe(line)
+      expect(publishRecordTechnicalDetail({ errorMessage: text })).toBe(text)
+    }
+  })
+
+  test('any other upload failure is unchanged', () => {
+    expect(formatPublishFailureMessage(new Error('Batch upload failed: 500'))).toBe('Batch upload failed: 500')
   })
 })

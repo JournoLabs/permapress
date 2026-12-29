@@ -334,11 +334,13 @@ if (pinnedArg) {
     process.exit(2)
   }
   const { createListings, relationUid } = await import('@permapress/imprint')
-  const { siteQueryBySchema } = await import('../src/lib/query')
+  const { siteClaimsByIdentity, siteGetClaims, siteQueryBySchema } = await import('../src/lib/query')
   // The site's listing, with the query cache off so a rerun after a Publish sees EAS as it is now.
   const { portfolioListing } = createListings({
     queryBySchema: siteQueryBySchema,
     getSeeds: (uids, options) => getSeeds(uids, { ...options, cache: false }),
+    getClaims: siteGetClaims,
+    claimsByIdentity: siteClaimsByIdentity,
   })
 
   const clip = await read(want.clip)

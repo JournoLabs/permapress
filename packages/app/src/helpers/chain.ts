@@ -1,5 +1,3 @@
-import { optimismSepolia } from 'thirdweb/chains'
-import { defineChain, type Chain } from 'thirdweb'
 import type { PublishConfig } from '@seedprotocol/publish'
 import type { SeedConfig } from '@seedprotocol/sdk'
 import {
@@ -13,8 +11,8 @@ import {
 import { readRuntimeEnv } from '~/platform/runtimeEnv'
 
 /**
- * The only file in the app that may import `thirdweb/chains` / `viem/chains` (ESLint enforces
- * it). Everything else asks for `getAppChain()` or `appChainProfile`.
+ * The app's chain. Nothing else may import `viem/chains` (ESLint enforces it): read
+ * `appChainProfile` instead. Thirdweb's chain object is made from it in `wallet/thirdweb/appChain.ts`.
  *
  * Keys are read with `readRuntimeEnv` (desktop `window.ENV`, then `VITE_${key}`). Unset: OP Sepolia.
  */
@@ -37,24 +35,8 @@ if (appChainProfile.preset === 'twin' && !import.meta.env.DEV) {
 // Imprint and the reader build seal links from the active profile.
 setChainProfile(appChainProfile)
 
-function toThirdwebChain(profile: ChainProfile): Chain {
-  // Unchanged default: thirdweb's own definition, its edge RPC, its explorer list.
-  if (profile.id === optimismSepolia.id && !profile.rpcUrl) return optimismSepolia
-  return defineChain({
-    id: profile.id,
-    name: profile.name,
-    nativeCurrency: profile.nativeCurrency,
-    testnet: profile.testnet || undefined,
-    ...(profile.rpcUrl ? { rpc: profile.rpcUrl } : {}),
-  })
-}
-
-const appChain = toThirdwebChain(appChainProfile)
-
-/** thirdweb chain for wallets, smart accounts and the connect button. */
-export function getAppChain(): Chain {
-  return appChain
-}
+/** OP Sepolia, the chain Seed's own defaults describe. */
+const OP_SEPOLIA_ID = CHAIN_PRESETS[DEFAULT_CHAIN_PRESET].id
 
 /**
  * Same chain and indexer as the OP Sepolia preset: the data every existing local database holds.
@@ -62,7 +44,7 @@ export function getAppChain(): Chain {
  */
 function readsOpSepolia(profile: ChainProfile): boolean {
   return (
-    profile.id === optimismSepolia.id &&
+    profile.id === OP_SEPOLIA_ID &&
     profile.easGraphqlUrl === CHAIN_PRESETS[DEFAULT_CHAIN_PRESET].easGraphqlUrl
   )
 }
@@ -125,12 +107,12 @@ export function getPublishChainConfig(
   factoryAddress: string | undefined = readChainEnv('THIRDWEB_ACCOUNT_FACTORY_ADDRESS'),
 ): PublishChainConfig {
   const managedAccountFactoryAddress = factoryAddress?.trim()
-  if (!managedAccountFactoryAddress && profile.id !== optimismSepolia.id) {
+  if (!managedAccountFactoryAddress && profile.id !== OP_SEPOLIA_ID) {
     throw new Error(
       `No account factory for ${profile.name} (chain ${profile.id}). Set VITE_THIRDWEB_ACCOUNT_FACTORY_ADDRESS.`,
     )
   }
-  const chain = profile.id === optimismSepolia.id ? {} : { chain: toViemChain(profile) }
+  const chain = profile.id === OP_SEPOLIA_ID ? {} : { chain: toViemChain(profile) }
   const thirdweb = thirdwebWalletOptions(profile)
   return {
     ...chain,

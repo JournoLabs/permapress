@@ -1,10 +1,10 @@
 import type { Item } from '@seedprotocol/sdk'
 import { waitForPublishActor } from '@seedprotocol/publish'
-import type { Account } from 'thirdweb/wallets'
 import type { ActorRef } from 'xstate'
 import { formatPublishFailureMessage } from '~/helpers/formatPublishFailureMessage'
 import { PUBLISH_REFUSAL_MESSAGES, startPublish } from '~/helpers/startPublish'
 import { isPublishAwaitingRetry } from '~/components/PublishProcess/publishRunSteps'
+import type { WalletSession } from '~/wallet'
 
 type SeedUidRead = () => string | undefined | null | Promise<string | undefined | null>
 
@@ -15,7 +15,7 @@ type SeedUidRead = () => string | undefined | null | Promise<string | undefined 
  */
 export async function publishRecordAndWait(input: {
   item: Item<any>
-  account: Account
+  account: WalletSession
   name: string
   getSeedUid: SeedUidRead
 }): Promise<{ seedUid: string }> {
@@ -27,6 +27,21 @@ export async function publishRecordAndWait(input: {
   )
   if (started.outcome === 'refused') throw new Error(started.detail ?? PUBLISH_REFUSAL_MESSAGES[started.refusal])
   return waitForPublishSeedUid({ publish: started.publish, seedLocalId: item.seedLocalId, name, getSeedUid })
+}
+
+/**
+ * Seed stops its publishes on `beforeunload` and picks them up in the next page. The old page can
+ * still write to a durable run's journal then, and a stop noted there as a failure would end a run
+ * whose record goes on to publish. So a stop as the page leaves is held back; it is only said if the
+ * page is still here later, because the person chose to stay.
+ */
+const STAYED_AFTER_MS = 30 * 1000
+let leavingAt = Number.NEGATIVE_INFINITY
+// Capturing, so this runs before Seed's own listener.
+globalThis.window?.addEventListener('beforeunload', () => (leavingAt = Date.now()), { capture: true })
+
+async function untilStayed(): Promise<void> {
+  if (Date.now() - leavingAt < STAYED_AFTER_MS) await new Promise((resolve) => setTimeout(resolve, STAYED_AFTER_MS))
 }
 
 /** Seed writes the uid on success; the caller's read of it can take a moment to follow. */
@@ -46,6 +61,7 @@ export async function waitForPublishSeedUid(input: {
   try {
     await waitForPublishActor(input.publish, input.seedLocalId)
   } catch {
+    await untilStayed()
     throw new Error(publishEndedCopy(input.publish, input.name))
   }
 

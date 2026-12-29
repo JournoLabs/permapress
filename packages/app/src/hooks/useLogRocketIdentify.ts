@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react'
-import { useActiveAccount } from 'thirdweb/react'
+import { useWalletSession } from '~/wallet'
 import { identifyLogRocketUser, isLogRocketEnabled } from '~/helpers/logRocket'
 
 /** Tag LogRocket sessions with the connected wallet address when staging recording is on. */
 export function useLogRocketIdentify(): void {
-  const account = useActiveAccount()
+  const session = useWalletSession()
   const lastUid = useRef<string | null>(null)
 
   useEffect(() => {
     if (!isLogRocketEnabled()) return
-    const address = account?.address?.trim()
+    const address = session?.address?.trim()
     if (!address) {
       lastUid.current = null
       return
@@ -18,5 +18,5 @@ export function useLogRocketIdentify(): void {
     if (lastUid.current === uid) return
     lastUid.current = uid
     void identifyLogRocketUser(uid, { address })
-  }, [account?.address])
+  }, [session?.address])
 }

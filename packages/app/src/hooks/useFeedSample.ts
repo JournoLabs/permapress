@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   buildResolvedSourceNodes,
   rssItemToSources,
@@ -18,6 +18,7 @@ import {
 } from '~/helpers/feedMapResolve'
 import { sourceUrl } from '~/helpers/feedMapSources'
 import type { FeedMapStatus } from '~/hooks/useFeedMapStatus'
+import { useLatestCallback } from '~/hooks/useLatestCallback'
 
 /** The status note for a sample: which item it is, then what enrich and the map found. */
 function sampleNote(
@@ -45,13 +46,13 @@ function sampleNote(
 export function useFeedSample({
   getMappings,
   onSampleMapped,
-  status: { setError, setStatusNote, withSession },
+  status: { busy, setError, setStatusNote, withSession },
 }: {
   /** The map as last written. */
   getMappings: () => FieldMapping[]
   /** The sample changed. `mappings` is the map to use with it; undefined keeps the current one. */
   onSampleMapped: (mappings: FieldMapping[] | undefined) => void
-  status: Pick<FeedMapStatus, 'setError' | 'setStatusNote' | 'withSession'>
+  status: Pick<FeedMapStatus, 'busy' | 'setError' | 'setStatusNote' | 'withSession'>
 }) {
   const [feedUrl, setFeedUrl] = useState('')
   const [feedItems, setFeedItems] = useState<SourceNode[][]>([])
@@ -88,8 +89,11 @@ export function useFeedSample({
     mapUrlRef.current = url.trim()
   }, [])
 
+  /** How many times the sample was reset, so what loads one by itself knows to do it again. */
+  const [resets, setResets] = useState(0)
   /** loadPipeline starts from no sample. */
   const reset = useCallback(() => {
+    setResets((n) => n + 1)
     setRepublishSample(null)
     setSources([])
     setFeedItems([])
@@ -309,6 +313,24 @@ export function useFeedSample({
     })
   }, [feedUrl, getMappings, loadSampleForUrl, setError, setStatusNote, withSession])
 
+  // Setup loads the sample once a typed address looks like one and typing pauses (0298).
+  const autoLoad = useRef<number | undefined>(undefined)
+  const loadNow = useLatestCallback(() => {
+    if (busy) {
+      autoLoad.current = window.setTimeout(loadNow, 500)
+      return
+    }
+    void handlePreview()
+  })
+  useEffect(() => () => window.clearTimeout(autoLoad.current), [])
+  const loadSoon = useCallback(
+    (url: string) => {
+      window.clearTimeout(autoLoad.current)
+      if (/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(url.trim())) autoLoad.current = window.setTimeout(loadNow, 800)
+    },
+    [loadNow],
+  )
+
   return {
     feedUrl,
     setFeedUrl,
@@ -329,7 +351,9 @@ export function useFeedSample({
     stepRepublishSample,
     selectSampleIndex,
     handlePreview,
+    loadSoon,
     keepMapFor,
     reset,
+    resets,
   }
 }

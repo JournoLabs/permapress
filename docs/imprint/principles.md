@@ -421,15 +421,16 @@ the body is its `e-content`, and the editor edits only that.
 **68 — The estimate is a fact about this snapshot. It lives with Publish. When
 Publish leaves, it leaves.**
 The headline is what they pay, not the network total. The dollars are the
-control; when a community wallet pays the whole quote, the control is
-Covered. Two decimals at `$0.01` and above; below a cent, enough extra
-digits to make a non-zero amount visible. The panel is paper and always
-names the dollars. Hide lives in More. Stillness is specification, not a
+control; when they pay nothing for a quote that costs something, the control
+is Covered, and nothing names who pays. Two decimals at `$0.01` and above;
+below a cent, enough extra digits to make a non-zero amount visible. The
+panel is paper and always names the dollars. Hide lives in More. Stillness is specification, not a
 setting. A pipeline does not get a forecast. Each run keeps the number that
 was true when it started. Free is a claim about the medium.
 `S22` · [`0129`](./decisions/0129-estimate-is-a-fact-beside-publish.md),
 [`0130`](./decisions/0130-covered-still-names-the-dollars.md),
-[`0131`](./decisions/0131-sub-cent-uses-enough-decimals.md)
+[`0131`](./decisions/0131-sub-cent-uses-enough-decimals.md),
+[`0353`](./decisions/0353-covered-does-not-say-who-pays.md)
 
 **69 — The feed map is a sequence. Feed, then When, then Publication, then Map.**
 Load sample does not need a title. When is omitted until a sample exists.

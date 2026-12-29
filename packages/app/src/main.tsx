@@ -13,16 +13,17 @@ import {
 } from 'react-router'
 import '~/index.css'
 import '~/fonts.css'
-import { initPublish } from '@seedprotocol/publish'
-import { PublishProvider } from '@seedprotocol/publish/thirdweb'
+import { initPublish, PublishProvider } from '@seedprotocol/publish'
 import LoadingScreen from '~/components/LoadingScreen'
+import { WalletHost } from '~/wallet/WalletHost'
+import { authorizePublish } from '~/helpers/publishPass'
 import { BillingSessionProvider } from '~/billing/BillingSessionContext'
 import { BetaAccessProvider } from '~/beta/BetaAccessContext'
 import { SeedProvider } from '@seedprotocol/react'
 import App from '~/App'
-import BetaAccessLayout from '~/components/Beta/BetaAccessLayout'
 import IdentitiesPage from '~/pages/IdentitiesPage'
 import SeedGateLayout from '~/components/Shell/SeedGateLayout'
+import { shellRoutes } from '~/components/Shell/shellRoutes'
 
 /** Phase 0 checks for the Portfolio build. Dev builds only; the import is dropped from production. */
 const PortfolioSeedChecksPage = import.meta.env.DEV
@@ -56,22 +57,26 @@ import { redirectLegacyHashRoutes } from '~/helpers/redirectLegacyHashRoutes'
 import { startArweaveGateway } from '~/helpers/startArweaveGateway'
 import { TooltipProvider } from '~/components/ui/tooltip'
 import { isDesktopRuntime } from '~/platform/runtimeEnv'
-import { deployManagedAccountForPublish } from '~/helpers/deployManagedAccountForPublish'
+import { deployManagedAccountForPublish } from '~/wallet/seedAccount'
 import { requireDevSettings } from '~/helpers/devSettings'
 import { warnOnExecutorConfigMismatch } from '~/helpers/executorConfigCheck'
 import { syncInAppWalletAuthToken } from '~/helpers/syncInAppWalletAuthToken'
-import { isBetaGateEnabled } from '~/helpers/betaAccess'
 import { captureSupportToken } from '~/support/supportToken'
 import { SupportSessionProvider } from '~/support/SupportSessionContext'
+import { captureClaimKey, watchClaimKeys } from '~/claim/claimKeys'
 import { initLogRocket } from '~/helpers/logRocket'
 import { setStartFreshRestart } from '~/helpers/startFresh'
 import { PERMAPRESS_ARWEAVE_UPLOAD_TAGS } from '~/helpers/publishConstants'
 import { twinPublishConfig } from '~/twin'
-import { withSignInOptions } from '~/helpers/signInOptions'
+import { withSignInOptions } from '~/wallet/signInOptions'
 
 // Must run before React mounts ConnectButton AutoConnect — copies bare
 // walletToken-{clientId} into seedProtocol:inAppPublish: so first-login refresh works.
 syncInAppWalletAuthToken()
+
+// Before LogRocket, which records the page's address: a claim link's key leaves it here (0348).
+captureClaimKey()
+watchClaimKeys()
 
 // Staging-only (VITE_LOGROCKET_APP_ID). No-ops in production / desktop.
 void initLogRocket()
@@ -91,6 +96,7 @@ async function bootstrap(publishChain: PublishChainConfig): Promise<void> {
     autoDeployManagedAccount: true,
     deployManagedAccount: deployManagedAccountForPublish,
     arweaveUploadTags: PERMAPRESS_ARWEAVE_UPLOAD_TAGS,
+    authorizePublish,
     ...twinPublishConfig,
     thirdweb: withSignInOptions(publishChain.thirdweb),
   })
@@ -125,6 +131,7 @@ function renderApp(): void {
               <SupportSessionProvider>
                 <SeedProvider>
                   <RouterProvider router={router} />
+                  <WalletHost />
                 </SeedProvider>
               </SupportSessionProvider>
             </BillingSessionProvider>
@@ -204,24 +211,13 @@ function buildAppRoutes(): React.ReactElement {
 }
 
 function buildShellRoutes(): React.ReactElement {
-  const appTree = (
+  return shellRoutes(
     <Route element={<SeedGateLayout />} errorElement={<RouteErrorPage />}>
       <Route path="/" element={<App />}>
         <Route index element={<Navigate to="/posts" replace />} />
         {buildAppRoutes()}
       </Route>
-    </Route>
-  )
-
-  // Never on desktop.
-  if (!isBetaGateEnabled()) {
-    return appTree
-  }
-
-  return (
-    <Route element={<BetaAccessLayout />} errorElement={<RouteErrorPage />}>
-      {appTree}
-    </Route>
+    </Route>,
   )
 }
 

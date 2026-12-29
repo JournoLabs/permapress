@@ -1,4 +1,4 @@
-import { FC, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { FC, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import {
   ConnectButton as ConnectButtonThirdweb,
   lightTheme,
@@ -9,7 +9,7 @@ import {
   useIsAutoConnecting,
 } from 'thirdweb/react'
 import { useBillingSession } from '~/billing/BillingSessionContext'
-import { getAppChain } from '~/helpers/chain'
+import { getAppChain } from '~/wallet/thirdweb/appChain'
 import { twinDetailsModal } from '~/twin'
 import type { Account, Wallet } from 'thirdweb/wallets'
 import { client as seedClient } from '@seedprotocol/sdk'
@@ -30,36 +30,13 @@ import {
   readUserChoseDisconnect,
   syncInAppWalletAuthToken,
 } from '~/helpers/syncInAppWalletAuthToken'
-import { syncOwnedAddressesToSeed } from '~/helpers/syncOwnedAddressesToSeed'
-import { createWalletSync } from '~/helpers/walletSync'
+import { syncOwnedAddressesToSeed } from '~/wallet/thirdweb/syncOwnedAddressesToSeed'
+import { createWalletSync } from '~/wallet/thirdweb/walletSync'
 import { shortenHex, TOKEN_HEX } from '@permapress/imprint'
-import { Info } from 'lucide-react'
-import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '~/components/ui/popover'
+import { Popover, PopoverAnchor, PopoverContent } from '~/components/ui/popover'
 import { useSignOutHold } from '~/hooks/useRunHold'
-
-const chromePillBase: CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 7,
-  padding: '6px 14px',
-  borderRadius: 9999,
-  fontSize: 12.5,
-  fontWeight: 700,
-  cursor: 'pointer',
-  whiteSpace: 'nowrap',
-  minWidth: 0,
-  height: 'auto',
-  lineHeight: 1.2,
-  boxShadow: 'none',
-}
-
-/** Disconnected — quiet chrome outline (0092). */
-const connectPillStyle: CSSProperties = {
-  ...chromePillBase,
-  border: '1px solid var(--line)',
-  background: 'var(--paper)',
-  color: 'var(--ink)',
-}
+import { SIGN_IN_TITLE } from '~/wallet/store'
+import { chromePillBase, connectPillStyle, SignInLabel, WhySeed } from '~/wallet/WalletButton'
 
 /** Connected — quiet paper pill + status dot. */
 const connectedPillStyle: CSSProperties = {
@@ -101,34 +78,6 @@ function seedProtocolAppMetadata() {
   return { name: 'Seed Protocol', url: 'https://seedprotocol.io', logoUrl }
 }
 
-/** Every sign-in names Seed, because the code email comes from Seed Protocol (0297). */
-export const SIGN_IN_TITLE = 'Sign in with Seed'
-
-/** *with Seed* drops under 640px; the ⓘ beside it stays (0297). */
-const SignInLabel: FC = () => (
-  // One inline span: the pill is a flex row with a gap, which would split two text nodes.
-  <span>
-    Sign in<span className="imprint-connect__seed"> with Seed</span>
-  </span>
-)
-
-/** Why the code comes from Seed Protocol. Click, not hover: the top bar is on touch screens too (0297). */
-const WhySeed: FC = () => (
-  <Popover>
-    <PopoverTrigger
-      type="button"
-      aria-label="Why Seed?"
-      className="imprint-why-seed inline-flex size-7 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-wash hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-    >
-      <Info aria-hidden="true" className="size-4" strokeWidth={1.75} />
-    </PopoverTrigger>
-    <PopoverContent align="end" className="w-auto max-w-72 rounded-none p-3 text-[12.5px] leading-snug text-ink-2">
-      PermaPress publishes through Seed Protocol, so you sign in with a Seed account, and a sign-in code
-      sent by email comes from Seed Protocol. Other apps built on Seed will use the same account.
-    </PopoverContent>
-  </Popover>
-)
-
 /** Disconnect flag cleared and billing resumed: what a deliberate sign-in means (0195). */
 function afterDeliberateConnect(resumeSessionOnConnect: () => void): void {
   markPublishWalletConnected()
@@ -136,18 +85,18 @@ function afterDeliberateConnect(resumeSessionOnConnect: () => void): void {
 }
 
 /**
- * Opens the same sign-in modal as Connect, from anywhere: Start's *Sign in* row and Publish while
- * signed out (0195). Resolves to the wallet, or `null` when the author closes the modal. Seed sync
- * stays in `ImprintConnectButton`'s connection effect, which is mounted in the top bar.
+ * Opens the same sign-in modal as Connect, for `signIn` from `~/wallet`: Start's *Sign in* row and
+ * Publish while signed out (0195). Resolves false when the author closes the modal. Seed sync stays
+ * in `ImprintConnectButton`'s connection effect, which is mounted in the top bar.
  */
-export function useImprintSignIn() {
-  const { connect, isConnecting } = useConnectModal()
+export function useImprintSignIn(): (title: string) => Promise<boolean> {
+  const { connect } = useConnectModal()
   const { resumeSessionOnConnect } = useBillingSession()
 
-  const signIn = useCallback(
-    async (title = SIGN_IN_TITLE): Promise<Wallet | null> => {
+  return useCallback(
+    async (title) => {
       try {
-        const wallet = await connect({
+        await connect({
           client: getClient(),
           wallets: getWalletsForConnectButton(),
           chain: getAppChain(),
@@ -159,18 +108,15 @@ export function useImprintSignIn() {
           size: 'compact',
         })
         afterDeliberateConnect(resumeSessionOnConnect)
-        return wallet
+        return true
       } catch {
         // Closed without signing in.
-        return null
+        return false
       }
     },
     [connect, resumeSessionOnConnect],
   )
-
-  return { signIn, isConnecting }
 }
-
 
 function waitUntilSeedInitialized(): Promise<void> {
   if (seedClient.isInitialized()) return Promise.resolve()
@@ -221,12 +167,25 @@ const ConnectedWalletPill: FC<{ address: string }> = ({ address }) => (
   </span>
 )
 
+/** Ends the app's session for a wallet that has been disconnected. */
+export function endSession(): Promise<void> {
+  // Sets the disconnect flag and removes both in-app token keys before its first await.
+  const disconnected = disconnectPublishWallet()
+  clearBillingSessionAfterWalletDisconnect()
+  PublishManager.stopAll()
+  return disconnected.catch((err) => {
+    console.warn('[ImprintConnectButton] Failed to clear seed client addresses:', err)
+  })
+}
+
 /**
  * Imprint-styled wallet control for app chrome.
  * Uses Thirdweb's ConnectButton for modals; registers the session with `@seedprotocol/publish`.
  * Host styling stays in PermaPress — not in the shared publish package.
+ *
+ * `endRef` holds what ends the session while the button is mounted, for `signOut` from `~/wallet`.
  */
-const ImprintConnectButton: FC = () => {
+const ImprintConnectButton: FC<{ endRef: RefObject<(() => Promise<void>) | null> }> = ({ endRef }) => {
   const config = usePublishConfig()
   const wallet = useActiveWallet()
   const activeAccount = useActiveAccount()
@@ -292,17 +251,19 @@ const ImprintConnectButton: FC = () => {
     void walletSync.sync(wallet, { managed: Boolean(config.useModularExecutor) })
   }, [wallet, activeAccount?.address, connectionStatus, isAutoConnecting, walletSync, config])
 
-  const handleDisconnect = () => {
-    // Sets the disconnect flag and removes both in-app token keys before its first await.
-    const disconnected = disconnectPublishWallet()
+  const handleDisconnect = useCallback(() => {
+    const ended = endSession()
     setAutoConnectEnabled(false)
-    clearBillingSessionAfterWalletDisconnect()
-    PublishManager.stopAll()
     walletSync.disconnected()
-    void disconnected.catch((err) => {
-      console.warn('[ImprintConnectButton] Failed to clear seed client addresses:', err)
-    })
-  }
+    return ended
+  }, [walletSync])
+
+  useLayoutEffect(() => {
+    endRef.current = handleDisconnect
+    return () => {
+      endRef.current = null
+    }
+  }, [endRef, handleDisconnect])
 
   const handleConnect = async (activeWallet: Wallet) => {
     const account = activeWallet.getAccount()
@@ -338,7 +299,7 @@ const ImprintConnectButton: FC = () => {
             chains={[getAppChain()]}
             detailsModal={twinDetailsModal}
             onConnect={handleConnect}
-            onDisconnect={handleDisconnect}
+            onDisconnect={() => void handleDisconnect()}
             theme={imprintTheme}
             appMetadata={seedProtocolAppMetadata()}
             connectModal={{

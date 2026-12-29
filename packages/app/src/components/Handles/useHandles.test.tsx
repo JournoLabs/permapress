@@ -18,7 +18,7 @@ Object.assign(globalThis, {
 type Read = { token: string; resolve: (list: HandlesList) => void; reject: (err: Error) => void }
 let token: string | null = 'ada'
 let reads: Read[] = []
-mock.module('thirdweb/react', () => ({ useActiveAccount: () => ({ address: '0xada' }) }))
+mock.module('~/wallet', () => ({ useWalletSession: () => ({ address: '0xada' }) }))
 mock.module('~/billing/BillingSessionContext', () => ({
   useBillingSession: () => ({ token, status: null, error: null, ensureSession: async () => token }),
 }))

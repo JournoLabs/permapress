@@ -32,7 +32,9 @@ let published = false
 let standIns = false
 const calls = { useItems: 0, publications: 0, pull: 0 }
 
+const seedReact = await import('@seedprotocol/react')
 mock.module('@seedprotocol/react', () => ({
+  ...seedReact,
   useItems: ({ modelName }: { modelName: string }) => {
     calls.useItems += 1
     if (modelName === 'Publication') {
@@ -43,11 +45,12 @@ mock.module('@seedprotocol/react', () => ({
   },
   useItem: () => ({ item: undefined, isLoading: true, error: null }),
 }))
-mock.module('thirdweb/react', () => ({
-  useActiveAccount: () => undefined,
-  useActiveWalletChain: () => undefined,
+mock.module('~/wallet', () => ({ useWalletSession: () => null }))
+mock.module('~/helpers/features', () => ({
+  useFeature: (name: string) => standIns && name === 'stand-ins',
+  featureOn: () => standIns,
+  PERMAPRESS_ENV: 'development',
 }))
-mock.module('~/helpers/features', () => ({ useFeature: () => standIns, featureOn: () => standIns }))
 mock.module('~/helpers/easSync', () => ({
   useEasPullOnView: () => {
     calls.pull += 1
@@ -194,14 +197,14 @@ test('stand-ins are listed apart with who keeps each, only while the flag is on 
   ]
   const off = await renderAt('/identities')
   expect(off.textContent).toContain('Jane')
-  expect(off.textContent).not.toContain('Stand-ins')
+  expect(off.textContent).not.toContain('Kept bylines')
   expect(off.textContent).not.toContain('Kept by')
   expect(calls.publications).toBe(0)
   act(() => root?.unmount())
 
   standIns = true
   const on = await renderAt('/identities')
-  expect(on.querySelector('h2')?.textContent).toBe('Stand-ins')
+  expect(on.querySelector('h2')?.textContent).toBe('Kept bylines')
   expect(on.querySelector('section')?.textContent).toContain('Kept by Saltline Press')
   expect(on.querySelector('section')?.textContent).not.toContain('Ada')
 })

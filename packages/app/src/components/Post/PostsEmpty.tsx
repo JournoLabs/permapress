@@ -1,6 +1,6 @@
 import type { FC } from 'react'
 import { Link } from 'react-router'
-import { useActiveAccount } from 'thirdweb/react'
+import { useWalletSession } from '~/wallet'
 import EmptyList from '~/components/Page/EmptyList'
 import { buttonVariants } from '~/components/ui/button'
 
@@ -12,14 +12,14 @@ type Props = {
 }
 
 const PostsEmpty: FC<Props> = ({ onCreate, isCreating, error }) => {
-  const account = useActiveAccount()
+  const session = useWalletSession()
 
   return (
     <EmptyList
       title="No posts yet"
       lede="A post is a draft on this device until you publish it. Publishing writes a permanent record."
       connectStrip={
-        account
+        session
           ? undefined
           : 'Connect an account to download posts you’ve already published.'
       }

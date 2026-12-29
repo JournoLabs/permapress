@@ -19,6 +19,24 @@ export const NO_TAB_LINE = {
 } as const
 
 /**
+ * What a saved run no tab holds waits for, and its line. `walletAddresses` is every address this
+ * tab's publish wallet may publish as; null with no wallet registered, undefined when not read. Seed
+ * 0.8.4 restores or takes over a publish only in a tab whose wallet publishes as the run's address,
+ * so a reload can't help when it doesn't.
+ */
+export function noTabWait(
+  record: Pick<PublishProcessRecord, 'persistedSnapshot'>,
+  walletAddresses: ReadonlySet<string> | null | undefined,
+): { line: string; waitsForWallet?: true } {
+  if (walletAddresses === null) return { line: NO_TAB_LINE.connect, waitsForWallet: true }
+  const address = publishStateContext(record.persistedSnapshot)?.address
+  if (typeof address === 'string' && address && walletAddresses && !walletAddresses.has(address.toLowerCase())) {
+    return { line: NO_TAB_LINE.switchAccount(address), waitsForWallet: true }
+  }
+  return { line: NO_TAB_LINE.reload }
+}
+
+/**
  * A Seed publish as a card row, or null when it isn't the card's: one that ended before this page
  * load. `since` is when this tab first saw its step, as the row's seconds count from there.
  * `holder` is which tab runs it (0304); unknown counts as this tab's.
@@ -29,11 +47,7 @@ export function publishCardRun(input: {
   loadedAt: number
   stepSince: (step: string) => number
   holder?: PublishLockHolder
-  /**
-   * Every address this tab's publish wallet may publish as; null with no wallet registered,
-   * undefined when not read. Seed 0.8.4 restores or takes over a publish only in a tab whose wallet
-   * publishes as the run's address, so a reload can't help when it doesn't.
-   */
+  /** As `noTabWait` takes them. */
   walletAddresses?: ReadonlySet<string> | null
 }): CardRun | null {
   const { record, name, loadedAt } = input
@@ -52,19 +66,16 @@ export function publishCardRun(input: {
 
   if (record.status === 'in_progress') {
     // No tab runs it: a reload restores it, or marks it interrupted when it can't resume.
-    if (input.holder === 'none') {
-      const address = publishStateContext(record.persistedSnapshot)?.address
-      if (input.walletAddresses === null) {
-        return { ...base, phase: 'stopped', line: NO_TAB_LINE.connect, waitsForWallet: true }
-      }
-      if (typeof address === 'string' && address && input.walletAddresses && !input.walletAddresses.has(address.toLowerCase())) {
-        return { ...base, phase: 'stopped', line: NO_TAB_LINE.switchAccount(address), waitsForWallet: true }
-      }
-      return { ...base, phase: 'stopped', line: NO_TAB_LINE.reload }
-    }
+    if (input.holder === 'none') return { ...base, phase: 'stopped', ...noTabWait(record, input.walletAddresses) }
     const elsewhere = input.holder === 'other-tab' ? { elsewhere: true } : {}
     if (isRecoverableAttestationRecord(record)) {
-      return { ...base, ...elsewhere, phase: 'failed', line: 'Couldn’t attest. Open it to try again.' }
+      return {
+        ...base,
+        ...elsewhere,
+        phase: 'failed',
+        line: 'Couldn’t attest. Open it to try again.',
+        waitsForRetry: true,
+      }
     }
     const step = PUBLISH_RUN_STEPS[index]!.name
     return { ...base, ...elsewhere, phase: 'live', step, since: input.stepSince(`${record.id}:${step}`) }
@@ -73,12 +84,13 @@ export function publishCardRun(input: {
   if ((record.completedAt ?? record.updatedAt ?? 0) < loadedAt) return null
   if (record.status === 'completed') return { ...base, phase: 'done', line: 'Published', sealed: true }
   if (record.status === 'interrupted') {
-    return { ...base, phase: 'failed', line: 'Stopped when the tab closed. Publish again to finish it.' }
+    return { ...base, phase: 'failed', line: 'Stopped before it finished. Publish again to finish it.' }
   }
   const verb = FAILED_VERB[index] ?? 'publish'
   return {
     ...base,
     phase: 'failed',
-    line: verb === 'attest' ? 'Couldn’t attest. Open it to try again.' : `Couldn’t ${verb}. Nothing was published.`,
+    // Ended, so there is nothing to retry.
+    line: verb === 'attest' ? 'Couldn’t attest. Publish again to start over.' : `Couldn’t ${verb}. Nothing was published.`,
   }
 }

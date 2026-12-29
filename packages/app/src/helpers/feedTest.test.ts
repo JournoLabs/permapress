@@ -115,7 +115,7 @@ describe('the words', () => {
     const at = (key: string, stale = false) => previewLine(running, key, stale)
     expect(at('g0')).toBe('Would publish as shown here.')
     expect(previewLine({ ...running, rows: [row(0, answer({ newStandIns: ['Jane Doe'] }))] }, 'g0', false)).toBe(
-      'Would publish as shown here. Under a new stand-in: Jane Doe.',
+      'Would publish as shown here. Under a new kept byline: Jane Doe.',
     )
     expect(at('g1')).toBe('Would hold. Nobody is assigned to Sam Okafor.')
     expect(at('g2')).toBe('Testing this item…')

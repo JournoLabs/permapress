@@ -12,6 +12,9 @@ const revoked = new Set<string>()
 /** Seeds `getSeed` reads but the indexer doesn't list yet, as in the seconds after a Publish. */
 const unlisted = new Set<string>()
 const reads: { uid: string; cache?: boolean }[] = []
+/** Live claims: stand-in uid → claiming identity uid, both lowercase (0293). */
+const claims = new Map<string, string>()
+let claimsFail = false
 const add = (seed: SeedRecord) => (seeds.set(seed.seedUid.toLowerCase(), seed), seed)
 const seed = (seedUid: string, schemaName: string, data: Record<string, unknown>, attester = OWNER): SeedRecord =>
   ({ seedUid, schemaName, attester, timeCreated: 0, data }) as SeedRecord
@@ -32,6 +35,12 @@ mock.module('./query', () => ({
   },
   siteGetSeeds: async (uids: string[]) =>
     new Map(uids.flatMap((u) => (seeds.has(u.toLowerCase()) ? [[u, seeds.get(u.toLowerCase())!]] : []))),
+  siteGetClaims: async (uids: string[]) => {
+    if (claimsFail) throw new Error('EAS did not answer')
+    return new Map(uids.flatMap((u) => (claims.has(u.toLowerCase()) ? [[u, { identityUid: claims.get(u.toLowerCase())! }]] : [])))
+  },
+  siteClaimsByIdentity: async (uid: string) =>
+    [...claims].filter(([, by]) => by === uid.toLowerCase()).map(([standIn]) => standIn),
 }))
 
 const {
@@ -54,6 +63,8 @@ beforeEach(() => {
   seeds.clear()
   revoked.clear()
   unlisted.clear()
+  claims.clear()
+  claimsFail = false
   reads.length = 0
   pub = add(seed(ledger, 'publication', { name: 'The Ledger' }))
   add(seed(ana, 'identity', { display_name: 'Ana Ruiz' }))
@@ -168,7 +179,7 @@ describe('posts', () => {
 
   test('postAuthors reads the authors in order', async () => {
     const post = add(seed(postUid, 'post', { title: 'Tender', authors: [ana, uid('ffffffff', 9)] }))
-    expect((await postAuthors(post)).map((a) => a.seedUid)).toEqual([ana])
+    expect((await postAuthors(post)).authors.map((a) => a.seedUid)).toEqual([ana])
   })
 
   test('postAuthors names the title keeping a stand-in, only when one attester made both', async () => {
@@ -178,7 +189,7 @@ describe('posts', () => {
       seed(uid('eeeeeeee', 8), 'identity', { name: 'Not Jane', keptFor: title.seedUid }, '0x00000000000000000000000000000000000000ff'),
     )
     const post = add(seed(postUid, 'post', { authors: [kept.seedUid, forged.seedUid, ana] }))
-    const authors = await postAuthors(post)
+    const { authors } = await postAuthors(post)
     expect(authors.map((a) => a.keptBy?.seedUid ?? null)).toEqual([title.seedUid, null, null])
   })
 
@@ -187,5 +198,61 @@ describe('posts', () => {
     const kept = add(seed(uid('eeeeeeee', 6), 'identity', { keptFor: title.seedUid }))
     expect((await identityKeeper(kept))?.seedUid).toBe(title.seedUid)
     expect(await identityKeeper(add(seed(uid('eeeeeeee', 5), 'identity', {})))).toBeNull()
+  })
+})
+
+describe('claims (0293, 0348)', () => {
+  const standInUid = uid('eeeeeeee', 3)
+  const janeUid = uid('99999999', 1)
+  const postUid = uid('dddddddd', 1)
+  let standIn: SeedRecord
+  let post: SeedRecord
+
+  beforeEach(() => {
+    standIn = add(seed(standInUid, 'identity', { displayName: 'Jane Doe', keptFor: ledger }))
+    add(seed(janeUid, 'identity', { displayName: 'Jane D.' }, OTHER))
+    post = add(seed(postUid, 'post', { title: 'Tender', authors: [standInUid] }))
+  })
+
+  test("a claimed stand-in's byline is the claiming identity, with no kept by line", async () => {
+    claims.set(standInUid, janeUid)
+    const { authors, claimsUnread } = await postAuthors(post)
+    expect(authors.map((a) => [a.seedUid, a.keptBy])).toEqual([[janeUid, null]])
+    expect(claimsUnread).toBe(false)
+  })
+
+  test('a post naming both prints the person once', async () => {
+    claims.set(standInUid, janeUid)
+    const both = add(seed(postUid, 'post', { title: 'Tender', authors: [standInUid, ana, janeUid] }))
+    expect((await postAuthors(both)).authors.map((a) => a.seedUid)).toEqual([janeUid, ana])
+  })
+
+  test("a claimed stand-in's address redirects, by slug and by full uid", async () => {
+    claims.set(standInUid, janeUid)
+    for (const segment of ['jane-doe-eeeeeeee', 'old-name-eeeeeeee', standInUid]) {
+      expect(await resolveIdentitySegment(segment)).toMatchObject({
+        status: 'redirect',
+        location: '/identities/jane-d-99999999',
+        seed: { seedUid: janeUid },
+      })
+    }
+    // The claimer's own address is untouched.
+    expect(await resolveIdentitySegment('jane-d-99999999')).toMatchObject({ status: 'ok', claimsUnread: false })
+  })
+
+  test('a failed claim read prints the stand-in and says the claims are unread', async () => {
+    claims.set(standInUid, janeUid)
+    claimsFail = true
+    const { authors, claimsUnread } = await postAuthors(post)
+    expect(authors.map((a) => [a.seedUid, a.keptBy?.seedUid])).toEqual([[standInUid, ledger]])
+    expect(claimsUnread).toBe(true)
+    expect(await resolveIdentitySegment('jane-doe-eeeeeeee')).toEqual({ status: 'ok', seed: standIn, claimsUnread: true })
+  })
+
+  test("once the claim ends the stand-in's page is back", async () => {
+    const resolved = await resolveIdentitySegment('jane-doe-eeeeeeee')
+    expect(resolved).toEqual({ status: 'ok', seed: standIn, claimsUnread: false })
+    expect((await identityKeeper(standIn))?.seedUid).toBe(ledger)
+    expect((await postAuthors(post)).authors.map((a) => a.keptBy?.seedUid)).toEqual([ledger])
   })
 })

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { StepRow } from 'durable-runs'
+import { isLive, type StepRow } from 'durable-runs'
 import { useRuns } from 'durable-runs/react'
 import type { FieldMapping, SourceNode } from '@seedprotocol/mapping'
 import { PUBLISH_RUN_STEPS } from '~/components/PublishProcess/publishRunSteps'
@@ -23,6 +23,7 @@ import {
   type FeedMapPublishRecord,
 } from '~/helpers/feedMapFirstPublish'
 import type { UnassignedAuthor } from '~/helpers/unassignedAuthor'
+import { isRunWorking } from '~/helpers/runKinds'
 import { sampleItemTitle } from '~/helpers/feedMapResolve'
 import { composeSamplePreview, type SamplePreviewModel } from '~/helpers/feedMapSamplePreview'
 import {
@@ -37,12 +38,13 @@ import { errorMessage, type FeedMapStatus } from '~/hooks/useFeedMapStatus'
 import type { usePublicationChoice } from '~/hooks/usePublicationChoice'
 import { useRecordPublishStep } from '~/hooks/useRecordPublishStep'
 import {
-  closeProgress,
+  closeInputOf,
+  closeOutputOf,
   confirmRunOf,
   FEED_MAP_CLOSE_KIND,
   type FeedMapCloseInput,
-  type FeedMapCloseOutput,
 } from '~/services/feedMapClose/feedMapCloseRun'
+import { closeProgress } from '~/services/feedMapClose/feedMapRunShared'
 import { runs } from '~/services/runs/appRuns'
 
 type Publication = Pick<
@@ -138,8 +140,8 @@ export function useFeedMapPersist({
   const closeRun = latestRun && !latestRun.dismissedAt && latestRun.id !== putAwayId ? latestRun : undefined
   const closeRunId = closeRun?.id
   const closeRunUpdated = closeRun?.updatedAt
-  const closeLive = closeRun?.status === 'pending' || closeRun?.status === 'running' || closeRun?.status === 'waiting'
-  const closeInput = closeRun?.input as unknown as FeedMapCloseInput | undefined
+  const closeLive = closeRun !== undefined && isLive(closeRun.status)
+  const closeInput = closeRun && closeInputOf(closeRun)
   const persistWorking = closeLive ? (closeInput?.intent ?? null) : null
 
   const [closeSteps, setCloseSteps] = useState<StepRow[]>([])
@@ -194,9 +196,9 @@ export function useFeedMapPersist({
   const appliedRef = useRef<string | null>(null)
   const closeStatus = closeRun?.status
   useEffect(() => {
-    if (closeStatus !== 'completed' || !closeRunId || appliedRef.current === closeRunId) return
+    if (closeStatus !== 'completed' || !closeRun || !closeRunId || appliedRef.current === closeRunId) return
     appliedRef.current = closeRunId
-    const output = closeRun?.output as unknown as FeedMapCloseOutput
+    const output = closeOutputOf(closeRun)!
     const shown = Boolean(closeInput?.confirm) && !runHidden
     setPublicationSeedUid(output.publicationSeedUid)
     if (output.unassignedAuthor && output.unassignedAuthor.ref !== unassignedAuthor.ref) {
@@ -226,7 +228,8 @@ export function useFeedMapPersist({
       })
   }, [closeStatus, closeRunId]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const runProgress = closeLive && closeRun ? closeProgress(closeRun) : null
+  // Not while it waits: the chip then says what for, or the verb.
+  const runProgress = closeRun && isRunWorking(closeRun.status) ? closeProgress(closeRun) : null
   // The confirm's live step (0242).
   const { label: publishChipStep, index: publishStepIndex } = useRecordPublishStep(
     (closeRun && closeProgress(closeRun)?.record.seedLocalId) || undefined,

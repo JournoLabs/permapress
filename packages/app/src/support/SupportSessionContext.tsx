@@ -20,9 +20,11 @@ export type SupportSessionValue =
   | {
       active: true
       token: string
-      /** Null while loading, and when the first load was refused. */
+      /** Null while loading, and when the first load was refused or failed. */
       session: SupportSessionResponse | null
       refusal: SupportRefusal | null
+      /** The first load got no answer. Not a refusal: a reload asks again. */
+      loadFailed: boolean
       /** The owner's publications and identities, read by attester; null while loading. */
       records: { publications: OwnerRecordRow[]; identities: OwnerRecordRow[] } | null
       recordsError: string | null
@@ -39,6 +41,7 @@ export const SupportSessionProvider: FC<{ children: ReactNode }> = ({ children }
   const [token] = useState(() => (isBillingEnabled() ? readSupportToken() : null))
   const [session, setSession] = useState<SupportSessionResponse | null>(null)
   const [refusal, setRefusal] = useState<SupportRefusal | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [records, setRecords] = useState<
     { publications: OwnerRecordRow[]; identities: OwnerRecordRow[] } | null
   >(null)
@@ -59,7 +62,9 @@ export const SupportSessionProvider: FC<{ children: ReactNode }> = ({ children }
       })
       .catch((err) => {
         if (cancelled) return
-        if (!noteRefusal(err)) setRefusal('ended')
+        if (noteRefusal(err)) return
+        console.warn('fetchSupportSession failed', err)
+        setLoadFailed(true)
       })
     return () => {
       cancelled = true
@@ -92,8 +97,8 @@ export const SupportSessionProvider: FC<{ children: ReactNode }> = ({ children }
 
   const value = useMemo((): SupportSessionValue => {
     if (!token) return inactive
-    return { active: true, token, session, refusal, records, recordsError, noteRefusal }
-  }, [token, session, refusal, records, recordsError, noteRefusal])
+    return { active: true, token, session, refusal, loadFailed, records, recordsError, noteRefusal }
+  }, [token, session, refusal, loadFailed, records, recordsError, noteRefusal])
 
   return <SupportSessionContext.Provider value={value}>{children}</SupportSessionContext.Provider>
 }

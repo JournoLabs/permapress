@@ -238,6 +238,30 @@ function serviceOfError(error: unknown, step: string | null | undefined): Servic
   return isNetworkFailure(error) ? serviceAtStep(step) : undefined
 }
 
+/**
+ * What our gateway means by refusing an upload (0354). Seed keeps only the status, in this message,
+ * and gives the error no code.
+ */
+const REFUSED_UPLOADS: Record<string, string> = {
+  'Batch upload failed: 401': 'This publish was started too long ago to finish. Publish again.',
+  'Batch upload failed: 402': 'This publish is larger than what is left of your publishing allowance.',
+  'Batch upload failed: 429': 'There have been too many uploads for now. Try again in an hour.',
+}
+// Seed's words around what `authorizePublish` threw, which is written for the author.
+const NOT_AUTHORIZED = /^@seedprotocol\/publish: publish of \S+ was not authorized: (.+)$/s
+
+/**
+ * The line for a publish the allowance stopped, before or during its upload. Reads the error's cause
+ * too: Seed's `waitForPublishActor` wraps the run's own error.
+ */
+export function allowanceLine(error: unknown): string | undefined {
+  const message = messageOf(error)
+  const line = REFUSED_UPLOADS[message] ?? NOT_AUTHORIZED.exec(message)?.[1]
+  if (line) return line
+  const cause = error instanceof Error ? (error as { cause?: unknown }).cause : undefined
+  return cause == null ? undefined : allowanceLine(cause)
+}
+
 function messageOf(error: unknown): string {
   return typeof error === 'string' ? error : error instanceof Error ? error.message : String(error)
 }
@@ -246,6 +270,8 @@ function messageOf(error: unknown): string {
 export function formatPublishFailureMessage(error: unknown, options: PublishFailureOptions = {}): string {
   const service = serviceOfError(error, options.step)
   if (service) return serviceFailureLine(service, options.env ?? PERMAPRESS_ENV)
+  const allowance = allowanceLine(error)
+  if (allowance) return allowance
   if (isHtmlEmbeddedLimit(error)) {
     return FRIENDLY_HTML_EMBEDDED_LIMIT
   }
@@ -271,6 +297,11 @@ export function formatPublishFailureMessage(error: unknown, options: PublishFail
   return String(error)
 }
 
+/** A failure line without its sentences about Retry, for a page that doesn't offer Retry. */
+export function withoutRetrySentences(line: string): string {
+  return line.replace(/(?<=[.!?]) Retry [^.]*\.(?= |$)/g, '')
+}
+
 /** Original SDK text for expandable details when the summary is friendly-wrapped. */
 export function publishFailureTechnicalDetail(
   error: unknown,
@@ -282,6 +313,7 @@ export function publishFailureTechnicalDetail(
     if (typeof error === 'string') return error
     return error instanceof Error ? error.message : undefined
   }
+  if (messageOf(error) in REFUSED_UPLOADS) return messageOf(error)
   if (
     isEip7702ModularAccountPublishError(error) ||
     isManagedAccountPublishError(error) ||

@@ -1,6 +1,8 @@
 import React, { FC } from 'react'
+import { UNNAMED } from '@permapress/imprint'
 import PageContainer from '~/components/Page/PageContainer'
 import ManageHead, { focusField } from '~/components/Manage/ManageHead'
+import ClaimedBylines from '~/components/Identity/ClaimedBylines'
 import IdentityForm from '~/components/Identity/IdentityForm'
 import { useParams } from 'react-router'
 import PublishHeadActions from '~/components/Manage/PublishHeadActions'
@@ -59,6 +61,9 @@ const IdentityPage: FC = () => {
 
           <div className="mx-auto max-w-[720px] px-5 sm:px-8">
             {identityId && identity ? <IdentityForm key={identityId} identity={identity} /> : null}
+            {seedUid && isPublishedDisplay ? (
+              <ClaimedBylines key={seedUid} identityUid={seedUid} name={displayName || UNNAMED.Identity} />
+            ) : null}
           </div>
         </PageContainer>
       </PublishPendingDiffProvider>

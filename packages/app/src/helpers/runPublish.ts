@@ -1,11 +1,11 @@
 import type { Item } from '@seedprotocol/sdk'
-import type { Account } from 'thirdweb/wallets'
 import type { ActorRef } from 'xstate'
 import { waitForPublishActor, type PublishMode } from '@seedprotocol/publish'
-import { formatPublishFailureMessage } from '~/helpers/formatPublishFailureMessage'
+import { allowanceLine, formatPublishFailureMessage } from '~/helpers/formatPublishFailureMessage'
 import { startPublish, type PublishRefusal } from '~/helpers/startPublish'
 import { formatPublishErrorForLog, logPublishDebug } from '~/helpers/publishDebugLog'
 import { perfMark, perfSpan, perfTime } from '~/helpers/perfProfile'
+import type { WalletSession } from '~/wallet'
 
 export type PatchGuard = {
   /** Seed is onchain (SDK state and/or valid EAS seed UID). */
@@ -18,7 +18,7 @@ export type RunPublishParams = {
   item: Item<any>
   publishMode: PublishMode
   upload?: { confirmUpload?: boolean }
-  activeAccount: Account | null | undefined
+  session: WalletSession | null | undefined
   getAddressForPublish: () => Promise<string | null>
   patchGuard?: PatchGuard
   /** Brings derived values up to date before anything is read for upload (a Post's archive, 0174). */
@@ -59,7 +59,7 @@ function isUnsettledAttestation(actor: ActorRef<any, any>): boolean {
 }
 
 type FirstDeps = {
-  activeAccount: Account | null | undefined
+  session: WalletSession | null | undefined
   getAddressForPublish: () => Promise<string | null>
   options: { publishMode: 'patch'; confirmUpload?: boolean }
 }
@@ -70,13 +70,13 @@ type FirstDeps = {
  * 0.8.3 the next Publish of it replaces the parked run and reuses its uploads, so it isn't stopped.
  */
 async function publishItemsFirst(items: Item<any>[], deps: FirstDeps): Promise<string | null> {
-  const { activeAccount, getAddressForPublish, options } = deps
+  const { session, getAddressForPublish, options } = deps
   for (const [done, child] of items.entries()) {
     const endChild = perfSpan(`publish.first(${child.modelName ?? '?'})`, { seedLocalId: child.seedLocalId })
     let actor: ActorRef<any, any> | undefined
     try {
       const result = await perfTime(`publish.first.start(${child.modelName ?? '?'})`, () =>
-        startPublish(child, activeAccount, getAddressForPublish, options),
+        startPublish(child, session, getAddressForPublish, options),
       )
       logPublishDebug('publish_first', {
         seedLocalId: child.seedLocalId,
@@ -102,7 +102,8 @@ async function publishItemsFirst(items: Item<any>[], deps: FirstDeps): Promise<s
       if ((actor?.getSnapshot() as { value?: unknown } | undefined)?.value === 'retractionFailureRecoverable') {
         return FIRST_RETRACTION_FAILED
       }
-      return publishFirstFailed(done)
+      // Nor does trying again help when the allowance stopped it.
+      return allowanceLine(e) ?? publishFirstFailed(done)
     } finally {
       endChild()
     }
@@ -119,7 +120,7 @@ export async function runPublish({
   item,
   publishMode,
   upload,
-  activeAccount,
+  session,
   getAddressForPublish,
   patchGuard,
   beforePublish,
@@ -131,8 +132,8 @@ export async function runPublish({
       'no_address',
       {
         uiWalletAddress: null,
-        activeAccountAddress: activeAccount?.address ?? null,
-        hint: 'useActiveWallet().getAccount() returned no address; Connect button may still show connected if modular session is stale.',
+        activeAccountAddress: session?.address ?? null,
+        hint: 'The wallet session has no address; Connect button may still show connected if modular session is stale.',
       },
       'warn',
     )
@@ -151,7 +152,7 @@ export async function runPublish({
       'publish.publishFirst',
       () =>
         publishItemsFirst(publishFirst, {
-          activeAccount,
+          session,
           getAddressForPublish,
           options: { publishMode: 'patch', ...upload },
         }),
@@ -164,7 +165,7 @@ export async function runPublish({
   }
 
   const result = await perfTime('publish.start', () =>
-    startPublish(item, activeAccount, getAddressForPublish, { publishMode, ...upload }),
+    startPublish(item, session, getAddressForPublish, { publishMode, ...upload }),
   )
   if (result.outcome === 'started') return { outcome: 'started', publish: result.publish }
 

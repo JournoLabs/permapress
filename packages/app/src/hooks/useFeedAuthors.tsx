@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { StepRow } from 'durable-runs'
+import { isLive, type StepRow } from 'durable-runs'
 import { useRuns } from 'durable-runs/react'
 import {
   lookupKey,
@@ -30,6 +30,7 @@ import {
   type FeedMapConfirmRun,
   type FeedMapPublishRecord,
 } from '~/helpers/feedMapFirstPublish'
+import { isRunWorking } from '~/helpers/runKinds'
 import { unassignedNamesFact, type UnassignedAuthor } from '~/helpers/unassignedAuthor'
 import {
   feedAuthorNames,
@@ -46,12 +47,13 @@ import { identityForRef, type IdentityRow, type OwnedIdentity, type StandInKeepe
 import { useRecordPublishStep } from '~/hooks/useRecordPublishStep'
 import {
   authorsConfirmRunOf,
+  authorsInputOf,
+  authorsOutputOf,
   FEED_MAP_AUTHORS_KIND,
   feedMapAuthorsSubject,
   type FeedMapAuthorsInput,
-  type FeedMapAuthorsOutput,
 } from '~/services/feedMapClose/feedMapAuthorsRun'
-import { closeProgress } from '~/services/feedMapClose/feedMapCloseRun'
+import { closeProgress } from '~/services/feedMapClose/feedMapRunShared'
 import { runs as appRuns } from '~/services/runs/appRuns'
 import { UNNAMED } from '@permapress/imprint'
 
@@ -368,7 +370,7 @@ export function useFeedAuthors({
         onChange={(entries) => handleAuthorEntries(entries)}
         unassigned={unassignedAuthor}
         onUnassignedChange={handleUnassignedAuthor}
-        offerBulk={!writesAtOnce}
+        saved={writesAtOnce}
         disabled={busy}
         identities={ownedIdentities}
       />
@@ -469,9 +471,8 @@ export function useFeedAuthors({
   const authorsRun = subject && latestRun && !latestRun.dismissedAt ? latestRun : undefined
   const authorsRunId = authorsRun?.id
   const authorsRunUpdated = authorsRun?.updatedAt
-  const authorsLive =
-    authorsRun?.status === 'pending' || authorsRun?.status === 'running' || authorsRun?.status === 'waiting'
-  const authorsInput = authorsRun?.input as unknown as FeedMapAuthorsInput | undefined
+  const authorsLive = authorsRun !== undefined && isLive(authorsRun.status)
+  const authorsInput = authorsRun && authorsInputOf(authorsRun)
 
   const [authorsSteps, setAuthorsSteps] = useState<StepRow[]>([])
   useEffect(() => {
@@ -520,9 +521,9 @@ export function useFeedAuthors({
   const appliedRef = useRef<string | null>(null)
   const authorsStatus = authorsRun?.status
   useEffect(() => {
-    if (authorsStatus !== 'completed' || !authorsRunId || appliedRef.current === authorsRunId) return
+    if (authorsStatus !== 'completed' || !authorsRun || !authorsRunId || appliedRef.current === authorsRunId) return
     appliedRef.current = authorsRunId
-    const output = authorsRun?.output as unknown as FeedMapAuthorsOutput
+    const output = authorsOutputOf(authorsRun)!
     applyAuthorEntriesLocally(output.entries)
     setPipeline(output.pipeline)
     // A hidden run says it finished and asks about held items at once; a shown one waits for Done.
@@ -533,7 +534,8 @@ export function useFeedAuthors({
     }
   }, [authorsStatus, authorsRunId]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const runProgress = authorsLive && authorsRun ? closeProgress(authorsRun) : null
+  // Not while it waits: the chip then says what for.
+  const runProgress = authorsRun && isRunWorking(authorsRun.status) ? closeProgress(authorsRun) : null
   const { label: publishStep, index: publishStepIndex } = useRecordPublishStep(
     (authorsRun && closeProgress(authorsRun)?.record.seedLocalId) || undefined,
     Boolean(runProgress),

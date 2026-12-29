@@ -131,6 +131,13 @@ describe('circuit breaker', () => {
     expect(seen).toContain(ARWEAVE)
   })
 
+  test('too many requests is no failure: our gateway is asked again at once', async () => {
+    gateways({ [OURS]: 429 })
+    for (let i = 0; i < 4; i++) expect(await resolveMedia(TX)).toEqual({ status: 'unavailable' })
+    gateways({ [OURS]: 200 })
+    expect(await resolveMedia(TX)).toEqual({ status: 'found', url: `${OURS}/raw/${TX}` })
+  })
+
   test('three failures open it for 15 s, then every request probes it', async () => {
     setSystemTime(new Date('2026-11-02T12:00:00Z'))
     gateways({ [OURS]: 404 })

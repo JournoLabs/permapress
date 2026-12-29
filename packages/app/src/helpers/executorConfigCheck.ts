@@ -1,5 +1,5 @@
 import { getPublishConfig, readFactorySeedExecutor } from '@seedprotocol/publish'
-import { getAppChain } from '~/helpers/chain'
+import { appChainProfile } from '~/helpers/chain'
 
 /**
  * Dev builds only: says at load when `VITE_MODULAR_ACCOUNT_MODULE_CONTRACT` isn't the executor the
@@ -21,7 +21,7 @@ export async function warnOnExecutorConfigMismatch(): Promise<void> {
   if (configured?.toLowerCase() === executor.toLowerCase()) return
   console.error(
     `[executor-config] VITE_MODULAR_ACCOUNT_MODULE_CONTRACT is ${configured || '(unset)'}, but the ` +
-      `account factory ${thirdwebAccountFactoryAddress} on chain ${getAppChain().id} installs the Seed ` +
+      `account factory ${thirdwebAccountFactoryAddress} on chain ${appChainProfile.id} installs the Seed ` +
       `executor ${executor}. Publishing and Auto-publish fail until they match: set it in .env (and ` +
       `MODULAR_ACCOUNT_MODULE_CONTRACT in permapress-api), then restart the dev server.`,
   )

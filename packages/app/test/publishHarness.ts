@@ -4,7 +4,7 @@
  * loopback stand-ins for the chain (JSON-RPC) and the upload API (Arweave bundler routes). Nothing
  * leaves 127.0.0.1.
  *
- * The one thing replaced is the thirdweb wrapper: `startPublish` calls
+ * The one thing replaced is the thirdweb wrapper: `startPublish` reaches
  * `ensureSmartWalletThenPublish` from `@seedprotocol/publish/thirdweb`, which needs thirdweb's
  * in-app wallets. The stand-in hands the publish to Seed's `ensureWalletThenPublish` with the
  * harness wallet registered, a local key that sends as the ManagedAccount (Seed's
@@ -42,7 +42,7 @@ import {
 } from 'viem'
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts'
 import type { Item } from '@seedprotocol/sdk'
-import type { Account } from 'thirdweb/wallets'
+import type { WalletSession } from '~/wallet'
 import { byteLength, chainGas, decodeMultiPublish, isZero, MULTI_PUBLISH_SELECTOR } from './chainGas'
 
 export { chainGas } from './chainGas'
@@ -90,8 +90,8 @@ export type PublishHarness = {
   createDraft(model: string, values: Record<string, unknown>): Promise<Item<any>>
   /** The item looked up again by its local id (Seed's loaded instance when it has one). */
   reload(item: Item<any>): Promise<Item<any>>
-  /** The harness key, the ManagedAccount's admin, as a thirdweb account: `startPublish`'s `activeAccount`. */
-  account: Account
+  /** The harness key, the ManagedAccount's admin, signed in: `startPublish`'s `session`. */
+  account: WalletSession
   /** The publisher: the ManagedAccount the harness wallet sends as. */
   getAddress(): Promise<string>
   /** The `multiPublish` send with this 0-based index (counting every send so far) reverts, once. */
@@ -595,9 +595,15 @@ export async function startPublishHarness(opts: PublishHarnessOptions = {}): Pro
   // The browser starts the publish manager on load; Node waits for this.
   await PublishManager.ready()
 
-  const { privateKeyToAccount: thirdwebAccount } = await import('thirdweb/wallets')
-  const { createThirdwebClient } = await import('thirdweb')
-  const account = thirdwebAccount({ client: createThirdwebClient({ clientId: 'publish-harness' }), privateKey })
+  const account: WalletSession = {
+    kind: 'seed-account',
+    address: adminAccount.address,
+    adminAddress: adminAccount.address,
+    managedAddress,
+    chain: { id: CHAIN_ID },
+    signMessage: (message) => adminAccount.signMessage({ message }),
+    publishWallet: async () => adminWallet,
+  }
 
   return {
     sends,

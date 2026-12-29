@@ -1,6 +1,15 @@
 import { isArweaveTransactionGatewayUrl } from '@seedprotocol/query'
-import { siteGetSeed, siteGetSeeds, siteQueryBySchema, type SeedRecord } from './query'
 import {
+  siteClaimsByIdentity,
+  siteGetClaims,
+  siteGetSeed,
+  siteGetSeeds,
+  siteQueryBySchema,
+  type SeedRecord,
+} from './query'
+import {
+  claimersOf,
+  claimsOr,
   homePublication,
   identityPath,
   isSeedUid,
@@ -12,6 +21,7 @@ import {
   publicationRelationKind,
   relationUid,
   relationUids,
+  resolveClaimed,
   standInKeeper,
   uidTrunc,
 } from '@permapress/imprint'
@@ -106,14 +116,38 @@ export async function resolveSlugTrunc(schema: Schema, segment: string): Promise
   return seed ? canonicalOr(seed, segment, CANONICAL[schema](seed)) : NOT_FOUND
 }
 
-/** Identity: prefer slug-trunc; full uid remains a forever alias (0084). */
-export async function resolveIdentitySegment(segment: string): Promise<ResolveResult> {
+const claimReads = { getSeeds: siteGetSeeds, getClaims: siteGetClaims, claimsByIdentity: siteClaimsByIdentity }
+
+/** The identity that has claimed this one, when it is a stand-in with a live claim (0293), or null. */
+export async function identityClaimer(
+  identity: SeedRecord,
+): Promise<{ claimer: SeedRecord | null; claimsUnread: boolean }> {
+  const { value, claimsUnread } = await claimsOr(new Map(), claimersOf([identity], claimReads))
+  return { claimer: (value.get(identity.seedUid.toLowerCase()) as SeedRecord | undefined) ?? null, claimsUnread }
+}
+
+async function identityAt(segment: string): Promise<ResolveResult> {
   if (isSeedUid(segment)) {
     const fresh = await siteGetSeed(segment.trim())
     if (!fresh || fresh.schemaName !== 'identity') return NOT_FOUND
     return { status: 'ok', seed: fresh }
   }
   return resolveSlugTrunc('identity', segment)
+}
+
+/**
+ * Identity: prefer slug-trunc; full uid remains a forever alias (0084). A claimed stand-in's
+ * addresses redirect to its claimer's page (0348). `claimsUnread` when EAS didn't answer for claims,
+ * so the page may be a claimed stand-in's.
+ */
+export async function resolveIdentitySegment(
+  segment: string,
+): Promise<ResolveMiss | ResolveRedirect | (ResolveOk & { claimsUnread: boolean })> {
+  const found = await identityAt(segment)
+  if (found.status === 'not_found' || !found.seed) return NOT_FOUND
+  const { claimer, claimsUnread } = await identityClaimer(found.seed)
+  if (claimer) return { status: 'redirect', location: identityPath(claimer), seed: claimer }
+  return found.status === 'ok' ? { ...found, claimsUnread } : found
 }
 
 export async function resolvePublicationSegment(segment: string): Promise<ResolveResult> {
@@ -192,13 +226,20 @@ export async function identityKeeper(identity: SeedRecord): Promise<SeedRecord |
   return uid ? standInKeeper(identity, await seedsByUid([uid])) : null
 }
 
-/** A post's authors, in order, each with the title keeping it if it's a stand-in (0246). */
+/**
+ * A post's authors, in order, each with the title keeping it if it's a stand-in (0246). A claimed
+ * stand-in is its claimer, today's one, whatever version of the post is read (0348).
+ */
 export async function postAuthors(
   post: SeedRecord,
-): Promise<Array<SeedRecord & { keptBy: SeedRecord | null }>> {
+): Promise<{ authors: Array<SeedRecord & { keptBy: SeedRecord | null }>; claimsUnread: boolean }> {
   const authorUids = relationUids(post.data.authors)
   const read = await seedsByUid(authorUids)
-  const authors = authorUids.flatMap((uid) => read.get(uid.toLowerCase()) ?? [])
+  const { identities, claimsUnread } = await resolveClaimed(
+    authorUids.flatMap((uid) => read.get(uid.toLowerCase()) ?? []),
+    claimReads,
+  )
+  const authors = identities as SeedRecord[]
   const pubs = await seedsByUid(authors.flatMap((a) => relationUid(a.data.keptFor) ?? []))
-  return authors.map((author) => ({ ...author, keptBy: standInKeeper(author, pubs) }))
+  return { authors: authors.map((author) => ({ ...author, keptBy: standInKeeper(author, pubs) })), claimsUnread }
 }

@@ -41,11 +41,12 @@ mock.module('~/helpers/billingApi', () => ({
   updateNotifications: async () => ({}),
   createBillingCheckout: async () => '',
   createBillingPortal: async () => '',
+  fetchPublishAllowance: async () => null,
 }))
 // NotificationsSection's Re-publish switch asks the flags, which read the API; it stays off here.
 mock.module('~/helpers/features', () => ({ useFeature: () => false }))
-mock.module('thirdweb/react', () => ({
-  useActiveWallet: () => ({ getAccount: () => ({ address: '0x0000000000000000000000000000000000000001' }) }),
+mock.module('~/wallet', () => ({
+  useWalletSession: () => ({ address: '0x0000000000000000000000000000000000000001' }),
 }))
 
 const React = await import('react')

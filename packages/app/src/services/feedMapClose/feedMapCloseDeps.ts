@@ -1,18 +1,19 @@
 import { PublishManager } from '@seedprotocol/publish'
 import { BaseDb, findOpenPublishAttempts, publishProcesses, seeds, type IItem } from '@seedprotocol/sdk'
 import { and, desc, eq } from 'drizzle-orm'
-import type { Account } from 'thirdweb/wallets'
 import { isRecoverableAttestationRecord } from '~/components/PublishProcess/publishRunSteps'
 import { createFeedPipeline, putFeedAuthors, upsertFeedPipeline } from '~/helpers/autoPublishApi'
 import { keepStandInFor } from '~/helpers/createIdentity'
-import { enrollAutomation } from '~/helpers/enrollAutomation'
+import { enrollAutomation } from '~/wallet/seedAccount'
 import { clearFeedMapDraft } from '~/helpers/feedMapDraft'
 import type { FeedMapPublishRecord } from '~/helpers/feedMapFirstPublish'
 import { HOLD_UNASSIGNED, unassignedAuthorBody } from '~/helpers/unassignedAuthor'
 import { findItem } from '~/helpers/portfolioStore'
 import { publishRecordAndWait } from '~/helpers/startFeedMapRecordPublish'
 import type { FeedMapAuthorsDeps } from '~/services/feedMapClose/feedMapAuthorsRun'
-import type { FeedMapCloseDeps, PublishState } from '~/services/feedMapClose/feedMapCloseRun'
+import type { FeedMapCloseDeps } from '~/services/feedMapClose/feedMapCloseRun'
+import type { PublishState } from '~/services/feedMapClose/feedMapRunShared'
+import type { WalletSession } from '~/wallet'
 
 const MODEL_OF: Record<FeedMapPublishRecord['kind'], string> = {
   publication: 'Publication',
@@ -71,7 +72,7 @@ export const feedMapCloseDeps: FeedMapCloseDeps = {
     if (record.standIn) await keepStandInFor(item, publicationSeedUid)
     return publishRecordAndWait({
       item: item as never,
-      account: account as Account,
+      account: account as WalletSession,
       name: record.name,
       getSeedUid: () => storedSeedUid(record.seedLocalId),
     })

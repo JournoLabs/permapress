@@ -109,8 +109,8 @@ type RunRowInput = Pick<
 export function newStandInsFact(names: string[] | undefined): string | null {
   if (!names?.length) return null
   return names.length === 1
-    ? `by ${names[0]}, a new stand-in`
-    : `by ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}, new stand-ins`
+    ? `by ${names[0]}, a new kept byline`
+    : `by ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}, new kept bylines`
 }
 
 /** How one run reads in Runs (0153, 0248). */

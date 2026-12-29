@@ -9,6 +9,7 @@ import {
   isWhenActive,
   itemMatchesWhen,
   originWhenFields,
+  whenFieldChoices,
   whenNeedsValue,
   type PublishWhen,
   type WhenOp,
@@ -97,7 +98,7 @@ const WhichItemsStep: FC<Props> = ({ when, sources, feedItems, disabled, onChang
                   disabled={disabled}
                   onChange={(field) => setCondition(index, { field })}
                 >
-                  {fields.map((field) => (
+                  {whenFieldChoices(cond.field, sources).map((field) => (
                     <option key={field.id} value={field.id}>
                       {field.label}
                     </option>

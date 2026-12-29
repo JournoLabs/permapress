@@ -130,7 +130,7 @@ export function composeFeedMapTestPlan(input: {
     ...(input.newStandIns ?? []).map((name) => ({
       kind: 'Identity',
       detail: name,
-      fact: 'new stand-in · would attest',
+      fact: 'new kept byline · would attest',
     })),
     {
       kind: 'Post',

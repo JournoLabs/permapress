@@ -8,7 +8,6 @@ import {
   applyCache,
   bodyUnreadCacheHeaders,
   negativeCacheHeaders,
-  postPageCacheHeaders,
 } from '../../../../../lib/cacheHeaders'
 
 const { post: postSeg, version, view: rest } = Astro.params
@@ -25,7 +24,7 @@ const page = await loadPostVersionPage(postResolved.seed, null, { version, chang
 if (page === 'not_found') return notFound()
 if (page === 'unavailable') return new Response(null, { status: 503, headers: bodyUnreadCacheHeaders() })
 
-applyCache(Astro, postPageCacheHeaders())
+applyCache(Astro, page.cache)
 ---
 
 <PostVersionView page={page} />

@@ -20,6 +20,7 @@ const { captureSupportToken, readSupportToken, clearSupportToken } = await impor
 )
 const { ownerRows } = await import('../packages/app/src/helpers/supportOwnerRecords')
 const { supportRefusalFor } = await import('../packages/app/src/support/supportCopy')
+const { ApiError } = await import('../packages/app/src/helpers/permapressApi')
 const { supportErrorSentence, supportLine } = await import('../packages/app/src/support/supportCopy')
 
 function token(payload: Record<string, unknown>): string {
@@ -71,7 +72,8 @@ assert.equal('seedLocalId' in rows[0]!, false)
 
 // Refusals: access off and an ended session make the page read-only; other errors don't.
 assert.equal(supportRefusalFor(new Error('support_access_off')), 'access_off')
-assert.equal(supportRefusalFor(new Error('Invalid token')), 'ended')
+assert.equal(supportRefusalFor(new ApiError('any words', 401)), 'ended')
+assert.equal(supportRefusalFor(new ApiError('Request failed (503)', 503)), null)
 assert.equal(supportRefusalFor(new Error('support_feed_is_on')), null)
 assert.match(supportErrorSentence('support_feed_is_on') ?? '', /^This feed is on\./)
 assert.equal(supportErrorSentence('Premium required'), null)

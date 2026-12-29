@@ -48,6 +48,6 @@ export async function keepStandInFor(item: unknown, publicationUid: string | und
   const draft = item as { seedUid?: string; allProperties?: Record<string, SavableProperty | undefined> }
   if (draft.seedUid) return
   const property = draft.allProperties?.keptFor
-  if (!property || !publicationUid) throw new Error('Couldn’t set which publication keeps this stand-in.')
+  if (!property || !publicationUid) throw new Error('Couldn’t set which publication keeps this byline.')
   if (property.value !== publicationUid) await setAndSave(property, publicationUid)
 }

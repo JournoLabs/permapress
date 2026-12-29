@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict'
 import {
   CHAIN_PRESETS,
+  DEFAULT_CHAIN_PRESET,
   resolveChainProfile,
   isLocalChain,
   serverRpcUrl,
@@ -32,6 +33,8 @@ const UID = `0x${'ab'.repeat(32)}`
   const p = resolveChainProfile(env({}))
   assert.deepEqual(p, CHAIN_PRESETS['op-sepolia'])
   assert.equal(p.id, 11155420)
+  // chain.ts takes OP Sepolia's id from the default preset.
+  assert.equal(CHAIN_PRESETS[DEFAULT_CHAIN_PRESET].id, 11155420)
   assert.equal(p.rpcUrl, null)
   assert.equal(serverRpcUrl(p), 'https://sepolia.optimism.io')
   assert.equal(

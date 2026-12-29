@@ -323,7 +323,7 @@ button.imprint-field {
   }
 }
 
-/* Imprint connect pill — study 06 / 0092; classes set by ImprintConnectButton.
+/* Imprint connect pill — study 06 / 0092; classes set by ImprintConnectButton and WalletButton.
    Disconnected is quiet chrome (paper / --line / ink); connected stays the quieter sibling. */
 button.imprint-connect,
 .imprint-connect-slot button:not(.imprint-why-seed) {

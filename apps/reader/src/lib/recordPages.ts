@@ -21,7 +21,7 @@ import {
   publicationsByUid,
   publicationsFromPosts,
 } from './listings'
-import { postCacheHeaders } from './cacheHeaders'
+import { indexCacheHeaders, postCacheHeaders } from './cacheHeaders'
 import { readPortfolioHistory, readPostHistory, readPostVersion } from './postHistory'
 import { identityKeeper, postAuthors, postBodyUnread } from './resolve'
 import {
@@ -46,7 +46,7 @@ export async function loadPublicationPage(
   { host, time = untimed }: { host: string; time?: Time },
 ) {
   const posts = await time('posts', postsForPublication(publication))
-  const people = await time('people', publicationPeople(publication, posts))
+  const { people, claimsUnread } = await time('people', publicationPeople(publication, posts))
   return {
     canonicalPath: publicationPath(publication),
     social: socialMetaForPublication(publication),
@@ -54,11 +54,13 @@ export async function loadPublicationPage(
     address: publicationHostAddress(publication, host),
     people,
     cards: posts.map((post) => ({ post, href: postPath(post, publication) })),
+    cache: indexCacheHeaders({ claimsUnread }),
   }
 }
 
-export async function loadIdentityPage(identity: SeedRecord) {
-  const [posts, pubs, keptBy] = await Promise.all([
+/** `claimsUnread` is the resolver's: EAS didn't say whether this identity is itself claimed. */
+export async function loadIdentityPage(identity: SeedRecord, { claimsUnread = false }: { claimsUnread?: boolean } = {}) {
+  const [{ posts, claimsUnread: claimedUnread }, pubs, keptBy] = await Promise.all([
     postsForIdentity(identity.seedUid),
     publicationsByUid(),
     identityKeeper(identity),
@@ -73,6 +75,7 @@ export async function loadIdentityPage(identity: SeedRecord) {
       const publication = homePublication(post, pubs)
       return { post, publication, href: postPath(post, publication) }
     }),
+    cache: indexCacheHeaders({ claimsUnread: claimsUnread || claimedUnread }),
   }
 }
 
@@ -116,7 +119,7 @@ function postCanonical(post: SeedRecord, publication: PostTitle) {
 }
 
 export async function loadPostPage(post: SeedRecord, publication: PostTitle, { time = untimed }: { time?: Time } = {}) {
-  const [authors, { history, failed: historyFailed }] = await Promise.all([
+  const [{ authors, claimsUnread }, { history, failed: historyFailed }] = await Promise.all([
     time('authors', postAuthors(post)),
     time('history', readPostHistory(post)),
   ])
@@ -129,7 +132,7 @@ export async function loadPostPage(post: SeedRecord, publication: PostTitle, { t
     authors,
     history,
     earlierVersionsShown: earlierVersionsShown(post.data, publication?.data),
-    cache: postCacheHeaders({ bodyUnread: postBodyUnread(post), historyFailed }),
+    cache: postCacheHeaders({ bodyUnread: postBodyUnread(post), historyFailed, claimsUnread }),
   }
 }
 
@@ -148,14 +151,16 @@ export async function loadPostVersionPage(
   if (failed) return 'unavailable'
   const view = await readPostVersion(post, history, version, changes)
   if (!view) return 'not_found'
+  const { authors, claimsUnread } = await postAuthors(post)
   return {
     ...postCanonical(post, publication),
     social: socialMetaForPost(post, publication),
     publication,
     post,
-    authors: await postAuthors(post),
+    authors,
     history,
     view,
+    cache: postCacheHeaders({ bodyUnread: false, historyFailed: false, claimsUnread }),
   }
 }
 

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { usePublishProcessesState, type PublishProcessRecord } from '@seedprotocol/publish'
+import { isLive } from 'durable-runs'
 import { useRuns } from 'durable-runs/react'
 import { UNNAMED } from '@permapress/imprint'
 import { itemValue, findItem } from '~/helpers/portfolioStore'
 import { publishCardRun } from '~/helpers/publishCardRun'
 import { usePublishLockHolders, usePublishWalletAddresses } from '~/hooks/usePublishLockHolders'
-import { cardModel, type CardModel, type CardRun } from '~/helpers/runningCard'
+import { cardModel, leavesWhenOpened, type CardModel, type CardRun } from '~/helpers/runningCard'
 import { addWorkCardRun } from '~/services/addPortfolioWork/addPortfolioWorkRun'
+import { claimCardRun, STAND_IN_CLAIM_KIND } from '~/claim/claimRun'
 import { authorsCardRun } from '~/services/feedMapClose/feedMapAuthorsRun'
 import { feedMapCardRun } from '~/services/feedMapClose/feedMapCloseRun'
 import { supportRequestCardRun } from '~/services/supportRequest/supportRequestRun'
@@ -51,7 +53,7 @@ export function dismissCardRun(row: CardRun): void {
   if (row.key.startsWith('run:')) void runs.dismiss(row.key.slice('run:'.length))
   if (row.key === 'add-work') {
     for (const run of runs.snapshot()) {
-      if (run.kind === 'add-work' && run.status !== 'pending' && run.status !== 'running' && run.status !== 'waiting') {
+      if (run.kind === 'add-work' && !isLive(run.status)) {
         void runs.dismiss(run.id)
       }
     }
@@ -64,12 +66,11 @@ const PAGE_SAYS_WHY = new Set(['feed-map-close', 'feed-map-authors'])
 const openedAt = new Map<string, number>()
 
 /**
- * Opening a row that has ended is how it's put away (0159). A feed map run that didn't finish only
- * leaves the card: dismissing it here would take the reason from the page it opens.
+ * Puts away a row that has ended (`leavesWhenOpened`). A feed map run that didn't finish only leaves
+ * the card: dismissing it here would take the reason from the page it opens.
  */
 export function openCardRun(row: CardRun): void {
-  // One waiting for the next load hasn't ended (0295).
-  if (row.phase === 'live' || row.phase === 'stopped') return
+  if (!leavesWhenOpened(row)) return
   const run = row.phase === 'failed' ? runs.snapshot().find((found) => `run:${found.id}` === row.key) : undefined
   if (!run || !PAGE_SAYS_WHY.has(run.kind)) {
     dismissCardRun(row)
@@ -148,13 +149,13 @@ export function useRunningCard(): { card: CardModel | null; runs: CardRun[] } {
   const walletAddresses = usePublishWalletAddresses()
 
   const cardRuns = useMemo(() => {
-    // A feed map run's own row covers the publishes it starts.
+    // A feed map's or a claim's own row covers the publishes it starts.
     const coveredSeeds = new Set(
       appRuns
         .filter(
           (run) =>
-            (run.kind === 'feed-map-close' || run.kind === 'feed-map-authors') &&
-            ['pending', 'running', 'waiting'].includes(run.status),
+            (run.kind === 'feed-map-close' || run.kind === 'feed-map-authors' || run.kind === STAND_IN_CLAIM_KIND) &&
+            isLive(run.status),
         )
         .flatMap((run) => run.subjects),
     )
@@ -179,7 +180,9 @@ export function useRunningCard(): { card: CardModel | null; runs: CardRun[] } {
             ? authorsCardRun(run, LOADED_AT)
             : run.kind === 'support-request'
               ? supportRequestCardRun(run, LOADED_AT)
-              : null
+              : run.kind === STAND_IN_CLAIM_KIND
+                ? claimCardRun(run, LOADED_AT)
+                : null
       if (row && openedAt.get(run.id) !== run.updatedAt) out.push(row)
     }
     const addWork = addWorkCardRun(

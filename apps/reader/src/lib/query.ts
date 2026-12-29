@@ -1,11 +1,15 @@
 import {
   initializeQueryPlatform,
+  claimsByIdentity,
+  getClaims,
   getSeed,
   getSeeds,
   queryBySchema,
+  type Claim,
   type GetSeedOptions,
   type GetSeedResult,
   type GetSeedsOptions,
+  type QueryBySchemaOptions,
   type QueryBySchemaResult,
   type SeedRecord,
 } from '@seedprotocol/query'
@@ -107,10 +111,25 @@ export async function siteGetSeeds(
 
 export async function siteQueryBySchema(
   schemaName: string,
-  options?: { limit?: number; skip?: number; hydrateStorage?: boolean; uidPrefix?: string; relations?: 'expand' | 'uids' },
+  options?: Pick<
+    QueryBySchemaOptions,
+    'limit' | 'skip' | 'attesters' | 'hydrateStorage' | 'uidPrefix' | 'relations'
+  >,
 ): Promise<QueryBySchemaResult> {
   await ensureQuery()
   return queryBySchema(schemaName, options)
+}
+
+/** The live claim on each stand-in (0293). It rejects when EAS doesn't answer. */
+export async function siteGetClaims(standInUids: readonly string[]): Promise<Map<string, Claim>> {
+  await ensureQuery()
+  return getClaims(standInUids)
+}
+
+/** The stand-ins whose live claim names this identity (0293). */
+export async function siteClaimsByIdentity(identityUid: string): Promise<string[]> {
+  await ensureQuery()
+  return claimsByIdentity(identityUid)
 }
 
 export type { SeedRecord, GetSeedResult, QueryBySchemaResult }

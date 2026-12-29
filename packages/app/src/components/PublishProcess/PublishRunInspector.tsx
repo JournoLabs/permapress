@@ -6,6 +6,7 @@ import { dayjs } from '~/helpers'
 import { formatFrozenPublishCost, readPublishCost } from '~/helpers/publishCostRunSnapshot'
 import { RUN_NEEDS_SENTENCE } from '~/helpers/runKinds'
 import { PUBLISH_RUN_STEPS } from './publishRunSteps'
+import { PublishRunWayOnActions, PublishRunWayOnNote } from './PublishRunWayOn'
 import type { PublishRun } from './usePublishRun'
 
 type Props = {
@@ -32,7 +33,6 @@ const PublishRunInspector: FC<Props> = ({
     context,
     latestRecord,
     isError,
-    isRecoverable,
     isLive,
     stepIndex: activeStep,
     failureMessage,
@@ -133,15 +133,7 @@ const PublishRunInspector: FC<Props> = ({
         })}
       </ol>
 
-      {isError && isRecoverable && (run.wayOn.dismiss || run.canSendAgain) && (
-        <p className="border-t border-rule px-[18px] py-3 text-[12.5px] leading-normal text-ink-2">
-          {run.canSendAgain
-            ? 'Send again gives up checking and attests this version again. If the earlier one did land, the version is attested twice.'
-            : run.wayOn.retry
-              ? 'Nothing from this run can still land. Dismiss ends it, and Publish starts over from the upload.'
-              : 'Retry would fail the same way. Dismiss ends the run, and Publish starts over from the upload.'}
-        </p>
-      )}
+      <PublishRunWayOnNote run={run} className="border-t border-rule px-[18px] py-3 text-[12.5px]" />
 
       {isError && failureDetails && (
         <div className="border-t border-rule px-[18px] py-3">
@@ -162,33 +154,7 @@ const PublishRunInspector: FC<Props> = ({
       )}
 
       <div className="flex flex-wrap items-center gap-2 border-t border-rule px-[18px] py-3">
-        {isError && isRecoverable && run.wayOn.retry && (
-          <button
-            type="button"
-            className={buttonVariants({ size: 'chip' })}
-            onClick={run.retry}
-          >
-            Retry
-          </button>
-        )}
-        {isError && run.wayOn.dismiss && (
-          <button
-            type="button"
-            className={buttonVariants({ variant: run.wayOn.retry ? 'outline' : 'default', size: 'chip' })}
-            onClick={() => void run.dismiss()}
-          >
-            Dismiss
-          </button>
-        )}
-        {run.canSendAgain && (
-          <button
-            type="button"
-            className={buttonVariants({ variant: 'outline', size: 'chip' })}
-            onClick={run.sendAgain}
-          >
-            Send again
-          </button>
-        )}
+        <PublishRunWayOnActions run={run} />
         {run.canStop && (
           <button
             type="button"

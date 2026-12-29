@@ -103,6 +103,8 @@ type SeedListRowProps = {
   mark: ReactNode
   meta: ReactNode
   state: ReactNode
+  /** In place of `state`, controls wide enough to take a line of their own on a phone. */
+  actions?: ReactNode
   style?: CSSProperties
 }
 
@@ -121,16 +123,31 @@ const SeedListRow: FC<SeedListRowProps> = ({
   mark,
   meta,
   state,
+  actions,
   style,
 }) => {
   const navigate = useNavigate()
   const trashHold = useRunHold(item.seedLocalId)
   return (
-    <Row onClick={() => navigate(href)} style={style} aria-label={label}>
+    <Row
+      onClick={() => navigate(href)}
+      style={style}
+      aria-label={label}
+      className={actions ? 'flex-wrap sm:flex-nowrap' : undefined}
+    >
       <Row.Mark>{mark}</Row.Mark>
       <Row.Body title={title} titleClassName={titleClassName} meta={meta} />
+      {actions ? (
+        <div
+          data-claim-actions
+          className="order-last flex basis-full flex-wrap items-center gap-x-3.5 gap-y-2 pl-[53px] empty:hidden sm:order-none sm:basis-auto sm:pl-0"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {actions}
+        </div>
+      ) : null}
       <Row.State>
-        <State>{state}</State>
+        {actions ? null : <State>{state}</State>}
         <Row.Menu>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

@@ -140,7 +140,7 @@ export function standInSentence(records: FeedMapPublishRecord[], publicationName
   const names = records.filter((record) => record.standIn).map((record) => record.name)
   if (names.length === 0) return null
   const who = names.length === 1 ? names[0] : 'each of them'
-  const what = names.length === 1 ? 'A stand-in: an identity' : 'Stand-ins: identities'
+  const what = names.length === 1 ? 'A kept byline: an identity' : 'Kept bylines: identities'
   const [is, its, shows] = names.length === 1 ? ['It’s', 'it’s', 'it'] : ['They’re', 'they’re', 'one']
   return `${what} ${publicationName} keeps for ${who}. ${is} public the moment ${its} published, and every page that shows ${shows} says ${publicationName} keeps it.`
 }

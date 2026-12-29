@@ -20,7 +20,7 @@ mock.module('~/helpers/betaAccess', () => ({
   readBetaToken: () => null,
   writeBetaToken: () => {},
   clearBetaToken: () => {},
-  fetchBetaStatus: async () => ({ unlocked: true }),
+  fetchBetaStatus: async () => true,
   redeemBetaInvite: async () => {
     throw new Error('This invite code has already been used.')
   },

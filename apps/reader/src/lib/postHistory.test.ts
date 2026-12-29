@@ -101,13 +101,13 @@ describe('readPostHistory', () => {
 
 describe('postCacheHeaders', () => {
   test('a post read in full is cached for 60 s with a stale serve', () => {
-    expect(postCacheHeaders({ bodyUnread: false, historyFailed: false })).toEqual(postPageCacheHeaders())
+    expect(postCacheHeaders({ bodyUnread: false, historyFailed: false, claimsUnread: false })).toEqual(postPageCacheHeaders())
     expect(postPageCacheHeaders()['Cache-Control']).toBe('public, s-maxage=60, stale-while-revalidate=86400')
   })
 
   test('a failed history read gets 15 s and no stale serve, as an unread body does', () => {
-    expect(postCacheHeaders({ bodyUnread: false, historyFailed: true })).toEqual(bodyUnreadCacheHeaders())
-    expect(postCacheHeaders({ bodyUnread: true, historyFailed: false })).toEqual(bodyUnreadCacheHeaders())
+    expect(postCacheHeaders({ bodyUnread: false, historyFailed: true, claimsUnread: false })).toEqual(bodyUnreadCacheHeaders())
+    expect(postCacheHeaders({ bodyUnread: true, historyFailed: false, claimsUnread: false })).toEqual(bodyUnreadCacheHeaders())
     expect(bodyUnreadCacheHeaders()['Cache-Control']).toBe('public, s-maxage=15')
   })
 })

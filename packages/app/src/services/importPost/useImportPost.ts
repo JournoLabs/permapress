@@ -38,6 +38,7 @@ export const useImportPost = () => {
   },)
 
   const failedStep = useSelector(actorForSelector, (snapshot,) => snapshot?.context?.failedStep,)
+  const failureMessage = useSelector(actorForSelector, (snapshot,) => snapshot?.context?.failureMessage,)
 
   const importedPostId = useSelector(actorForSelector, (snapshot,) => {
     if (!snapshot || !snapshot.context) {
@@ -91,6 +92,7 @@ export const useImportPost = () => {
     isLoading,
     status,
     failedStep,
+    failureMessage,
     importedPostId,
   }
 }

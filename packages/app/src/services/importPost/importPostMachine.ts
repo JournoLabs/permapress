@@ -28,7 +28,10 @@ export const importPostMachine = setup({
         },
         requestHtmlFailure : {
           target  : 'failure',
-          actions : assign({ failedStep : 'fetch', },),
+          actions : assign({
+            failedStep     : 'fetch',
+            failureMessage : ( { event, },) => event.message,
+          },),
         },
         sessionRefused : {
           target  : 'failure',

@@ -1,11 +1,11 @@
 import type { PublishWallet } from '@seedprotocol/publish'
-import { getAppChain } from '~/helpers/chain'
+import { getAppChain } from '~/wallet/thirdweb/appChain'
 import {
   deployManagedAccountViaFactory,
   getClient,
   getModularAccountWallet,
 } from '@seedprotocol/publish/thirdweb'
-import { refreshOwnedAddressesAfterDeploy } from '~/helpers/syncOwnedAddressesToSeed'
+import { refreshOwnedAddressesAfterDeploy } from '~/wallet/thirdweb/syncOwnedAddressesToSeed'
 
 /**
  * ManagedAccount deploy for modular publish prep (`autoDeployManagedAccount`): factory

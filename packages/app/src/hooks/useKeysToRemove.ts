@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
-import { useActiveAccount } from 'thirdweb/react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useWalletSession } from '~/wallet'
+import { connectedManagedAddress, loadRevokeSdk } from '~/wallet/seedAccount'
 import { useBillingSession } from '~/billing/BillingSessionContext'
 import { checkKeyToRemove, fetchKeysToRemove, type KeyToRemove } from '~/helpers/autoPublishApi'
-import { getAppChain } from '~/helpers/chain'
 import { useFeature } from '~/helpers/features'
-import { loadRevokeSdk, removeKeys, revokeFor, type RemovalOutcome } from '~/helpers/keyRemoval'
+import { removeKeys, revokeFor, type RemovalOutcome } from '~/helpers/keyRemoval'
 import { useSupportSession } from '~/support/SupportSessionContext'
 
 export type KeysToRemoveState = {
@@ -16,6 +16,8 @@ export type KeysToRemoveState = {
   remove(): Promise<void>
 }
 
+const NO_KEYS: KeyToRemove[] = []
+
 /**
  * The owner's keys to remove (0301), read once per billing session. Never in support mode: the
  * endpoints take the owner's token only, and support can't remove an owner's key.
@@ -26,25 +28,28 @@ export function useKeysToRemove(): KeysToRemoveState {
   const support = useSupportSession()
   const owner = on && !support.active ? token : null
   // Re-resolve the managed account whenever the connected wallet changes.
-  const walletAddress = useActiveAccount()?.address ?? null
-  const [keys, setKeys] = useState<KeyToRemove[]>([])
+  const walletAddress = useWalletSession()?.address ?? null
+  const currentOwner = useRef(owner)
+  currentOwner.current = owner
+  // Each is held with the token it is about, and shown only while that token is the owner's.
+  const [held, setHeld] = useState<{ token: string; keys: KeyToRemove[] } | null>(null)
+  const [removal, setRemoval] = useState<{ token: string; outcome: RemovalOutcome } | null>(null)
+  const keys = held?.token === owner ? held.keys : NO_KEYS
+  const outcome = removal?.token === owner ? removal.outcome : null
   const [connectedManaged, setConnectedManaged] = useState<string | null | undefined>(undefined)
   const [busy, setBusy] = useState(false)
-  const [outcome, setOutcome] = useState<RemovalOutcome | null>(null)
 
   const load = useCallback(async (t: string) => {
     try {
-      setKeys(await fetchKeysToRemove(t))
+      const keys = await fetchKeysToRemove(t)
+      if (t === currentOwner.current) setHeld({ token: t, keys })
     } catch (err) {
       console.warn('fetchKeysToRemove failed', err)
     }
   }, [])
 
   useEffect(() => {
-    setKeys([])
-    setOutcome(null)
-    if (!owner) return
-    void load(owner)
+    if (owner) void load(owner)
   }, [owner, load])
 
   useEffect(() => {
@@ -53,11 +58,10 @@ export function useKeysToRemove(): KeysToRemoveState {
     let live = true
     void (async () => {
       try {
-        const { getConnectedManagedAccountAddress } = await import('@seedprotocol/publish/thirdweb')
-        const managed = await getConnectedManagedAccountAddress(getAppChain())
+        const managed = await connectedManagedAddress()
         if (live) setConnectedManaged(managed ?? null)
       } catch (err) {
-        console.warn('getConnectedManagedAccountAddress failed', err)
+        console.warn('connectedManagedAddress failed', err)
         if (live) setConnectedManaged(null)
       }
     })()
@@ -69,14 +73,15 @@ export function useKeysToRemove(): KeysToRemoveState {
   const remove = useCallback(async () => {
     if (!owner || busy) return
     setBusy(true)
-    setOutcome(null)
+    setRemoval(null)
     try {
       const sdk = await loadRevokeSdk()
       const result = await removeKeys(keys, {
         revoke: (k) => revokeFor(k, sdk),
         check: (id) => checkKeyToRemove(owner, id),
       })
-      setOutcome(result)
+      if (owner !== currentOwner.current) return
+      setRemoval({ token: owner, outcome: result })
       await load(owner)
     } finally {
       setBusy(false)

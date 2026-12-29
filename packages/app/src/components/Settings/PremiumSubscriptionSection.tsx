@@ -1,6 +1,6 @@
 import { type FC, useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { useActiveWallet } from 'thirdweb/react'
+import { useWalletSession } from '~/wallet'
 import { useBillingSession } from '~/billing/BillingSessionContext'
 import {
   createBillingCheckout,
@@ -12,11 +12,11 @@ import { billingSettingsUrl, openStripeUrl } from '~/helpers/billingUrls'
 import { failureToast, outcomeToast } from '~/helpers/toast'
 import { premiumStatusLine, readPremium } from '~/billing/premiumReading'
 import { Button } from '~/components/ui/button'
+import PublishAllowanceLine from './PublishAllowanceLine'
 import SupportAccessNotice from './SupportAccessNotice'
 
 const PremiumSubscriptionSection: FC = () => {
-  const wallet = useActiveWallet()
-  const account = wallet?.getAccount()
+  const session = useWalletSession()
   const {
     billingEnabled,
     token,
@@ -121,10 +121,10 @@ const PremiumSubscriptionSection: FC = () => {
         works on web and desktop. If you have an invite code, enter it on the Stripe Checkout page.
       </p>
       <div className="mt-4 space-y-3">
-        {!account?.address && (
+        {!session && (
           <p className="text-sm text-ink-3">Connect your wallet in the header to manage billing.</p>
         )}
-        {account?.address && (
+        {session && (
           <>
             <div className="text-sm text-ink">
               <span className="font-medium">Status: </span>
@@ -136,6 +136,7 @@ const PremiumSubscriptionSection: FC = () => {
                 {status && status.status !== 'none' && status.cancelAtPeriodEnd ? ' (cancels at period end)' : ''}
               </p>
             )}
+            {token && <PublishAllowanceLine token={token} />}
             {error && <p className="text-sm text-ink-2">{error}</p>}
             <div className="flex flex-wrap gap-2 pt-1">
               {canSubscribe && (

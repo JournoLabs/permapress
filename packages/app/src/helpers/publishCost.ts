@@ -155,7 +155,7 @@ export function publishCostFactLabel(estimate: PublishCostEstimate): string {
 
 export function publishCostAriaLabel(estimate: PublishCostEstimate): string {
   return isPublishCovered(estimate)
-    ? 'Publish is covered by a community wallet'
+    ? 'Publish is covered'
     : `About ${formatPublishCostUsd(youPayUsd(estimate))} to publish`
 }
 
@@ -165,6 +165,7 @@ export function publishCostPanelHeading(estimate: PublishCostEstimate): string {
     : `About ${formatPublishCostUsd(youPayUsd(estimate))}`
 }
 
+/** Says which leg is covered, never who covers it (0353). */
 export function publishCostPanelFoot(input: {
   estimate: PublishCostEstimate
   isStale: boolean
@@ -174,13 +175,13 @@ export function publishCostPanelFoot(input: {
   const arPays = input.estimate.arweave?.userPays ?? false
   const net = networkUsd(input.estimate)
   if (!evmPays && !arPays && net > 0) {
-    return `A community wallet is paying this snapshot. About ${formatPublishCostUsd(net)} at today's markets.`
+    return `You pay nothing for this snapshot. It costs about ${formatPublishCostUsd(net)} at today's markets.`
   }
   if (!evmPays && arPays) {
-    return 'Estimate. Markets move. A community wallet is paying the record.'
+    return 'Estimate. Markets move. The record is covered.'
   }
   if (evmPays && !arPays) {
-    return 'Estimate. Markets move. A community wallet is paying storage.'
+    return 'Estimate. Markets move. Storage is covered.'
   }
   return 'Estimate. Markets move. This is what you pay to publish this snapshot.'
 }
@@ -216,8 +217,8 @@ export function confirmAboutCostSentence(
 
 export function confirmCoveredSentence(kind: 'these' | 'snapshot' = 'these'): string {
   return kind === 'snapshot'
-    ? 'A community wallet covers this snapshot.'
-    : 'A community wallet covers these.'
+    ? 'Covered. You pay nothing to publish this snapshot.'
+    : 'Covered. You pay nothing to publish these.'
 }
 
 export function confirmCostSentence(

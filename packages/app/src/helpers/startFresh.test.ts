@@ -24,8 +24,8 @@ mock.module('@seedprotocol/sdk', () => ({
   }),
 }))
 let walletSessionsCleared = 0
-mock.module('@seedprotocol/publish/thirdweb', () => ({
-  clearInAppPublishSession: () => {
+mock.module('@seedprotocol/publish', () => ({
+  clearPublishWallet: () => {
     walletSessionsCleared++
   },
 }))

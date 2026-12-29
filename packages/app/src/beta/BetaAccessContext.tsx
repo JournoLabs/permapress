@@ -22,16 +22,22 @@ export type BetaAccessValue = {
   unlocked: boolean
   /** Initial status check in flight. */
   checking: boolean
+  /** The last check of the stored token got no answer. The token is kept, and the app stays shut. */
+  unchecked: boolean
   error: string | null
   redeem: (code: string) => Promise<boolean>
+  /** Checks the stored token again. */
+  checkAgain: () => void
 }
 
 const unlockedPassthrough: BetaAccessValue = {
   gateEnabled: false,
   unlocked: true,
   checking: false,
+  unchecked: false,
   error: null,
   redeem: async () => true,
+  checkAgain: () => {},
 }
 
 const BetaAccessContext = createContext<BetaAccessValue>(unlockedPassthrough)
@@ -41,6 +47,8 @@ export function BetaAccessProvider({ children }: { children: ReactNode }) {
 
   const [unlocked, setUnlocked] = useState(!gateEnabled)
   const [checking, setChecking] = useState(gateEnabled)
+  const [unchecked, setUnchecked] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [error, setError] = useState<string | null>(null)
 
   // gateEnabled is fixed for the page; with the gate off the initial state is final.
@@ -55,30 +63,35 @@ export function BetaAccessProvider({ children }: { children: ReactNode }) {
       if (!existing) {
         if (!cancelled) {
           setUnlocked(false)
+          setUnchecked(false)
           setChecking(false)
         }
         return
       }
+      let accepted: boolean | null
       try {
-        await fetchBetaStatus(existing)
-        if (!cancelled) {
-          setUnlocked(true)
-          setChecking(false)
-        }
+        accepted = await fetchBetaStatus(existing)
       } catch (err) {
-        clearBetaToken()
-        if (!cancelled) {
-          setUnlocked(false)
-          setChecking(false)
-          setError(err instanceof Error ? err.message : 'Could not verify invite access.')
-        }
+        console.warn('Invite check failed', err)
+        accepted = null
       }
+      if (cancelled) return
+      // An invite code works once, so only a refusal may delete the token it gave.
+      if (accepted === false) {
+        clearBetaToken()
+        setError('Invite session is no longer valid.')
+      }
+      setUnlocked(accepted === true)
+      setUnchecked(accepted === null)
+      setChecking(false)
     }
     void run()
     return () => {
       cancelled = true
     }
-  }, [gateEnabled])
+  }, [gateEnabled, attempt])
+
+  const checkAgain = useCallback(() => setAttempt((n) => n + 1), [])
 
   const redeem = useCallback(
     async (code: string): Promise<boolean> => {
@@ -93,6 +106,7 @@ export function BetaAccessProvider({ children }: { children: ReactNode }) {
         const { token: next } = await redeemBetaInvite(trimmed)
         writeBetaToken(next)
         setUnlocked(true)
+        setUnchecked(false)
         setChecking(false)
         return true
       } catch (err) {
@@ -109,10 +123,12 @@ export function BetaAccessProvider({ children }: { children: ReactNode }) {
       gateEnabled,
       unlocked,
       checking,
+      unchecked,
       error,
       redeem,
+      checkAgain,
     }),
-    [gateEnabled, unlocked, checking, error, redeem],
+    [gateEnabled, unlocked, checking, unchecked, error, redeem, checkAgain],
   )
 
   return <BetaAccessContext.Provider value={value}>{children}</BetaAccessContext.Provider>

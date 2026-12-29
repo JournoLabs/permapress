@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Item } from '@seedprotocol/sdk'
-import type { Account } from 'thirdweb/wallets'
 import type { PublishMode } from '@seedprotocol/publish'
 import type { PublishRefusal } from '~/helpers/startPublish'
 import { runPublish, type PatchGuard } from '~/helpers/runPublish'
@@ -11,12 +10,13 @@ import {
   logPublishDebug,
 } from '~/helpers/publishDebugLog'
 import { perfSpan } from '~/helpers/perfProfile'
+import type { WalletSession } from '~/wallet'
 
 type UsePublishHandlerParams = {
   item: Item<any> | null | undefined
   modelName: string
   seedLocalId: string
-  activeAccount: Account | null | undefined
+  session: WalletSession | null | undefined
   getAddressForPublish: () => Promise<string | null>
   isPublishActive: boolean
   onPublishStarted?: () => void
@@ -36,7 +36,7 @@ export function usePublishHandler({
   item,
   modelName,
   seedLocalId,
-  activeAccount,
+  session,
   getAddressForPublish,
   isPublishActive,
   onPublishStarted,
@@ -77,7 +77,7 @@ export function usePublishHandler({
         isPublishActive,
         patchGuard: patchGuard ?? null,
         env: getPublishEnvironmentSnapshot(),
-        activeAccountAddress: activeAccount?.address ?? null,
+        activeAccountAddress: session?.address ?? null,
       })
 
       try {
@@ -107,7 +107,7 @@ export function usePublishHandler({
           item,
           publishMode,
           upload,
-          activeAccount,
+          session,
           getAddressForPublish,
           patchGuard,
           beforePublish,
@@ -149,7 +149,7 @@ export function usePublishHandler({
       item,
       modelName,
       seedLocalId,
-      activeAccount,
+      session,
       getAddressForPublish,
       isPublishActive,
       onPublishStarted,

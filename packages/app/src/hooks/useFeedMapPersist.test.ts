@@ -29,10 +29,12 @@ mock.module('~/helpers/autoPublishApi', () => ({
 mock.module('durable-runs/react', () => ({ useRuns: () => closeRuns }))
 mock.module('~/hooks/useRecordPublishStep', () => ({ useRecordPublishStep: () => ({ label: null, index: 0 }) }))
 mock.module('~/services/feedMapClose/feedMapCloseRun', () => ({
-  closeProgress: () => null,
+  closeInputOf: (run: { input: unknown }) => run.input,
+  closeOutputOf: (run: { output: unknown }) => run.output,
   confirmRunOf: () => null,
   FEED_MAP_CLOSE_KIND: 'feed-map-close',
 }))
+mock.module('~/services/feedMapClose/feedMapRunShared', () => ({ closeProgress: () => null }))
 mock.module('~/services/runs/appRuns', () => ({
   runs: { get: async () => null, dismiss: async (id: string) => void dismissed.push(id) },
 }))

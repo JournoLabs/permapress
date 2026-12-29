@@ -1,6 +1,7 @@
 # 0293 — A claim answers an Ask attestation, and ending it is a revocation
 
-- **Status** — Accepted
+- **Status** — Accepted; the host's note of *Not now*, and ending a claim by its own Ask alone,
+  **superseded by [0348](./0348-a-claim-is-answered-in-the-app-and-moves-no-entry.md)**
 - **Date** — 2026-11-08
 - **Argued in** — no study — decided in review, preparing
   "Request: read claims on stand-in identities"

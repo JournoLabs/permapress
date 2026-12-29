@@ -1,3 +1,5 @@
+import type { WalletSession } from '~/wallet'
+
 /**
  * What runs need from React, set by `useRunsHost`. Runs live outside any component, and a token is
  * read from here each time, so one never enters the journal.
@@ -8,7 +10,7 @@ export const runAccess: {
   billingToken: string | null
   /** Stands in for the billing token in support mode. */
   supportToken: string | null
-  account: unknown
+  account: WalletSession | null
   ensureBillingSession: () => Promise<string | null>
 } = {
   scope: '',
