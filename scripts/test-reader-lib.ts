@@ -37,6 +37,7 @@ import {
   mediaUrl,
   publicationCoverUrl,
   createListings,
+  postHeadFields,
   copySavedAt,
   formatClipDate,
   orderPortfolioClips,
@@ -47,7 +48,9 @@ import {
   portfolioClipTitle,
   type ListedPin,
   type ListedSeed,
+  type SeedPageOptions,
   type ListingsQuery,
+  type ListingsScope,
 } from '@permapress/imprint'
 import { uniqueUids } from '../packages/imprint/src/seedData'
 import { redirectCacheHeaders } from '../apps/reader/src/lib/cacheHeaders'
@@ -446,7 +449,7 @@ assert.equal(portfolioClipIsIcon({ ...site, kind: 'image', width: '512', height:
 const postClip = listing.featured[1]!
 assert.equal(postClip.post?.title, 'The tender that never happened')
 assert.equal(portfolioClipTitle(postClip), 'The tender that never happened')
-assert.match(postClip.post!.href, /^\/posts\/the-tender-d0000000$/)
+assert.match(postClip.post!.href!, /^\/posts\/the-tender-d0000000$/)
 assert.deepEqual(portfolioClipFacts(postClip), ['PermaPress', '1 Mar 2026'])
 
 // A post another wallet attested is not the portfolio's (0132): the clip stands alone.
@@ -581,6 +584,53 @@ assert.deepEqual(
   assert.equal((await claimed.postsForIdentity(u(jane))).claimsUnread, false)
 }
 
+// The network's posts and a person's posts print cards too: images, and no bodies (0243).
+{
+  const uid = (n: number) => '0x' + n.toString(16).padStart(64, '0')
+  const wallet = '0xa11ce00000000000000000000000000000000000'
+  const tx = 'A'.repeat(43)
+  const title: ListedSeed =
+    { seedUid: uid(1), schemaName: 'publication', attester: wallet, timeCreated: 0, data: { name: 'Saltline Press' } }
+  const ana: ListedSeed =
+    { seedUid: uid(2), schemaName: 'identity', attester: wallet, timeCreated: 0, data: { displayName: 'Ana' } }
+  // Related seeds as query expands them: objects, not uids.
+  const listed: ListedSeed = {
+    seedUid: uid(3),
+    schemaName: 'post',
+    attester: wallet,
+    timeCreated: 100,
+    data: {
+      title: 'A post',
+      html: `https://arweave.net/raw/${tx}`,
+      publication: { seedUid: title.seedUid, name: 'Saltline Press' },
+      authors: [{ seedUid: ana.seedUid, displayName: 'Ana' }],
+      featureImage: { seedUid: uid(4), storageTransactionId: tx },
+    },
+  }
+  const postReads: SeedPageOptions[] = []
+  const lists = createListings({
+    ...noClaims,
+    queryBySchema: async (schema, options) => {
+      if (schema === 'post') postReads.push(options)
+      return { items: [listed, title, ana].filter((s) => s.schemaName === schema) }
+    },
+    getSeeds: async (uids) => new Map([title, ana].filter((s) => uids.includes(s.seedUid)).map((s) => [s.seedUid, s])),
+  })
+  const [card] = await lists.postDirectory()
+  assert.equal(card!.publication?.seedUid, title.seedUid)
+  const { posts } = await lists.postsForIdentity(ana.seedUid)
+  for (const post of [card!.post, posts[0]!]) {
+    const { feature, read } = postHeadFields(post)
+    assert.deepEqual([feature, read], [`https://arweave.net/${tx}`, null])
+  }
+  assert.deepEqual((await lists.publicationPeople({ data: {} }, posts)).people.map((p) => p.seedUid), [ana.seedUid])
+  assert.equal(postReads.length, 2)
+  for (const { limit, hydrateStorage, relations } of postReads) {
+    assert.deepEqual([limit, hydrateStorage], [500, false])
+    assert.notEqual(relations, 'uids')
+  }
+}
+
 // A title's archive is every post in it (0132), however many newer posts the rest of the network has.
 {
   const owner = '0xa11ce00000000000000000000000000000000000'
@@ -590,40 +640,52 @@ assert.deepEqual(
   const post = (n: number, timeCreated: number, data: Record<string, unknown> = {}, attester = owner): ListedSeed =>
     ({ seedUid: u(n), schemaName: 'post', attester, timeCreated, data: { title: `Post ${n}`, publication: u(1), ...data } })
 
-  /** Pages `posts` as query does, newest first. `body` marks what only the second read has. */
-  const host = (posts: ListedSeed[], { headsFailAt = Infinity, batchFails = 0, gone = [] as string[] } = {}) => {
+  /**
+   * Pages `posts` as query does, newest first. As in query, `'uids'` leaves a relation its uid and
+   * `'expand'` gives the related seed.
+   */
+  const host = (posts: ListedSeed[], { failsAt = Infinity } = {}) => {
     const newest = [...posts].sort((a, b) => b.timeCreated - a.timeCreated)
-    const queries: { attesters?: readonly string[] }[] = []
-    const batches: number[] = []
+    const queries: SeedPageOptions[] = []
     const { postsForPublication } = createListings({
       ...noClaims,
       queryBySchema: async (_schema, options) => {
         queries.push(options)
-        const { limit, skip = 0, attesters } = options
-        if (skip >= headsFailAt) throw new Error('indexer down')
+        const { limit, skip = 0, attesters, relations } = options
+        if (skip >= failsAt) throw new Error('indexer down')
         const listed = newest.filter((p) => !attesters || attesters.includes(p.attester!))
-        return { items: listed.slice(skip, skip + limit), hasMore: listed.length > skip + limit }
+        const items = listed.slice(skip, skip + limit)
+        return {
+          items: relations === 'uids' ? items : items.map(expanded),
+          hasMore: listed.length > skip + limit,
+        }
       },
-      getSeeds: async (uids) => {
-        batches.push(uids.length)
-        if (batches.length === batchFails) throw new Error('bodies down')
-        const found = newest.filter((p) => uids.includes(p.seedUid) && !gone.includes(p.seedUid))
-        return new Map(found.map((p) => [p.seedUid, { ...p, data: { ...p.data, body: 'read' } }]))
-      },
+      getSeeds: async () => assert.fail('a title\'s posts take one read'),
     })
-    return { postsForPublication, queries, batches }
+    return { postsForPublication, queries }
   }
+  const tx = 'A'.repeat(43)
+  const expanded = (p: ListedSeed): ListedSeed => ({
+    ...p,
+    data: {
+      ...p.data,
+      publication: { seedUid: p.data.publication, name: 'A title' },
+      ...(p.data.featureImage ? { featureImage: { seedUid: p.data.featureImage, storageTransactionId: tx } } : {}),
+    },
+  })
   const numbers = (list: ListedSeed[]) => list.map((s) => Number(BigInt(s.seedUid)))
   const strangers = Array.from({ length: 700 }, (_, i) => post(1000 + i, 5000 + i, { publication: u(2) }, other))
-  const [oldA, oldB, oldC] = [post(11, 100), post(12, 200), post(13, 300)]
+  const [oldA, oldB, oldC] = [post(11, 100, { featureImage: u(31) }), post(12, 200), post(13, 300)]
 
-  // Posts older than the network's newest 500 are listed, newest first, with their bodies.
+  // Posts older than the network's newest 500 are listed, newest first, with their images.
   const busy = host([...strangers, oldA, oldB, oldC])
   const old = await busy.postsForPublication(publication)
   assert.deepEqual(numbers(old), [13, 12, 11])
-  assert.ok(old.every((p) => p.data.body === 'read'))
+  assert.deepEqual(old.map((p) => postHeadFields(p).feature), [null, null, `https://arweave.net/${tx}`])
   // Only the title's wallet is asked for, so the read doesn't grow with the network.
   assert.deepEqual(busy.queries.map((q) => q.attesters), [[owner]])
+  // A card prints nothing from the body, so none is loaded (0243).
+  assert.deepEqual(busy.queries.map((q) => q.hydrateStorage), [false])
 
   // An import's own date orders it, not when it was sealed.
   const [y2001, y2002] = ['2001-01-01', '2002-01-01'].map((datePublished, i) => post(15 - i, 400 + i, { datePublished }))
@@ -634,23 +696,122 @@ assert.deepEqual(
   const outside = [post(21, 900, {}, other), post(22, 901, { publication: u(2) }), post(23, 902, { title: ' ' })]
   assert.deepEqual(numbers(await host([...outside, oldA]).postsForPublication(publication)), [11])
 
-  // Unpublished between the two reads.
-  assert.deepEqual(numbers(await host([oldA, oldB], { gone: [u(12)] }).postsForPublication(publication)), [11])
-
   // A title whose attester isn't known has no provable posts (0132), and nothing is asked.
   const unread = host([oldA])
   assert.deepEqual(await unread.postsForPublication({ ...publication, attester: undefined }), [])
-  assert.deepEqual([unread.queries.length, unread.batches.length], [0, 0])
+  assert.equal(unread.queries.length, 0)
 
-  // Past 500 of its own, the bodies come in batches.
+  // Past 500 of its own.
   const many = Array.from({ length: 600 }, (_, i) => post(3000 + i, 1000 + i))
   const large = host(many)
   assert.deepEqual(numbers(await large.postsForPublication(publication)), numbers([...many].reverse()))
-  assert.deepEqual(large.batches, [250, 250, 100])
+  assert.ok(large.queries.every((q) => q.hydrateStorage === false))
 
-  // A page or a batch that fails fails the read: the short list would be cached as the whole one.
-  await assert.rejects(host(many, { headsFailAt: 1 }).postsForPublication(publication), /indexer down/)
-  await assert.rejects(host(many, { batchFails: 2 }).postsForPublication(publication), /bodies down/)
+  // A page that fails fails the read: the short list would be cached as the whole one.
+  await assert.rejects(host(many, { failsAt: 1 }).postsForPublication(publication), /indexer down/)
+}
+
+// A site that shows some of the network (0357): its lists hold no other record.
+{
+  const owner = '0xa11ce00000000000000000000000000000000000'
+  const other = '0xb0b0000000000000000000000000000000000000'
+  const u = (n: number) => '0x' + n.toString(16).padStart(64, '0')
+  const seed = (n: number, schemaName: string, data: Record<string, unknown>, timeCreated = 0, attester = owner): ListedSeed =>
+    ({ seedUid: u(n), schemaName, attester, timeCreated, data })
+  const [titleA, titleB, titleS, ana, bo] = [1, 2, 3, 11, 12]
+  const post = (n: number, title: number, timeCreated: number, authors = [ana], attester = owner) =>
+    seed(n, 'post', { title: `Post ${n}`, publication: u(title), authors: authors.map(u) }, timeCreated, attester)
+  const records = [
+    seed(titleA, 'publication', { name: 'A' }),
+    seed(titleB, 'publication', { name: 'B' }),
+    seed(titleS, 'publication', { name: 'S' }, 0, other),
+    seed(ana, 'identity', { displayName: 'Ana' }),
+    seed(bo, 'identity', { displayName: 'Bo' }),
+  ]
+  const host = (posts: ListedSeed[], scope: ListingsScope) => {
+    const all = [...records, ...posts].sort((a, b) => b.timeCreated - a.timeCreated)
+    const queries: { schema: string; attesters?: readonly string[]; hydrateStorage?: boolean }[] = []
+    const postReads: number[] = []
+    const lists = createListings(
+      {
+        ...noClaims,
+        queryBySchema: async (schema, { limit, skip = 0, attesters, hydrateStorage }) => {
+          queries.push({ schema, attesters, hydrateStorage })
+          const listed = all.filter((s) => s.schemaName === schema && (!attesters || attesters.includes(s.attester!)))
+          return { items: listed.slice(skip, skip + limit), hasMore: listed.length > skip + limit }
+        },
+        getSeeds: async (uids) => {
+          const found = all.filter((s) => uids.includes(s.seedUid))
+          postReads.push(found.filter((s) => s.schemaName === 'post').length)
+          return new Map(found.map((s) => [s.seedUid, s]))
+        },
+      },
+      scope,
+    )
+    return { ...lists, queries, postReads }
+  }
+  const numbers = (list: ListedSeed[]) => list.map((s) => Number(BigInt(s.seedUid)))
+  const onlyA: ListingsScope = { titles: async () => [records[0]!] }
+  const hiding = (...hidden: number[]): ListingsScope => ({
+    // A hidden title's posts go with it.
+    keep: async (seeds) =>
+      seeds.filter((s) => ![s.seedUid, s.data.publication].some((id) => hidden.map(u).includes(id as string))),
+  })
+
+  // Ana wrote in A, in the same wallet's B, and for strangers, one of whom says the post is in A.
+  const written = [post(21, titleA, 100), post(22, titleB, 200), post(23, titleS, 300, [ana], other), post(24, titleA, 400, [ana], other)]
+  const inA = host([...written, post(25, titleA, 500, [bo])], onlyA)
+  assert.deepEqual(numbers((await inA.postsForIdentity(u(ana))).posts), [21])
+  // One read by wallet, with no bodies, and no post read again.
+  assert.deepEqual(inA.queries, [{ schema: 'post', attesters: [owner], hydrateStorage: false }])
+  assert.deepEqual(inA.postReads.filter(Boolean), [])
+
+  // Past 500, and past the network's newest 500.
+  const old = Array.from({ length: 600 }, (_, i) => post(1000 + i, titleA, 1000 + i))
+  const newer = Array.from({ length: 700 }, (_, i) => post(5000 + i, titleS, 9000 + i, [ana], other))
+  const busy = host([...old, ...newer], onlyA)
+  assert.deepEqual(numbers(await busy.allPosts()), numbers([...old].reverse()))
+  assert.deepEqual((await busy.publicationDirectory()).map((r) => r.postCount), [600])
+
+  // No live title means no posts. It doesn't mean every wallet's.
+  const none = host(old, { titles: async () => [] })
+  assert.deepEqual([await none.allPosts(), await none.allIdentities(), none.queries], [[], [], []])
+  // A titles read that fails isn't an empty site.
+  await assert.rejects(host(old, { titles: async () => { throw new Error('titles down') } }).allPosts(), /titles down/)
+
+  // Hidden ids have no row, and a hidden title's posts count for nobody.
+  const posts = [post(21, titleA, 100), post(22, titleB, 200, [ana, bo]), post(23, titleA, 300, [bo])]
+  const rows = (list: { seed: ListedSeed; postCount: number }[]) => list.map((r) => [...numbers([r.seed]), r.postCount])
+  const directories = async (scope: ListingsScope) => {
+    const lists = host(posts, scope)
+    return [rows(await lists.publicationDirectory()), rows((await lists.identityDirectory()).rows)]
+  }
+  assert.deepEqual(await directories({}), [[[titleA, 2], [titleB, 1]], [[bo, 2], [ana, 2]]])
+  assert.deepEqual(await directories(hiding(titleB)), [[[titleA, 2]], [[bo, 1], [ana, 1]]])
+  assert.deepEqual(await directories(hiding(bo)), [[[titleA, 2], [titleB, 1]], [[ana, 2]]])
+  assert.deepEqual(await directories(hiding(23)), [[[titleB, 1], [titleA, 1]], [[ana, 2], [bo, 1]]])
+
+  // Nor are they in the lists of posts: not at `/posts/…` for want of the hidden title.
+  const without = host(posts, hiding(titleB, 23))
+  assert.deepEqual((await without.postDirectory()).map((c) => c.href), ['/a-00000000/post-21-00000000'])
+  assert.deepEqual(numbers((await without.postsForIdentity(u(ana))).posts), [21])
+  assert.deepEqual(numbers(await without.postsForPublication(records[0]!)), [21])
+  assert.deepEqual([...(await without.publicationsByUid()).keys()].sort(), [u(titleA), u(titleS)])
+
+  // A clip whose post isn't shown keeps the post's words and links nowhere.
+  const clipped = (scope?: ListingsScope) =>
+    createListings(
+      {
+        ...noClaims,
+        queryBySchema: async () => ({ items: [], hasMore: false }),
+        getSeeds: fakeGetSeeds((uid) => fxSeeds.get(uid.toLowerCase())),
+      },
+      scope,
+    ).portfolioListing(fx.portfolio)
+  const unlinked = (await clipped({ keep: async () => [] })).featured[1]!
+  assert.deepEqual(unlinked.post, { ...(await clipped()).featured[1]!.post!, href: null })
+  assert.equal(unlinked.post!.title, 'The tender that never happened')
+  assert.equal(portfolioClipTitle(unlinked), 'The tender that never happened')
 }
 
 // A redirect isn't kept by browsers: a claim can end (0348).

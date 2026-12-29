@@ -4,14 +4,14 @@ import {
   postPublishedTimeMs,
   postSummary,
   postTitle,
-  publicationRelationKind,
   relationUid,
   relationUids,
   sameAttester,
   stringField,
   uniqueUids,
+  type AttestedSeed,
 } from './seedData'
-import { claimersOf, claimsOr, resolveClaimed, standInsClaimedBy, type ClaimReads } from './claims'
+import { claimersOf, claimsOr, isIdentity, resolveClaimed, standInsClaimedBy, type ClaimReads } from './claims'
 import { everySeed, type SeedPage, type SeedPageOptions } from './everySeed'
 import { sealTimeMs } from './format'
 import { postPath } from './paths'
@@ -53,10 +53,22 @@ export type ListingsQuery = {
   ) => Promise<Map<string, ListedSeed>>
 } & ClaimReads
 
+/** What part of the network the lists hold (0357). Left out, all of it. */
+export type ListingsScope = {
+  /** Set: lists read only these titles, and posts by their wallets. */
+  titles?: () => Promise<ListedSeed[]>
+  /** The seeds the site shows, in the same order. It rejects when it can't tell. */
+  keep?: (seeds: ListedSeed[]) => Promise<ListedSeed[]>
+  /** Lowercase uids of the seeds the owner hid, apart from those only not listed. It rejects when it can't tell. */
+  hides?: (seeds: ListedSeed[]) => Promise<ReadonlySet<string>>
+}
+
 /** What a portfolio's public page lists: Featured, then each section's clips in its order (0200). */
 export type PortfolioListing = {
   featured: PortfolioClip[]
   sections: PortfolioSection[]
+  /** Clips left out of both because the site hides the post they pin (0357), by lowercase uid. */
+  hiddenClips: string[]
 }
 
 export type PostDirectoryCard = {
@@ -72,8 +84,6 @@ export type DirectoryRow = {
 }
 
 const LIST_CAP = 500
-/** How many posts' bodies one request asks for. */
-const BODIES_AT_ONCE = 250
 
 function byNewestPublished(a: ListedSeed, b: ListedSeed): number {
   return (
@@ -106,6 +116,11 @@ export function publicationsFromPosts<T extends ListedSeed>(
 function relationValues(value: unknown): unknown[] {
   if (Array.isArray(value)) return value.filter((v) => relationUid(v))
   return relationUids(value)
+}
+
+/** The identities a title names as its own: admins, then staff. */
+export function publicationRoster(data: Record<string, unknown>): string[] {
+  return uniqueUids([...relationUids(data.admins), ...relationUids(data.staff)])
 }
 
 /** Both attesters known and different is someone else's seed; an unknown one isn't proof against. */
@@ -166,41 +181,74 @@ function pinKey(seedUid: string, pin: ListedPin): string {
 /**
  * The host's lists of sealed records (0082). `apps/reader` binds them to its server query; the
  * authoring app's Preview binds them to the browser's (0188, 0189), so both list the same posts.
+ * With a `scope`, they hold only what that site shows.
  */
-export function createListings(query: ListingsQuery) {
+export function createListings(query: ListingsQuery, scope: ListingsScope = {}) {
   const { queryBySchema, getSeeds } = query
+  const {
+    titles: onlyTitles,
+    keep = async (seeds: ListedSeed[]) => seeds,
+    hides = async (): Promise<ReadonlySet<string>> => new Set<string>(),
+  } = scope
 
-  async function listPosts(heads: boolean): Promise<ListedSeed[]> {
-    const { items } = await queryBySchema(
-      'post',
-      heads ? { limit: LIST_CAP, hydrateStorage: false, relations: 'uids' } : { limit: LIST_CAP },
+  /**
+   * The posts in these titles (0132) that have a title of their own, newest first, without bodies.
+   * Only a title's wallet can put a post in it, so they are read by wallet. Rejects if any page
+   * fails, so a short list is never cached as the whole.
+   */
+  async function postsIn(titles: readonly AttestedSeed[], relations: 'expand' | 'uids'): Promise<ListedSeed[]> {
+    const attesters = uniqueUids(titles.flatMap((title) => title.attester || []))
+    // With no wallet to ask for, the read would be everyone's.
+    if (!attesters.length) return []
+    const byTitle = new Map(titles.map((title) => [title.seedUid.toLowerCase(), title]))
+    const posts = (await everySeed(queryBySchema, 'post', { attesters, relations })).filter(
+      (p) => homePublication(p, byTitle) && hasNonEmptyTitle('post', p.data),
     )
-    return items
-      .filter((p) => hasNonEmptyTitle('post', p.data))
-      .sort(byNewestPublished)
+    return (await keep(posts)).sort(byNewestPublished)
   }
 
-  /** Sealed posts with titles, newest first, with their bodies (a card's reading time). */
-  async function allPosts(): Promise<ListedSeed[]> {
-    return listPosts(false)
+  /** No list loads a body: a card's reading time comes from the sealed word count (0243). */
+  async function listPosts(relations: 'expand' | 'uids'): Promise<ListedSeed[]> {
+    if (onlyTitles) return postsIn(await onlyTitles(), relations)
+    const { items } = await queryBySchema('post', { limit: LIST_CAP, hydrateStorage: false, relations })
+    return (await keep(items.filter((p) => hasNonEmptyTitle('post', p.data)))).sort(byNewestPublished)
   }
 
   /**
-   * The same posts without their bodies or related seeds, for lists that print no card. The
-   * directories read only `publication` and `authors`, as uids.
+   * Sealed posts with titles, newest first, for lists that print cards. Related seeds are expanded:
+   * a feature image's uid alone has no address.
+   */
+  async function allPosts(): Promise<ListedSeed[]> {
+    return listPosts('expand')
+  }
+
+  /**
+   * The same posts without their related seeds, for lists that print no card. The directories read
+   * only `publication` and `authors`, as uids.
    */
   async function postHeads(): Promise<ListedSeed[]> {
-    return listPosts(true)
+    return listPosts('uids')
   }
 
   async function allPublications(): Promise<ListedSeed[]> {
+    if (onlyTitles) return keep(await onlyTitles())
     const { items } = await queryBySchema('publication', { limit: LIST_CAP })
-    return items
+    return keep(items)
+  }
+
+  /** Identities before `keep`: the network's, or those the site's titles and their posts name. */
+  async function namedIdentities(): Promise<ListedSeed[]> {
+    if (!onlyTitles) return (await queryBySchema('identity', { limit: LIST_CAP })).items
+    const [titles, posts] = await Promise.all([onlyTitles(), postHeads()])
+    const uids = uniqueUids([
+      ...titles.flatMap((title) => publicationRoster(title.data)),
+      ...posts.flatMap((post) => relationUids(post.data.authors)),
+    ])
+    return uids.length ? [...(await getSeeds(uids)).values()].filter(isIdentity) : []
   }
 
   async function allIdentities(): Promise<ListedSeed[]> {
-    const { items } = await queryBySchema('identity', { limit: LIST_CAP })
-    return items
+    return keep(await namedIdentities())
   }
 
   /** Load publication seeds keyed by uid for kickers. */
@@ -218,25 +266,13 @@ export function createListings(query: ListingsQuery) {
   }
 
   /**
-   * The title’s archive: every post that is in it, not posts that point at it (0132), newest first.
-   * Only the title's wallet can put a post in it, so its posts are read by wallet: heads first, then
-   * the bodies of those in the title, which the item cache may have. A post unpublished between the
-   * two is left out. Rejects if any read fails, so a short archive is never cached as the whole.
+   * The title’s archive: every post that is in it, not posts that point at it (0132), newest first,
+   * with the related seeds a card's image needs.
    */
   async function postsForPublication(
     publication: { seedUid: string; attester?: string; data: Record<string, unknown> },
   ): Promise<ListedSeed[]> {
-    if (!publication.attester) return []
-    const heads = (await everySeed(queryBySchema, 'post', { attesters: [publication.attester] }))
-      .filter((p) => publicationRelationKind(p, publication) === 'match' && hasNonEmptyTitle('post', p.data))
-      .sort(byNewestPublished)
-    const posts: ListedSeed[] = []
-    for (let i = 0; i < heads.length; i += BODIES_AT_ONCE) {
-      const uids = heads.slice(i, i + BODIES_AT_ONCE).map((p) => p.seedUid)
-      const read = byUid(await getSeeds(uids))
-      posts.push(...uids.flatMap((uid) => read.get(uid.toLowerCase()) ?? []))
-    }
-    return posts
+    return postsIn([publication], 'expand')
   }
 
   /** The posts that name this identity, or a stand-in it has claimed (0348). */
@@ -258,16 +294,13 @@ export function createListings(query: ListingsQuery) {
 
   /**
    * The faces in a title's head: its admins and staff, else the authors of its posts. A claimed
-   * stand-in is its claimer (0348).
+   * stand-in is its claimer (0348). Someone the site hides is still named: the post is theirs (0357).
    */
   async function publicationPeople(
     publication: { data: Record<string, unknown> },
     posts: ListedSeed[],
   ): Promise<{ people: ListedSeed[]; claimsUnread: boolean }> {
-    const roster = uniqueUids([
-      ...relationUids(publication.data.admins),
-      ...relationUids(publication.data.staff),
-    ])
+    const roster = publicationRoster(publication.data)
     const uids = roster.length
       ? roster
       : uniqueUids(posts.flatMap((p) => relationUids(p.data.authors)))
@@ -288,12 +321,13 @@ export function createListings(query: ListingsQuery) {
    * on its own words. The card prints a title, a summary and a link, so nothing is hydrated: no
    * post body or title cover is downloaded. Two calls: the heads (attester, path, publication),
    * then the pinned versions with the publications, plus one for each further pin of a post that
-   * two clips pin differently.
+   * two clips pin differently. A post the site doesn't show keeps its words and has no link (0357);
+   * a clip that pins one the owner hid is named in `hiddenClips`, whoever attested the post.
    */
   async function pinnedPosts(
     portfolio: ListedSeed,
     clips: readonly ListedSeed[],
-  ): Promise<Map<string, PortfolioClipPost>> {
+  ): Promise<{ posts: Map<string, PortfolioClipPost>; hiddenClips: Set<string> }> {
     const wants = clips.flatMap((clip) => {
       const postUid = relationUid(clip.data.post)?.toLowerCase()
       if (!postUid) return []
@@ -301,9 +335,15 @@ export function createListings(query: ListingsQuery) {
       const pin: ListedPin | null = versionUid ? { versionUid, asOf: pinTime(clip) } : null
       return [{ clipUid: clip.seedUid.toLowerCase(), postUid, pin }]
     })
-    if (!wants.length) return new Map()
-    const heads = byUid(await getSeeds(uniqueUids(wants.map((w) => w.postUid)), { hydrateStorage: false }))
-    const owned = wants.filter((w) => sameAttester(heads.get(w.postUid)?.attester, portfolio.attester))
+    if (!wants.length) return { posts: new Map(), hiddenClips: new Set() }
+    const postUids = uniqueUids(wants.map((w) => w.postUid))
+    const heads = byUid(await getSeeds(postUids, { hydrateStorage: false }))
+    // A post that can't be read, such as an unpublished one, can still be hidden by its id.
+    const hidden = await hides(postUids.map((uid) => heads.get(uid) ?? { seedUid: uid, timeCreated: 0, data: {} }))
+    const hiddenClips = new Set(wants.flatMap((w) => (hidden.has(w.postUid) ? [w.clipUid] : [])))
+    const owned = wants.filter((w) => !hidden.has(w.postUid) && sameAttester(heads.get(w.postUid)?.attester, portfolio.attester))
+
+    const linked = byUid(await keep(uniqueUids(owned.map((w) => w.postUid)).map((uid) => heads.get(uid)!)))
 
     // getSeeds reads a seed at one pin per call, so a post's second pin goes in the next call.
     const rounds: Map<string, ListedPin>[] = []
@@ -340,17 +380,18 @@ export function createListings(query: ListingsQuery) {
       out.set(clipUid, {
         title: postTitle(post.data),
         summary: postSummary(post.data),
-        href: postPath(head, home),
+        href: linked.has(postUid) ? postPath(head, home) : null,
       })
     }
-    return out
+    return { posts: out, hiddenClips }
   }
 
   /**
    * A portfolio's sections and Featured, read live (principle 32). The sections are read in one
    * `getSeeds` and the clips in one more, every uid once. Saved copies are not
    * downloaded: the card says a copy exists, it never opens one (0199). Sections and clips are the
-   * portfolio's only when its wallet attested them; others, and revoked clips, are left out.
+   * portfolio's only when its wallet attested them; others, and revoked clips, are left out. So is
+   * a clip that pins a post the owner of the site hid, whatever else it says (0357).
    */
   async function portfolioListing(portfolio: ListedSeed): Promise<PortfolioListing> {
     const sectionValues = relationValues(portfolio.data.sections)
@@ -380,10 +421,11 @@ export function createListings(query: ListingsQuery) {
           sameAttesterOrUnknown(record.attester, portfolio.attester),
         )
       : []
-    const posts = await pinnedPosts(portfolio, records)
+    const { posts, hiddenClips } = await pinnedPosts(portfolio, records)
     const clips = new Map<string, PortfolioClip>()
     for (const record of records) {
       const key = record.seedUid.toLowerCase()
+      if (hiddenClips.has(key)) continue
       clips.set(key, portfolioClipFromData(record.seedUid, record.data, posts.get(key) ?? null))
     }
     const pick = (list: string[]) =>
@@ -398,6 +440,7 @@ export function createListings(query: ListingsQuery) {
         order: fields.order,
         clips: orderPortfolioClips(pick(clipUids), fields.order),
       })),
+      hiddenClips: [...hiddenClips],
     }
   }
 
@@ -416,11 +459,11 @@ export function createListings(query: ListingsQuery) {
    * no row: its posts count toward its claimer (0348).
    */
   async function identityDirectory(): Promise<{ rows: DirectoryRow[]; claimsUnread: boolean }> {
-    const [idents, posts] = await Promise.all([allIdentities(), postHeads()])
+    const [idents, posts] = await Promise.all([namedIdentities(), postHeads()])
     const { value: claimers, claimsUnread } = await claimsOr(new Map<string, ListedSeed>(), claimersOf(idents, query))
     // A claimer past the list's cap still gets the row its stand-in had.
-    const listed = byUid([...claimers.values(), ...idents])
-    const rows = directoryRows([...listed.values()], 'identity', posts, (post) =>
+    const listed = await keep([...byUid([...claimers.values(), ...idents]).values()])
+    const rows = directoryRows(listed, 'identity', posts, (post) =>
       uniqueUids(
         relationUids(post.data.authors).map((uid) => {
           const own = uid.toLowerCase()

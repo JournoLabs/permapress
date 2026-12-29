@@ -4,6 +4,7 @@ import { getCorrectId } from '@seedprotocol/sdk'
 import EarlierVersionsField from '~/components/Form/EarlierVersionsField'
 import { PublicationCanonicalHomeField } from '~/components/Form/CanonicalHomeField'
 import NameFields from '~/components/Form/NameFields'
+import RecordIdField from '~/components/Publication/RecordIdField'
 
 interface Props {
   /** Route segment (local id or uid). */
@@ -55,6 +56,7 @@ const PublicationEditForm: FC<Props> = ({ publicationId }) => {
           seedLocalId={publication.seedLocalId}
           seedUid={publication.seedUid}
         />
+        <RecordIdField seedUid={publication.seedUid} />
       </div>
     </>
   )

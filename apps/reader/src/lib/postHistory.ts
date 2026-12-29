@@ -85,6 +85,7 @@ export async function readPortfolioHistory(
       sections: listing.sections.map((s) => ({ seedUid: s.id, name: s.name, entries: entriesOf(s.id) })),
       clips: clipUids.map((uid) => ({ seedUid: uid, entries: entriesOf(uid) })),
       clipTitles: new Map(listedClips.map((c) => [c.id, c.title])),
+      hiddenClips: listing.hiddenClips,
     })
     const imageUids = [...new Set(history.flatMap((p) => [p.coverSeedUid, p.logoSeedUid].filter((u) => u !== null)))]
     const images = imageUids.length ? await siteGetSeeds(imageUids, { hydrateStorage: false }) : new Map()

@@ -31,11 +31,17 @@ import geistBold from './fonts/Geist-Bold.ttf?inline'
 import geistBlack from './fonts/Geist-Black.ttf?inline'
 import geistMonoRegular from './fonts/GeistMono-Regular.ttf?inline'
 import { mediaRouteTx, resolveMedia } from '../mediaGateways'
+import { cardMayRender, siteBranding, svgRoot, type BrandingFile } from '../branding'
+import { siteConfig } from '../siteConfig'
+import type { SiteSettings } from '../../../site-settings.mjs'
 
 /**
  * The share card for a publication, identity or portfolio head (0206, 0307): 1200 × 630, the head as the page
  * draws it, recomposed for the shape. No seal: nobody can check a record from an image on another
  * site. No numbers: no post count, no member faces.
+ *
+ * A site under its own name has its logo or name where PermaPress's is, and a default card of the
+ * same for pages with no card of their own.
  */
 
 export const CARD_W = 1200
@@ -121,7 +127,7 @@ async function loadImage(url: string | null, timeoutMs = 6000): Promise<string |
     const tx = mediaRouteTx(url)
     const resolved = tx ? await resolveMedia(tx) : null
     if (resolved && resolved.status !== 'found') return resolved.status === 'missing' ? 'missing' : 'failed'
-    const res = await fetch(resolved ? resolved.url : url, { signal: AbortSignal.timeout(timeoutMs) })
+    const res = await fetch(resolved?.status === 'found' ? resolved.url : url, { signal: AbortSignal.timeout(timeoutMs) })
     if (res.status >= 500) return 'failed'
     if (!res.ok) return 'missing'
     const bytes = Buffer.from(await res.arrayBuffer())
@@ -204,7 +210,80 @@ export function portfolioCardHead(portfolio: SeedRef, host: string): CardHead {
 
 const svgDataUrl = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
 
-async function cardElement(head: CardHead): Promise<{ element: React.ReactElement; complete: boolean }> {
+/** What a card draws of a site under its own name. Null is PermaPress. */
+export type CardBrand = { name: string; logo: BrandingFile | null } | null
+
+export function cardBrand(site: SiteSettings = siteConfig()): CardBrand {
+  const files = siteBranding(site)
+  return files && { name: site.name, logo: files.logo }
+}
+
+/** A logo's own width and height; null when the file doesn't give them. Only their ratio matters to an SVG. */
+function logoSize({ type, bytes }: BrandingFile): { width: number; height: number } | null {
+  const size = (width: number, height: number) => (width > 0 && height > 0 ? { width, height } : null)
+  if (type === 'image/png') {
+    return bytes.length < 24 ? null : size(bytes.readUInt32BE(16), bytes.readUInt32BE(20))
+  }
+  const root = svgRoot(bytes.toString('utf8'))?.attributes ?? ''
+  const attribute = (name: string) =>
+    root.match(new RegExp(`\\s${name}\\s*=\\s*(["'])(.*?)\\1`))?.[2]?.trim() ?? ''
+  const length = (name: string) => Number(attribute(name).replace(/px$/, ''))
+  const viewBox = attribute('viewBox').split(/[\s,]+/).map(Number)
+  return size(length('width'), length('height')) ?? size(viewBox[2]!, viewBox[3]!)
+}
+
+/**
+ * The logo as a PNG that fits the box, or null when the card doesn't draw it. resvg reads files an
+ * SVG names, so only one that passes `cardMayRender` reaches it, and Satori sees only the PNG. The
+ * logo is drawn as an image inside another SVG, which loses its `<text>`, so a logo with live text
+ * isn't drawn at all.
+ */
+function rasterLogo(logo: BrandingFile, maxWidth: number, maxHeight: number) {
+  const own = logoSize(logo)
+  if (!own) return null
+  if (logo.type === 'image/svg+xml') {
+    const source = logo.bytes.toString('utf8')
+    if (!cardMayRender(source) || /<(?:[\w-]+:)?text[\s/>]/.test(source)) return null
+  }
+  // A small PNG is not blown up.
+  const most = logo.type === 'image/png' ? 1 : Infinity
+  const scale = Math.min(maxWidth / own.width, maxHeight / own.height, most)
+  const width = Math.round(own.width * scale)
+  const height = Math.round(own.height * scale)
+  if (width < 1 || height < 1) return null
+  try {
+    const drawn = new Resvg(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        `<image width="${width}" height="${height}" href="data:${logo.type};base64,${logo.bytes.toString('base64')}"/></svg>`,
+      // There is no text to set, and reading the system's fonts is slow.
+      { font: { loadSystemFonts: false } },
+    ).render()
+    // A file the renderer can't read leaves every pixel clear.
+    const { pixels } = drawn
+    for (let alpha = 3; alpha < pixels.length; alpha += 4) {
+      if (pixels[alpha]) return { src: `data:image/png;base64,${drawn.asPng().toString('base64')}`, width, height }
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+const oneLine = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const
+
+/** The site's mark at the foot of a head's card. */
+function footMark(brand: CardBrand) {
+  const type = { fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1, color: INK } as const
+  if (!brand) return <div style={type}>PermaPress</div>
+  const logo = brand.logo && rasterLogo(brand.logo, 300, 40)
+  if (logo) return <img src={logo.src} width={logo.width} height={logo.height} />
+  return <div style={{ ...type, lineHeight: 1.2, maxWidth: 340, ...oneLine }}>{brand.name}</div>
+}
+
+export async function cardElement(
+  head: CardHead,
+  brand: CardBrand = cardBrand(),
+): Promise<{ element: React.ReactElement; complete: boolean }> {
   // A person's mark is round: the identity portrait, and the portfolio's mark (`Mark kind="identity"`).
   const round = head.kind !== 'publication'
   // Hex, so the band's fills and the initial's ground don't depend on the renderer's CSS colours.
@@ -349,7 +428,8 @@ async function cardElement(head: CardHead): Promise<{ element: React.ReactElemen
               fontSize: 24,
               letterSpacing: '-0.01em',
               color: INK_3,
-              maxWidth: 820,
+              // An owner's logo or name is wider than our wordmark.
+              maxWidth: brand ? 700 : 820,
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -357,9 +437,7 @@ async function cardElement(head: CardHead): Promise<{ element: React.ReactElemen
           >
             {head.address}
           </div>
-          <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1, color: INK }}>
-            PermaPress
-          </div>
+          {footMark(brand)}
         </div>
       </div>
     </div>
@@ -376,15 +454,72 @@ export type RenderedCard = {
   complete: boolean
 }
 
+const layOut = (element: React.ReactElement) =>
+  satori(element, { width: CARD_W, height: CARD_H, fonts: FONTS })
+
+const toPng = (svg: string) => new Uint8Array(new Resvg(svg, { fitTo: { mode: 'original' } }).render().asPng())
+
 /** The card as SVG, laid out by Satori. */
-export async function cardSvg(head: CardHead): Promise<{ svg: string; complete: boolean }> {
-  const { element, complete } = await cardElement(head)
-  return { svg: await satori(element, { width: CARD_W, height: CARD_H, fonts: FONTS }), complete }
+export async function cardSvg(head: CardHead, brand?: CardBrand): Promise<{ svg: string; complete: boolean }> {
+  const { element, complete } = await cardElement(head, brand)
+  return { svg: await layOut(element), complete }
 }
 
 /** The card as PNG bytes. */
-export async function renderCard(head: CardHead): Promise<RenderedCard> {
-  const { svg, complete } = await cardSvg(head)
-  const png = new Uint8Array(new Resvg(svg, { fitTo: { mode: 'original' } }).render().asPng())
-  return { png, complete }
+export async function renderCard(head: CardHead, brand?: CardBrand): Promise<RenderedCard> {
+  const { svg, complete } = await cardSvg(head, brand)
+  return { png: toPng(svg), complete }
+}
+
+/** The default card: the site's logo or name over its address. */
+export function siteCardElement(brand: NonNullable<CardBrand>, address: string): React.ReactElement {
+  const logo = brand.logo && rasterLogo(brand.logo, 760, 240)
+  return (
+    <div
+      style={{
+        width: CARD_W,
+        height: CARD_H,
+        display: 'flex',
+        flexDirection: 'column',
+        backgroundColor: PAPER,
+        fontFamily: 'Geist',
+        color: INK,
+      }}
+    >
+      {/* Padded here: padding on the fixed height above would add to it. */}
+      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, padding: '64px 64px 38px' }}>
+        <div style={{ display: 'flex', flexGrow: 1, alignItems: 'center' }}>
+          {logo ? (
+            <img src={logo.src} width={logo.width} height={logo.height} />
+          ) : (
+            <div
+              style={{
+                display: 'block',
+                width: CARD_W - 128,
+                fontSize: 88,
+                fontWeight: 800,
+                lineHeight: 1.08,
+                letterSpacing: '-0.03em',
+                wordBreak: 'break-word',
+                lineClamp: 3,
+                overflow: 'hidden',
+              }}
+            >
+              {brand.name}
+            </div>
+          )}
+        </div>
+        {/* A site with no name of its own is named by its address, printed above already. */}
+        {logo || brand.name !== address ? (
+          <div style={{ fontFamily: 'Geist Mono', fontSize: 24, letterSpacing: '-0.01em', color: INK_3, ...oneLine }}>
+            {address}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+export async function renderSiteCard(brand: NonNullable<CardBrand>, address: string) {
+  return { png: toPng(await layOut(siteCardElement(brand, address))) }
 }

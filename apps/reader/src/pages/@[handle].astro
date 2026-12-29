@@ -12,7 +12,7 @@ import PortfolioView from '../components/public/PortfolioView.astro'
 import { resolveHandle } from '../lib/handles'
 import { identityClaimer } from '../lib/resolve'
 import { loadIdentityPage, loadPortfolioPage, loadPublicationPage } from '../lib/recordPages'
-import { DEFAULT_PUBLIC_HOST, identityPath } from '@permapress/imprint'
+import { identityPath } from '@permapress/imprint'
 import {
   applyCache,
   handleUnavailableCacheHeaders,
@@ -21,6 +21,7 @@ import {
   redirectCacheHeaders,
 } from '../lib/cacheHeaders'
 import { serverTiming } from '../lib/serverTiming'
+import { siteConfig } from '../lib/siteConfig'
 
 const timing = serverTiming(Astro.url.pathname, Astro.locals.requestStart)
 const resolved = await timing.time('handle', resolveHandle(Astro.params.handle))
@@ -32,7 +33,7 @@ if (resolved.status === 'not_found') {
 }
 
 const { schema, seed } = resolved
-const host = Astro.site ? new URL(Astro.site).host : DEFAULT_PUBLIC_HOST
+const host = siteConfig().address
 const publication =
   schema === 'publication' ? await loadPublicationPage(seed, { host, time: timing.time }) : null
 // A handle on a stand-in someone has claimed opens the claimer's page (0348).

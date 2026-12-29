@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test'
+import { PERMAPRESS_SITE, readSiteSettings } from '../../site-settings.mjs'
 import type { SeedRecord } from './query'
 
 // Set at build by astro.config.mjs; Bun reads import.meta.env from the process.
 process.env.THEME_VERSION = '0123456789ab'
 const {
+  hostCardAlt,
   seedUidMeta,
   socialMetaForIdentity,
   socialMetaForPortfolio,
@@ -59,6 +61,51 @@ describe('share cards (0206)', () => {
   test('a post keeps its own image', () => {
     const meta = socialMetaForPost(seed('post', { title: 'A post' }), null)
     expect(meta.image).toBe('/og.png')
+  })
+})
+
+describe("the site's name", () => {
+  const owner = readSiteSettings({ SITE_ADDRESS: 'words.example.org', SITE_SCOPE: 'network', SITE_NAME: 'Example Words' })
+  const publication = seed('publication', { name: 'The Ledger' })
+  const all = (site: typeof owner) => [
+    socialMetaForPost(seed('post', { title: 'A post' }), null, site),
+    socialMetaForPost(seed('post', { title: 'A post' }), publication, site),
+    socialMetaForPublication(publication, site),
+    socialMetaForPortfolio(seed('portfolio', { name: 'Clips' }), site),
+    socialMetaForIdentity(seed('identity', { displayName: 'Ana Ruiz' }), null, site),
+    socialMetaForIdentity(seed('identity', { displayName: 'Ana Ruiz' }), publication, site),
+  ]
+
+  test("an owner's titles, descriptions and alt text never say PermaPress", () => {
+    const metas = all(owner)
+    for (const meta of metas) {
+      expect([meta.title, meta.description, meta.imageAlt].join('\n')).not.toContain('PermaPress')
+    }
+    expect(metas.map((meta) => meta.title)).toEqual([
+      'A post · Example Words',
+      'A post · The Ledger',
+      'The Ledger · Example Words',
+      'Clips · Example Words',
+      'Ana Ruiz · Example Words',
+      'Ana Ruiz · Example Words',
+    ])
+    // A post with no image of its own takes the default card.
+    expect(metas[0]!.imageAlt).toBe('Example Words')
+    expect(hostCardAlt(owner)).toBe('Example Words')
+  })
+
+  test("permapress.xyz's strings are unchanged", () => {
+    expect(
+      all(PERMAPRESS_SITE).map(({ title, description, imageAlt }) => [title, description, imageAlt]),
+    ).toEqual([
+      ['A post · PermaPress', 'A post', 'PermaPress — An escape hatch for walled gardens'],
+      ['A post · The Ledger', 'A post', 'PermaPress — An escape hatch for walled gardens'],
+      ['The Ledger · PermaPress', 'Publication The Ledger', 'The Ledger'],
+      ['Clips · PermaPress', 'Clips', 'Clips'],
+      ['Ana Ruiz · PermaPress', 'Identity Ana Ruiz', 'Ana Ruiz'],
+      ['Ana Ruiz · PermaPress', 'Kept by The Ledger, not claimed yet.', 'Ana Ruiz'],
+    ])
+    expect(hostCardAlt(PERMAPRESS_SITE)).toBe('PermaPress — An escape hatch for walled gardens')
   })
 })
 

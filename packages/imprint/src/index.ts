@@ -89,9 +89,11 @@ export {
 
 export {
   createListings,
+  publicationRoster,
   publicationsFromPosts,
   type Listings,
   type ListingsQuery,
+  type ListingsScope,
   type ListedPin,
   type ListedSeed,
   type PortfolioListing,

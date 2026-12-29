@@ -1,7 +1,7 @@
 name: CI
 
 # Every push to every branch (0171). Deploys gate on the `verify` job's check run, so it runs on
-# every commit; a docs-only push skips most of its steps (see "What changed").
+# every commit; a docs-only push skips most of its steps (scripts/what-changed).
 #
 # A fork's pull request has no push here, so `pull_request` runs CI on it, with a read-only token and
 # no secrets. Never use `pull_request_target`, which would give a fork's code both. A pull request
@@ -36,25 +36,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Docs-only when every changed path is docs/, prototype/ or *.md AND the previous commit passed
-      # this job. Without the second half, a docs push on top of a red commit would pass the gate.
-      # The decision register is docs, so its test runs on a docs-only push too.
+      # A docs-only push on top of a passing commit skips the steps that need code (the script says
+      # which pushes those are). The decision register is docs, so its test runs on them too.
       - name: What changed
         id: changes
         env:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
-        run: |
-          code=true
-          if [ "${{ github.event_name }}" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] \
-            && git fetch -q --depth=1 origin "$BEFORE" \
-            && ! git diff --name-only "$BEFORE" HEAD | grep -qvE '^(docs/|prototype/)|\.md$'; then
-            before_ok=$(gh api "repos/${{ github.repository }}/commits/$BEFORE/check-runs?check_name=Install,%20test,%20build" \
-              --jq '[.check_runs[] | select(.conclusion == "success")] | length')
-            if [ "${before_ok:-0}" -gt 0 ]; then code=false; fi
-          fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          [ "$code" = true ] || echo "Docs-only on top of a passing commit: running only the decision register test." >> "$GITHUB_STEP_SUMMARY"
+        run: scripts/what-changed "Install, test, build"
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -97,6 +86,8 @@ jobs:
 
       - name: Build Reader
         if: steps.changes.outputs.code == 'true'
+        env:
+          SITE_PERMAPRESS: 'on'
         run: bun run build:reader
 
       # Loads every built page as Vercel's runtime does, which refuses require(esm). Bun and
@@ -105,9 +96,74 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         run: bun run check:reader-ssr
 
+      # The same build under each kind of site settings, against a stub network on loopback.
+      - name: Check what a Reader shows under its settings
+        if: steps.changes.outputs.code == 'true'
+        run: bun run check:reader-scope
+
       - name: Build desktop renderer
         if: steps.changes.outputs.code == 'true'
         run: bun run build:desktop
+
+  # The Reader as someone runs it on a server of their own: the Node build, the image and the folder
+  # in deploy/self-host. It pushes nothing.
+  reader-image:
+    name: Reader image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE: permapress-reader:ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: What changed
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: scripts/what-changed "Reader image"
+
+      - uses: oven-sh/setup-bun@v2
+        if: steps.changes.outputs.code == 'true'
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: actions/setup-node@v4
+        if: steps.changes.outputs.code == 'true'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: actions/cache@v4
+        if: steps.changes.outputs.code == 'true'
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ env.BUN_VERSION }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ env.BUN_VERSION }}-
+
+      - name: Install dependencies
+        if: steps.changes.outputs.code == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Build the Reader for Node
+        if: steps.changes.outputs.code == 'true'
+        run: bun run build:reader:node
+
+      - name: Check what the Node build shows under its settings
+        if: steps.changes.outputs.code == 'true'
+        run: bun run check:reader-node
+
+      # What the checks run besides our image, so their time limits don't count a download.
+      - name: Pull the images the checks use
+        if: steps.changes.outputs.code == 'true'
+        run: printf '%s\n' nginxinc/nginx-unprivileged:1.30-alpine caddy:2.11-alpine node:22-slim | xargs -n 1 -P 3 docker pull --quiet
+
+      - name: Build the image
+        if: steps.changes.outputs.code == 'true'
+        run: docker build -f deploy/self-host/Dockerfile --build-arg VERSION=ci --build-arg COMMIT="$GITHUB_SHA" -t "$IMAGE" .
+
+      - name: Check the image, the page cache and the folder
+        if: steps.changes.outputs.code == 'true'
+        run: scripts/check-reader-image-all "$IMAGE"
 
   typecheck:
     name: Typecheck

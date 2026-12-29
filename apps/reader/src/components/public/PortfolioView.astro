@@ -11,7 +11,7 @@ interface Props {
 const { page } = Astro.props
 ---
 
-<PublicLayout {...page.social} canonicalPath={page.canonicalPath}>
+<PublicLayout kind="portfolio" {...page.social} canonicalPath={page.canonicalPath}>
   <PortfolioPage
     portfolio={page.portfolio}
     featured={page.featured}

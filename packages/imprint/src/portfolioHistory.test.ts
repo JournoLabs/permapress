@@ -37,6 +37,26 @@ describe('relationUidList', () => {
   })
 })
 
+test('a clip the site hides is in no list or count, and its Publish says nothing of it (0357)', () => {
+  const history = portfolioPublishesFromChangelogs({
+    portfolio: [at(100, 'sections', [RADIO])],
+    sections: [
+      {
+        seedUid: RADIO,
+        name: 'Radio',
+        entries: [
+          at(99, 'clips', [CLIP(1), CLIP(2)]),
+          at(1000, 'clips', [CLIP(1), CLIP(2), CLIP(3), CLIP(4)], [CLIP(1), CLIP(2)]),
+          at(2000, 'clips', [CLIP(1), CLIP(2), CLIP(3), CLIP(4), CLIP(5)], [CLIP(1), CLIP(2), CLIP(3), CLIP(4)]),
+        ],
+      },
+    ],
+    hiddenClips: [CLIP(2).toUpperCase().replace('0X', '0x'), CLIP(3), CLIP(5)],
+  })
+  expect(history.map((p) => p.label)).toEqual(['Changed the record', 'Added 1 clip to Radio', 'First sealed'])
+  expect(history.map((p) => p.sections[0]!.addedClips.map((c) => c.seedUid))).toEqual([[], [CLIP(4)], [CLIP(1)]])
+})
+
 describe('portfolioPublishesFromChangelogs (0277)', () => {
   // First Publish: the portfolio, Reporting with two clips. A minute later than 60 s: Radio added.
   // Then Reporting reordered, then a description edit with a clip added to Radio, then a settings change.

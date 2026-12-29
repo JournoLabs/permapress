@@ -13,7 +13,7 @@ const { page } = Astro.props
 const { title, summary, feature, body, publishedDate, read } = page.article
 ---
 
-<PublicLayout {...page.social} canonicalPath={page.canonicalPath} canonicalUrl={page.canonicalUrl}>
+<PublicLayout kind="post" {...page.social} canonicalPath={page.canonicalPath} canonicalUrl={page.canonicalUrl}>
   <PostMasthead publication={page.publication} />
 
   <PostArticle

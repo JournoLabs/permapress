@@ -70,6 +70,6 @@
     }
   },
   "devDependencies": {
-    "electron": "^44.9.3"
+    "electron": "^44.13.3"
   }
 }

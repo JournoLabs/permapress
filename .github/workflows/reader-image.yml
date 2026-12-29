@@ -1,0 +1,230 @@
+name: Reader image
+
+# The Reader for people who run their own: its image, and the folder in deploy/self-host that starts
+# it. Runs on a release tag beside build-and-release.yml, and neither waits for the other. Every tag
+# builds and checks both; they are published only where the repository variable READER_IMAGE_PUBLISH
+# is `on`. .github/RELEASE_SETUP.md says how to turn that on, and what to do when a run fails.
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: reader-image-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Same pins as ci.yml.
+  BUN_VERSION: '1.4.5'
+  NODE_VERSION: '22'
+  # compose.yml names it too.
+  IMAGE: ghcr.io/journolabs/permapress-reader
+
+jobs:
+  # The same rule as the desktop release: only from main, the commit production runs (0172).
+  on-main:
+    name: On main
+    # Releases come only from the public repository, never from a fork.
+    if: github.repository == 'JournoLabs/permapress'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The commit is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_SHA isn't on main. Release from main: promote first, then node scripts/release.js tag."
+            exit 1
+          fi
+
+      # The jobs below take the version from here, never from the tag's name.
+      - name: The tag names this commit's version
+        id: version
+        run: |
+          version=$(node scripts/reader-release.mjs version "$GITHUB_REF_NAME")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  # Pushes nothing. Each architecture on a machine of its own kind, so nothing is emulated.
+  check:
+    name: Check (${{ matrix.arch }})
+    needs: on-main
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            os: ubuntu-latest
+          - arch: arm64
+            os: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      # The previous release's image, which only this repository can read until it is made public.
+      packages: read
+    env:
+      VERSION: ${{ needs.on-main.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # As the Dockerfile does: one package has no arm64 Linux build and fails to compile.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Build the Reader for Node
+        run: bun run build:reader:node
+
+      - name: Check what the Node build shows under its settings
+        run: bun run check:reader-node
+
+      # What the checks run besides our image, so their time limits don't count a download.
+      - name: Pull the images the checks use
+        run: printf '%s\n' nginxinc/nginx-unprivileged:1.30-alpine caddy:2.11-alpine node:22-slim | xargs -n 1 -P 3 docker pull --quiet
+
+      - name: Build the image
+        run: docker build -f deploy/self-host/Dockerfile --build-arg VERSION="$VERSION" --build-arg COMMIT="$(git rev-parse HEAD)" -t "$IMAGE:$VERSION" .
+
+      # The first release has none before it. A lookup or a download that fails stops the job.
+      - name: Get the previous release's folder and image
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(node scripts/reader-release.mjs previous "$VERSION")
+          echo "version=$previous" >> "$GITHUB_OUTPUT"
+          if [ -z "$previous" ]; then
+            echo "No earlier release has a folder to update from."
+            exit 0
+          fi
+          mkdir "$RUNNER_TEMP/previous"
+          gh release download "v$previous" --pattern "permapress-self-host-$previous.tar.gz" --dir "$RUNNER_TEMP/previous"
+          tar -xzf "$RUNNER_TEMP/previous/permapress-self-host-$previous.tar.gz" -C "$RUNNER_TEMP/previous"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker pull --quiet "$IMAGE:$previous"
+
+      - name: Check the image, the page cache, the folder and an update to it
+        env:
+          PREVIOUS: ${{ steps.previous.outputs.version }}
+        run: |
+          from=()
+          if [ -n "$PREVIOUS" ]; then from=(--from "$RUNNER_TEMP/previous/permapress" "$PREVIOUS"); fi
+          scripts/check-reader-image-all "$IMAGE:$VERSION" "${from[@]}"
+
+      # What `publish` sends, byte for byte.
+      - name: Save the image and pack the folder
+        run: |
+          mkdir release
+          node scripts/reader-release.mjs save "$IMAGE:$VERSION" release/image
+          node scripts/reader-release.mjs pack "$VERSION" release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reader-${{ matrix.arch }}
+          path: release
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
+  # The only job that can write. A published version stays: people run it by that name.
+  publish:
+    name: Publish
+    needs: [on-main, check]
+    if: vars.READER_IMAGE_PUBLISH == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.on-main.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reader-*
+          path: checked
+
+      # Both stop rather than replace anything, and both can be run again (scripts/reader-release.mjs).
+      - name: Publish the image
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          node scripts/reader-release.mjs push "$IMAGE:$VERSION" checked/reader-amd64/image checked/reader-arm64/image
+
+      - name: Attach the folder to the release
+        run: node scripts/reader-release.mjs attach "$VERSION" "checked/reader-amd64/permapress-self-host-$VERSION.tar.gz"
+
+  # What was published, started as its owner would, with nothing from this repository's checkout.
+  verify:
+    name: Verify (${{ matrix.arch }})
+    needs: [on-main, publish]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            os: ubuntu-latest
+          - arch: arm64
+            os: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      # The image, which GitHub creates as private.
+      packages: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.on-main.outputs.version }}
+    steps:
+      # The desktop workflow keeps the release a draft while it uploads, and a draft can't be read here.
+      - name: Download the folder from the release
+        run: |
+          for attempt in {1..20}; do
+            if gh release download "v$VERSION" --pattern "permapress-self-host-$VERSION.tar.gz" --dir "$RUNNER_TEMP"; then exit 0; fi
+            if [ "$attempt" -lt 20 ]; then sleep 15; fi
+          done
+          echo "::error::v$VERSION has no permapress-self-host-$VERSION.tar.gz that people can download. Is the release still a draft?"
+          exit 1
+
+      - name: Start the published image from it
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          tar -xzf "$RUNNER_TEMP/permapress-self-host-$VERSION.tar.gz" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/permapress"
+          sed -e "s/^PERMAPRESS_VERSION=.*/PERMAPRESS_VERSION=$VERSION/" \
+            -e 's/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=http/' \
+            -e 's/^SITE_ADDRESS=.*/SITE_ADDRESS=words.example.org/' \
+            -e 's/^SITE_SCOPE=.*/SITE_SCOPE=network/' .env.example > .env
+          docker compose pull --quiet
+          if ! docker compose up --detach --wait --wait-timeout 180; then
+            docker compose logs --tail 50
+            exit 1
+          fi
+          health=$(curl --fail --silent --show-error --max-time 60 http://127.0.0.1:8080/health)
+          echo "$health"
+          if [ "$(jq -r .version <<< "$health")" != "$VERSION" ]; then
+            echo "::error::The published image says it is another version."
+            exit 1
+          fi

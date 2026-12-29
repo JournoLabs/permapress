@@ -83,8 +83,13 @@ vercel pull --yes --environment="$env" >&2
 if [ "$app" = reader ]; then
   jq '.settings.rootDirectory = "apps/reader"' .vercel/project.json > .vercel/project.json.tmp
   mv .vercel/project.json.tmp .vercel/project.json
+  # The Reader's build records its site settings, and fails without them. Staging names
+  # permapress.xyz as canonical too.
+  export SITE_PERMAPRESS=on
 fi
 vercel build "${build_target[@]}" >&2
+# Only the build takes it: the check below loads the function as Vercel runs it, without it.
+unset SITE_PERMAPRESS
 
 if [ "$app" = web ]; then
   [ -d node_modules ] || bun install --frozen-lockfile >&2

@@ -9,6 +9,7 @@ import {
   recordGatewayHostSuccess,
   setPreferredArweaveReadBaseUrls,
 } from '@seedprotocol/arweave'
+import { installGatewayFetch } from './gatewayFetch'
 
 /** The host's media route (0239): `/media/{tx}` redirects to a gateway that has the transaction. */
 export const MEDIA_ROUTE_PATH = '/media'
@@ -36,7 +37,7 @@ export function mediaRouteTx(url: string): string | null {
  * `https://api.permapress.xyz/api/seed-gateway`). It serves an upload as soon as it accepts it.
  */
 function ourGatewayReadBaseUrl(): string | null {
-  const raw = process.env.SEED_GATEWAY_READ_URL ?? import.meta.env.SEED_GATEWAY_READ_URL
+  const raw = process.env.SEED_GATEWAY_READ_URL
   const trimmed = raw?.trim().replace(/\/$/, '')
   return trimmed || null
 }
@@ -46,6 +47,7 @@ function ourGatewayReadBaseUrl(): string | null {
  * moves their Arweave links onto it (Seed ADR 0025). Read from the env on each call: tests set it.
  */
 export function registerOurGateway(): void {
+  installGatewayFetch()
   configureGatewayCircuitBreaker({
     failureThreshold: CIRCUIT_FAILURE_THRESHOLD,
     openDurationMs: CIRCUIT_OPEN_MS,
@@ -87,7 +89,7 @@ async function probe(baseUrl: string, txId: string): Promise<Probe> {
       signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
     })
     await res.body?.cancel().catch(() => {})
-    // Our gateway's limit per address, which all our readers share. The next request may pass.
+    // Our gateway's limit (0356), which all our readers share. The next request may pass.
     if (res.status === 429) return 'failed'
     if (res.ok || res.status === 404) recordGatewayHostSuccess(baseUrl)
     else recordGatewayHostFailure(baseUrl)

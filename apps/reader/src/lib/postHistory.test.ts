@@ -72,6 +72,13 @@ describe('readPortfolioHistory', () => {
     expect(history[0]!.editedClips[0]!.properties.map((p) => p.property)).toEqual(['title'])
   })
 
+  test('a clip the site hides is neither read nor listed', async () => {
+    const hidden = { ...listing, sections: [{ ...listing.sections[0]!, clips: [] }], hiddenClips: [CLIP] }
+    const history = await readPortfolioHistory(portfolio, hidden)
+    expect(calls[0]!.uids).toEqual([PORTFOLIO, SECTION])
+    expect(history.map((p) => p.sections[0]!.addedClips)).toEqual([[]])
+  })
+
   test('a seed the read leaves out has no entries', async () => {
     records.delete(CLIP)
     const history = await readPortfolioHistory(portfolio, listing)

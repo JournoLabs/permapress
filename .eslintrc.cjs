@@ -1,3 +1,21 @@
+// Thirdweb is one provider behind `~/wallet`. Only `packages/app/src/wallet/thirdweb/` may import it, or
+// be imported, except that `wallet/` loads that folder with import(), so no page downloads Thirdweb
+// before it is needed. One file names chains; everything else reads the chain profile.
+const VIEM_CHAINS = { name: 'viem/chains', message: "Use the chain profile from '~/helpers/chain'." }
+const THIRDWEB_CHAINS = { name: 'thirdweb/chains', message: "Use getAppChain() from './appChain'." }
+const USE_WALLET = "Only wallet/thirdweb/ may use Thirdweb. Use '~/wallet'."
+// Matches the package, `@seedprotocol/publish/thirdweb`, and `wallet/thirdweb/` by alias or relative path.
+const THIRDWEB = { group: ['thirdweb', 'thirdweb/**'], message: USE_WALLET }
+
+/** Refuses import() of a source matching `pattern`. \u002F is a slash, which a selector's regex can't hold. */
+const noDynamic = (pattern, message) =>
+  [`Literal[value=/${pattern}/]`, `TemplateLiteral[quasis.0.value.raw=/${pattern}/]`].map((source) => ({
+    selector: `ImportExpression > ${source}`,
+    message,
+  }))
+const NO_DYNAMIC_VIEM_CHAINS = noDynamic('^viem\\u002Fchains$', VIEM_CHAINS.message)
+const ANY_THIRDWEB = '(^|\\u002F)thirdweb(\\u002F|$)'
+
 module.exports = {
   root: true,
   env: { browser: true, es2020: true },
@@ -31,21 +49,41 @@ module.exports = {
     'no-useless-escape': 'off',
   },
   overrides: [
+    // An override replaces a rule's options rather than adding to them, so each lists all it refuses.
     {
-      // One file names chains; everything else reads the chain profile.
       files: ['packages/**/*.{ts,tsx}', 'apps/**/*.{ts,tsx}'],
-      excludedFiles: ['packages/app/src/helpers/chain.ts', 'packages/app/src/wallet/thirdweb/appChain*.ts'],
       rules: {
-        'no-restricted-imports': [
+        'no-restricted-imports': ['error', { paths: [VIEM_CHAINS], patterns: [THIRDWEB] }],
+        'no-restricted-syntax': ['error', ...NO_DYNAMIC_VIEM_CHAINS, ...noDynamic(ANY_THIRDWEB, USE_WALLET)],
+      },
+    },
+    {
+      files: ['packages/app/src/helpers/chain.ts'],
+      rules: {
+        'no-restricted-imports': ['error', { patterns: [THIRDWEB] }],
+        'no-restricted-syntax': ['error', ...noDynamic(ANY_THIRDWEB, USE_WALLET)],
+      },
+    },
+    {
+      files: ['packages/app/src/wallet/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-syntax': [
           'error',
-          {
-            paths: [
-              { name: 'thirdweb/chains', message: "Use getAppChain() from '~/wallet/thirdweb/appChain'." },
-              { name: 'viem/chains', message: "Use the chain profile from '~/helpers/chain'." },
-            ],
-          },
+          ...NO_DYNAMIC_VIEM_CHAINS,
+          ...noDynamic(`^(?!\\.\\u002Fthirdweb\\u002F).*${ANY_THIRDWEB}`, USE_WALLET),
         ],
       },
+    },
+    {
+      files: ['packages/app/src/wallet/thirdweb/**/*.{ts,tsx}', 'packages/app/test/publishHarness.ts'],
+      rules: {
+        'no-restricted-imports': ['error', { paths: [VIEM_CHAINS, THIRDWEB_CHAINS] }],
+        'no-restricted-syntax': ['error', ...NO_DYNAMIC_VIEM_CHAINS],
+      },
+    },
+    {
+      files: ['packages/app/src/wallet/thirdweb/appChain*.ts'],
+      rules: { 'no-restricted-imports': ['error', { paths: [VIEM_CHAINS] }] },
     },
     {
       files: ['**/*.d.ts'],

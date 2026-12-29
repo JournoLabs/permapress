@@ -7,6 +7,7 @@ import {
   siteQueryBySchema,
   type SeedRecord,
 } from './query'
+import { siteScope } from './siteScope'
 import {
   claimersOf,
   claimsOr,
@@ -40,6 +41,8 @@ export type ResolveRedirect = {
 
 export type ResolveMiss = {
   status: 'not_found'
+  /** EAS didn't answer for the claim that could show this person here, so the 404 is held briefly (0357). */
+  unsure?: true
 }
 
 export type ResolveResult = ResolveOk | ResolveRedirect | ResolveMiss
@@ -47,6 +50,7 @@ export type ResolveResult = ResolveOk | ResolveRedirect | ResolveMiss
 const LIST_CAP = 500
 
 const NOT_FOUND: ResolveMiss = { status: 'not_found' }
+const UNSURE: ResolveMiss = { status: 'not_found', unsure: true }
 
 type Schema = 'post' | 'publication' | 'identity' | 'portfolio'
 
@@ -70,21 +74,39 @@ export function postBodyUnread(post: SeedRecord): boolean {
   return typeof html === 'string' && isArweaveTransactionGatewayUrl(html)
 }
 
+/** The seed when the site shows it (0357), else a miss. */
+async function ifShown(seed: SeedRecord | null): Promise<ResolveOk | ResolveMiss> {
+  if (!seed) return NOT_FOUND
+  const shown = await siteScope.shows(seed)
+  if (shown === 'yes') return { status: 'ok', seed }
+  return shown === 'unsure' ? UNSURE : NOT_FOUND
+}
+
 /**
  * The live seed a `{slug}-{trunc}` segment names (0083): of the seeds whose uid starts with the
  * trunc, the one whose canonical segment is the request, else the only one. They are read by uid
  * prefix without bodies, and the match again with getSeed, so a revoked seed is a miss (0081).
+ * A trunc can be matched on purpose, so when seeds share one, those the site doesn't show are left
+ * out before the match (0357).
  */
-async function findBySegment(schema: Schema, segment: string): Promise<SeedRecord | null> {
+async function findBySegment(schema: Schema, segment: string): Promise<ResolveOk | ResolveMiss> {
   const parsed = parseSlugTrunc(segment)
-  if (!parsed) return null
-  const items = await listByTrunc(schema, parsed.trunc)
+  if (!parsed) return NOT_FOUND
+  let items = await listByTrunc(schema, parsed.trunc)
+  let unsure = false
+  if (items.length > 1) {
+    const shown = await Promise.all(items.map((item) => siteScope.shows(item)))
+    const sure = items.filter((_, i) => shown[i] === 'yes')
+    const maybe = items.filter((_, i) => shown[i] === 'unsure')
+    items = [...sure, ...maybe]
+    unsure = maybe.length > 0
+  }
   const want = segment.trim().toLowerCase()
   const match =
     items.find((item) => lastSegment(CANONICAL[schema](item)) === want) ??
     (items.length === 1 ? items[0] : null)
-  if (!match) return null
-  return siteGetSeed(match.seedUid)
+  if (!match) return unsure ? UNSURE : NOT_FOUND
+  return ifShown(await siteGetSeed(match.seedUid))
 }
 
 /** The seeds of a schema whose uid starts with the trunc, without bodies. */
@@ -112,8 +134,8 @@ function canonicalOr(seed: SeedRecord, segment: string, path: string): ResolveRe
 
 /** Resolve a `{slug}-{trunc}` segment for a schema; a slug that isn't the seed's own redirects. */
 export async function resolveSlugTrunc(schema: Schema, segment: string): Promise<ResolveResult> {
-  const seed = await findBySegment(schema, segment)
-  return seed ? canonicalOr(seed, segment, CANONICAL[schema](seed)) : NOT_FOUND
+  const found = await findBySegment(schema, segment)
+  return found.status === 'ok' ? canonicalOr(found.seed, segment, CANONICAL[schema](found.seed)) : found
 }
 
 const claimReads = { getSeeds: siteGetSeeds, getClaims: siteGetClaims, claimsByIdentity: siteClaimsByIdentity }
@@ -130,7 +152,7 @@ async function identityAt(segment: string): Promise<ResolveResult> {
   if (isSeedUid(segment)) {
     const fresh = await siteGetSeed(segment.trim())
     if (!fresh || fresh.schemaName !== 'identity') return NOT_FOUND
-    return { status: 'ok', seed: fresh }
+    return ifShown(fresh)
   }
   return resolveSlugTrunc('identity', segment)
 }
@@ -138,15 +160,20 @@ async function identityAt(segment: string): Promise<ResolveResult> {
 /**
  * Identity: prefer slug-trunc; full uid remains a forever alias (0084). A claimed stand-in's
  * addresses redirect to its claimer's page (0348). `claimsUnread` when EAS didn't answer for claims,
- * so the page may be a claimed stand-in's.
+ * so the page may be a claimed stand-in's. The site has to show both the identity asked for and its
+ * claimer (0357).
  */
 export async function resolveIdentitySegment(
   segment: string,
 ): Promise<ResolveMiss | ResolveRedirect | (ResolveOk & { claimsUnread: boolean })> {
   const found = await identityAt(segment)
-  if (found.status === 'not_found' || !found.seed) return NOT_FOUND
+  if (found.status === 'not_found') return found
+  if (!found.seed) return NOT_FOUND
   const { claimer, claimsUnread } = await identityClaimer(found.seed)
-  if (claimer) return { status: 'redirect', location: identityPath(claimer), seed: claimer }
+  if (claimer) {
+    const shown = await ifShown(claimer)
+    return shown.status === 'ok' ? { status: 'redirect', location: identityPath(claimer), seed: claimer } : shown
+  }
   return found.status === 'ok' ? { ...found, claimsUnread } : found
 }
 
@@ -175,8 +202,9 @@ export async function resolvePostUnderPublication(
   publication: SeedRecord,
   postSegment: string,
 ): Promise<ResolveResult> {
-  const post = await findBySegment('post', postSegment)
-  if (!post) return NOT_FOUND
+  const found = await findBySegment('post', postSegment)
+  if (found.status !== 'ok') return found
+  const post = found.seed
   const kind = publicationRelationKind(post, publication)
   if (kind === 'empty') return { status: 'redirect', location: postPath(post) }
   if (kind !== 'match') return NOT_FOUND
@@ -189,8 +217,10 @@ export async function resolvePostUnderPublication(
  * agreed to, or one at a missing, revoked or non-publication seed, is served here, as a host post.
  */
 export async function resolveHostPost(postSegment: string): Promise<ResolveResult> {
-  const post = await findBySegment('post', postSegment)
-  if (!post || post.schemaName !== 'post') return NOT_FOUND
+  const found = await findBySegment('post', postSegment)
+  if (found.status !== 'ok') return found
+  const post = found.seed
+  if (post.schemaName !== 'post') return NOT_FOUND
   const home = await homeOf(post)
   if (home) return { status: 'redirect', location: postPath(post, home) }
   return canonicalOr(post, postSegment, postPath(post))
@@ -200,13 +230,13 @@ export async function resolveHostPost(postSegment: string): Promise<ResolveResul
  * The path the Reader serves this post at now, or null when its post routes would 404 (0290).
  * It reads what those routes read: the trunc listing and `getSeed` for the post, then its home
  * title (0132), which its own route finds by trunc too. So a path here is a page there, and asking
- * never touches the page cache.
+ * never touches the page cache. A post the site doesn't show has none (0357).
  */
 export async function resolvePostLocation(seedUid: string): Promise<string | null> {
   const uid = seedUid.trim().toLowerCase()
   if (!(await listed('post', uid))) return null
   const post = await siteGetSeed(uid)
-  if (!post || post.schemaName !== 'post') return null
+  if (!post || post.schemaName !== 'post' || (await siteScope.shows(post)) !== 'yes') return null
   const home = await homeOf(post)
   if (home && !(await listed('publication', home.seedUid))) return null
   return postPath(post, home)
@@ -220,10 +250,17 @@ async function seedsByUid(uids: string[]): Promise<Map<string, SeedRecord>> {
   )
 }
 
-/** The title keeping this identity, when it is a stand-in (0246). */
+/** Titles that may be printed as keeping a stand-in: `seedsByUid` less those the owner hid (0357). */
+async function keepersByUid(uids: string[]): Promise<Map<string, SeedRecord>> {
+  const titles = await seedsByUid(uids)
+  for (const uid of await siteScope.hides([...titles.values()])) titles.delete(uid)
+  return titles
+}
+
+/** The title keeping this identity, when it is a stand-in (0246). Null when the site hides the title. */
 export async function identityKeeper(identity: SeedRecord): Promise<SeedRecord | null> {
   const uid = relationUid(identity.data.keptFor)
-  return uid ? standInKeeper(identity, await seedsByUid([uid])) : null
+  return uid ? standInKeeper(identity, await keepersByUid([uid])) : null
 }
 
 /**
@@ -240,6 +277,6 @@ export async function postAuthors(
     claimReads,
   )
   const authors = identities as SeedRecord[]
-  const pubs = await seedsByUid(authors.flatMap((a) => relationUid(a.data.keptFor) ?? []))
+  const pubs = await keepersByUid(authors.flatMap((a) => relationUid(a.data.keptFor) ?? []))
   return { authors: authors.map((author) => ({ ...author, keptBy: standInKeeper(author, pubs) })), claimsUnread }
 }

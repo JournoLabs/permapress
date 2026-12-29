@@ -12,7 +12,8 @@ import { readRuntimeEnv } from '~/platform/runtimeEnv'
 
 /**
  * The app's chain. Nothing else may import `viem/chains` (ESLint enforces it): read
- * `appChainProfile` instead. Thirdweb's chain object is made from it in `wallet/thirdweb/appChain.ts`.
+ * `appChainProfile` instead. Thirdweb's chain object is made from it in `wallet/thirdweb/appChain.ts`,
+ * the one file that may import `thirdweb/chains`; Thirdweb itself stays inside `wallet/thirdweb/`.
  *
  * Keys are read with `readRuntimeEnv` (desktop `window.ENV`, then `VITE_${key}`). Unset: OP Sepolia.
  */

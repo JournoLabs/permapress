@@ -1,0 +1,28 @@
+---
+// What a page that threw answers: an error nothing keeps. Astro serves a failed render with whatever
+// route matches `/500`, and with no page here that was `/[pub]`, which answered a failed read with
+// its own 404, kept by the CDN.
+//
+// Reads nothing from the chain, since a failed read is the usual reason to be here, and offers no
+// link to the network page, which needs the same reads.
+export const prerender = false
+
+import PublicLayout from '../layouts/PublicLayout.astro'
+import Masthead from '../components/public/Masthead.astro'
+import { HostFooter } from '@permapress/reader-ui'
+import { siteConfig } from '../lib/siteConfig'
+
+Astro.response.status = 500
+Astro.response.headers.set('Cache-Control', 'no-store')
+
+const { name } = siteConfig()
+---
+
+<PublicLayout kind="missing" title={`This page could not be loaded · ${name}`}>
+  <Masthead variant="host" wordmarkHref="/" />
+  <main class="mx-auto max-w-[720px] px-5 pb-8 pt-10 sm:px-8">
+    <h1 class="text-[27px] font-extrabold tracking-[-0.03em]">This page could not be loaded</h1>
+    <p class="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">Try again in a moment.</p>
+  </main>
+  <HostFooter />
+</PublicLayout>

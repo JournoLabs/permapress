@@ -1,19 +1,23 @@
 ---
 import '@permapress/reader-ui/host.css'
 import { HOST_BODY_CLASS } from '@permapress/reader-ui'
-import { DEFAULT_PUBLIC_HOST } from '@permapress/imprint'
-import { HOST_CARD, seedUidMeta } from '../lib/socialMeta'
+import { iconLinks, siteBranding } from '../lib/branding'
+import { defaultCard, seedUidMeta } from '../lib/socialMeta'
 import { MEDIA_ROUTE_PATH, mediaReadBaseUrls } from '../lib/mediaGateways'
+import { siteConfig } from '../lib/siteConfig'
+import { pageIndexed, type PageKind } from '../lib/siteScope'
 
 interface Props {
+  /** What the page is: whether it asks search engines not to index it follows from it (0357). */
+  kind: PageKind
   title: string
   description?: string
-  /** Absolute or site-root path. Defaults to the host card. */
+  /** Absolute or site-root path. Defaults to the site's card. */
   image?: string
   imageAlt?: string
   ogType?: 'article' | 'profile' | 'website'
   twitterCard?: 'summary_large_image' | 'summary'
-  /** Only emit when known (host default card). */
+  /** Only emit when known (the site's card). */
   imageWidth?: number
   imageHeight?: number
   imageType?: string
@@ -35,11 +39,13 @@ interface Props {
 /** The route answers 404 from this attempt on without probing, so the retry stops before it. */
 const maxMediaAttempt = mediaReadBaseUrls().length - 1
 
+const fallback = defaultCard()
+
 const {
   title,
   description = '',
-  image = HOST_CARD.image,
-  imageAlt = HOST_CARD.imageAlt,
+  image = fallback.image,
+  imageAlt = fallback.imageAlt,
   ogType = 'website',
   twitterCard = 'summary_large_image',
   imageWidth,
@@ -48,17 +54,18 @@ const {
   canonicalPath,
   canonicalUrl,
   seedUid,
+  kind,
 } = Astro.props
 
-const siteUrl = Astro.site?.toString().replace(/\/$/, '') || `https://${DEFAULT_PUBLIC_HOST}`
+const { origin: siteUrl, name: siteName } = siteConfig()
 const canonical = canonicalUrl ?? new URL(canonicalPath ?? Astro.url.pathname, siteUrl).toString()
 const ogImage = new URL(image, `${siteUrl}/`).toString()
 
-/** Host default card — keep known dimensions when callers omit them. */
-const isHostDefault = image === HOST_CARD.image
-const width = imageWidth ?? (isHostDefault ? HOST_CARD.imageWidth : undefined)
-const height = imageHeight ?? (isHostDefault ? HOST_CARD.imageHeight : undefined)
-const type = imageType ?? (isHostDefault ? HOST_CARD.imageType : undefined)
+/** The site's card — keep known dimensions when callers omit them. */
+const isDefault = image === fallback.image
+const width = imageWidth ?? (isDefault ? fallback.imageWidth : undefined)
+const height = imageHeight ?? (isDefault ? fallback.imageHeight : undefined)
+const type = imageType ?? (isDefault ? fallback.imageType : undefined)
 const seedUidContent = seedUid ? seedUidMeta(seedUid) : null
 ---
 
@@ -68,14 +75,14 @@ const seedUidContent = seedUid ? seedUidMeta(seedUid) : null
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
-    {description ? <meta name="description" content={description} /> : null}
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    {description ? <meta name="description" content={description} /> : null}{pageIndexed(siteConfig(), kind) ? null : <meta name="robots" content="noindex" />}
+    {iconLinks(siteBranding(siteConfig())).map((link) => <link {...link} />)}
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     {description ? <meta property="og:description" content={description} /> : null}
-    <meta property="og:site_name" content="PermaPress" />
+    <meta property="og:site_name" content={siteName} />
     <meta property="og:image" content={ogImage} />
     {type ? <meta property="og:image:type" content={type} /> : null}
     {width != null ? <meta property="og:image:width" content={String(width)} /> : null}

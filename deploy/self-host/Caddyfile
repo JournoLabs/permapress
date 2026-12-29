@@ -1,0 +1,14 @@
+# Certificates and compression, in front of the page cache. `SITE` and `ACME` are set by
+# compose.yml.
+{
+	{$ACME}
+	# The file system is read-only and nothing changes these settings while it runs.
+	admin off
+	persist_config off
+	skip_install_trust
+}
+
+{$SITE} {
+	encode zstd gzip
+	reverse_proxy pages:8080
+}

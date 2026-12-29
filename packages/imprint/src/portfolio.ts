@@ -62,7 +62,8 @@ export function portfolioOrder(value: unknown): PortfolioOrder {
 export type PortfolioClipPost = {
   title: string
   summary: string
-  href: string
+  /** Null when the site doesn't show the post (0357): the clip prints its words and links nowhere. */
+  href: string | null
 }
 
 export type PortfolioClip = {

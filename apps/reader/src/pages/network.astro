@@ -6,15 +6,25 @@ import Masthead from '../components/public/Masthead.astro'
 import { HostFooter } from '@permapress/reader-ui'
 import NetworkGateway from '../components/public/NetworkGateway.astro'
 import { applyCache, liveIndexCacheHeaders } from '../lib/cacheHeaders'
+import { identityDirectory, postDirectory, publicationDirectory } from '../lib/listings'
+import { siteConfig } from '../lib/siteConfig'
 
 applyCache(Astro, liveIndexCacheHeaders())
+
+const { name } = siteConfig()
+const [pubs, posts, { rows: idents }] = await Promise.all([
+  publicationDirectory(),
+  postDirectory(),
+  identityDirectory(),
+])
 ---
 
 <PublicLayout
-  title="Network · PermaPress"
+  kind="list"
+  title={`Network · ${name}`}
   description="What is published on this host: publications, posts, and identities."
 >
   <Masthead variant="host" />
-  <NetworkGateway />
+  <NetworkGateway {pubs} {posts} {idents} />
   <HostFooter />
 </PublicLayout>

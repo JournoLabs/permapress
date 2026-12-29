@@ -1,5 +1,6 @@
 import { isSeedUid } from '@permapress/imprint'
 import { siteGetSeed, type SeedRecord } from './query'
+import { siteConfig } from './siteConfig'
 
 /**
  * `/@{handle}` (0281): the API says which page a handle opens, and the site renders that page
@@ -23,14 +24,17 @@ const HANDLE = /^[a-z0-9-]{3,30}$/
 
 /**
  * The API's origin: `PERMAPRESS_API_URL`, else the origin of `SEED_GATEWAY_READ_URL`, which is
- * served by the same API in both environments. Neither set: null, and every handle is a 404.
+ * served by the same API in both environments. Neither set, or a site that isn't permapress.xyz:
+ * null, and every handle is a 404.
  */
 export function handleApiOrigin(
   env: Record<string, string | undefined> = {
-    PERMAPRESS_API_URL: process.env.PERMAPRESS_API_URL ?? import.meta.env.PERMAPRESS_API_URL,
-    SEED_GATEWAY_READ_URL: process.env.SEED_GATEWAY_READ_URL ?? import.meta.env.SEED_GATEWAY_READ_URL,
+    PERMAPRESS_API_URL: process.env.PERMAPRESS_API_URL,
+    SEED_GATEWAY_READ_URL: process.env.SEED_GATEWAY_READ_URL,
   },
+  permapress = siteConfig().permapress,
 ): string | null {
+  if (!permapress) return null
   for (const raw of [env.PERMAPRESS_API_URL, env.SEED_GATEWAY_READ_URL]) {
     const value = raw?.trim()
     if (!value) continue
@@ -59,10 +63,14 @@ export function handleFromParam(param: string | undefined): string | null {
 
 /**
  * `/@{handle}` when a first segment that reached another route is a handle's: a client that
- * percent-encodes the `@` sends `/%40name`, which the router gives to `[pub]`. Else null.
+ * percent-encodes the `@` sends `/%40name`, which the router gives to `[pub]`. Else null, as on
+ * a site without handles.
  */
-export function handlePathForSegment(segment: string): string | null {
-  if (!/^(@|%40)/i.test(segment)) return null
+export function handlePathForSegment(
+  segment: string,
+  permapress = siteConfig().permapress,
+): string | null {
+  if (!permapress || !/^(@|%40)/i.test(segment)) return null
   const handle = handleFromParam(segment)
   return handle ? `/@${handle}` : null
 }

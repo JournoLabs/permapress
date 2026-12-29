@@ -74,13 +74,11 @@ a problem specific to a product about provenance.
 **Needed by** [0069](./decisions/0069-public-post-list.md) (a card's reading time, without the body) ·
 **Decided in** [0243](./decisions/0243-a-post-seals-its-word-count.md)
 
-A card's *N min read* is counted from the body, so `/posts`, a title's archive and a byline's posts
-load every post's `html` from Arweave (148 archives, about 14 MB, on permapress.xyz). 0243 adds
-a `number` property, `wordCount`, sealed by the authoring app's `assemblePostArchive` and by
-`permapress-api`'s feed-publish sidecar in the same Publish as the `html`. Lists then read
-`postHeads()` and hydrate nothing; a card whose post has no count prints no reading time, and no
-post is re-published to add one. No Seed SDK change: `Number` attests as a decimal string since
-SDK 0.7.5. Not blocking display.
+Lists don't load bodies, so a card prints *N min read* only from a sealed count, and none seals one
+yet. 0243 adds a `number` property, `wordCount`, sealed by the authoring app's `assemblePostArchive`
+and by `permapress-api`'s feed-publish sidecar in the same Publish as the `html`. A card whose post
+has no count prints no reading time, and no post is re-published to add one. No Seed SDK change:
+`Number` attests as a decimal string since SDK 0.7.5. Not blocking display.
 
 ---
 

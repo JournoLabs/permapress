@@ -13,6 +13,7 @@ import {
   stringField,
 } from '@permapress/imprint'
 import type { SeedRecord } from './query'
+import { siteScope } from './siteScope'
 import {
   portfolioListing,
   postsForIdentity,
@@ -41,6 +42,11 @@ import {
 type Time = <T>(name: string, work: Promise<T>) => Promise<T>
 const untimed: Time = (_name, work) => work
 
+/** A page's bylines or people, each with whether the site has a page to link it to (0357). */
+function withLinks<T extends Parameters<typeof siteScope.showsNamed>[0]>(people: T[]) {
+  return people.map((person) => ({ ...person, linked: siteScope.showsNamed(person) }))
+}
+
 export async function loadPublicationPage(
   publication: SeedRecord,
   { host, time = untimed }: { host: string; time?: Time },
@@ -52,7 +58,7 @@ export async function loadPublicationPage(
     social: socialMetaForPublication(publication),
     publication,
     address: publicationHostAddress(publication, host),
-    people,
+    people: withLinks(people),
     cards: posts.map((post) => ({ post, href: postPath(post, publication) })),
     cache: indexCacheHeaders({ claimsUnread }),
   }
@@ -129,7 +135,7 @@ export async function loadPostPage(post: SeedRecord, publication: PostTitle, { t
     publication,
     post,
     article: postArticleFields(post),
-    authors,
+    authors: withLinks(authors),
     history,
     earlierVersionsShown: earlierVersionsShown(post.data, publication?.data),
     cache: postCacheHeaders({ bodyUnread: postBodyUnread(post), historyFailed, claimsUnread }),
@@ -157,7 +163,7 @@ export async function loadPostVersionPage(
     social: socialMetaForPost(post, publication),
     publication,
     post,
-    authors,
+    authors: withLinks(authors),
     history,
     view,
     cache: postCacheHeaders({ bodyUnread: false, historyFailed: false, claimsUnread }),

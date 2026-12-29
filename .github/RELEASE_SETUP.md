@@ -162,7 +162,7 @@ dispatch on any commit that isn't on `main`.
 3. Tag `main`: `node scripts/release.js tag`. It tags `main` on the clone's
    remote for this repository with the version it carries and pushes only that tag (0339). It
    refuses if the clone's `pre-push` hook won't let the tag through, or if the two `package.json` versions on `main` differ
-4. The workflow builds and creates the release
+4. The workflow builds and creates the release. Another builds [the Reader's image](#the-readers-image)
 
 #### Manual Release
 1. Go to Actions → Build and Release
@@ -238,6 +238,73 @@ Edit the build steps in the workflow file to add custom build steps or environme
 - Monitor the Actions logs for any security issues
 - Consider using environment-specific secrets for different deployment stages
 
+## The Reader's image
+
+People who run the Reader on their own server use its Docker image and the folder that starts it,
+`deploy/self-host`. A `v*` tag builds both for amd64 and arm64 and checks them
+(`.github/workflows/reader-image.yml`), beside the desktop build. The tag has to be the version in
+its commit's `package.json`, as `node scripts/release.js tag` makes it. A release made with
+**Run workflow** has the desktop builds only: it builds no Reader image, whatever the variable below
+says.
+
+Where the repository variable `READER_IMAGE_PUBLISH` is `on`, the workflow then publishes the image as
+`ghcr.io/journolabs/permapress-reader:<version>`, attaches `permapress-self-host-<version>.tar.gz` to
+the GitHub release, and starts the two together on both architectures. There is no `latest` tag. It
+uses the workflow's own token, so there are no secrets to set.
+
+**A published version can't be replaced.** The workflow stops rather than overwrite one. To correct
+it, release a new version.
+
+### The first time
+
+1. In the repository's Settings → Secrets and variables → Actions → Variables, add
+   `READER_IMAGE_PUBLISH` with the value `on`. This publishes nothing by itself. The next tag does,
+   and so does running an earlier tag's workflow again.
+2. Make a release as [above](#3-creating-releases) and wait for both workflows.
+3. Open the organization's Packages → `permapress-reader`. It should have one tag, the version, and be
+   linked to this repository. The versions without a tag are the image for each architecture: never
+   delete them, because the tag points at them.
+4. GitHub creates the package as private. To let anyone pull it, use Package settings → Change
+   visibility → Public. The organization's Packages settings have to allow public packages, and GitHub
+   doesn't let a public package become private again.
+5. Pull it without an account: `docker logout ghcr.io`, then
+   `docker pull ghcr.io/journolabs/permapress-reader:<version>`.
+
+### The release's notes
+
+The desktop workflow writes the notes, so edit them once both workflows are done. An owner updates by
+changing `PERMAPRESS_VERSION` and nothing else. When a release changes a file in the folder and needs
+the new one, its notes must say:
+
+- that this version needs its own folder, with the archive's name
+- to replace `compose.yml`, `Caddyfile` and `nginx.conf` with the archive's, and keep `.env` and
+  `branding/`
+- which settings are new, renamed or gone, and what to set them to
+
+### When a run fails
+
+- **The release has no desktop files yet:** the Reader's workflow is often done first and makes the
+  release, already public, with its folder alone. The desktop workflow adds its files when its builds
+  finish. If they fail, the release stays without them until that workflow is run again.
+- **Before Publish:** nothing was published. Fix it and release a new version, or run the failed jobs
+  again if the cause was outside the code.
+- **In Publish:** use **Re-run failed jobs**, not **Re-run all jobs**. The first sends the images that
+  were checked, skips what is already there and finishes the rest. The second builds new images, which
+  are refused if the version is already published. The version's tag is made only after both images
+  are sent.
+- **In Verify:** the version is published. If its folder couldn't be downloaded, look for a release
+  that is still a draft: publish it and re-run the failed jobs. If the image didn't start, release a
+  new version and say in the broken one's notes not to use it.
+- **In the desktop workflow's `release` job, once the Reader's release exists:** both workflows add to
+  one GitHub release, and whichever is first makes it. If both make it within the same second or so,
+  the desktop job can fail to publish its draft. Re-run that job: it finds the release and adds its
+  files. Then delete the leftover draft, if there is one. The Reader's workflow needs no re-run.
+
+Each release is also checked as an update from the one before it, which is the highest earlier version
+with an archive attached. If that one is broken, delete its archive so the check uses an older one.
+
+Leave the repository's immutable releases setting off: it refuses files added to a published release.
+
 ## Staging deploys (decisions 0172, 0314, 0338)
 
 Staging deploys run outside this repository, in CI the maintainers run, so the deploy's secrets and
@@ -273,7 +340,9 @@ Seed package and staging doesn't deploy. That's intended.
 - Its env vars: the staging values of everything Production sets. For `permapress-web`, that
   includes the `VITE_*` API and gateway URLs and `PERMAPRESS_API_ORIGIN` (the `/api` proxy), all
   pointing at the staging API. It also needs `WEB_PROXY_SECRET`, the same value as the API's: without
-  it the API counts everyone on the web app as one visitor (0355). Production needs its own.
+  it the API counts everyone on the web app as one visitor (0355). Production needs its own. For
+  `permapress`, set `READER_GATEWAY_SECRET`, the same value as the API's, after the API that reads it
+  is deployed: without it the Reader's servers share one visitor's gateway limits (0356).
 - Its domains, e.g. `app.staging.permapress.xyz` and `staging.permapress.xyz`.
 
 **Branch:** at cutover, `staging` is reset to `main` (0172).

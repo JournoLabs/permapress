@@ -1,19 +1,18 @@
 ---
 import { DirectoryRow, ReaderCard } from '@permapress/reader-ui'
-import {
-  identityDirectory,
-  postDirectory,
-  publicationDirectory,
-} from '../../lib/listings'
+import type { identityDirectory, postDirectory, publicationDirectory } from '../../lib/listings'
 import { identityPath, publicationPath } from '@permapress/imprint'
 
 const SPECIMEN = 3
 
-const [pubs, posts, idents] = await Promise.all([
-  publicationDirectory(),
-  postDirectory(),
-  identityDirectory().then(({ rows }) => rows),
-])
+/** Read by the page: a read that failed here would do so after the page's 200 was sent. */
+interface Props {
+  pubs: Awaited<ReturnType<typeof publicationDirectory>>
+  posts: Awaited<ReturnType<typeof postDirectory>>
+  idents: Awaited<ReturnType<typeof identityDirectory>>['rows']
+}
+
+const { pubs, posts, idents } = Astro.props
 
 const pubRows = pubs.slice(0, SPECIMEN)
 const postCards = posts.slice(0, SPECIMEN)

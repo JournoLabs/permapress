@@ -1,0 +1,24 @@
+# What the image's build may see: nothing, then what it needs. The build context is the root.
+*
+
+!package.json
+!bun.lock
+# `bun install --frozen-lockfile` needs every workspace's.
+!apps/*/package.json
+!packages/*/package.json
+
+!apps/reader
+!packages/imprint
+!packages/reader-ui
+!packages/app/seedSchema.json
+!tsconfig.json
+!tsconfig.base.json
+!LICENSE
+
+**/node_modules
+**/dist
+**/.vercel
+**/.astro
+**/.env*
+**/*.local
+apps/reader/cache

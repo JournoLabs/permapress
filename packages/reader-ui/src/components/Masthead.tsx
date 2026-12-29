@@ -1,4 +1,5 @@
 import type { FC, ReactNode } from 'react'
+import { siteBrand } from '../siteBrand'
 import Mark from './Mark'
 import Wordmark from './Wordmark'
 
@@ -31,6 +32,8 @@ const Masthead: FC<MastheadProps> = ({
   publicationHref,
   publicationLogo,
 }) => {
+  // A site under its own name has no app to open, and its own home.
+  const brand = siteBrand()
   const mark = publicationLogo ? (
     <span className="block size-7 shrink-0 overflow-hidden rounded-[7px] *:h-full *:w-full *:object-cover">
       {publicationLogo}
@@ -42,8 +45,17 @@ const Masthead: FC<MastheadProps> = ({
     <header className="h-14 border-b border-[color:var(--rule)] bg-[color:var(--paper)]">
       <div className="flex h-full items-center justify-between px-5 sm:px-8">
         {variant === 'host' ? (
-          <a href={wordmarkHref} className="flex items-center" aria-label="PermaPress home">
-            {wordmark ?? <Wordmark height={15} />}
+          <a
+            href={brand?.homeHref ?? wordmarkHref}
+            className={brand ? 'flex min-w-0 items-center' : 'flex items-center'}
+            aria-label={`${brand?.name ?? 'PermaPress'} home`}
+          >
+            {wordmark ??
+              (brand?.logoUrl ? (
+                <img src={brand.logoUrl} alt={brand.name} className="h-7 w-auto max-w-full object-contain" />
+              ) : (
+                <Wordmark height={15} className={brand ? 'truncate' : undefined} />
+              ))}
           </a>
         ) : publicationHref ? (
           <a
@@ -63,7 +75,7 @@ const Masthead: FC<MastheadProps> = ({
             </span>
           </span>
         )}
-        {openAppHref ? (
+        {openAppHref && !brand ? (
           <a
             href={openAppHref}
             className="shrink-0 text-[13.5px] font-semibold text-[color:var(--ink-2)] no-underline hover:text-[color:var(--ink)]"
