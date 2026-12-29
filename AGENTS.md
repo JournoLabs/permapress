@@ -114,7 +114,9 @@ folder an owner runs, with nginx as the page cache
 ([0359](./docs/imprint/decisions/0359-a-readers-own-server-keeps-pages-as-its-headers-say.md))
 and Caddy in front. Only this build has `/health`. CI's `Reader image` job runs
 `check:reader-node`, then builds the image and runs `check:reader-image`, `check:page-cache` and
-`check:self-host`. All but the first need Docker, and `bun run check` runs none of them.
+`check:self-host`. All but the first need Docker, and `bun run check` runs none of them. A failed
+`Reader image` doesn't stop `scripts/promote`
+([0360](./docs/imprint/decisions/0360-a-failed-image-check-doesnt-hold-up-a-deploy.md)).
 
 The things most likely to be got wrong:
 

@@ -1,6 +1,6 @@
 # 0187 — On GitHub Free, `promote` runs on our machine and `main` is guarded by hooks and a webhook
 
-- **Status** — Accepted; the remote-detection clauses (*an org-level webhook sends `push` events to a receiver on our Cloudron host*, *the same receiver feeds the deploy dashboard*, and *the webhook receiver is ours to run*) are **superseded by [0190](./0190-main-is-watched-by-a-workflow.md)** (a `main-guard` workflow in each repo; Grafana reads GitHub directly). `scripts/promote`, the hooks and credentials off GitHub stand.
+- **Status** — Accepted; the remote-detection clauses (*an org-level webhook sends `push` events to a receiver on our Cloudron host*, *the same receiver feeds the deploy dashboard*, and *the webhook receiver is ours to run*) are **superseded by [0190](./0190-main-is-watched-by-a-workflow.md)** (a `main-guard` workflow in each repo; Grafana reads GitHub directly). *Its check runs passed* is **superseded by [0360](./0360-a-failed-image-check-doesnt-hold-up-a-deploy.md)** for the `Reader image` job. `scripts/promote`, the hooks and credentials off GitHub stand.
 - **Date** — 2026-10-10
 - **Argued in** — no study — decided in review
 - **Supersedes** — the GitHub-enforcement clauses of [0172](./0172-main-is-production.md): *the

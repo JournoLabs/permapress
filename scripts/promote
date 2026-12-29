@@ -10,8 +10,8 @@
 #
 # 1. Eligible: on <remote>/staging (or a <remote>/hotfix/* branch), which GitHub's compare
 #    confirms; <remote>/main is its ancestor; a dry-run push of it to main passes this clone's
-#    pre-push hook; the newest check run of each name on it passed; and it has a successful
-#    `staging` GitHub Deployment.
+#    pre-push hook; the newest check run of each name on it passed, IGNORED_CHECKS aside; and it
+#    has a successful `staging` GitHub Deployment.
 # 2. Gates (0171): scripts/release-gate --env production, against the commit's bun.lock and
 #    deploy-requires.json and the production API's /health.
 # 3. Prints what changes and asks for a typed y on the terminal. --check stops before this.
@@ -48,6 +48,9 @@ VERSION=$(cd "$(dirname "$0")" && pwd)/version
 PUBLIC_REMOTE=$(cd "$(dirname "$0")" && pwd)/public-remote
 
 REQUIRED_CHECKS=("Install, test, build" "Typecheck" "Lint") # .github/workflows/ci.yml
+# Jobs that check nothing this deploys. One that failed or is still running is printed and passed
+# over (0360).
+IGNORED_CHECKS=("Reader image")
 
 CI_POLL_SECONDS=30
 GATE_POLL_SECONDS=120
@@ -155,10 +158,12 @@ if $wait && ! $check_only; then
 fi
 deadline=$((SECONDS + wait_minutes * 60))
 
-# Sets why. Returns 0 when CI passed and staging runs the commit, 2 while that may still happen,
-# 1 when a required CI job failed, which waiting won't change.
+# Sets why, and ignored: a line for each IGNORED_CHECKS job that hasn't passed. Returns 0 when CI
+# passed and staging runs the commit, 2 while that may still happen, 1 when a required CI job
+# failed, which waiting won't change.
 ci_status() {
   local runs bad name staged id state
+  ignored=""
   # Newest run of each name only: Deploy staging retries on a schedule, so a commit can carry a
   # failed Deploy from one run and a passing one from the next. A retry skips Deploy once the commit
   # is deployed or while the gate is unmet, so a skipped run counts only when every run of that name
@@ -169,6 +174,15 @@ ci_status() {
         | map((map(select(.conclusion != "skipped")) | max_by(.id)) // max_by(.id))[]
         | [.name, .status, (.conclusion // "")] | @tsv') \
     || { why="Couldn't read the check runs on $short."; return 2; }
+  for name in "${IGNORED_CHECKS[@]}"; do
+    state=$(printf '%s\n' "$runs" | awk -F'\t' -v n="$name" '$1 == n { print ($3 == "" ? $2 : $3) }')
+    case "$state" in
+      ""|success|skipped|neutral) ;;
+      *) ignored="${ignored}⚠️ $name: $state. It doesn't hold up this deploy (0360).
+" ;;
+    esac
+    runs=$(printf '%s\n' "$runs" | awk -F'\t' -v n="$name" '$1 != n')
+  done
   if [ -z "$runs" ]; then why="No check runs on $short. CI must run on it first."; return 2; fi
   bad=$(printf '%s\n' "$runs" | awk -F'\t' '$2 != "completed" || ($3 != "success" && $3 != "skipped" && $3 != "neutral")')
   if [ -n "$bad" ]; then
@@ -207,6 +221,7 @@ if [ "$ci" -eq 2 ] && $wait; then
 fi
 [ "$ci" -eq 0 ] || refuse "$why"
 say "✅ newest check runs passed ($run_count)"
+printf '%s' "$ignored"
 say "✅ deployed to staging"
 say
 
