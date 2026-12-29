@@ -24,21 +24,22 @@ const OVERLAP = 50
 const AT_ONCE = 4
 
 /**
- * Every seed of a schema, past the 500 a list stops at, without bodies or related seeds. Rejects if
- * any page fails: a short list would pass for a whole one.
+ * Every seed of a schema, past the 500 a list stops at, without bodies. Related seeds are their uids
+ * unless `relations` is `'expand'`. Rejects if any page fails: a short list would pass for a whole
+ * one.
  */
 export async function everySeed(
   queryBySchema: (schemaName: string, options: SeedPageOptions) => Promise<SeedPage>,
   schemaName: string,
-  options: { attesters?: readonly string[] } = {},
+  options: Pick<SeedPageOptions, 'attesters' | 'relations'> = {},
 ): Promise<ListedSeed[]> {
   const page = (n: number) =>
     queryBySchema(schemaName, {
+      relations: 'uids',
       ...options,
       limit: PAGE,
       skip: n * (PAGE - OVERLAP),
       hydrateStorage: false,
-      relations: 'uids',
     })
   const pages = [await page(0)]
   while (pages.at(-1)!.hasMore) {

@@ -14,6 +14,8 @@ export type PostAuthorSeed = SeedRef & {
   avatar?: ReactNode
   /** The title keeping this stand-in (0246): printed under the byline, and no portrait. */
   keptBy?: SeedRef | null
+  /** False when the site has no page for them: the name prints without a link (0357). */
+  linked?: boolean
 }
 
 /** *byline kept by {title}*, naming the people when only some of a joint byline are stand-ins. */
@@ -172,12 +174,16 @@ function AuthorName({
   return (
     <>
       {showAnd ? <span className="font-normal leading-none text-ink-3">and</span> : null}
-      <a
-        href={identityPath(author)}
-        className="inline-flex items-center gap-1.5 text-ink no-underline hover:underline"
-      >
-        {identityName(author.data)}
-      </a>
+      {author.linked === false ? (
+        <span className="inline-flex items-center gap-1.5">{identityName(author.data)}</span>
+      ) : (
+        <a
+          href={identityPath(author)}
+          className="inline-flex items-center gap-1.5 text-ink no-underline hover:underline"
+        >
+          {identityName(author.data)}
+        </a>
+      )}
     </>
   )
 }

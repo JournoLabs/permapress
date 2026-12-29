@@ -22,3 +22,5 @@ export type { PortfolioPageSection, PortfolioRecordDates } from './components/Po
 export type { PortfolioCardClip } from './components/PortfolioCard'
 export { watchPortfolioSections } from './portfolioSectionLinks'
 export { HOST_BODY_CLASS } from './hostBody'
+export { configureSiteBrand, siteBrand } from './siteBrand'
+export type { SiteBrand } from './siteBrand'

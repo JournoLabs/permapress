@@ -17,7 +17,7 @@ type Reads = ClaimReads & Pick<ListingsQuery, 'getSeeds'>
 
 const key = (uid: string) => uid.toLowerCase()
 
-const isIdentity = (seed: ListedSeed) => !seed.schemaName || seed.schemaName.toLowerCase() === 'identity'
+export const isIdentity = (seed: ListedSeed) => !seed.schemaName || seed.schemaName.toLowerCase() === 'identity'
 
 async function seedsByUid(uids: string[], reads: Reads): Promise<Map<string, ListedSeed>> {
   if (!uids.length) return new Map()

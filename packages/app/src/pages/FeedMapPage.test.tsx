@@ -22,6 +22,8 @@ Object.assign(globalThis, {
   HTMLElement: dom.window.HTMLElement,
   Element: dom.window.Element,
   Node: dom.window.Node,
+  // Radix dialogs and menus add their listeners through the global EventTarget.
+  EventTarget: dom.window.EventTarget,
   DOMParser: dom.window.DOMParser,
   XMLSerializer: dom.window.XMLSerializer,
   requestAnimationFrame: (fn: () => void) => setTimeout(fn, 0),

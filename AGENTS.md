@@ -98,6 +98,24 @@ the chain id from [0156](./docs/imprint/decisions/0156-cache-keys-name-the-chain
 times from [0211](./docs/imprint/decisions/0211-a-pin-is-a-version-and-a-time.md). Where the rules
 below name render keys, the probe or revalidation, they describe that target.
 
+**Anyone can run the Reader as their own site**, so it can't assume it is permapress.xyz. Its
+address, name and what it shows come from `SITE_*` settings
+([`apps/reader/README.md`](./apps/reader/README.md#site-settings)), read by
+`apps/reader/site-settings.mjs`; permapress.xyz's are `SITE_PERMAPRESS=on`, which builds need too.
+What a site shows is decided in one module, `apps/reader/src/lib/siteScope.ts`
+([0357](./docs/imprint/decisions/0357-a-reader-shows-the-network-or-the-titles-its-owner-lists.md)):
+a new route or list asks it rather than deciding, and a new page file needs a `ROUTES` entry there
+or it is a 404. A page that throws answers `pages/500.astro`, which nothing caches.
+`bun run check:reader-scope` checks the built function under each kind of settings.
+
+**A second build, for Node, is what someone runs on their own server.** `bun run build:reader:node`
+builds it, `apps/reader/server.mjs` starts it, and `deploy/self-host` holds its image and the Compose
+folder an owner runs, with nginx as the page cache
+([0359](./docs/imprint/decisions/0359-a-readers-own-server-keeps-pages-as-its-headers-say.md))
+and Caddy in front. Only this build has `/health`. CI's `Reader image` job runs
+`check:reader-node`, then builds the image and runs `check:reader-image`, `check:page-cache` and
+`check:self-host`. All but the first need Docker, and `bun run check` runs none of them.
+
 The things most likely to be got wrong:
 
 - **A version uid is not fixed text; a version as of a time is.** A `patch` Publish (the default,

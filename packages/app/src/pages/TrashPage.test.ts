@@ -14,6 +14,8 @@ Object.assign(globalThis, {
   HTMLElement: dom.window.HTMLElement,
   Element: dom.window.Element,
   Node: dom.window.Node,
+  // Radix dialogs and menus add their listeners through the global EventTarget.
+  EventTarget: dom.window.EventTarget,
   getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
   // The Delete draft confirm is a Radix dialog.
   MutationObserver: dom.window.MutationObserver,

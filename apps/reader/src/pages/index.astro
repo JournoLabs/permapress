@@ -2,8 +2,29 @@
 export const prerender = false
 
 import { NETWORK_PATH } from '@permapress/imprint'
+import TitlesView from '../components/public/TitlesView.astro'
+import {
+  applyCache,
+  bodyUnreadCacheHeaders,
+  liveIndexCacheHeaders,
+  redirectCacheHeaders,
+} from '../lib/cacheHeaders'
+import { siteConfig } from '../lib/siteConfig'
+import { siteHome } from '../lib/siteHome'
+import { siteScope } from '../lib/siteScope'
 
-// The Reader's own home page is the network page, as at /read. On permapress.xyz the site in front
-// answers `/`, so visitors there don't reach this one (0337).
-return Astro.rewrite(NETWORK_PATH)
+// A network site's home is the network page, as at /read; on permapress.xyz the site in front
+// answers `/`, so visitors there don't reach this one (0337). A titles site's is its one title, or
+// a list of them (0357).
+const home = await siteHome(siteConfig(), siteScope)
+if (home.kind === 'network') return Astro.rewrite(NETWORK_PATH)
+// A 302 no browser keeps, so a title added to the settings shows here at once.
+if (home.kind === 'redirect') {
+  return new Response(null, { status: 302, headers: { ...redirectCacheHeaders(), Location: home.location } })
+}
+if (home.kind === 'none') return new Response(null, { status: 404, headers: bodyUnreadCacheHeaders() })
+
+applyCache(Astro, liveIndexCacheHeaders())
 ---
+
+<TitlesView titles={home.titles} />

@@ -23,7 +23,8 @@ assert.ok(required, 'scripts/promote has no REQUIRED_CHECKS line')
 const requiredChecks = [...required[1].matchAll(/"([^"]*)"/g)].map((m) => m[1])
 assert.ok(requiredChecks.length > 0, 'REQUIRED_CHECKS is empty')
 
-// Every check-runs?check_name=… query in a workflow.
+// Every check-runs?check_name=… query in a workflow, and every name one asks scripts/what-changed
+// about.
 const queried: string[] = []
 for (const file of readdirSync('.github/workflows')) {
   if (!/\.ya?ml$/.test(file)) continue
@@ -31,6 +32,7 @@ for (const file of readdirSync('.github/workflows')) {
   for (const m of text.matchAll(/check-runs\?check_name=([^"'&\s]+)/g)) {
     queried.push(`${file}: ${decodeURIComponent(m[1])}`)
   }
+  for (const m of text.matchAll(/scripts\/what-changed "([^"]*)"/g)) queried.push(`${file}: ${m[1]}`)
 }
 
 const unknown = [
@@ -159,6 +161,184 @@ for (const file of readdirSync('.github/workflows').filter((f) => /\.ya?ml$/.tes
   const { on } = Bun.YAML.parse(readFileSync(`.github/workflows/${file}`, 'utf8')) as { on: unknown }
   const triggers = typeof on === 'string' ? [on] : Array.isArray(on) ? on : Object.keys(on as object)
   assert.ok(!triggers.includes('pull_request_target'), `${file} runs on pull_request_target`)
+}
+
+// A job that skips on a docs-only push asks about itself, so a failure isn't passed over by the next
+// docs push.
+const steps = Bun.YAML.parse(readFileSync('.github/workflows/ci.yml', 'utf8')) as {
+  jobs: Record<string, { name: string; steps: { id?: string; run?: string }[] }>
+}
+for (const id of ['verify', 'reader-image']) {
+  const job = steps.jobs[id]
+  assert.equal(job.steps.find((s) => s.id === 'changes')?.run, `scripts/what-changed "${job.name}"`, `${id}'s What changed`)
+}
+assert.ok(!requiredChecks.includes(steps.jobs['reader-image'].name), "the image's job isn't one promote requires")
+
+// The image's job pulls what its checks run, before anything with a time limit does.
+const pulls = steps.jobs['reader-image'].steps.find((s) => s.run?.includes('docker pull'))?.run ?? ''
+const usedImages = new Set([
+  ...readFileSync('deploy/self-host/compose.yml', 'utf8').matchAll(/^\s*image: ([a-z][\w./-]*:[\w.-]+)$/gm),
+  ...readFileSync('deploy/self-host/Dockerfile', 'utf8').matchAll(/^FROM (node:\S+)$/gm),
+  ...readFileSync('scripts/check-page-cache.mjs', 'utf8').matchAll(/^const (?:NGINX|NODE) = '([^']+)'$/gm),
+].map((m) => m[1]))
+assert.equal(usedImages.size, 3, `the images of compose.yml, the Dockerfile and check-page-cache.mjs: ${[...usedImages].join(', ')}`)
+for (const used of usedImages) assert.ok(pulls.includes(used), `ci.yml doesn't pull ${used}`)
+
+// The Reader's release. What it publishes can't be taken back, so one job can write, it runs only
+// where the variable is on, and nothing is sent from the others.
+type ReleaseJob = {
+  if?: string
+  needs?: string | string[]
+  permissions?: Record<string, string>
+  'runs-on': string
+  strategy?: { matrix: { include: { arch: string; os: string }[] } }
+  steps: { run?: string; uses?: string; with?: Record<string, string> }[]
+}
+const imageText = readFileSync('.github/workflows/reader-image.yml', 'utf8')
+const imageRelease = Bun.YAML.parse(imageText) as {
+  on: unknown
+  permissions: Record<string, string>
+  concurrency: { 'cancel-in-progress': boolean }
+  env: Record<string, string>
+  jobs: Record<string, ReleaseJob>
+}
+const needsOf = (id: string): string[] => [imageRelease.jobs[id].needs ?? []].flat()
+assert.deepEqual(Object.keys(imageRelease.jobs), ['on-main', 'check', 'publish', 'verify'])
+assert.deepEqual(imageRelease.on, { push: { tags: ['v*'] } }, 'the image is released by a tag and nothing else')
+assert.equal(imageRelease.concurrency['cancel-in-progress'], false, 'a publish is never cut short')
+assert.equal(imageRelease.jobs['on-main'].if, GUARD)
+assert.ok(imageRelease.jobs['on-main'].steps.some((s) => s.run?.includes('git merge-base --is-ancestor "$GITHUB_SHA" origin/main')))
+for (const id of ['check', 'publish', 'verify']) assert.ok(needsOf(id).includes('on-main'), `${id} needs on-main`)
+assert.ok(needsOf('publish').includes('check'), 'publish needs check')
+assert.ok(needsOf('verify').includes('publish'), 'verify needs publish')
+assert.equal(imageRelease.jobs.publish.if, "vars.READER_IMAGE_PUBLISH == 'on'")
+for (const id of ['check', 'verify']) assert.equal(imageRelease.jobs[id].if, undefined, `${id} runs when what it needs passed`)
+assert.deepEqual(imageRelease.permissions, { contents: 'read' })
+assert.deepEqual(imageRelease.jobs.publish.permissions, { contents: 'write', packages: 'write' })
+for (const [id, job] of Object.entries(imageRelease.jobs)) {
+  if (id === 'publish') continue
+  for (const [scope, access] of Object.entries(job.permissions ?? {})) assert.equal(access, 'read', `${id} has ${scope}: ${access}`)
+  for (const { run = '' } of job.steps) {
+    assert.doesNotMatch(run, /docker push|--push|imagetools|skopeo|release (create|upload|edit)|reader-release\.mjs (push|attach)/, `${id} publishes`)
+  }
+}
+assert.doesNotMatch(imageText, /\bsecrets\b/, 'reader-image.yml reads a secret')
+// A tag's name is whatever someone typed, and an expression in a script would run it.
+for (const { run = '' } of Object.values(imageRelease.jobs).flatMap((job) => job.steps)) assert.doesNotMatch(run, /\$\{\{/)
+const { env: ciEnv } = Bun.YAML.parse(readFileSync('.github/workflows/ci.yml', 'utf8')) as { env: Record<string, string> }
+for (const pin of ['BUN_VERSION', 'NODE_VERSION']) assert.equal(imageRelease.env[pin], ciEnv[pin], `reader-image.yml's ${pin}`)
+const releasePulls = imageRelease.jobs.check.steps.find((s) => s.run?.includes('docker pull'))?.run ?? ''
+for (const used of usedImages) assert.ok(releasePulls.includes(used), `reader-image.yml doesn't pull ${used}`)
+
+// What `publish` sends is what `check` saved once its checks had passed, never a build of its own.
+const stepWith = (id: string, text: string): number => {
+  const at = imageRelease.jobs[id].steps.findIndex((s) => s.run?.includes(text))
+  assert.ok(at >= 0, `${id} has no step with ${text}`)
+  return at
+}
+const inOrder = [
+  stepWith('check', 'docker build '),
+  stepWith('check', 'scripts/check-reader-image-all "$IMAGE:$VERSION" "${from[@]}"'),
+  stepWith('check', 'reader-release.mjs save "$IMAGE:$VERSION" release/image'),
+  imageRelease.jobs.check.steps.findIndex((s) => s.uses?.startsWith('actions/upload-artifact@')),
+]
+assert.deepEqual(inOrder, [...inOrder].sort((a, b) => a - b), 'check builds, checks, saves, then uploads')
+assert.equal(imageRelease.jobs.check.steps[inOrder[3]].with?.path, 'release')
+assert.equal(imageRelease.jobs.check.steps[inOrder[3]].with?.name, 'reader-${{ matrix.arch }}')
+const download = imageRelease.jobs.publish.steps.find((s) => s.uses?.startsWith('actions/download-artifact@'))
+assert.deepEqual(download?.with, { pattern: 'reader-*', path: 'checked' })
+stepWith('publish', 'reader-release.mjs push "$IMAGE:$VERSION" checked/reader-amd64/image checked/reader-arm64/image')
+for (const { run = '' } of imageRelease.jobs.publish.steps) {
+  assert.doesNotMatch(run, /docker (image |buildx )?build\b|bun |reader-release\.mjs save/, 'publish builds something')
+}
+for (const id of ['check', 'verify']) {
+  const job = imageRelease.jobs[id]
+  assert.equal(job['runs-on'], '${{ matrix.os }}')
+  assert.deepEqual(
+    job.strategy?.matrix.include,
+    [{ arch: 'amd64', os: 'ubuntu-latest' }, { arch: 'arm64', os: 'ubuntu-24.04-arm' }],
+    `${id} runs each architecture on its own machine`,
+  )
+}
+assert.doesNotMatch(imageText, /qemu|binfmt|--platform/i, 'reader-image.yml emulates an architecture')
+// CI runs the same checks, from the same script.
+assert.ok(
+  steps.jobs['reader-image'].steps.some((s) => s.run === 'scripts/check-reader-image-all "$IMAGE"'),
+  "ci.yml's reader-image runs scripts/check-reader-image-all",
+)
+
+// scripts/what-changed against a local repository and a fake gh, which records what it was asked
+// and answers that `passed` runs of the previous commit succeeded.
+const changesDir = mkdtempSync(join(tmpdir(), 'what-changed-'))
+try {
+  const env = {
+    ...process.env,
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_CONFIG_SYSTEM: '/dev/null',
+    GIT_AUTHOR_NAME: 't',
+    GIT_AUTHOR_EMAIL: 't@example.com',
+    GIT_COMMITTER_NAME: 't',
+    GIT_COMMITTER_EMAIL: 't@example.com',
+  }
+  const repo = join(changesDir, 'repo')
+  const git = (...args: string[]): string => {
+    const r = Bun.spawnSync(['git', ...args], { cwd: repo, env, stdout: 'pipe', stderr: 'pipe' })
+    assert.equal(r.exitCode, 0, `git ${args.join(' ')}: ${r.stderr}`)
+    return r.stdout.toString().trim()
+  }
+  const commit = (path: string): string => {
+    mkdirSync(resolve(repo, path, '..'), { recursive: true })
+    writeFileSync(join(repo, path), path)
+    git('add', '.')
+    git('commit', '-q', '-m', path)
+    return git('rev-parse', 'HEAD')
+  }
+  mkdirSync(repo)
+  mkdirSync(join(changesDir, 'bin'))
+  git('init', '-q')
+  git('remote', 'add', 'origin', repo)
+  const asked = join(changesDir, 'asked')
+  writeFileSync(join(changesDir, 'bin/gh'), `#!/usr/bin/env bash\necho "$2" > "${asked}"\n[ "$PASSED" != fail ] || exit 1\necho "$PASSED"\n`, { mode: 0o755 })
+  const decide = (before: string, { event = 'push', passed = 1 as number | 'fail' } = {}): string => {
+    const out = join(changesDir, 'output')
+    rmSync(out, { force: true })
+    const r = Bun.spawnSync([resolve('scripts/what-changed'), 'Install, test, build'], {
+      cwd: repo,
+      env: {
+        ...env,
+        PATH: `${join(changesDir, 'bin')}:${process.env.PATH}`,
+        PASSED: String(passed),
+        BEFORE: before,
+        GITHUB_EVENT_NAME: event,
+        GITHUB_REPOSITORY: 'o/r',
+        GITHUB_OUTPUT: out,
+        GITHUB_STEP_SUMMARY: join(changesDir, 'summary'),
+      },
+      stderr: 'pipe',
+    })
+    if (passed === 'fail') {
+      assert.notEqual(r.exitCode, 0, 'what-changed went on without an answer from GitHub')
+      return existsSync(out) ? readFileSync(out, 'utf8').trim() : ''
+    }
+    assert.equal(r.exitCode, 0, r.stderr.toString())
+    return readFileSync(out, 'utf8').trim()
+  }
+  const start = commit('src/a.ts')
+  commit('docs/a.txt')
+  commit('prototype/a.html')
+  const docs = commit('apps/reader/README.md')
+  assert.equal(decide(start), 'code=false', 'docs-only on top of a passing commit')
+  assert.equal(readFileSync(asked, 'utf8').trim(), `repos/o/r/commits/${start}/check-runs?check_name=Install,%20test,%20build`)
+  assert.equal(decide(start, { passed: 0 }), 'code=true', 'the previous commit did not pass')
+  assert.equal(decide(start, { passed: 'fail' }), '', 'GitHub does not answer')
+  assert.equal(decide(start, { event: 'pull_request' }), 'code=true')
+  assert.equal(decide(''), 'code=true')
+  assert.equal(decide('0'.repeat(40)), 'code=true', 'a new branch')
+  assert.equal(decide('1'.repeat(40)), 'code=true', 'a previous head that cannot be fetched')
+  commit('src/b.md.ts')
+  assert.equal(decide(docs), 'code=true', 'code changed')
+} finally {
+  rmSync(changesDir, { recursive: true, force: true })
 }
 
 // promote and release.js read and push the remote whose URL is this repository, whatever the clone

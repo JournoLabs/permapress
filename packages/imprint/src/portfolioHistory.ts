@@ -58,6 +58,8 @@ export type PortfolioHistoryInput = {
   clipTitles?: ReadonlyMap<string, string>
   /** Each clip the portfolio lists today, with its changelog (0296). */
   clips?: readonly { seedUid: string; entries: readonly PortfolioChange[] }[]
+  /** Clips the site hides (0357), by seed uid, any case: in no list, count or label. */
+  hiddenClips?: readonly string[]
 }
 
 const SETTINGS = new Set(['earlier_versions', 'dates'])
@@ -85,10 +87,10 @@ export function relationUidList(value: unknown): string[] {
   return relationUids(value).map((uid) => uid.toLowerCase())
 }
 
-/** Added, removed, and whether the uids that stayed changed order. */
-function listDiff(previous: unknown, next: unknown) {
-  const before = relationUidList(previous)
-  const after = relationUidList(next)
+/** Added, removed, and whether the uids that stayed changed order, `hidden` ones aside. */
+function listDiff(previous: unknown, next: unknown, hidden: ReadonlySet<string> = new Set()) {
+  const before = relationUidList(previous).filter((u) => !hidden.has(u))
+  const after = relationUidList(next).filter((u) => !hidden.has(u))
   const had = new Set(before)
   const has = new Set(after)
   const added = after.filter((u) => !had.has(u))
@@ -109,6 +111,7 @@ export function portfolioPublishesFromChangelogs(input: PortfolioHistoryInput): 
   const portfolioKey = '__portfolio__'
   const sectionNames = new Map(input.sections.map((s) => [s.seedUid.toLowerCase(), s.name]))
   const titles = new Map([...(input.clipTitles ?? new Map())].map(([k, v]) => [k.toLowerCase(), v]))
+  const hidden = new Set((input.hiddenClips ?? []).map((uid) => uid.toLowerCase()))
   const tagged: Tagged[] = [
     ...input.portfolio.map((e) => ({ ...e, seed: portfolioKey, name: snake(e.property) })),
     ...input.sections.flatMap((s) =>
@@ -184,7 +187,7 @@ export function portfolioPublishesFromChangelogs(input: PortfolioHistoryInput): 
       const orderChanged = entries.some((e) => e.name === 'order')
       for (const e of entries) {
         if (e.name === 'clips') {
-          const { added, removed, reordered } = listDiff(isNew ? [] : e.previousValue, e.nextValue)
+          const { added, removed, reordered } = listDiff(isNew ? [] : e.previousValue, e.nextValue, hidden)
           row.addedClips = added.map((uid) => ({ seedUid: uid, title: titles.get(uid) ?? null }))
           if (isNew) continue
           if (added.length) changes.push(`added ${plural(added.length, 'clip', 'clips')} to ${name}`)

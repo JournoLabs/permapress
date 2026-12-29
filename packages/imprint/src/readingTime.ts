@@ -4,11 +4,22 @@ const WPM = 220
 
 export function readingTimeMinutes(htmlOrText: string): number {
   const text = stripHtml(htmlOrText)
-  const words = text.split(/\s+/).filter(Boolean).length
+  return minutesFor(text.split(/\s+/).filter(Boolean).length)
+}
+
+function minutesFor(words: number): number {
   return Math.max(1, Math.round(words / WPM))
 }
 
 export function readingTimeLabel(htmlOrText: string): string {
-  const m = readingTimeMinutes(htmlOrText)
-  return `${m} min read`
+  return label(readingTimeMinutes(htmlOrText))
+}
+
+/** The label for a sealed word count (0243). */
+export function wordCountLabel(words: number): string {
+  return label(minutesFor(words))
+}
+
+function label(minutes: number): string {
+  return `${minutes} min read`
 }

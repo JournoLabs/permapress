@@ -18,16 +18,14 @@ import os from 'node:os'
 import path from 'node:path'
 import { configureMediaRoute, resolveChainProfile, setChainProfile } from '@permapress/imprint'
 import { arweaveLinkTx, MEDIA_ROUTE_PATH, registerOurGateway } from './mediaGateways'
+import { publicEnv } from './publicEnv'
 import seedSchema from '../../../../packages/app/seedSchema.json'
 
 /**
  * The host's chain (`PUBLIC_CHAIN`, `PUBLIC_CHAIN_ID`, … — "Design: Permapress without a fixed chain").
  * Set at import so seal links on every record page follow it. Unset: OP Sepolia.
  */
-export const siteChainProfile = resolveChainProfile((key) => {
-  const name = `PUBLIC_${key}`
-  return process.env[name] ?? (import.meta.env as Record<string, string | undefined>)[name]
-})
+export const siteChainProfile = resolveChainProfile((key) => publicEnv(`PUBLIC_${key}`))
 setChainProfile(siteChainProfile)
 
 // Query's file cache defaults to ./cache, which is read-only in a Vercel function: every write

@@ -1,6 +1,7 @@
 // A post's page under a title and its page on the host read and render through one loader each
 // (0135), so what differs between them is only what the title decides.
 import { beforeEach, expect, mock, test } from 'bun:test'
+import { PERMAPRESS_SITE, readSiteSettings } from '../../site-settings.mjs'
 import type { SeedRecord } from './query'
 import { bodyUnreadCacheHeaders, liveIndexCacheHeaders, postPageCacheHeaders } from './cacheHeaders'
 
@@ -15,6 +16,9 @@ let authors: SeedRecord[] = []
 let keeper: SeedRecord | null = null
 /** What the shown version said, where it differs from the post now. */
 let versionData: Record<string, unknown> | null = null
+/** Reads `siteScope` made, and whether they fail. */
+let scopeReads: string[] = []
+let scopeDown = false
 const publish = { versionUid: uid('d'), at: 100 }
 const view = { publish, previous: null, current: true, before: null }
 
@@ -22,9 +26,37 @@ mock.module('./listings', () => ({
   portfolioListing: async () => null,
   postsForIdentity: async () => ({ posts: [], claimsUnread }),
   postsForPublication: async () => [],
-  publicationPeople: async () => ({ people: [], claimsUnread }),
+  publicationPeople: async () => ({ people: authors, claimsUnread }),
   publicationsByUid: async () => new Map(),
   publicationsFromPosts: () => [],
+}))
+const scopeRead = (name: string) => async () => {
+  scopeReads.push(name)
+  if (scopeDown) throw new Error(`${name} did not answer`)
+  return new Map()
+}
+const reads = {
+  queryBySchema: scopeRead('queryBySchema'),
+  getSeeds: scopeRead('getSeeds'),
+  getClaims: scopeRead('getClaims'),
+  claimsByIdentity: scopeRead('claimsByIdentity'),
+}
+mock.module('./query', () => ({
+  siteQueryBySchema: reads.queryBySchema,
+  siteGetSeeds: reads.getSeeds,
+  siteGetClaims: reads.getClaims,
+  siteClaimsByIdentity: reads.claimsByIdentity,
+}))
+// The loaders ask the real rules, for whichever site a test is on.
+const { createSiteScope } = await import('./siteScope')
+const scopeOf = (more: Record<string, string>) =>
+  createSiteScope(readSiteSettings({ SITE_ADDRESS: 'words.example.org', ...more }), reads as never)
+let scope = createSiteScope(PERMAPRESS_SITE, reads as never)
+mock.module('./siteScope', () => ({
+  siteScope: {
+    shows: (s: SeedRecord) => scope.shows(s),
+    showsNamed: (s: SeedRecord) => scope.showsNamed(s),
+  },
 }))
 mock.module('./resolve', () => ({
   identityKeeper: async () => keeper,
@@ -52,6 +84,9 @@ beforeEach(() => {
   authors = []
   versionData = null
   keeper = null
+  scope = createSiteScope(PERMAPRESS_SITE, reads as never)
+  scopeReads = []
+  scopeDown = false
 })
 
 test('a stand-in’s page names the title keeping it, and shares no bio (0246)', async () => {
@@ -62,7 +97,7 @@ test('a stand-in’s page names the title keeping it, and shares no bio (0246)',
 
   keeper = title()
   const kept = await loadIdentityPage(jane)
-  expect(kept.keptBy).toBe(keeper)
+  expect(kept.keptBy).toMatchObject(keeper!)
   expect(kept.social.description).toBe('Kept by Field Notes, not claimed yet.')
 })
 
@@ -161,4 +196,49 @@ test('an unread claim takes the short cache headers on every page that prints a 
 test("an identity page takes the short headers when its address's claim was unread", async () => {
   const page = await loadIdentityPage(seed('c', { displayName: 'Jane Doe' }), { claimsUnread: true })
   expect(page.cache).toEqual(bodyUnreadCacheHeaders())
+})
+
+/** Every page that lists people, and the identity page with the title keeping it (0357). */
+async function links() {
+  const posted = await loadPostPage(post, null)
+  const version = await loadPostVersionPage(post, null, { version: 'known', changes: false })
+  if (typeof version === 'string') throw new Error(version)
+  const titled = await loadPublicationPage(title(), { host: 'example.com' })
+  return {
+    linked: [posted.authors, version.authors, titled.people].map((list) => list.map((a) => a.linked)),
+    caches: [posted.cache, version.cache, titled.cache],
+  }
+}
+
+const titlesSite = (more: Record<string, string> = {}) =>
+  scopeOf({ SITE_SCOPE: 'titles', SITE_TITLES: uid('b'), ...more })
+const byline = () => [seed('8', { displayName: 'Ana' }), seed('9', { displayName: 'Bo' })]
+const identity = () => seed('c', { displayName: 'Jane Doe' })
+
+test('a titles site links the people its pages name without reading who its titles name', async () => {
+  scope = titlesSite()
+  authors = byline()
+  // The read of every listed title's posts is down: no page that only names people needs it.
+  scopeDown = true
+  expect(await links()).toEqual({
+    linked: Array(3).fill([true, true]),
+    caches: [postPageCacheHeaders(), postPageCacheHeaders(), liveIndexCacheHeaders()],
+  })
+  expect(scopeReads).toEqual([])
+})
+
+test('a hidden person is named without a link, in either scope', async () => {
+  authors = byline()
+  for (const on of [titlesSite({ SITE_HIDDEN: uid('9') }), scopeOf({ SITE_SCOPE: 'network', SITE_HIDDEN: uid('9') })]) {
+    scope = on
+    expect((await links()).linked).toEqual(Array(3).fill([true, false]))
+  }
+})
+
+test('permapress.xyz links everyone and reads nothing more', async () => {
+  authors = byline()
+  keeper = { ...title(), schemaName: 'publication' } as SeedRecord
+  expect((await links()).linked).toEqual(Array(3).fill([true, true]))
+  await loadIdentityPage(identity())
+  expect(scopeReads).toEqual([])
 })

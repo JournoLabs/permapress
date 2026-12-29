@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Runs an image's three checks at once: the image, the page cache and the Compose folder. Each writes
+# to a log of its own, and all three are printed whole at the end, folded in a workflow's log.
+# `timeout` ends one that hangs before the job's limit would end them all with nothing printed.
+#
+#   scripts/check-reader-image-all <image:tag> [--from <folder> <version>]
+#
+# `--from` goes to check:self-host, which then also updates to this image from that release.
+set -uo pipefail
+
+image=${1:?usage: scripts/check-reader-image-all <image:tag> [--from <folder> <version>]}
+logs=$(mktemp -d) || exit 1
+trap 'rm -rf "$logs"' EXIT
+
+timeout 5m bun run check:reader-image "$image" > "$logs/reader-image" 2>&1 &
+reader_image=$!
+timeout 5m bun run check:page-cache > "$logs/page-cache" 2>&1 &
+page_cache=$!
+timeout 5m bun run check:self-host "$@" > "$logs/self-host" 2>&1 &
+self_host=$!
+
+failed=()
+wait "$reader_image" || failed+=("reader-image (exit $?)")
+wait "$page_cache" || failed+=("page-cache (exit $?)")
+wait "$self_host" || failed+=("self-host (exit $?)")
+for check in reader-image page-cache self-host; do
+  echo "::group::check:$check"
+  cat "$logs/$check"
+  echo '::endgroup::'
+done
+if [ "${#failed[@]}" -gt 0 ]; then
+  echo "::error::Failed: ${failed[*]}. Exit 124 is the time limit."
+  exit 1
+fi

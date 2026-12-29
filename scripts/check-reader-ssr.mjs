@@ -16,45 +16,52 @@
  * refused, and expects each path to answer 404 with the Not found page and its negative cache: a
  * post route's own ten seconds (0290), or the 404 page's two minutes.
  *
- * The same probe sends a request that names another path in `x-astro-path`, which must be refused
- * uncached (see `apps/reader/src/lib/pathOverride.ts`), and asks Astro's `/_image` for a file,
- * which must come back as it was: nothing here uses Astro's images, so nothing should decode one.
+ * With fetch refused, a page that needs a record throws. Each kind of address that does must answer
+ * the error page, 500 and uncached, and not another route's 404.
  *
- * Run after `bun run build:reader` (or `vercel build`):
+ * The same probe sends a request that names another path in `x-astro-path`, which must be refused
+ * uncached (see `apps/reader/src/lib/pathOverride.ts`), and asks for Astro's `/_image`, which must
+ * be a 404: nothing here uses Astro's images, so it isn't one of the Reader's routes (0357).
+ *
+ * The function must also be set to run on Node 22, which the build pins (`astro.config.mjs`): left
+ * alone, the adapter names the runtime that ran the build.
+ *
+ * Run after `SITE_PERMAPRESS=on bun run build:reader` (or `vercel build`):
  *   bun run check:reader-ssr [path/to/.vercel/output]
  * With no path it uses .vercel/output, then apps/reader/.vercel/output.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
 import { builtinModules, createRequire } from 'node:module'
-import { join, relative, resolve, sep } from 'node:path'
+import { tmpdir } from 'node:os'
+import { join, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { findReaderFunction } from './reader-function.mjs'
 
-const candidates = process.argv[2]
-  ? [process.argv[2]]
-  : ['.vercel/output', 'apps/reader/.vercel/output']
-const funcDir = candidates
-  .map((dir) => resolve(dir, 'functions/_render.func'))
-  .find((dir) => existsSync(join(dir, '.vc-config.json')))
-if (!funcDir) {
-  console.error(`No built Reader function under ${candidates.join(' or ')}. Run \`bun run build:reader\` first.`)
-  process.exit(1)
-}
+const built = findReaderFunction(process.argv[2])
 
-const { handler } = JSON.parse(readFileSync(join(funcDir, '.vc-config.json'), 'utf8'))
-const pagesDir = join(funcDir, handler, '../pages')
-const pages = readdirSync(pagesDir, { recursive: true })
+// Checked from a copy outside the repository. In place, a package missing from the function would
+// resolve from the checkout's node_modules, which Vercel won't have.
+const funcDir = realpathSync(mkdtempSync(join(tmpdir(), 'check-reader-ssr-')))
+process.on('exit', () => rmSync(funcDir, { recursive: true, force: true }))
+cpSync(built.funcDir, funcDir, { recursive: true, verbatimSymlinks: true })
+const handler = join(funcDir, relative(built.funcDir, built.handler))
+
+const RUNTIME = 'nodejs22.x'
+// The pages are chunks beside the entry, which imports each on its first request.
+const chunksDir = join(handler, '../chunks')
+const chunks = readdirSync(chunksDir, { recursive: true })
   .filter((file) => file.endsWith('.mjs'))
-  .map((file) => join(pagesDir, file))
+  .map((file) => join(chunksDir, file))
   .sort()
-if (pages.length === 0) {
-  console.error(`No page modules in ${pagesDir}.`)
+if (chunks.length === 0) {
+  console.error(`No server modules in ${chunksDir}.`)
   process.exit(1)
 }
 
-// Import the entry and every page in one child, so each failure is reported, not just the first.
+// Import the entry and every chunk in one child, so each failure is reported, not just the first.
 const probe = `
-const modules = ${JSON.stringify([join(funcDir, handler), ...pages].map((p) => pathToFileURL(p).href))}
+const modules = ${JSON.stringify([handler, ...chunks].map((p) => pathToFileURL(p).href))}
 const results = await Promise.allSettled(modules.map((m) => import(m)))
 const failed = results.flatMap((r, i) => r.status === 'rejected'
   ? [{ module: modules[i], error: (r.reason?.code ? r.reason.code + ': ' : '') + String(r.reason?.message ?? r.reason) }]
@@ -68,8 +75,12 @@ const failed = JSON.parse(
   }),
 )
 
-// `require('x')`, or `createRequire(import.meta.url)('x')` however the minifier names it.
-const RUNTIME_REQUIRE = /(?:\brequire|\(import\.meta\.url\))\(\s*(["'])([^"'.][^"']*)\1\s*\)/g
+// `require('x')`, `createRequire(import.meta.url)('x')` however the minifier names it, or Rolldown's
+// helper for a package it left external: `__require('x')` and `(__require())('x')`.
+const RUNTIME_REQUIRE =
+  /(?:\b(?:__)?require(?:\$\d+)?(?:\(\)\))?|\(import\.meta\.url\))\(\s*(["'])([^"'.][^"']*)\1\s*\)/g
+// Doc comments show how to require a package. Only whole lines, so no string is cut.
+const DOC_COMMENT_LINE = /^\s*\*.*$/gm
 // `const r = createRequire(import.meta.url)`, called later as `r('x')`.
 const REQUIRE_BINDING = /\b([A-Za-z_$][\w$]*)\s*=\s*[A-Za-z_$][\w$.]*\(import\.meta\.url\)/g
 const callsOf = (name) =>
@@ -85,13 +96,13 @@ function installed(specifier) {
 }
 
 const builtins = new Set(builtinModules)
-const serverDir = join(funcDir, handler, '..')
+const serverDir = join(handler, '..')
 const unresolved = []
 for (const file of readdirSync(serverDir, { recursive: true })) {
   if (!file.endsWith('.mjs')) continue
   const path = join(serverDir, file)
   const requireFrom = createRequire(path)
-  const source = readFileSync(path, 'utf8')
+  const source = readFileSync(path, 'utf8').replace(DOC_COMMENT_LINE, '')
   const specifiers = [...source.matchAll(RUNTIME_REQUIRE)].map((m) => m[2])
   for (const [, name] of source.matchAll(REQUIRE_BINDING)) {
     specifiers.push(...[...source.matchAll(callsOf(name))].map((m) => m[2]).filter(installed))
@@ -102,7 +113,6 @@ for (const file of readdirSync(serverDir, { recursive: true })) {
     try {
       target = requireFrom.resolve(specifier)
     } catch {}
-    // Resolution walks up past the function into the repo's node_modules, which Vercel won't have.
     if (!target?.startsWith(funcDir + sep)) unresolved.push({ file: relative(funcDir, path), specifier })
   }
 }
@@ -122,38 +132,46 @@ const MISSES = {
   '/a/b/c': NEGATIVE_CACHE,
 }
 const missCount = Object.keys(MISSES).length
-// Not an image, so a service that decodes what it is given fails on it.
-const IMAGE_BYTES = 'not an image'
+// The directories, and an address of each kind of record, which can't be read here.
+const FAILED_READS = [
+  '/network',
+  '/posts',
+  '/publications',
+  '/identities',
+  '/abc-12345678',
+  '/abc-12345678/def-12345678',
+  '/abc-12345678/def-12345678/v/12345678-1790000000',
+  '/posts/def-12345678',
+  '/posts/def-12345678/v/12345678-1790000000',
+  '/identities/abc-12345678',
+  '/portfolios/abc-12345678',
+]
 const missProbe = `
-import { createServer, request } from 'node:http'
-globalThis.fetch = async (input) => {
-  if (String(input?.url ?? input).endsWith('/check-reader-ssr.png')) return new Response(${JSON.stringify(IMAGE_BYTES)})
-  throw new TypeError('fetch refused in check-reader-ssr: ' + String(input?.url ?? input))
-}
-const { default: handler } = await import(${JSON.stringify(pathToFileURL(join(funcDir, handler)).href)})
-// A handler that throws is a 500 on Vercel.
-const server = createServer((req, res) => handler(req, res).catch(() => { res.statusCode = 500; res.end() }))
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
+import { request } from 'node:http'
+const { serveReaderFunction } = await import(${JSON.stringify(new URL('./reader-function.mjs', import.meta.url).href)})
+globalThis.fetch = async (input) => { throw new TypeError('fetch refused in check-reader-ssr: ' + String(input?.url ?? input)) }
+const server = await serveReaderFunction(${JSON.stringify(handler)})
 const { port } = server.address()
 const get = (path, headers = {}) => new Promise((ok, fail) => {
   const req = request({ host: '127.0.0.1', port, path, headers: { host: 'permapress.xyz', 'x-forwarded-host': 'permapress.xyz', 'x-forwarded-proto': 'https', ...headers } }, (res) => {
     let body = ''
     res.setEncoding('utf8')
     res.on('data', (chunk) => { body += chunk })
-    res.on('end', () => ok({ path, status: res.statusCode, cache: res.headers['cache-control'] ?? null, body, notFoundPage: body.includes('Not found') }))
+    res.on('end', () => ok({ path, status: res.statusCode, cache: res.headers['cache-control'] ?? null, notFoundPage: body.includes('Not found'), errorPage: /<h1[^>]*>This page could not be loaded</.test(body) }))
   })
   req.on('error', fail)
   req.end()
 })
 const results = []
 for (const path of ${JSON.stringify(Object.keys(MISSES))}) results.push(await get(path))
+const failures = await Promise.all(${JSON.stringify(FAILED_READS)}.map((path) => get(path)))
 const overrides = []
 // Another page, a path no route matches, and Astro's own route.
 for (const to of ['/identities/abc', '/a/b/c', '/_image']) overrides.push({ to, ...(await get('/posts/abc', { 'x-astro-path': to })) })
 const image = await get('/_image?href=%2Fcheck-reader-ssr.png&w=1&f=webp')
 server.close()
-process.stdout.write('\\n@@MISSES@@' + JSON.stringify({ results, overrides, image }))
-process.exit(0)
+// Exiting before the pipe has taken it all cuts it short.
+process.stdout.write('\\n@@MISSES@@' + JSON.stringify({ results, failures, overrides, image }), () => process.exit(0))
 `
 const missOut = execFileSync(process.execPath, ['--no-experimental-require-module', '--input-type=module', '-e', missProbe], {
   cwd: funcDir,
@@ -165,17 +183,20 @@ const misses = probed.results.filter(
   (r) => r.status !== 404 || r.cache !== MISSES[r.path] || !r.notFoundPage,
 )
 const refusals = []
+if (built.runtime !== RUNTIME) refusals.push(`the function's runtime is ${built.runtime} (expected ${RUNTIME})`)
 for (const { to, status, cache } of probed.overrides) {
   if (status === 400 && cache === 'no-store') continue
   refusals.push(
     `/posts/abc with x-astro-path ${to} answered ${status}, Cache-Control ${cache ?? 'unset'} (expected 400, no-store)`,
   )
 }
-if (probed.image.status !== 200 || probed.image.body !== IMAGE_BYTES) {
+for (const { path, status, cache, errorPage } of probed.failures) {
+  if (status === 500 && cache === 'no-store' && errorPage) continue
   refusals.push(
-    `/_image answered ${probed.image.status} (${probed.image.body.slice(0, 120)}) (expected the file unchanged, not decoded)`,
+    `${path}, unread, answered ${status}, Cache-Control ${cache ?? 'unset'}${errorPage ? '' : ', without the error page'} (expected 500, no-store)`,
   )
 }
+if (probed.image.status !== 404) refusals.push(`/_image answered ${probed.image.status} (expected 404)`)
 
 if (failed.length > 0 || unresolved.length > 0 || misses.length > 0 || refusals.length > 0) {
   for (const refusal of refusals) console.error(`✗ ${refusal}`)
@@ -186,7 +207,7 @@ if (failed.length > 0 || unresolved.length > 0 || misses.length > 0 || refusals.
     console.error(`✗ ${file}\n  requires '${specifier}' at runtime, which isn't in the function`)
   }
   if (failed.length > 0) {
-    console.error(`\n${failed.length} of ${pages.length + 1} server modules fail to load as Vercel runs them.`)
+    console.error(`\n${failed.length} of ${chunks.length + 1} server modules fail to load as Vercel runs them.`)
   }
   if (unresolved.length > 0) {
     console.error(
@@ -206,5 +227,5 @@ if (failed.length > 0 || unresolved.length > 0 || misses.length > 0 || refusals.
   process.exit(1)
 }
 console.log(
-  `✓ ${pages.length} pages and the entry load with require(esm) refused, runtime requires resolve, and ${missCount} unknown paths answer 404, x-astro-path is refused and /_image decodes nothing (${relative(process.cwd(), funcDir)})`,
+  `✓ the entry and ${chunks.length} chunks load with require(esm) refused, runtime requires resolve, and ${missCount} unknown paths answer 404, ${FAILED_READS.length} unread pages answer 500 uncached, x-astro-path is refused and /_image is a 404 (${relative(process.cwd(), built.funcDir)})`,
 )

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Whether a CI job has code to check: writes `code=true` or `code=false` to the step's output.
+# A job in .github/workflows/ci.yml passes its own name. Needs BEFORE (the push's previous head) and
+# GH_TOKEN, and reads GitHub's GITHUB_EVENT_NAME, GITHUB_REPOSITORY, GITHUB_OUTPUT and
+# GITHUB_STEP_SUMMARY.
+#
+#   scripts/what-changed <job name>
+#
+# Docs-only when every changed path is docs/, prototype/ or *.md AND the previous commit passed
+# this job. Without the second half, a docs push on top of a red commit would pass the job.
+set -e
+job=${1:?Name the CI job.}
+
+code=true
+if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] \
+  && git fetch -q --depth=1 origin "$BEFORE" \
+  && ! git diff --name-only "$BEFORE" HEAD | grep -qvE '^(docs/|prototype/)|\.md$'; then
+  before_ok=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BEFORE/check-runs?check_name=${job// /%20}" \
+    --jq '[.check_runs[] | select(.conclusion == "success")] | length')
+  if [ "${before_ok:-0}" -gt 0 ]; then code=false; fi
+fi
+echo "code=$code" >> "$GITHUB_OUTPUT"
+[ "$code" = true ] || echo "Docs-only on top of a passing commit: $job skips what needs code." >> "$GITHUB_STEP_SUMMARY"

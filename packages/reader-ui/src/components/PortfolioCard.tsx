@@ -208,8 +208,10 @@ export const PortfolioActions: FC<{ clip: PortfolioCardClip; className?: string 
       else if (clip.url) actions.push(external(clip.url, 'Read'))
       break
     case 'post':
-      if (clip.post) actions.push(own(clip.post.href, 'Read'))
-      else if (clip.url) actions.push(external(clip.url, `View on ${source}`))
+      if (clip.post) {
+        // A post the site doesn't show has no page to read (0357).
+        if (clip.post.href) actions.push(own(clip.post.href, 'Read'))
+      } else if (clip.url) actions.push(external(clip.url, `View on ${source}`))
       break
     case 'site':
       if (clip.url) actions.push(external(clip.url, 'Visit'))

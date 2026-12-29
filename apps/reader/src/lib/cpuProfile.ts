@@ -24,7 +24,7 @@ let profiling = false
 
 export function profileRequested(
   url: URL,
-  token = process.env.SITE_PROFILE_TOKEN ?? import.meta.env.SITE_PROFILE_TOKEN,
+  token = process.env.SITE_PROFILE_TOKEN,
 ): boolean {
   const asked = url.searchParams.get('profile')
   if (!token || !asked) return false

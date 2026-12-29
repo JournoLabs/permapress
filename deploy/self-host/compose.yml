@@ -1,0 +1,86 @@
+# The Reader on a server of its owner's: the Reader, nginx as its page cache (`pages`), and Caddy
+# for certificates and compression (`https`, or `http` behind a proxy of your own). Settings go in
+# `.env`; start from `.env.example`.
+
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: '3' }
+
+x-caddy: &caddy
+  <<: *service
+  image: caddy:2.11-alpine
+  # Its program asks for this one, whichever port it listens on.
+  cap_add: [NET_BIND_SERVICE]
+  # Compose doesn't see a change to a mounted file. This makes an update start Caddy again, with the
+  # new release's Caddyfile.
+  labels:
+    xyz.permapress.version: ${PERMAPRESS_VERSION:-}
+  volumes:
+    - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    - certificates:/data
+  # A bad setting stops the Reader, and so `docker compose up -d` says it failed.
+  depends_on:
+    pages: { condition: service_healthy }
+
+services:
+  reader:
+    <<: *service
+    image: ${READER_IMAGE:-ghcr.io/journolabs/permapress-reader}:${PERMAPRESS_VERSION:?Set PERMAPRESS_VERSION in .env}
+    env_file: .env
+    environment:
+      CACHE_DIR: /cache
+      HOST: 0.0.0.0
+      PORT: '3000'
+      SITE_BRANDING_DIR: /branding
+    volumes:
+      - records:/cache
+      - ./branding:/branding:ro
+    labels:
+      # Without a profile neither proxy starts, so this stops `up` and says why.
+      xyz.permapress.profile: ${COMPOSE_PROFILES:?Set COMPOSE_PROFILES to https or http in .env}
+
+  pages:
+    <<: *service
+    image: nginxinc/nginx-unprivileged:1.30-alpine
+    # nginx reads nothing from it. It is here so that any change to it empties the page cache, and
+    # a record hidden with SITE_HIDDEN is gone at once.
+    env_file: .env
+    # The page cache, up to 100 MB, and nginx's temporary files.
+    tmpfs: [/tmp:size=200m]
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      reader: { condition: service_healthy }
+    healthcheck:
+      # The Reader's own /health, through nginx. The answer is not cached.
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/health']
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      start_interval: 1s
+
+  https:
+    <<: *caddy
+    profiles: [https]
+    environment:
+      SITE: ${SITE_ADDRESS:-}
+      # The Caddyfile's `email` line, or nothing.
+      ACME: '${CERT_EMAIL:+email ${CERT_EMAIL}}'
+    ports: ['80:80', '443:443', '443:443/udp']
+
+  http:
+    <<: *caddy
+    profiles: [http]
+    environment:
+      # Any host name, over HTTP.
+      SITE: ':80'
+    ports: ['${HTTP_LISTEN:-127.0.0.1:8080}:80']
+
+volumes:
+  records:
+  certificates:

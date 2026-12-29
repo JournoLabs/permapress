@@ -1,5 +1,4 @@
 import type { APIRoute } from 'astro'
-import { DEFAULT_PUBLIC_HOST } from '@permapress/imprint'
 import {
   identityKeeper,
   resolveIdentitySegment,
@@ -9,7 +8,9 @@ import {
 import {
   bodyUnreadCacheHeaders,
   liveIndexCacheHeaders,
+  missCacheHeaders,
   negativeCacheHeaders,
+  personMissCacheHeaders,
   shareImageCacheHeaders,
 } from '../../../../../lib/cacheHeaders'
 import {
@@ -19,6 +20,7 @@ import {
   renderCard,
 } from '../../../../../lib/og/card'
 import { shareImagePath, type ShareImageKind } from '../../../../../lib/og/path'
+import { siteConfig } from '../../../../../lib/siteConfig'
 
 export const prerender = false
 
@@ -27,7 +29,7 @@ export const prerender = false
  * 404 when the seed is revoked or unknown (0081), 302 to the current URL when the head version,
  * the slug or the theme version in the path is not the current one, else the PNG.
  */
-export const GET: APIRoute = async ({ params, url, site }) => {
+export const GET: APIRoute = async ({ params, url }) => {
   const kind = params.kind as ShareImageKind
   const segment = params.segment ?? ''
   if ((kind !== 'publications' && kind !== 'identities' && kind !== 'portfolios') || !segment) {
@@ -40,8 +42,11 @@ export const GET: APIRoute = async ({ params, url, site }) => {
       : kind === 'identities'
         ? await resolveIdentitySegment(segment)
         : await resolveSlugTrunc('portfolio', segment)
-  const seed =
-    resolved.status === 'ok' ? resolved.seed : resolved.status === 'redirect' ? resolved.seed : null
+  if (resolved.status === 'not_found') {
+    const headers = kind === 'identities' ? personMissCacheHeaders(siteConfig(), resolved) : missCacheHeaders(resolved)
+    return new Response(null, { status: 404, headers })
+  }
+  const seed = resolved.seed
   if (!seed || (kind === 'identities' && seed.schemaName !== 'identity')) {
     return new Response(null, { status: 404, headers: negativeCacheHeaders() })
   }
@@ -54,7 +59,7 @@ export const GET: APIRoute = async ({ params, url, site }) => {
     })
   }
 
-  const host = site ? new URL(site).host : DEFAULT_PUBLIC_HOST
+  const host = siteConfig().address
   const head =
     kind === 'publications'
       ? publicationCardHead(seed, host)

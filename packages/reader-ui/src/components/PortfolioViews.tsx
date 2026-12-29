@@ -77,10 +77,13 @@ export const PortfolioGallery: FC<ViewProps> = ({ clips }) => (
   </div>
 )
 
-/** A photograph opens full size; anything else in a gallery opens where its card's action would. */
+/**
+ * A photograph opens full size; anything else in a gallery opens where its card's action would. A
+ * post the site doesn't show (0357) opens nothing, not even at the clip's own address.
+ */
 const PortfolioGalleryLink: FC<{ clip: PortfolioCardClip; children: ReactNode }> = ({ clip, children }) => {
   const own = clip.imageUrl ?? (clip.kind === 'image' ? clip.fileUrl : null)
-  const href = clip.kind === 'image' ? own : clip.post?.href ?? (clip.url || null)
+  const href = clip.kind === 'image' ? own : clip.post ? clip.post.href : clip.url || null
   if (!href) return <>{children}</>
   const external = clip.kind !== 'image' && !clip.post
   return (

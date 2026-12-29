@@ -1,7 +1,11 @@
 // The resolvers over fixtures: one finder, and a canonical check against imprint's paths (P3-07),
-// and a host post's home decided by imprint's rule with the schema check (P3-09).
-import { beforeEach, describe, expect, mock, test } from 'bun:test'
+// and a host post's home decided by imprint's rule with the schema check (P3-09). Then what they
+// answer on a site that shows some of the network (0357).
+import { beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { PERMAPRESS_SITE, readSiteSettings } from '../../site-settings.mjs'
+import { bodyUnreadCacheHeaders, missCacheHeaders, negativeCacheHeaders, personMissCacheHeaders } from './cacheHeaders'
 import type { SeedRecord } from './query'
+import type { SiteScope } from './siteScope'
 
 const OWNER = '0x1111111111111111111111111111111111111111'
 const OTHER = '0x2222222222222222222222222222222222222222'
@@ -19,13 +23,17 @@ const add = (seed: SeedRecord) => (seeds.set(seed.seedUid.toLowerCase(), seed), 
 const seed = (seedUid: string, schemaName: string, data: Record<string, unknown>, attester = OWNER): SeedRecord =>
   ({ seedUid, schemaName, attester, timeCreated: 0, data }) as SeedRecord
 
-mock.module('./query', () => ({
-  siteQueryBySchema: async (schema: string, { uidPrefix }: { uidPrefix: string }) => ({
+const query = {
+  siteQueryBySchema: async (
+    schema: string,
+    { uidPrefix = '', attesters }: { uidPrefix?: string; attesters?: readonly string[] },
+  ) => ({
     items: [...seeds.values()].filter(
       (s) =>
         s.schemaName === schema &&
         !unlisted.has(s.seedUid.toLowerCase()) &&
-        s.seedUid.toLowerCase().startsWith(`0x${uidPrefix.toLowerCase()}`),
+        s.seedUid.toLowerCase().startsWith(`0x${uidPrefix.toLowerCase()}`) &&
+        (!attesters || attesters.includes(s.attester!)),
     ),
   }),
   siteGetSeed: async (u: string, options?: { cache?: boolean }) => {
@@ -39,8 +47,25 @@ mock.module('./query', () => ({
     if (claimsFail) throw new Error('EAS did not answer')
     return new Map(uids.flatMap((u) => (claims.has(u.toLowerCase()) ? [[u, { identityUid: claims.get(u.toLowerCase())! }]] : [])))
   },
-  siteClaimsByIdentity: async (uid: string) =>
-    [...claims].filter(([, by]) => by === uid.toLowerCase()).map(([standIn]) => standIn),
+  siteClaimsByIdentity: async (uid: string) => {
+    if (claimsFail) throw new Error('EAS did not answer')
+    return [...claims].filter(([, by]) => by === uid.toLowerCase()).map(([standIn]) => standIn)
+  },
+}
+mock.module('./query', () => query)
+
+const { createSiteScope } = await import('./siteScope')
+const scopeOf = (settings = PERMAPRESS_SITE) =>
+  createSiteScope(settings, {
+    queryBySchema: query.siteQueryBySchema,
+    getSeeds: query.siteGetSeeds,
+    getClaims: query.siteGetClaims,
+    claimsByIdentity: query.siteClaimsByIdentity,
+  } as never)
+/** The site the resolvers answer for: permapress.xyz unless a test says otherwise. */
+let scope: SiteScope = scopeOf()
+mock.module('./siteScope', () => ({
+  siteScope: { shows: (s: SeedRecord) => scope.shows(s), hides: (s: SeedRecord[]) => scope.hides(s) },
 }))
 
 const {
@@ -65,6 +90,7 @@ beforeEach(() => {
   unlisted.clear()
   claims.clear()
   claimsFail = false
+  scope = scopeOf()
   reads.length = 0
   pub = add(seed(ledger, 'publication', { name: 'The Ledger' }))
   add(seed(ana, 'identity', { display_name: 'Ana Ruiz' }))
@@ -254,5 +280,165 @@ describe('claims (0293, 0348)', () => {
     expect(resolved).toEqual({ status: 'ok', seed: standIn, claimsUnread: false })
     expect((await identityKeeper(standIn))?.seedUid).toBe(ledger)
     expect((await postAuthors(post)).authors.map((a) => a.keptBy?.seedUid)).toEqual([ledger])
+  })
+})
+
+describe('a site that shows some of the network (0357)', () => {
+  const NOT_FOUND = { status: 'not_found' as const }
+  const settings = (more: Record<string, string>) =>
+    readSiteSettings({ SITE_ADDRESS: 'words.example.org', SITE_SCOPE: 'network', ...more })
+  const onlyLedger = () => scopeOf(settings({ SITE_SCOPE: 'titles', SITE_TITLES: ledger }))
+  const hiding = (...uids: string[]) => scopeOf(settings({ SITE_HIDDEN: uids.join() }))
+
+  const salt = uid('bbbbbbbb', 1)
+  const bo = uid('cccccc22', 1)
+  const jane = uid('cccccc33', 1)
+  const janeD = uid('cccccc44', 1)
+  const inLedger = uid('dddddd11', 1)
+  const inSalt = uid('dddddd22', 1)
+  const hosted = uid('dddddd33', 1)
+  const work = uid('ffffff11', 1)
+  const strangersWork = uid('ffffff22', 1)
+
+  beforeEach(() => {
+    add(seed(salt, 'publication', { name: 'Salt Line' }))
+    add(seed(bo, 'identity', { displayName: 'Bo' }))
+    add(seed(jane, 'identity', { displayName: 'Jane Doe', keptFor: ledger }))
+    add(seed(janeD, 'identity', { displayName: 'Jane D.' }, OTHER))
+    add(seed(inLedger, 'post', { title: 'In Ledger', publication: ledger, authors: [ana, jane] }))
+    add(seed(inSalt, 'post', { title: 'In Salt', publication: salt, authors: [bo] }))
+    add(seed(hosted, 'post', { title: 'Hosted', authors: [bo] }))
+    add(seed(work, 'portfolio', { name: 'Work' }))
+    add(seed(strangersWork, 'portfolio', { name: 'Work' }, OTHER))
+  })
+
+  test('with titles, every kind of record it shows is found', async () => {
+    scope = onlyLedger()
+    expect(await resolveSlugTrunc('publication', 'the-ledger-aaaaaaaa')).toMatchObject({ status: 'ok' })
+    expect(await resolvePostUnderPublication(pub, 'in-ledger-dddddd11')).toMatchObject({ status: 'ok' })
+    expect(await resolveHostPost('in-ledger-dddddd11')).toMatchObject({
+      status: 'redirect',
+      location: '/the-ledger-aaaaaaaa/in-ledger-dddddd11',
+    })
+    expect(await resolvePostLocation(inLedger)).toBe('/the-ledger-aaaaaaaa/in-ledger-dddddd11')
+    expect(await resolveIdentitySegment('ana-ruiz-cccccccc')).toMatchObject({ status: 'ok' })
+    expect(await resolveIdentitySegment(ana)).toMatchObject({ status: 'ok' })
+    expect(await resolveSlugTrunc('portfolio', 'work-ffffff11')).toMatchObject({ status: 'ok' })
+  })
+
+  test('with titles, one it does not show is a miss at its own address and at one that would redirect', async () => {
+    scope = onlyLedger()
+    for (const slug of ['salt-line', 'old-name']) {
+      expect(await resolveSlugTrunc('publication', `${slug}-bbbbbbbb`)).toEqual(NOT_FOUND)
+    }
+    for (const slug of ['in-salt', 'old-name']) {
+      expect(await resolveHostPost(`${slug}-dddddd22`)).toEqual(NOT_FOUND)
+      expect(await resolvePostUnderPublication(pub, `${slug}-dddddd22`)).toEqual(NOT_FOUND)
+    }
+    // A post in no title: its page, and the redirect to it from under a title.
+    expect(await resolveHostPost('hosted-dddddd33')).toEqual(NOT_FOUND)
+    expect(await resolvePostUnderPublication(pub, 'hosted-dddddd33')).toEqual(NOT_FOUND)
+    for (const segment of ['bo-cccccc22', 'old-name-cccccc22', bo]) {
+      expect(await resolveIdentitySegment(segment)).toEqual(NOT_FOUND)
+    }
+    for (const slug of ['work', 'old-name']) {
+      expect(await resolveSlugTrunc('portfolio', `${slug}-ffffff22`)).toEqual(NOT_FOUND)
+    }
+    expect(await resolvePostLocation(inSalt)).toBeNull()
+    expect(await resolvePostLocation(hosted)).toBeNull()
+  })
+
+  test('a hidden record is a miss, and a hidden title takes its posts with it', async () => {
+    scope = hiding(salt, hosted, ana, work)
+    expect(await resolveSlugTrunc('publication', 'salt-line-bbbbbbbb')).toEqual(NOT_FOUND)
+    expect(await resolveHostPost('in-salt-dddddd22')).toEqual(NOT_FOUND)
+    expect(await resolvePostLocation(inSalt)).toBeNull()
+    expect(await resolveHostPost('hosted-dddddd33')).toEqual(NOT_FOUND)
+    expect(await resolveIdentitySegment(ana)).toEqual(NOT_FOUND)
+    expect(await resolveIdentitySegment('ana-ruiz-cccccccc')).toEqual(NOT_FOUND)
+    expect(await resolveSlugTrunc('portfolio', 'work-ffffff11')).toEqual(NOT_FOUND)
+    // Their neighbours stay, a hidden person's post among them.
+    expect(await resolvePostUnderPublication(pub, 'in-ledger-dddddd11')).toMatchObject({ status: 'ok' })
+    expect(await resolveIdentitySegment(bo)).toMatchObject({ status: 'ok' })
+  })
+
+  test("a claimed stand-in's address never names a claimer the site hides, nor answers for a hidden stand-in", async () => {
+    claims.set(jane, janeD)
+    scope = onlyLedger()
+    expect(await resolveIdentitySegment('jane-doe-cccccc33')).toMatchObject({
+      status: 'redirect',
+      location: '/identities/jane-d-cccccc44',
+    })
+    expect(await resolveIdentitySegment('jane-d-cccccc44')).toMatchObject({ status: 'ok' })
+    for (const hidden of [janeD, jane]) {
+      scope = hiding(hidden)
+      expect(await resolveIdentitySegment('jane-doe-cccccc33')).toEqual(NOT_FOUND)
+      expect(await resolveIdentitySegment(jane)).toEqual(NOT_FOUND)
+    }
+  })
+
+  test("a hidden title's name is on no byline it keeps; an unlisted one's is", async () => {
+    const tender = seeds.get(inLedger)!
+    const keptBy = async () => [
+      (await identityKeeper(seeds.get(jane)!))?.seedUid ?? null,
+      (await postAuthors(tender)).authors.map((a) => a.keptBy?.seedUid ?? null),
+    ]
+    expect(await keptBy()).toEqual([ledger, [null, ledger]])
+    scope = scopeOf(settings({ SITE_SCOPE: 'titles', SITE_TITLES: salt }))
+    expect(await keptBy()).toEqual([ledger, [null, ledger]])
+    for (const site of [hiding(ledger), scopeOf(settings({ SITE_SCOPE: 'titles', SITE_TITLES: salt, SITE_HIDDEN: ledger }))]) {
+      scope = site
+      expect(await keptBy()).toEqual([null, [null, null]])
+    }
+    // The claim on such a stand-in still stands.
+    claims.set(jane, janeD)
+    expect((await postAuthors(tender)).authors.map((a) => a.seedUid)).toEqual([ana, janeD])
+  })
+
+  test("a person's miss is held for seconds on a titles site, and as before elsewhere", () => {
+    const titlesSite = settings({ SITE_SCOPE: 'titles', SITE_TITLES: ledger })
+    expect(personMissCacheHeaders(titlesSite, {})).toEqual({ 'Cache-Control': 'public, s-maxage=15' })
+    for (const site of [PERMAPRESS_SITE, settings({})]) {
+      expect(personMissCacheHeaders(site, {})).toEqual(negativeCacheHeaders())
+      expect(personMissCacheHeaders(site, { unsure: true })).toEqual(bodyUnreadCacheHeaders())
+    }
+  })
+
+  test("a record made to share an address can't take it from one the site shows", async () => {
+    // The same eight characters and the same slug, listed first.
+    const listed = [...seeds.values()]
+    seeds.clear()
+    add(seed(twin, 'publication', { name: 'The Ledger' }, OTHER))
+    for (const s of listed) add(s)
+    expect(await resolveSlugTrunc('publication', 'the-ledger-aaaaaaaa')).toMatchObject({ seed: { seedUid: twin } })
+    for (const site of [onlyLedger(), hiding(twin)]) {
+      scope = site
+      expect(await resolveSlugTrunc('publication', 'the-ledger-aaaaaaaa')).toEqual({ status: 'ok', seed: pub })
+      expect(await resolveSlugTrunc('publication', 'old-name-aaaaaaaa')).toMatchObject({
+        status: 'redirect',
+        seed: { seedUid: ledger },
+      })
+    }
+  })
+
+  test('someone only a claim could show is an unsure miss while claims are unread, held for seconds', async () => {
+    claims.set(jane, janeD)
+    claimsFail = true
+    scope = onlyLedger()
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    const unsure = { status: 'not_found' as const, unsure: true as const }
+    expect(await resolveIdentitySegment('jane-d-cccccc44')).toEqual(unsure)
+    expect(await resolveIdentitySegment(janeD)).toEqual(unsure)
+    // Two that share an address, and it could be either's.
+    add(seed(uid('cccccc44', 2), 'identity', { displayName: 'Jane D.' }, OTHER))
+    expect(await resolveIdentitySegment('jane-d-cccccc44')).toEqual(unsure)
+    expect(await resolveIdentitySegment('old-name-cccccc44')).toEqual(unsure)
+    // The stand-in itself is named on the title, so its page prints.
+    expect(await resolveIdentitySegment(jane)).toMatchObject({ status: 'ok', claimsUnread: true })
+    warn.mockRestore()
+
+    expect(missCacheHeaders({ unsure: true })).toEqual(bodyUnreadCacheHeaders())
+    expect(missCacheHeaders({ unsure: true })).toEqual({ 'Cache-Control': 'public, s-maxage=15' })
+    expect(missCacheHeaders({})).toEqual(negativeCacheHeaders())
   })
 })

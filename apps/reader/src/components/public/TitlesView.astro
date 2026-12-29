@@ -1,0 +1,32 @@
+---
+import { DirectoryRow, HostFooter } from '@permapress/reader-ui'
+import { publicationPath } from '@permapress/imprint'
+import PublicLayout from '../../layouts/PublicLayout.astro'
+import Masthead from './Masthead.astro'
+import type { SeedRecord } from '../../lib/query'
+import { siteConfig } from '../../lib/siteConfig'
+
+interface Props {
+  /** In the order the settings list them. */
+  titles: SeedRecord[]
+}
+
+const { titles } = Astro.props
+const { name } = siteConfig()
+---
+
+<PublicLayout kind="list" title={name} description={`Publications on ${name}.`}>
+  <Masthead variant="host" />
+  <main class="mx-auto max-w-[720px] px-5 pb-8 pt-10 sm:px-8">
+    <h1 class="text-[27px] font-extrabold tracking-[-0.03em]">Publications</h1>
+    <div class="-mx-5 mt-8 border-t border-rule sm:-mx-8">
+      {
+        titles.map((title) => (
+          // No date: the list reads no posts.
+          <DirectoryRow kind="publication" seed={title} href={publicationPath(title)} latestChildSeal={0} />
+        ))
+      }
+    </div>
+  </main>
+  <HostFooter />
+</PublicLayout>

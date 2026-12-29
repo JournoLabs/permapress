@@ -72,6 +72,22 @@ export function negativeCacheHeaders(): CacheHeaders {
 }
 
 /**
+ * A record route's 404. When the miss is `unsure`, because EAS didn't answer for the claim that
+ * could put someone on this site, it is held for seconds and never served stale (0357).
+ */
+export function missCacheHeaders(miss: { unsure?: true }): CacheHeaders {
+  return miss.unsure ? bodyUnreadCacheHeaders() : negativeCacheHeaders()
+}
+
+/**
+ * A person's 404. A titles site remembers who its titles name for 15 s, so someone just named may
+ * be missed: there every such miss is held for seconds and never served stale (0357).
+ */
+export function personMissCacheHeaders(site: { scope: 'network' | 'titles' }, miss: { unsure?: true }): CacheHeaders {
+  return site.scope === 'titles' ? bodyUnreadCacheHeaders() : missCacheHeaders(miss)
+}
+
+/**
  * `/@{handle}` when the API didn't answer in time or answered with an error. A 404, since the
  * route never guesses (0281), but no stale serve: a short outage mustn't keep it for two minutes.
  */

@@ -58,3 +58,10 @@ test('asks for uids and no bodies, and passes the wallets on', async () => {
     expect(options).toMatchObject({ limit: 500, hydrateStorage: false, relations: 'uids', attesters: [wallet] })
   }
 })
+
+test('expands related seeds on every page when asked, still without bodies', async () => {
+  const { calls, queryBySchema } = pager(seedsOf(1200))
+  await everySeed(queryBySchema, 'post', { relations: 'expand' })
+  expect(calls.length).toBeGreaterThan(1)
+  for (const { options } of calls) expect(options).toMatchObject({ hydrateStorage: false, relations: 'expand' })
+})

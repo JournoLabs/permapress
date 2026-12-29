@@ -19,7 +19,8 @@ export type PublicationHeaderProps = {
   postCount?: number
   /** Omitted before the first Publish: there is no address yet (0115, 0179). */
   address?: string
-  people?: SeedRef[]
+  /** `linked: false` when the site has no page for them: named without a link (0357). */
+  people?: (SeedRef & { linked?: boolean })[]
   /**
    * A preview of words that are not published (0188). The head prints the same either way since the
    * seal left it (0280); the prop stays so every head takes it. The authoring app also passes
@@ -106,34 +107,41 @@ const PublicationHeader: FC<PublicationHeaderProps> = ({
             <>
               {postCount != null ? <span aria-hidden="true">·</span> : null}
               <span className="flex items-center">
-                {people.map((person, i) => (
-                  <a
-                    key={person.seedUid}
-                    href={identityPath(person)}
-                    title={identityName(person.data)}
-                    className={`relative inline-flex no-underline ${i === 0 ? '' : '-ml-[5px]'}`}
-                  >
-                    <Mark
-                      kind="identity"
-                      name={identityName(person.data)}
-                      accent={seedAccent('identity', person)}
-                      imageUrl={identityAvatarUrl(person.data)}
-                      size={20}
-                      className="shadow-[0_0_0_2px_var(--paper)]"
-                    />
-                  </a>
-                ))}
+                {people.map((person, i) => {
+                  const Face = person.linked === false ? 'span' : 'a'
+                  return (
+                    <Face
+                      key={person.seedUid}
+                      href={person.linked === false ? undefined : identityPath(person)}
+                      title={identityName(person.data)}
+                      className={`relative inline-flex no-underline ${i === 0 ? '' : '-ml-[5px]'}`}
+                    >
+                      <Mark
+                        kind="identity"
+                        name={identityName(person.data)}
+                        accent={seedAccent('identity', person)}
+                        imageUrl={identityAvatarUrl(person.data)}
+                        size={20}
+                        className="shadow-[0_0_0_2px_var(--paper)]"
+                      />
+                    </Face>
+                  )
+                })}
               </span>
               <span className="hidden min-w-0 sm:inline">
                 {people.map((person, i) => (
                   <span key={person.seedUid}>
                     {i > 0 ? ', ' : null}
-                    <a
-                      href={identityPath(person)}
-                      className="text-[color:var(--ink-3)] no-underline hover:text-ink hover:underline"
-                    >
-                      {identityName(person.data)}
-                    </a>
+                    {person.linked === false ? (
+                      <span>{identityName(person.data)}</span>
+                    ) : (
+                      <a
+                        href={identityPath(person)}
+                        className="text-[color:var(--ink-3)] no-underline hover:text-ink hover:underline"
+                      >
+                        {identityName(person.data)}
+                      </a>
+                    )}
                   </span>
                 ))}
               </span>

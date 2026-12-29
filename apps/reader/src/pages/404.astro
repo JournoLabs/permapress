@@ -14,11 +14,21 @@ import Masthead from '../components/public/Masthead.astro'
 import { HostFooter } from '@permapress/reader-ui'
 import { NETWORK_PATH } from '../lib/reserved'
 import { applyCache, negativeCacheHeaders } from '../lib/cacheHeaders'
+import { siteConfig } from '../lib/siteConfig'
 
 applyCache(Astro, negativeCacheHeaders())
+
+const { name, scope } = siteConfig()
+// A titles site has no network page; its home lists what it shows.
+const browse =
+  scope === 'titles'
+    ? { href: '/', label: 'Go to the home page' }
+    : { href: NETWORK_PATH, label: 'Browse the network' }
+// The home page is itself missing when no listed title is up.
+const atHome = Astro.url.pathname === browse.href
 ---
 
-<PublicLayout title="Not found · PermaPress">
+<PublicLayout kind="missing" title={`Not found · ${name}`}>
   <Masthead variant="host" wordmarkHref="/" />
   <main class="mx-auto max-w-[720px] px-5 pb-8 pt-10 sm:px-8">
     <h1 class="text-[27px] font-extrabold tracking-[-0.03em]">Not found</h1>
@@ -26,9 +36,13 @@ applyCache(Astro, negativeCacheHeaders())
       This host has no page at this address. It may be mistyped, or its author may have
       unpublished it here.
     </p>
-    <p class="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">
-      <a href={NETWORK_PATH} class="underline underline-offset-4">Browse the network</a>
-    </p>
+    {
+      !atHome && (
+        <p class="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">
+          <a href={browse.href} class="underline underline-offset-4">{browse.label}</a>
+        </p>
+      )
+    }
   </main>
   <HostFooter />
 </PublicLayout>

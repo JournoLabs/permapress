@@ -54,8 +54,8 @@ const ReaderCard: FC<ReaderCardProps> = ({
         ) : null}
         {showPub ? <span aria-hidden="true">·</span> : null}
         <time dateTime={publishedIso}>{date}</time>
-        <span aria-hidden="true">·</span>
-        <span>{read}</span>
+        {read ? <span aria-hidden="true">·</span> : null}
+        {read ? <span>{read}</span> : null}
       </div>
       <a href={href} className="group block text-ink no-underline">
         <h2 className="mb-1.5 text-[17px] font-bold leading-[1.3] tracking-[-0.015em] group-hover:underline">
