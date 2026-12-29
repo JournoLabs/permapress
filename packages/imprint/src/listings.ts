@@ -11,6 +11,7 @@ import {
   stringField,
   uniqueUids,
 } from './seedData'
+import { everySeed, type SeedPage, type SeedPageOptions } from './everySeed'
 import { sealTimeMs } from './format'
 import { postPath } from './paths'
 import {
@@ -40,14 +41,7 @@ export type ListedPin = { versionUid?: string; asOf?: number }
 
 /** The query calls the listings need, bound to a source by the caller. */
 export type ListingsQuery = {
-  /**
-   * `hydrateStorage: false` skips fetching each post's Html body from Arweave. `relations: 'uids'`
-   * skips fetching related seeds: each relation is its uid, under its schema key (query 0.7.13).
-   */
-  queryBySchema: (
-    schemaName: string,
-    options: { limit: number; hydrateStorage?: boolean; relations?: 'expand' | 'uids' },
-  ) => Promise<{ items: ListedSeed[] }>
+  queryBySchema: (schemaName: string, options: SeedPageOptions) => Promise<SeedPage>
   /**
    * Many seeds in one set of requests, keyed by uid as passed. A seed is read at its pin when it
    * has one, and left out when it has no such version. One pin per seed per call.
@@ -77,6 +71,8 @@ export type DirectoryRow = {
 }
 
 const LIST_CAP = 500
+/** How many posts' bodies one request asks for. */
+const BODIES_AT_ONCE = 250
 
 function byNewestPublished(a: ListedSeed, b: ListedSeed): number {
   return (
@@ -218,12 +214,26 @@ export function createListings({ queryBySchema, getSeeds }: ListingsQuery) {
     })
   }
 
-  /** The title’s archive: posts that are in it, not posts that point at it (0132). */
+  /**
+   * The title’s archive: every post that is in it, not posts that point at it (0132), newest first.
+   * Only the title's wallet can put a post in it, so its posts are read by wallet: heads first, then
+   * the bodies of those in the title, which the item cache may have. A post unpublished between the
+   * two is left out. Rejects if any read fails, so a short archive is never cached as the whole.
+   */
   async function postsForPublication(
     publication: { seedUid: string; attester?: string; data: Record<string, unknown> },
   ): Promise<ListedSeed[]> {
-    const posts = await allPosts()
-    return posts.filter((p) => publicationRelationKind(p, publication) === 'match')
+    if (!publication.attester) return []
+    const heads = (await everySeed(queryBySchema, 'post', { attesters: [publication.attester] }))
+      .filter((p) => publicationRelationKind(p, publication) === 'match' && hasNonEmptyTitle('post', p.data))
+      .sort(byNewestPublished)
+    const posts: ListedSeed[] = []
+    for (let i = 0; i < heads.length; i += BODIES_AT_ONCE) {
+      const uids = heads.slice(i, i + BODIES_AT_ONCE).map((p) => p.seedUid)
+      const read = byUid(await getSeeds(uids))
+      posts.push(...uids.flatMap((uid) => read.get(uid.toLowerCase()) ?? []))
+    }
+    return posts
   }
 
   async function postsForIdentity(identitySeedUid: string): Promise<ListedSeed[]> {

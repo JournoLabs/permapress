@@ -231,10 +231,11 @@ honest site-side filters:
   remote reads exclude revoked attestations by default
 
 Prefer extending `@seedprotocol/query` over filtering a huge `queryBySchema` page in `apps/reader`.
-`QueryBySchemaOptions` still offers only `limit` and `skip`.
+`QueryBySchemaOptions` filters by `attesters` and `uidPrefix`, not by a relation such as `publication`.
 
-**Phase 1 (site-side):** `apps/reader/src/lib/listings.ts` filters posts by publication / author and
-builds directory rows sorted by latest child seal, over a capped page. Until Inclusion exists the
+**Phase 1 (site-side):** `packages/imprint/src/listings.ts` reads a title's archive by its wallet, with
+no cap, and keeps the posts in it. Identity pages filter the newest 500 posts by author, and the
+directories build rows sorted by latest child seal from the same 500. Until Inclusion exists the
 archive is the owner’s own posts only. Replace with query helpers when available.
 
 ### Publication seed uid → account claim

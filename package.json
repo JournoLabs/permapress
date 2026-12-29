@@ -107,6 +107,7 @@
     "test:empty-band": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/band.test.ts",
     "test:cover-focal": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/coverFocal.test.ts",
     "test:canonical-home": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/canonicalHome.test.ts packages/app/src/components/Post/PostSource.test.ts",
+    "test:every-seed": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/everySeed.test.ts",
     "test:publish-market-rates": "bun test --preload ./scripts/test-network-guard.mjs packages/app/src/helpers/publishMarketRates.test.ts",
     "test:accent": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/accent.test.ts",
     "test:motion-tokens": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/motionTokens.test.ts",

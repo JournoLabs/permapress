@@ -6,6 +6,7 @@ import {
   type GetSeedOptions,
   type GetSeedResult,
   type GetSeedsOptions,
+  type QueryBySchemaOptions,
   type QueryBySchemaResult,
   type SeedRecord,
 } from '@seedprotocol/query'
@@ -107,7 +108,10 @@ export async function siteGetSeeds(
 
 export async function siteQueryBySchema(
   schemaName: string,
-  options?: { limit?: number; skip?: number; hydrateStorage?: boolean; uidPrefix?: string; relations?: 'expand' | 'uids' },
+  options?: Pick<
+    QueryBySchemaOptions,
+    'limit' | 'skip' | 'attesters' | 'hydrateStorage' | 'uidPrefix' | 'relations'
+  >,
 ): Promise<QueryBySchemaResult> {
   await ensureQuery()
   return queryBySchema(schemaName, options)

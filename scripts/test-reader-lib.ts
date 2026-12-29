@@ -509,6 +509,77 @@ assert.deepEqual(
   assert.deepEqual(rows(await dir.identityDirectory()), [[u(11), 300, 2], [u(12), 300, 2]])
 }
 
+// A title's archive is every post in it (0132), however many newer posts the rest of the network has.
+{
+  const owner = '0xa11ce00000000000000000000000000000000000'
+  const other = '0xb0b0000000000000000000000000000000000000'
+  const u = (n: number) => '0x' + n.toString(16).padStart(64, '0')
+  const publication = { seedUid: u(1), attester: owner, data: {} }
+  const post = (n: number, timeCreated: number, data: Record<string, unknown> = {}, attester = owner): ListedSeed =>
+    ({ seedUid: u(n), schemaName: 'post', attester, timeCreated, data: { title: `Post ${n}`, publication: u(1), ...data } })
+
+  /** Pages `posts` as query does, newest first. `body` marks what only the second read has. */
+  const host = (posts: ListedSeed[], { headsFailAt = Infinity, batchFails = 0, gone = [] as string[] } = {}) => {
+    const newest = [...posts].sort((a, b) => b.timeCreated - a.timeCreated)
+    const queries: { attesters?: readonly string[] }[] = []
+    const batches: number[] = []
+    const { postsForPublication } = createListings({
+      queryBySchema: async (_schema, options) => {
+        queries.push(options)
+        const { limit, skip = 0, attesters } = options
+        if (skip >= headsFailAt) throw new Error('indexer down')
+        const listed = newest.filter((p) => !attesters || attesters.includes(p.attester!))
+        return { items: listed.slice(skip, skip + limit), hasMore: listed.length > skip + limit }
+      },
+      getSeeds: async (uids) => {
+        batches.push(uids.length)
+        if (batches.length === batchFails) throw new Error('bodies down')
+        const found = newest.filter((p) => uids.includes(p.seedUid) && !gone.includes(p.seedUid))
+        return new Map(found.map((p) => [p.seedUid, { ...p, data: { ...p.data, body: 'read' } }]))
+      },
+    })
+    return { postsForPublication, queries, batches }
+  }
+  const numbers = (list: ListedSeed[]) => list.map((s) => Number(BigInt(s.seedUid)))
+  const strangers = Array.from({ length: 700 }, (_, i) => post(1000 + i, 5000 + i, { publication: u(2) }, other))
+  const [oldA, oldB, oldC] = [post(11, 100), post(12, 200), post(13, 300)]
+
+  // Posts older than the network's newest 500 are listed, newest first, with their bodies.
+  const busy = host([...strangers, oldA, oldB, oldC])
+  const old = await busy.postsForPublication(publication)
+  assert.deepEqual(numbers(old), [13, 12, 11])
+  assert.ok(old.every((p) => p.data.body === 'read'))
+  // Only the title's wallet is asked for, so the read doesn't grow with the network.
+  assert.deepEqual(busy.queries.map((q) => q.attesters), [[owner]])
+
+  // An import's own date orders it, not when it was sealed.
+  const [y2001, y2002] = ['2001-01-01', '2002-01-01'].map((datePublished, i) => post(15 - i, 400 + i, { datePublished }))
+  const imports = [{ ...y2001!, timeCreated: 900 }, y2002!]
+  assert.deepEqual(numbers(await host(imports).postsForPublication(publication)), [14, 15])
+
+  // A stranger's post that points at the title, the wallet's post in another title, and one with no title.
+  const outside = [post(21, 900, {}, other), post(22, 901, { publication: u(2) }), post(23, 902, { title: ' ' })]
+  assert.deepEqual(numbers(await host([...outside, oldA]).postsForPublication(publication)), [11])
+
+  // Unpublished between the two reads.
+  assert.deepEqual(numbers(await host([oldA, oldB], { gone: [u(12)] }).postsForPublication(publication)), [11])
+
+  // A title whose attester isn't known has no provable posts (0132), and nothing is asked.
+  const unread = host([oldA])
+  assert.deepEqual(await unread.postsForPublication({ ...publication, attester: undefined }), [])
+  assert.deepEqual([unread.queries.length, unread.batches.length], [0, 0])
+
+  // Past 500 of its own, the bodies come in batches.
+  const many = Array.from({ length: 600 }, (_, i) => post(3000 + i, 1000 + i))
+  const large = host(many)
+  assert.deepEqual(numbers(await large.postsForPublication(publication)), numbers([...many].reverse()))
+  assert.deepEqual(large.batches, [250, 250, 100])
+
+  // A page or a batch that fails fails the read: the short list would be cached as the whole one.
+  await assert.rejects(host(many, { headsFailAt: 1 }).postsForPublication(publication), /indexer down/)
+  await assert.rejects(host(many, { batchFails: 2 }).postsForPublication(publication), /bodies down/)
+}
+
 // Seal dates print the UTC day in any zone, as the archive byline and clip dates do (0174).
 {
   const zone = process.env.TZ
