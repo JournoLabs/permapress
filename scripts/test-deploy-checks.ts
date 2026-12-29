@@ -21,6 +21,9 @@ const promote = readFileSync('scripts/promote', 'utf8')
 const required = promote.match(/^REQUIRED_CHECKS=\((.*)\)/m)
 assert.ok(required, 'scripts/promote has no REQUIRED_CHECKS line')
 const requiredChecks = [...required[1].matchAll(/"([^"]*)"/g)].map((m) => m[1])
+// Only the image's job may fail and leave a deploy to go ahead (0360).
+const ignored = promote.match(/^IGNORED_CHECKS=\((.*)\)/m)
+assert.equal(ignored?.[1], '"Reader image"', "promote's IGNORED_CHECKS")
 assert.ok(requiredChecks.length > 0, 'REQUIRED_CHECKS is empty')
 
 // Every check-runs?check_name=… query in a workflow, and every name one asks scripts/what-changed
@@ -37,9 +40,74 @@ for (const file of readdirSync('.github/workflows')) {
 
 const unknown = [
   ...requiredChecks.filter((name) => !jobNames.has(name)).map((name) => `scripts/promote: ${name}`),
+  ...['Reader image'].filter((name) => !jobNames.has(name)).map((name) => `scripts/promote ignores: ${name}`),
   ...queried.filter((q) => !jobNames.has(q.slice(q.indexOf(': ') + 2))),
 ]
 assert.deepEqual(unknown, [], `check names that aren't CI job names (${[...jobNames].join(', ')}):\n${unknown.join('\n')}`)
+
+// promote's own ci_status, cut out of the script and run against a fake gh. Nothing else of promote runs.
+const ciStatus = promote.match(/^ci_status\(\) \{\n[\s\S]*?^\}$/m)?.[0]
+assert.ok(ciStatus, 'scripts/promote has no ci_status')
+type Run = [name: string, state: string]
+const gate = (runs: Run[]): { code: number; why: string; ignored: string; count: string } => {
+  const dir = mkdtempSync(join(tmpdir(), 'promote-checks-'))
+  try {
+    // A state GitHub gives a run that hasn't completed is its status; any other is its conclusion.
+    const check_runs = runs.map(([name, state], id) =>
+      ['queued', 'in_progress'].includes(state)
+        ? { id, name, status: state, conclusion: null }
+        : { id, name, status: 'completed', conclusion: state },
+    )
+    writeFileSync(join(dir, 'runs.json'), JSON.stringify({ check_runs }))
+    writeFileSync(
+      join(dir, 'gh'),
+      `#!/usr/bin/env bash
+case "$*" in
+  *check-runs*) cat "${dir}/runs.json" ;;
+  *statuses*) echo success ;;
+  *deployments*) echo 1 ;;
+  *) exit 1 ;;
+esac
+`,
+      { mode: 0o755 },
+    )
+    const script = `set -euo pipefail
+REPO=o/r sha=abc short=abc why="" run_count=""
+${required[0]}
+${ignored?.[0]}
+${ciStatus}
+code=0; ci_status || code=$?
+printf '%s\\0' "$code" "$why" "$ignored" "$run_count"`
+    const r = Bun.spawnSync(['bash', '-c', script], {
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}` },
+      stdout: 'pipe',
+      stderr: 'pipe',
+    })
+    assert.equal(r.exitCode, 0, r.stderr.toString())
+    const [code, why, ignoredLines, count] = r.stdout.toString().split('\0')
+    return { code: Number(code), why, ignored: ignoredLines, count }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+const passed: Run[] = requiredChecks.map((name) => [name, 'success'])
+assert.deepEqual(gate([...passed, ['Reader image', 'success']]), { code: 0, why: '', ignored: '', count: String(passed.length) })
+for (const state of ['failure', 'cancelled', 'timed_out', 'in_progress', 'queued']) {
+  const r = gate([...passed, ['Reader image', state]])
+  assert.equal(r.code, 0, `Reader image ${state} holds up a deploy: ${r.why}`)
+  assert.match(r.ignored, new RegExp(`^⚠️ Reader image: ${state}\\. .*\\n$`), `promote doesn't say Reader image is ${state}`)
+}
+assert.equal(gate([...passed, ['Reader image', 'failure'], ['Reader image', 'success']]).ignored, '', 'the newest run counts')
+// Every other job still counts, whether or not it is a required one.
+for (const [name, code] of [['Lint', 1], ['Staging contains main', 2], ['Reader image 2', 2]] as const) {
+  const r = gate([...passed, ['Reader image', 'failure'], [name, 'failure']])
+  assert.equal(r.code, code, `${name} failed`)
+  assert.match(r.why, new RegExp(`${name}: failure`))
+  assert.doesNotMatch(r.why, /Reader image: /)
+}
+assert.equal(gate([...passed, ['Staging contains main', 'in_progress']]).code, 2)
+assert.equal(gate(passed.slice(1)).code, 2, 'a required job that never ran')
+assert.match(gate([['Reader image', 'success']]).why, /No check runs/, 'the ignored job alone is no CI')
 
 // scripts/deploy-vercel is the one place that names the Vercel CLI version and project ids.
 const copies: string[] = []
