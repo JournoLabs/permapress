@@ -3,7 +3,9 @@
 - **Status** — Accepted; the Ask, for an identity the owner's wallet attested, **superseded by
   [0251](./0251-an-unknown-name-can-publish-under-a-new-stand-in.md)** (one confirm signs both sides);
   the Ask and Claim rows, *Cancel ask*, *Not now* and ending a claim **superseded by
-  [0293](./0293-a-claim-answers-an-ask-attestation.md)** (the Ask is an attestation)
+  [0293](./0293-a-claim-answers-an-ask-attestation.md)** (the Ask is an attestation); the claim page's
+  host, moving lookup entries, the free claim and copying on Sign **superseded by
+  [0348](./0348-a-claim-is-answered-in-the-app-and-moves-no-entry.md)**
 - **Date** — 2026-10-28
 - **Argued in** — no study — mockup `prototype/permapress-imprint-stand-in-claim-app.html`
   (steps 5–14)

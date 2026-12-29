@@ -387,7 +387,7 @@ test('a stand-in on a saved feed is kept by the feed’s publication, and the co
   expect(authors.keeper?.ref).toBe('0xpub')
   await assign('Jane', ['jane-local'])
   expect(authors.authorPublish?.copy.records).toMatchObject([{ name: 'Jane', standIn: true }])
-  expect(authors.authorPublish?.copy.body[0]).toStartWith('A stand-in: an identity this feed’s publication keeps for Jane.')
+  expect(authors.authorPublish?.copy.body[0]).toStartWith('A kept byline: an identity this feed’s publication keeps for Jane.')
 })
 
 test('a feed not saved yet has the page’s publication keep one; with none chosen, nobody does', async () => {
@@ -413,7 +413,7 @@ test('a stand-in made by the press is confirmed as one before the list shows it'
   await open(saved, saved)
   await assign('Jane and Ada', ['jane-local', '0xada'])
   expect(authors.authorPublish?.copy.records).toMatchObject([{ name: 'Jane', standIn: true }])
-  expect(authors.authorPublish?.copy.body[0]).toStartWith('A stand-in:')
+  expect(authors.authorPublish?.copy.body[0]).toStartWith('A kept byline:')
   await act(async () => authors.cancelAuthorPublish?.())
   await assign('Kim', ['kim-local'])
   expect(authors.authorPublish?.copy.records.find((record) => record.name === 'Kim')?.standIn).toBeUndefined()

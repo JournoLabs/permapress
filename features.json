@@ -6,5 +6,6 @@
   "auto-publish-redesign": { "on": ["development", "preview", "staging"], "api": ["auto-publish.test-outcome"], "decision": "0298" },
   "feed-link-back": { "on": ["development", "preview", "staging"], "api": ["feed-link-back"], "decision": "0345" },
   "stand-ins": { "on": ["development", "preview", "staging"], "api": ["stand-ins"], "decision": "0251" },
+  "stand-in-claims": { "on": ["development", "preview", "staging"], "decision": "0348" },
   "sign-in-options": { "on": ["development", "preview"] }
 }

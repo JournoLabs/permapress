@@ -9,6 +9,7 @@ import {
   isCoveredLeg,
   isPublishCovered,
   networkUsd,
+  publishCostAriaLabel,
   publishCostFactLabel,
   publishCostPanelFoot,
   publishCostPanelHeading,
@@ -136,6 +137,8 @@ assert.equal(shouldShowPublishCost({ estimate: zero, ...shown }), false)
 assert.equal(publishCostFactLabel(quoted), '$0.12')
 assert.equal(publishCostFactLabel(recordCovered), '$0.08')
 assert.equal(publishCostFactLabel(bothCovered), 'Covered')
+assert.equal(publishCostAriaLabel(quoted), 'About $0.12 to publish')
+assert.equal(publishCostAriaLabel(bothCovered), 'Publish is covered')
 assert.equal(publishCostPanelHeading(quoted), 'About $0.12')
 assert.equal(publishCostPanelHeading(bothCovered), 'Covered')
 assert.equal(
@@ -144,15 +147,15 @@ assert.equal(
 )
 assert.equal(
   publishCostPanelFoot({ estimate: recordCovered, isStale: false }),
-  'Estimate. Markets move. A community wallet is paying the record.',
+  'Estimate. Markets move. The record is covered.',
 )
 assert.equal(
   publishCostPanelFoot({ estimate: storageCovered, isStale: false }),
-  'Estimate. Markets move. A community wallet is paying storage.',
+  'Estimate. Markets move. Storage is covered.',
 )
 assert.equal(
   publishCostPanelFoot({ estimate: bothCovered, isStale: false }),
-  "A community wallet is paying this snapshot. About $0.12 at today's markets.",
+  "You pay nothing for this snapshot. It costs about $0.12 at today's markets.",
 )
 assert.equal(
   publishCostPanelFoot({ estimate: bothCovered, isStale: true }),
@@ -164,17 +167,21 @@ assert.equal(
   confirmAboutCostSentence(0.21, 'snapshot'),
   'About $0.21 to publish a full snapshot.',
 )
-assert.equal(confirmCoveredSentence('these'), 'A community wallet covers these.')
-assert.equal(confirmCoveredSentence('snapshot'), 'A community wallet covers this snapshot.')
+assert.equal(confirmCoveredSentence('these'), 'Covered. You pay nothing to publish these.')
+assert.equal(confirmCoveredSentence('snapshot'), 'Covered. You pay nothing to publish this snapshot.')
 assert.equal(confirmCostSentence(quoted), 'About $0.12 to publish these.')
-assert.equal(confirmCostSentence(bothCovered, 'snapshot'), 'A community wallet covers this snapshot.')
+assert.equal(confirmCostSentence(bothCovered, 'snapshot'), 'Covered. You pay nothing to publish this snapshot.')
 assert.equal(confirmCostSentence(zero), null)
 assert.equal(confirmCostSentence(null), null)
 
 rememberPublishCost('seed-1', snapshotPublishCost(quoted))
 assert.deepEqual(readPublishCost('seed-1'), { youPay: 0.12, networkUsd: 0.12 })
+// The next run's quote replaces the last run's, even when there is none.
 rememberPublishCost('seed-1', { youPay: 0, networkUsd: 0 })
-assert.deepEqual(readPublishCost('seed-1'), { youPay: 0.12, networkUsd: 0.12 })
+assert.equal(readPublishCost('seed-1'), null)
+rememberPublishCost('seed-1', snapshotPublishCost(quoted))
+rememberPublishCost('seed-1', null)
+assert.equal(readPublishCost('seed-1'), null)
 rememberPublishCost('seed-1', snapshotPublishCost(bothCovered))
 assert.deepEqual(readPublishCost('seed-1'), { youPay: 0, networkUsd: 0.12 })
 assert.equal(formatFrozenPublishCost(readPublishCost('seed-1')!), 'Covered')

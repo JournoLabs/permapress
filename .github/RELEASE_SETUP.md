@@ -272,7 +272,8 @@ Seed package and staging doesn't deploy. That's intended.
   the gate. Other branches keep their previews.
 - Its env vars: the staging values of everything Production sets. For `permapress-web`, that
   includes the `VITE_*` API and gateway URLs and `PERMAPRESS_API_ORIGIN` (the `/api` proxy), all
-  pointing at the staging API.
+  pointing at the staging API. It also needs `WEB_PROXY_SECRET`, the same value as the API's: without
+  it the API counts everyone on the web app as one visitor (0355). Production needs its own.
 - Its domains, e.g. `app.staging.permapress.xyz` and `staging.permapress.xyz`.
 
 **Branch:** at cutover, `staging` is reset to `main` (0172).

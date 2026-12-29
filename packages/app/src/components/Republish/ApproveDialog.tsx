@@ -1,13 +1,11 @@
 import { useEffect, useReducer, useState, type FC } from 'react'
 import { Check, CircleX } from 'lucide-react'
-import { useActiveAccount } from 'thirdweb/react'
-import type { Account } from 'thirdweb/wallets'
 import { getPublishPendingDiff } from '@seedprotocol/sdk'
 import type { CanonicalHome, SeedRef } from '@permapress/imprint'
 import { Button, underlineActionClass } from '~/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '~/components/ui/dialog'
 import { useBillingSession } from '~/billing/BillingSessionContext'
-import { enrollAutomation } from '~/helpers/enrollAutomation'
+import { enrollAutomation } from '~/wallet/seedAccount'
 import { findItem } from '~/helpers/portfolioStore'
 import { pendingPublishValueChangeNames } from '~/helpers/publishPendingPropertyValuesDiffer'
 import { ensurePublishValueBaseline } from '~/helpers/publishValueBaseline'
@@ -22,8 +20,10 @@ import {
   type SigningStep,
 } from '~/helpers/republishSigning'
 import { formatTime, homeLine, refusalSentence, signatureUntil } from '~/helpers/republishView'
+import { clearPublishCost } from '~/helpers/publishCostRunSnapshot'
 import { publishRecordAndWait } from '~/helpers/startFeedMapRecordPublish'
 import { usePropertyWrite } from '~/hooks/usePropertyWrite'
+import { useWalletSession, type WalletSession } from '~/wallet'
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
@@ -58,7 +58,7 @@ type Props = {
  */
 const ApproveDialog: FC<Props> = (props) => {
   const { open, onOpenChange, m, candidates, publicationName, publication, home, titleHome, wallet } = props
-  const account = useActiveAccount()
+  const walletSession = useWalletSession()
   const { token, ensureSession } = useBillingSession()
   const [state, dispatch] = useReducer(signingReducer, props.batch, initialSigning)
   const [showTitles, setShowTitles] = useState(false)
@@ -110,7 +110,7 @@ const ApproveDialog: FC<Props> = (props) => {
   const titles = state.batch.candidateIds.map((id) => byId.get(id)?.title || byId.get(id)?.url || `Post ${id}`)
   const n = state.changed?.count ?? state.batch.count
 
-  const publishTitle = async (activeAccount: Account) => {
+  const publishTitle = async (account: WalletSession) => {
     if (!publication) throw new Error(`Couldn’t find ${publicationName} to publish it.`)
     const item = await findItem('Publication', publication.seedUid)
     if (!item) throw new Error(`Couldn’t load ${publicationName}.`)
@@ -128,9 +128,11 @@ const ApproveDialog: FC<Props> = (props) => {
       },
       save: () => titleWrite.saved(home),
       publish: async () => {
+        // No estimate is shown here, so its run has no cost (0129).
+        clearPublishCost(seedLocalId)
         await publishRecordAndWait({
           item: item as never,
-          account: activeAccount,
+          account,
           name: publicationName,
           getSeedUid: () => publication.seedUid,
         })
@@ -144,7 +146,7 @@ const ApproveDialog: FC<Props> = (props) => {
     let session: string | null = null
     const { approved, switchTo } = await runApproval(state, {
       now: () => new Date(),
-      connected: account?.address,
+      connected: walletSession?.address,
       wallet,
       needsTitle,
       candidates,
@@ -158,11 +160,11 @@ const ApproveDialog: FC<Props> = (props) => {
       },
       publishTitle: async () => {
         setTitleRan(true)
-        await publishTitle(account!)
+        await publishTitle(walletSession!)
         props.onTitlePublished(home)
       },
       readApproval: props.readApproval,
-      signMessage: (message) => account!.signMessage({ message }),
+      signMessage: (message) => walletSession!.signMessage(message),
       approve: props.approve,
     })
     if (switchTo) setSwitchFact(switchTo)
@@ -256,7 +258,7 @@ const ApproveDialog: FC<Props> = (props) => {
             <div className="mt-3 flex flex-col gap-1 text-[12.5px] leading-snug text-ink-3">
               {state.batch.standInNames.length ? (
                 <p className="m-0">
-                  {plural(state.batch.standInNames.length, 'new name')} publish as stand-ins first:{' '}
+                  {plural(state.batch.standInNames.length, 'new name')} publish as kept bylines first:{' '}
                   {state.batch.standInNames.join(', ')}.
                 </p>
               ) : null}

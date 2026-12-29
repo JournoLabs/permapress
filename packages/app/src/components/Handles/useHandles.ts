@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useActiveAccount } from 'thirdweb/react'
+import { useWalletSession } from '~/wallet'
 import type { IItem } from '@seedprotocol/sdk'
 import { useBillingSession } from '~/billing/BillingSessionContext'
 import { readPremium } from '~/billing/premiumReading'
@@ -36,7 +36,7 @@ type Held = { token: string; list: HandlesList | null; failed: boolean }
  * one itself. `enabled` is false where the handles flag may be off, and nothing is read.
  */
 export function useHandles({ enabled = true }: { enabled?: boolean } = {}): HandlesData {
-  const account = useActiveAccount()
+  const session = useWalletSession()
   const { token, status, error: billingError, ensureSession } = useBillingSession()
   const [held, setHeld] = useState<Held | null>(null)
   const currentToken = useRef(token)
@@ -74,7 +74,7 @@ export function useHandles({ enabled = true }: { enabled?: boolean } = {}): Hand
   const error = mine?.failed ? 'Couldn’t load your handles. Reload to try again.' : null
   const premium = readPremium(token, status, billingError)
   const standing = list ? handlesStanding(list, premium) : null
-  return { token, list, standing, error, refresh, signedOut: !account?.address, signIn: ensureSession }
+  return { token, list, standing, error, refresh, signedOut: !session, signIn: ensureSession }
 }
 
 /** A page a handle may open: the wallet's own identity, publication or portfolio. */

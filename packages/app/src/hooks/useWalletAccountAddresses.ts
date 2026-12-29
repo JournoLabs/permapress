@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useActiveWallet } from 'thirdweb/react'
 import { getPublishConfig } from '@seedprotocol/publish'
-import { getSmartWalletAddressForAdmin, isSmartWalletDeployed } from '@seedprotocol/publish/thirdweb'
-import { readManagedAccountAdminStatus } from '~/helpers/modularSignerActivation'
-import { getAdminAccount, getExecutionAccount } from '~/helpers/walletAdminAccount'
+import { useWalletSession } from '~/wallet'
+import {
+  isSmartWalletDeployed,
+  readManagedAccountAdminStatus,
+  smartWalletAddressFor,
+} from '~/wallet/seedAccount'
 
 type WalletAccountAddressesState = {
   /** Factory admin / personal EOA (same as execution for a plain wallet). */
@@ -24,11 +26,9 @@ type WalletAccountAddressesState = {
 }
 
 export function useWalletAccountAddresses(): WalletAccountAddressesState {
-  const wallet = useActiveWallet()
-  const adminAccount = getAdminAccount(wallet ?? undefined)
-  const executionAccount = getExecutionAccount(wallet ?? undefined)
-  const adminAddress = adminAccount?.address ?? null
-  const executionAddress = executionAccount?.address ?? null
+  const session = useWalletSession()
+  const adminAddress = session?.adminAddress ?? null
+  const executionAddress = session?.address ?? null
   const accountsDiverged = Boolean(
     adminAddress &&
       executionAddress &&
@@ -72,7 +72,7 @@ export function useWalletAccountAddresses(): WalletAccountAddressesState {
 
     void (async () => {
       try {
-        const smart = await getSmartWalletAddressForAdmin(adminAddress)
+        const smart = await smartWalletAddressFor(adminAddress)
         if (cancelled) return
         setSmartAccountAddress(smart)
         const deployed = await isSmartWalletDeployed(smart)

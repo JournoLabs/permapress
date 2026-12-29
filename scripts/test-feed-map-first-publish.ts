@@ -722,7 +722,7 @@ assert.equal(
   assert.match(standInSentence(records, 'Saltline Press') ?? '', /Saltline Press keeps for Jane Doe/)
   assert.equal(standInSentence(records.slice(1), 'Saltline Press'), null)
   const copy = confirmCopy({ records, intent: 'save', publicationName: 'Saltline Press' })
-  assert.ok(copy.body.some((line) => line.startsWith('A stand-in: an identity Saltline Press keeps')))
+  assert.ok(copy.body.some((line) => line.startsWith('A kept byline: an identity Saltline Press keeps')))
 }
 
 // 0251: the choice round-trips, and a run it holds needs Assign. A Re-publish makes no stand-in.
@@ -730,7 +730,7 @@ assert.equal(
   const choice = parseUnassignedAuthor({ unassignedAuthor: 'as_stand_in' })
   assert.equal(choice.mode, 'as_stand_in')
   assert.deepEqual(unassignedAuthorBody(choice), { unassignedAuthor: 'as_stand_in' })
-  assert.match(unassignedAuthorFact(choice, 'Saltline Press'), /^Saltline Press publishes a public stand-in/)
+  assert.match(unassignedAuthorFact(choice, 'Saltline Press'), /^Saltline Press publishes a public identity for each new name/)
   assert.deepEqual([undefined, 'hold', 'as_stand_in', 'name_only', 'as_identity'].map((m) => holdsForAssign(m as never)), [
     true,
     true,

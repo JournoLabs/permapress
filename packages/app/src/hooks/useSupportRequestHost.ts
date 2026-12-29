@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { useLocation } from 'react-router'
-import { useActiveAccount } from 'thirdweb/react'
+import { useWalletSession } from '~/wallet'
 import { useRuns } from 'durable-runs/react'
 import { useBillingSession } from '~/billing/BillingSessionContext'
 import { useStartStore } from '~/helpers/gettingStarted'
@@ -20,33 +20,34 @@ const BUSY_PATH = /\/(edit|new|import)(\/|$)|^\/auto-publish\/(draft\/|\d)/
  * connected wallet; support mode never sees a request.
  */
 export function useSupportRequestHost(): void {
-  const account = useActiveAccount()
-  const address = account?.address?.toLowerCase()
+  const session = useWalletSession()
+  const address = session?.address.toLowerCase()
   const { billingEnabled, token, sessionAddress } = useBillingSession()
   const support = useSupportSession().active
   const owner = billingEnabled && !support && token && address && sessionAddress === address ? token : null
 
-  const { request, modalOpen, openWhenLoaded } = useSupportRequestState()
+  const { readFor, request: held, modalOpen } = useSupportRequestState()
+  // For one render after a switch the store still has the last wallet's.
+  const request = readFor === owner ? held : undefined
   const startOpen = useStartStore().modalOpen
   const working = useSignOutHold() !== null
   const { pathname } = useLocation()
 
   const load = useCallback(async () => {
-    if (!owner) {
-      supportRequestStore.setRequest(null)
-      return
-    }
+    if (!owner) return
     try {
-      supportRequestStore.setRequest(await fetchSupportRequest(owner))
+      supportRequestStore.answer(owner, await fetchSupportRequest(owner))
     } catch (err) {
       // Nothing is offered on behalf of a read that failed; the next focus tries again.
+      supportRequestStore.fail(owner)
       console.warn('[support-request] Couldn’t read the open request', err)
     }
   }, [owner])
 
   useEffect(() => {
+    supportRequestStore.startReading(owner)
     void load()
-  }, [load])
+  }, [owner, load])
 
   useEffect(() => {
     const onFocus = () => void load()
@@ -64,14 +65,18 @@ export function useSupportRequestHost(): void {
 
   useEffect(() => {
     if (!request || !owner || modalOpen) return
-    const asked = openWhenLoaded
-    if (!asked) {
-      if (supportRequestStore.hasOpenedHere(request.id)) return
-      // Never over Start, an editor, or a run that's working (0261).
-      if (startOpen || working || BUSY_PATH.test(pathname)) return
-    }
-    supportRequestStore.markOpenedHere(request.id)
+    if (supportRequestStore.hasOpenedHere(request.id)) return
+    // Never over Start, an editor, or a run that's working (0261).
+    if (startOpen || working || BUSY_PATH.test(pathname)) return
     supportRequestStore.open()
-    if (!request.seenAt) void markSupportRequestSeen(owner, request.id).catch(() => {})
-  }, [request, owner, modalOpen, openWhenLoaded, startOpen, working, pathname])
+  }, [request, owner, modalOpen, startOpen, working, pathname])
+
+  // Whatever opened it (this, the email's page or the sidebar), an open request has been seen.
+  const openId = modalOpen ? request?.id : undefined
+  const unseen = request?.seenAt === null
+  useEffect(() => {
+    if (!owner || openId === undefined) return
+    supportRequestStore.markOpenedHere(openId)
+    if (unseen) void markSupportRequestSeen(owner, openId).catch(() => {})
+  }, [owner, openId, unseen])
 }

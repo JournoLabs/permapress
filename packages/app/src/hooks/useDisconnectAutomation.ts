@@ -1,9 +1,9 @@
 import { useCallback } from 'react'
-import { revokePublishAutomation } from '@seedprotocol/publish/thirdweb'
 import { fetchAutomationGrant, revokeAutomationGrantLocal } from '~/helpers/autoPublishApi'
 import { disconnectFailedFact } from '~/helpers/feedPipelineFacts'
 import { formatPublishFailureMessage } from '~/helpers/formatPublishFailureMessage'
 import type { FeedMapStatus } from '~/hooks/useFeedMapStatus'
+import { revokePublishAutomation } from '~/wallet/seedAccount'
 
 /**
  * Disconnect automation: the wallet revokes PermaPress's key, then the server pauses the wallet's

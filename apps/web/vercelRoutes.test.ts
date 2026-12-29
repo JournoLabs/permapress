@@ -188,8 +188,11 @@ describe('vite dev proxy', () => {
 describe('the proxy function', () => {
   const realFetch = globalThis.fetch
   const realOrigin = process.env.PERMAPRESS_API_ORIGIN
+  const realSecret = process.env.WEB_PROXY_SECRET
   afterEach(() => {
     globalThis.fetch = realFetch
+    if (realSecret === undefined) delete process.env.WEB_PROXY_SECRET
+    else process.env.WEB_PROXY_SECRET = realSecret
     if (realOrigin === undefined) delete process.env.PERMAPRESS_API_ORIGIN
     else process.env.PERMAPRESS_API_ORIGIN = realOrigin
   })
@@ -223,5 +226,40 @@ describe('the proxy function', () => {
     expect(await forwardedHeaders({ 'content-type': 'image/png', server: 'traefik' })).toEqual({
       'content-type': 'image/png',
     })
+  })
+
+  /** The headers the API gets when the browser sends `incoming`. */
+  async function sentToApi(incoming: Record<string, string>): Promise<Headers> {
+    process.env.PERMAPRESS_API_ORIGIN = 'https://api.example.com'
+    let sent = new Headers()
+    globalThis.fetch = mock(async (_url: string, init: RequestInit) => {
+      sent = new Headers(init.headers)
+      return new Response('{}')
+    }) as unknown as typeof fetch
+    const res = { setHeader: () => {}, status: () => res, send: () => res }
+    const req = { url: '/api/version', method: 'GET', headers: incoming, query: {} }
+    await proxyBillingRequest(req as unknown as VercelRequest, res as unknown as VercelResponse)
+    return sent
+  }
+
+  // Lowercase, as Node gives incoming header names.
+  const forged = { 'x-permapress-client-ip': '198.51.100.9', 'x-permapress-proxy-secret': 'guess' }
+
+  test("tells the API the visitor's address, which Vercel sets, and the shared secret", async () => {
+    process.env.WEB_PROXY_SECRET = ' made-up-secret\n'
+    const sent = await sentToApi({ ...forged, 'x-forwarded-for': '203.0.113.7' })
+    expect(sent.get('x-permapress-client-ip')).toBe('203.0.113.7')
+    expect(sent.get('x-permapress-proxy-secret')).toBe('made-up-secret')
+  })
+
+  test("sends neither header without a secret or an address, and never the browser's own", async () => {
+    delete process.env.WEB_PROXY_SECRET
+    const unset = await sentToApi({ ...forged, 'x-forwarded-for': '203.0.113.7' })
+    process.env.WEB_PROXY_SECRET = 'made-up-secret'
+    const noAddress = await sentToApi(forged)
+    for (const sent of [unset, noAddress]) {
+      expect(sent.has('x-permapress-client-ip')).toBe(false)
+      expect(sent.has('x-permapress-proxy-secret')).toBe(false)
+    }
   })
 })

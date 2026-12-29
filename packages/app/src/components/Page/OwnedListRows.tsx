@@ -7,7 +7,7 @@ import { listRowId, type OwnedList } from '~/hooks/useOwnedList'
 /** Rows drawn apart, after the list's own, under a heading of theirs. */
 export type ListSection = {
   has: (item: IItem<any>) => boolean
-  draw: (rows: ReactNode[]) => ReactNode
+  draw: (rows: ReactNode[], items: IItem<any>[]) => ReactNode
 }
 
 type Props = {
@@ -26,10 +26,12 @@ const OwnedListRows: FC<Props> = ({ list, nouns, empty, row, section }) => {
   // relations it left behind pushed later Item/ItemProperty checks past its instantiation limit.
   const rows: ReactNode[] = []
   const apart: ReactNode[] = []
+  const apartItems: IItem<any>[] = []
   for (const item of list.rows) {
     const id = listRowId(item)
-    const into = section?.has(item) ? apart : rows
-    into.push(
+    const isApart = section?.has(item) ?? false
+    if (isApart) apartItems.push(item)
+    ;(isApart ? apart : rows).push(
       <ArrivingRow
         key={id}
         delayMs={list.arrivals.get(id)}
@@ -53,7 +55,7 @@ const OwnedListRows: FC<Props> = ({ list, nouns, empty, row, section }) => {
         )}
         {list.isEmpty && empty}
       </div>
-      {!list.error && apart.length > 0 ? section?.draw(apart) : null}
+      {!list.error && apart.length > 0 ? section?.draw(apart, apartItems) : null}
     </>
   )
 }

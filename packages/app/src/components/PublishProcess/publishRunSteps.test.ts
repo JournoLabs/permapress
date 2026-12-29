@@ -4,6 +4,7 @@ import { publishCardRun } from '~/helpers/publishCardRun'
 import { isAttestationOutcomeUnknownRecord, publishStatusLabel } from '~/helpers/publishStatus'
 import { workingRuns } from '~/helpers/runHolds'
 import {
+  canStopPublish,
   errorStepToLabel,
   hasPublishRunStep,
   isPublishAwaitingRetry,
@@ -139,5 +140,27 @@ describe('publish run steps', () => {
     expect(isPublishRunTerminal('uploadingViaBundler')).toBe(false)
     expect(isPublishRunTerminal('attestationFailureRecoverable')).toBe(false)
     expect(isPublishRunTerminal(undefined)).toBe(false)
+  })
+
+  test('Stop isn’t offered where it would leave the attestation attempt open', () => {
+    const attesting = [
+      'creatingAttestations',
+      'creatingAttestationsDirectToEas',
+      'revokingRetractedProperties',
+      'reconcilingAttestations',
+      'checkingGiveUp',
+      'attestationFailureRecoverable',
+      'attestationFailureRecoverableDirectToEas',
+      'attestationOutcomeUnknown',
+      'retractionFailureRecoverable',
+    ]
+    expect(attesting.filter(canStopPublish)).toEqual([
+      'creatingAttestations',
+      'creatingAttestationsDirectToEas',
+      'revokingRetractedProperties',
+    ])
+    expect(canStopPublish('uploadingViaBundler')).toBe(true)
+    // A row or a preflight with no state yet: the callers decide by the row.
+    expect(canStopPublish(undefined)).toBe(true)
   })
 })

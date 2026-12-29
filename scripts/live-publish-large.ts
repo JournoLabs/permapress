@@ -328,7 +328,7 @@ async function publishOnce(item: { seedLocalId: string }, ceiling: bigint): Prom
   const result = await runPublish({
     item: item as never,
     publishMode: 'patch',
-    activeAccount: undefined,
+    session: undefined,
     getAddressForPublish: async () => managedAddress,
   })
   if (result.outcome !== 'started') {

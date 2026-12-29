@@ -1,6 +1,6 @@
-import { useActiveAccount, useIsAutoConnecting } from 'thirdweb/react'
+import { useWalletSession, useWalletStatus } from '~/wallet'
 import { useBillingSession } from '~/billing/BillingSessionContext'
-import { isPremiumStatus, readPremium } from '~/billing/premiumReading'
+import { readPremium } from '~/billing/premiumReading'
 
 /**
  * Derived premium flag from billing API subscription status (Stripe webhooks).
@@ -9,18 +9,18 @@ import { isPremiumStatus, readPremium } from '~/billing/premiumReading'
  */
 export function usePremiumEntitlement() {
   const { billingEnabled, status, loading, error, token } = useBillingSession()
-  const account = useActiveAccount()
-  const isAutoConnecting = useIsAutoConnecting()
-  const isPremium = isPremiumStatus(status?.status)
+  const session = useWalletSession()
+  const restoring = useWalletStatus() === 'restoring'
+  const reading = readPremium(token, status, error)
   const waitingForWallet =
-    billingEnabled && !account && (isAutoConnecting || Boolean(token))
+    billingEnabled && !session && (restoring || Boolean(token))
   const waitingForStatus =
     billingEnabled && Boolean(token) && status === null && !error
   return {
     billingEnabled,
-    isPremium,
+    isPremium: reading === 'premium',
     /** Tells a pending or failed load apart from never Premium; Settings reads this. */
-    reading: readPremium(token, status, error),
+    reading,
     subscription: status,
     loading: loading || waitingForWallet || waitingForStatus,
     error,

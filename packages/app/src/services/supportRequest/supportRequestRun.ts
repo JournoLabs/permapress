@@ -12,6 +12,7 @@ import { outcomeLine, removeKeys } from '~/helpers/keyRemoval'
 import { ApiError } from '~/helpers/permapressApi'
 import type { CardRun } from '~/helpers/runningCard'
 import type { SupportActionKey, SupportRequestAction } from '~/helpers/supportRequestApi'
+import { stepAt, type RunPlace } from '~/services/runs/stepAt'
 
 /**
  * A support request's one press (0261), as a durable run: each action the owner agreed to, in the
@@ -207,14 +208,14 @@ function actionOf(input: SupportRequestInput, key: string | null | undefined) {
 
 /** The run as a Running card row (0262), or null once it ended before this page load or was dismissed. */
 export function supportRequestCardRun(
-  run: RunRow & Partial<Pick<RunView, 'heldBy'>>,
+  run: RunRow & Partial<Pick<RunView, 'heldBy' | 'steps'>>,
   loadedAt: number,
 ): CardRun | null {
   if (run.dismissedAt) return null
   const live = isLive(run.status)
   if (!live && run.updatedAt < loadedAt) return null
   const input = supportRequestInput(run)
-  const action = actionOf(input, run.currentStep?.key ?? run.failedStep)
+  const action = actionOf(input, stepAt(run))
   const base = {
     key: `run:${run.id}`,
     name: 'Support request',
@@ -247,13 +248,19 @@ export function supportRequestCardRun(
 export type ActionState = 'waiting' | 'running' | 'done' | 'failed'
 
 export function actionStates(
-  run: Pick<RunRow, 'status' | 'currentStep' | 'failedStep' | 'waitingFor' | 'input'> | null,
+  run: (Pick<RunRow, 'status' | 'waitingFor' | 'input'> & RunPlace) | null,
   actions: SupportRequestAction[],
 ): Record<string, ActionState> {
   const states: Record<string, ActionState> = {}
   const ran = (run?.input as SupportRequestInput | undefined)?.actions.map((action) => action.key) ?? []
-  const at = run?.currentStep?.key ?? run?.failedStep ?? null
-  const atIndex = at ? ran.indexOf(at as SupportActionKey) : -1
+  const at = run ? stepAt(run) : undefined
+  let atIndex = at ? ran.indexOf(at as SupportActionKey) : -1
+  if (!at && run && isLive(run.status)) {
+    // Between two steps, or waiting before one: the run is at the first action it hasn't finished.
+    const finished = new Set(run.steps?.filter((step) => step.status === 'completed').map((step) => step.key))
+    const next = ran.findIndex((key) => !finished.has(key))
+    atIndex = next < 0 ? ran.length : next
+  }
   for (const action of actions) {
     const index = ran.indexOf(action.key)
     if (action.done || (run?.status === 'completed' && index >= 0)) states[action.key] = 'done'

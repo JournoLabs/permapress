@@ -83,7 +83,7 @@ export const PublicationPreviewPage: FC<PageProps> = ({ seedLocalId, seedUid, ad
         attester: head?.attester,
         data: {},
       })
-      const people = await hostListings.publicationPeople({ data: roster }, posts)
+      const { people } = await hostListings.publicationPeople({ data: roster }, posts)
       return { posts, people }
     },
   })
@@ -116,7 +116,7 @@ export const IdentityPreviewPage: FC<PageProps> = ({ seedLocalId, seedUid }) => 
     enabled: live,
     staleTime: STALE_MS,
     queryFn: async () => {
-      const [posts, pubs] = await Promise.all([
+      const [{ posts }, pubs] = await Promise.all([
         hostListings.postsForIdentity(seedUid!),
         hostListings.publicationsByUid(),
       ])

@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { FileIcon, History, RssIcon, SettingsIcon, TrashIcon } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
-import { useActiveAccount } from 'thirdweb/react'
+import { useWalletSession } from '~/wallet'
 import { cn } from '~/lib/utils'
 import { Wordmark } from '~/components/imprint'
 import { LeftNavItems, type LeftNavItem } from '~/helpers/constants'
@@ -46,7 +46,7 @@ export const NavBody: FC<NavBodyProps> = ({
 }) => {
   const { pathname } = useLocation()
   const { card } = useRunningCard()
-  const account = useActiveAccount()
+  const session = useWalletSession()
   const { billingEnabled, isPremium, loading: billingLoading } = usePremiumEntitlement()
   const showAutoPublish = billingEnabled && !billingLoading && isPremium
 
@@ -100,12 +100,12 @@ export const NavBody: FC<NavBodyProps> = ({
           <li className="-mt-6 space-y-0.5 border-t border-rule pt-3">
             {UTILITY_NAV_ITEMS.map(navLink)}
             <ArweaveStatusNavItem />
-            {showWalletFooter && account?.address && (
+            {showWalletFooter && session && (
               <p
                 className="px-2 pt-2 font-mono text-xs tracking-tight text-ink-3"
-                title={account.address}
+                title={session.address}
               >
-                {shortenHex(account.address)}
+                {shortenHex(session.address)}
               </p>
             )}
           </li>

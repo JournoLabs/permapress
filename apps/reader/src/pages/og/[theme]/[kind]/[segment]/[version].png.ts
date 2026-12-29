@@ -7,6 +7,7 @@ import {
   resolveSlugTrunc,
 } from '../../../../../lib/resolve'
 import {
+  bodyUnreadCacheHeaders,
   liveIndexCacheHeaders,
   negativeCacheHeaders,
   shareImageCacheHeaders,
@@ -60,12 +61,14 @@ export const GET: APIRoute = async ({ params, url, site }) => {
       : kind === 'identities'
         ? identityCardHead(seed, host, await identityKeeper(seed))
         : portfolioCardHead(seed, host)
+  // EAS didn't say whether the stand-in is claimed, so its card isn't kept (0348).
+  const claimsUnread = 'claimsUnread' in resolved && resolved.claimsUnread
   const { png, complete } = await renderCard(head)
   return new Response(png, {
     status: 200,
     headers: {
       // A card missing an image it names is kept only as long as the page.
-      ...(complete ? shareImageCacheHeaders() : liveIndexCacheHeaders()),
+      ...(claimsUnread ? bodyUnreadCacheHeaders() : complete ? shareImageCacheHeaders() : liveIndexCacheHeaders()),
       'Content-Type': 'image/png',
       'Content-Length': String(png.byteLength),
     },

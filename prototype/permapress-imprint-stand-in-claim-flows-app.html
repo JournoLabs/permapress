@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PermaPress — Claiming a byline: every flow (click-through)</title>
+<!--
+  Three people over one shared state: the owner of Saltline Press, a contributor, and a reader.
+  What one does shows up for the others. The model follows decisions 0246, 0247, 0251 and 0293
+  (0293 where they differ): an Ask, a Claim that answers it, and ending either by revoking it.
+  The panel on the right is the mockup's own, not the product. #state=<id> opens a state directly.
+  A link's key is never written on a page here, as it never will be in the product.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5/index.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.min.css" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#FFFFFF; --rule:#EFF3F4; --wash:#F7F9F9; --field:#C5CDD3;
+  --ink:#0F1419; --ink-2:#536471; --ink-3:#6A7783; --line:#7F8D9A;
+  --seal:#0F6FDE; --seal-soft:#E9F1FD; --press:#C026D3; --press-2:#A21CAF; --press-soft:#F9E9FB;
+  --danger:#B3261E; --pub-1:#0D7E57;
+  --geist:'Geist Variable','Geist','Inter',-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono Variable','Geist Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;}
+body{background:var(--wash);color:var(--ink);font-family:var(--geist);font-size:14.5px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overflow:hidden;}
+button,input{font:inherit;color:inherit;}
+button{cursor:pointer;}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+p{margin:0;} h1,h2,h3{margin:0;}
+
+/* ---------------------------------------------------------------- the mockup's own frame */
+.frame{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;}
+.gbar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:8px 14px;background:var(--ink);color:#fff;font-size:12.5px;}
+.gbar .ttl{font-weight:700;white-space:nowrap;}
+.seg{display:inline-flex;border:1px solid #536471;border-radius:9999px;padding:2px;}
+.seg button{border:none;background:none;color:#C5CDD3;border-radius:9999px;padding:3px 12px;font-weight:600;font-size:12.5px;white-space:nowrap;}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);}
+.gbar button:focus-visible{outline-color:#fff;}
+.gbar .r{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.gb{white-space:nowrap;border:1px solid #536471;background:none;color:#fff;border-radius:9999px;padding:3px 12px;font-weight:600;font-size:12.5px;}
+#railbtn{display:none;}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0;}
+.stagewrap{min-width:0;min-height:0;display:flex;justify-content:center;}
+.stage{position:relative;width:100%;background:var(--paper);display:flex;flex-direction:column;min-height:0;container:stage/inline-size;}
+.stagewrap.phone{padding:14px;}
+.stagewrap.phone .stage{width:375px;border:1px solid var(--field);}
+.view{flex:1;min-height:0;overflow:auto;}
+.browser{border-bottom:1px solid var(--rule);background:var(--wash);font-size:12px;}
+.tabs{display:flex;gap:2px;padding:6px 10px 0;overflow-x:auto;}
+.tabs button{border:1px solid transparent;border-bottom:none;background:none;padding:5px 11px;font-weight:600;color:var(--ink-2);white-space:nowrap;font-size:12px;}
+.tabs button[aria-pressed=true]{background:var(--paper);border-color:var(--rule);color:var(--ink);font-weight:700;}
+.addr{display:flex;align-items:center;gap:10px;background:var(--paper);padding:6px 12px;border-top:1px solid var(--rule);font-family:var(--mono);color:var(--ink-2);min-width:0;}
+.addr span.u{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;}
+.addr button{font-family:var(--geist);}
+.copyinfo{padding:6px 12px;border-top:1px dashed var(--field);color:var(--ink-2);display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center;}
+.mini{border:1px solid var(--line);background:var(--paper);border-radius:9999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap;}
+.mini:disabled{color:var(--ink-3);border-color:var(--rule);cursor:default;}
+
+.rail{border-left:1px solid var(--rule);background:var(--wash);overflow:auto;padding:14px 16px 40px;font-size:12.5px;color:var(--ink-2);}
+.rail h2{font-size:12px;font-weight:700;color:var(--ink);margin:0 0 6px;}
+.rail section{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--field);}
+.rail .say{color:var(--ink);font-size:13px;}
+.rail .ask{margin-top:8px;padding-left:10px;border-left:3px solid var(--ink);color:var(--ink);}
+.rail .ask b{display:block;font-size:11.5px;}
+.rail .stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.rail .go{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:9999px;padding:4px 12px;font-weight:600;font-size:12.5px;text-align:left;}
+.rail .ev{border:1px solid var(--line);background:var(--paper);border-radius:9999px;padding:4px 12px;font-weight:600;font-size:12.5px;text-align:left;color:var(--ink);}
+.rail .ev:disabled{color:var(--ink-3);border-color:var(--rule);cursor:default;}
+.dec{padding:7px 0;border-top:1px solid var(--rule);}
+.dec:first-of-type{border-top:none;}
+.dec.here .q::after{content:'here';margin-left:6px;font-size:11px;font-weight:600;color:var(--ink-3);}
+.dec .q{color:var(--ink);font-weight:600;margin-bottom:4px;}
+.opts{display:flex;flex-wrap:wrap;gap:4px;}
+.opts button{border:1px solid var(--field);background:var(--paper);border-radius:9999px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--ink-2);}
+.opts button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);}
+.rail summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:12px;}
+.jump h3{font-size:11.5px;color:var(--ink-3);margin:10px 0 4px;}
+.jump button{display:block;width:100%;text-align:left;border:none;background:none;padding:3px 6px;border-radius:4px;color:var(--ink-2);font-size:12.5px;}
+.jump button:hover{background:var(--rule);}
+.jump button[aria-current=true]{background:var(--rule);color:var(--ink);font-weight:700;}
+.recs{list-style:none;margin:0;padding:0;}
+.recs li{padding:4px 0;border-top:1px solid var(--rule);display:flex;gap:8px;}
+.recs li:first-child{border-top:none;}
+.recs .s{margin-left:auto;white-space:nowrap;color:var(--ink);font-weight:600;}
+.recs .off{text-decoration:line-through;}
+#railclose{display:none;}
+@media (max-width:1000px){
+  .cols{grid-template-columns:minmax(0,1fr);}
+  #railbtn{display:inline-block;} #widthseg{display:none;}
+  .rail{display:none;position:fixed;inset:0;z-index:50;border:none;}
+  .rail.open{display:block;} #railclose{display:inline-block;margin-bottom:12px;}
+  .stagewrap.phone{padding:0;} .stagewrap.phone .stage{width:100%;border:none;}
+}
+@media (max-width:560px){ .gbar .ttl{display:none;} .seg button{padding:3px 9px;} .gbar{padding:8px 10px;gap:8px;flex-wrap:nowrap;} .gb{padding:3px 10px;} }
+
+/* ---------------------------------------------------------------- product: shared */
+.fact{font-size:12.5px;color:var(--ink-3);line-height:1.55;}
+.mono{font-family:var(--mono);font-size:.96em;letter-spacing:-0.01em;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:4px 18px;border-radius:9999px;background:var(--press);color:#fff;font-size:13.5px;font-weight:700;border:none;white-space:nowrap;}
+.btn:hover:not(:disabled){background:var(--press-2);}
+.btn:disabled{opacity:.5;cursor:default;}
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;border:1px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:600;white-space:nowrap;}
+.act:hover:not(:disabled){background:var(--wash);}
+.act:disabled{color:var(--ink-3);border-color:var(--rule);cursor:default;}
+.verb{border:none;background:none;padding:2px 0;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;font-size:12.5px;white-space:nowrap;}
+.verb:hover{text-decoration-color:var(--ink);}
+.txt{border:none;background:none;padding:0;font:inherit;color:inherit;text-align:left;}
+.txt:hover{text-decoration:underline;}
+.seal{display:inline-flex;width:15px;height:15px;flex:0 0 auto;translate:0 -0.06em;}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;line-height:1;flex:0 0 auto;}
+.sq{background:var(--pub-1);color:#fff;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.tag{font-size:11.5px;font-weight:600;background:var(--rule);color:var(--ink-2);border-radius:9999px;padding:3px 10px;white-space:nowrap;}
+.tag.pub{background:var(--seal-soft);color:var(--ink);}
+.spin{width:13px;height:13px;border:2px solid var(--field);border-top-color:var(--ink);border-radius:50%;animation:spin .9s linear infinite;flex:0 0 auto;}
+.btn .spin{border-color:rgba(255,255,255,.4);border-top-color:#fff;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none;} .drain{animation:none!important;}}
+
+/* app shell */
+.topbar{display:flex;align-items:center;gap:16px;height:56px;padding:0 18px;border-bottom:1px solid var(--rule);}
+.wm{font-weight:700;font-size:15px;letter-spacing:-0.02em;}
+.wallet{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9999px;border:1px solid var(--line);font-size:12.5px;font-weight:600;background:var(--paper);white-space:nowrap;}
+.shell{display:flex;min-height:calc(100% - 56px);}
+.side{width:200px;flex:0 0 auto;border-right:1px solid var(--rule);padding:22px 12px;display:flex;flex-direction:column;gap:2px;}
+.side button{border:none;background:none;text-align:left;padding:8px;border-radius:6px;color:var(--ink-2);}
+.side button:hover{background:var(--wash);}
+.side button.on{background:var(--press-soft);color:var(--ink);font-weight:700;}
+.main{flex:1;min-width:0;padding:28px 32px 120px;}
+.col{max-width:46rem;}
+.ph{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;}
+.ph h1{font-size:15px;font-weight:700;letter-spacing:-0.008em;}
+.ph p{margin-top:6px;font-size:14px;color:var(--ink-2);}
+.sech{font-size:15px;font-weight:700;letter-spacing:-0.01em;margin-top:32px;}
+.rows{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--rule);}
+.rows>li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 13px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule);}
+.rows .t{font-weight:700;letter-spacing:-0.008em;display:flex;align-items:center;gap:6px;min-width:0;}
+.rows .m{font-size:12.5px;color:var(--ink-3);margin-top:2px;}
+.rows .m b{color:var(--ink);font-weight:600;}
+.rows .r{display:flex;gap:14px;align-items:center;justify-content:flex-end;position:relative;flex-wrap:wrap;}
+.menu{position:absolute;right:0;top:calc(100% + 4px);width:19rem;max-width:calc(100cqw - 32px);background:var(--paper);border:1px solid var(--rule);box-shadow:0 8px 24px rgba(15,20,25,.08);z-index:6;padding:4px;}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border:none;background:none;font-size:13.5px;border-radius:4px;}
+.menu button:hover{background:var(--wash);}
+.menu .hd{padding:6px 10px 2px;font-size:11.5px;font-weight:700;color:var(--ink-3);}
+.menu .ck{margin-left:auto;}
+
+/* feed map authors */
+.names{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--rule);max-width:36rem;}
+.names>li{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1.4fr);gap:4px 10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--rule);}
+.names code{font-family:var(--mono);font-size:12.5px;font-weight:500;border:1px solid var(--rule);background:var(--wash);border-radius:5px;padding:2px 7px;}
+.names .m,.tgt .m{display:block;font-size:11.5px;color:var(--ink-3);}
+.names .ar{color:var(--line);text-align:center;}
+.tgt{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:6px 8px;}
+.tgt .n{font-weight:600;font-size:13.5px;}
+.tgt.none{border:1px dashed var(--line);border-radius:8px;color:var(--ink-3);}
+.tgt>span:nth-child(2){flex:1;min-width:0;}
+.chip{background:var(--ink);color:#fff;border-radius:9999px;font-size:11px;font-weight:700;padding:2px 8px;white-space:nowrap;}
+.fall{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;justify-content:space-between;max-width:36rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:28px;padding:12px 2px;position:relative;}
+.fall .q{flex:1 1 13rem;font-size:13px;}
+.fall .q span{display:block;font-size:11.5px;color:var(--ink-3);}
+.sel{border:1px solid var(--field);background:var(--paper);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;text-align:left;}
+
+/* overlays live in the stage, above the scrolling page */
+.scrim{position:absolute;inset:0;background:rgba(15,20,25,.32);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px;}
+.dialog{background:var(--paper);width:100%;max-width:29rem;padding:22px;max-height:100%;overflow:auto;}
+.dialog h2{font-size:17px;font-weight:800;letter-spacing:-0.02em;margin-bottom:8px;}
+.dialog p{font-size:13.5px;color:var(--ink-2);margin-bottom:10px;}
+.dialog .foot{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.dialog .foot .cost{margin-right:auto;}
+.signin{display:grid;gap:8px;margin-top:14px;}
+.signin .act{justify-content:center;padding:9px;}
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(30rem,calc(100% - 32px));border:1px solid var(--rule);background:var(--paper);font-size:13.5px;line-height:1.4;z-index:15;box-shadow:0 8px 24px rgba(15,20,25,.1);display:flex;align-items:center;gap:16px;padding:11px 14px;overflow:hidden;}
+.toast span{flex:1;}
+.toast .verb{font-size:13.5px;}
+.drain{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--ink);transform-origin:left;animation:drain 4s linear forwards;}
+@keyframes drain{to{transform:scaleX(0);}}
+
+/* the contributor */
+.msgs{max-width:34rem;margin:0 auto;padding:28px 20px 80px;}
+.msg{border:1px solid var(--rule);border-radius:16px;padding:14px 16px;margin-top:12px;background:var(--wash);}
+.msg .from{font-size:12.5px;color:var(--ink-3);margin-bottom:4px;}
+.msg .lk{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.claim{max-width:35rem;margin:0 auto;padding:36px 20px 100px;}
+.claim h1{font-size:26px;font-weight:800;letter-spacing:-0.03em;line-height:1.15;}
+.claim .lede{margin-top:10px;color:var(--ink-2);}
+.claim h2{font-size:13px;font-weight:700;margin-top:26px;}
+.claim .whose{display:flex;align-items:center;gap:12px;margin-top:20px;}
+.claim .whose b{display:block;font-size:17px;letter-spacing:-0.015em;line-height:1.25;}
+.claim .body{margin-top:6px;font-size:14px;color:var(--ink-2);}
+.plist{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--rule);}
+.plist li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600;}
+.plist .k{margin-left:auto;font-size:12.5px;font-weight:400;color:var(--ink-3);white-space:nowrap;}
+.choice{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--rule);cursor:pointer;}
+.choice input{margin:4px 0 0;accent-color:var(--ink);}
+.choice .t{font-weight:700;display:flex;align-items:center;gap:6px;}
+.flab{display:block;font-size:12.5px;font-weight:600;margin-top:10px;}
+.fld{display:block;width:100%;border:none;border-bottom:1px solid var(--field);border-radius:0;padding:5px 0 7px;background:none;font-size:16px;font-weight:600;}
+.fld:focus{outline:none;border-bottom:2px solid var(--ink);padding-bottom:6px;}
+.answer{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;margin-top:22px;}
+.answer .btn{min-height:38px;}
+.steps{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--rule);}
+.steps li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule);color:var(--ink-3);}
+.steps li.now{color:var(--ink);font-weight:700;}
+.steps .d{margin-left:auto;font-size:12.5px;font-weight:400;color:var(--ink-3);}
+.steps .o{width:13px;height:13px;border-radius:50%;border:1px solid var(--line);flex:0 0 auto;}
+.steps .o.f{background:var(--ink);border-color:var(--ink);}
+.gate{max-width:26rem;margin:0 auto;padding:12vh 20px 60px;}
+.gate h1{font-size:22px;font-weight:700;letter-spacing:-0.02em;}
+.gate .in{width:100%;border:1px solid var(--field);border-radius:6px;padding:8px 12px;margin:6px 0 16px;}
+
+/* the reader */
+.mast{height:56px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:10px;padding:0 24px;font-weight:700;font-size:15px;}
+.mast .ap{margin-left:auto;font-size:13.5px;font-weight:600;color:var(--ink-2);}
+.post{max-width:720px;margin:0 auto;padding:40px 32px 80px;}
+.post h1{font-size:40px;font-weight:800;line-height:1.08;letter-spacing:-0.035em;}
+.post .dek{margin-top:18px;font-size:19px;line-height:1.6;color:var(--ink-2);}
+.by{display:flex;gap:12px;align-items:center;margin-top:18px;}
+.by .n{font-size:14.5px;font-weight:700;line-height:1.2;letter-spacing:-0.012em;}
+.by .k{font-size:12.5px;color:var(--ink-3);margin-top:2px;}
+.prose{margin-top:36px;font-size:19px;line-height:1.65;}
+.prose p{margin-bottom:1.15em;}
+.band{height:140px;position:relative;overflow:hidden;}
+.idh{max-width:720px;margin:0 auto;padding:0 32px 22px;}
+.idh .av{margin-top:-48px;box-shadow:0 0 0 4px var(--paper);position:relative;}
+.idh h1{font-size:27px;font-weight:800;letter-spacing:-0.03em;line-height:1;margin-top:14px;}
+.idh .ln{margin-top:9px;font-size:14.5px;color:var(--ink-2);}
+.idh .ft{margin-top:14px;font-size:12.5px;color:var(--ink-3);}
+.idh .ft b{color:var(--ink);}
+.arch{max-width:720px;margin:0 auto;padding:8px 32px 80px;}
+.arch .lab{font-size:13px;font-weight:700;}
+.card{border-bottom:1px solid var(--rule);padding:18px 0;}
+.card .k{display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--ink-3);}
+.card .k b{color:var(--pub-1);font-weight:600;display:inline-flex;gap:6px;align-items:center;}
+.card .t{font-size:17px;font-weight:700;letter-spacing:-0.015em;margin-top:5px;display:block;}
+.dir{max-width:720px;margin:0 auto;padding:40px 32px 80px;}
+.dir h1{font-size:27px;font-weight:800;letter-spacing:-0.03em;}
+.dir .rw{display:flex;gap:13px;align-items:center;width:100%;border:none;border-bottom:1px solid var(--rule);background:none;text-align:left;padding:11px 0;}
+.dir .rw:hover{background:var(--wash);}
+.dir .rw .t{font-size:15px;font-weight:700;} .dir .rw .d{margin-left:auto;font-size:12.5px;color:var(--ink-3);white-space:nowrap;}
+.dir .rw .m{font-size:12.5px;color:var(--ink-3);}
+
+@container stage (max-width:700px){
+  .side{display:none;} .main{padding:22px 16px 110px;}
+  .rows>li{grid-template-columns:40px minmax(0,1fr);}
+  .rows .r{grid-column:2;justify-content:flex-start;margin-top:6px;}
+  .rows .r .menu{right:auto;left:0;}
+  .ph{flex-direction:column;}
+  .names>li{grid-template-columns:1fr;} .names .ar{display:none;}
+  .mast{padding:0 20px;} .post,.dir{padding-left:20px;padding-right:20px;} .post h1{font-size:33px;}
+  .idh,.arch{padding-left:20px;padding-right:20px;} .band{height:100px;}
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <header class="gbar" id="gbar"></header>
+  <div class="cols">
+    <div class="stagewrap" id="wrap"><div class="stage" id="stage">
+      <div class="browser" id="browser"></div>
+      <div class="view" id="view" tabindex="-1"></div>
+      <div id="over"></div>
+    </div></div>
+    <aside class="rail" id="rail" aria-label="About this mockup"></aside>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ people and records */
+const PUB = 'Saltline Press', NAME = 'Jane Doe', TODAY = '27 Dec 2026'
+const WALLET = { owner:'0x41a…c09', me:'0x9f2…41d', other:'0x77b…a10' }
+const IDENT = {
+  rosa:   {name:'Rosa Quint',     hue:5,   by:'owner', url:'rosa-quint-2b6f',     bio:'Editor of Saltline Press.'},
+  staff:  {name:'Saltline Staff', hue:250, by:'owner', url:'saltline-staff-90ce', bio:''},
+  jd:     {name:'Jane Doe',       hue:96,  by:'me',    url:'jane-doe-9e15',       bio:'Coastal reporter. Tides, harbours and the people who work them.'},
+  tide:   {name:'Tide Tables',    hue:340, by:'me',    url:'tide-tables-44d0',    bio:''},
+  janet:  {name:'Janet Dole',     hue:48,  by:'other', url:'janet-dole-c3d8',     bio:''},
+  stand:  {name:NAME,             hue:24,  by:'owner', url:'jane-doe-1a2b',       kept:true},
+  pat:    {name:'Pat Imani',      hue:130, by:'owner', url:'pat-imani-6f21',      kept:true},
+}
+const TEXT = {
+  tide:  ['Low tide at the old cannery','The pilings still mark out a loading bay nobody has used for eleven years.','4 min read'],
+  wall:  ['Who pays for the seawall','Three councils, one storm fund and a bill nobody has signed.','6 min read'],
+  ferry: ['The ferry timetable, explained','Why the 7.40 leaves at 7.52, and always has.','3 min read'],
+  cake:  ['My grandmother’s harbour cake','Two eggs, black treacle and a tin that has been to sea.','2 min read'],
+  desk:  ['Harbour rates to rise in April','The council voted 5 to 4.','2 min read'],
+  edit:  ['A note on our first year','What we published, and what we got wrong.','3 min read'],
+  own:   ['What the tide tables leave out','Notes from a year of reading them.','5 min read'],
+  drain: ['Storm drains, mapped','Where the water goes, and where it comes back up.','4 min read'],
+  light: ['Harbour lights go out at ten','The harbour office says it is saving money. The boats say otherwise.','3 min read'],
+  smoke: ['The last smokehouse on Quay Street','Pat Imani’s first piece for Saltline Press.','5 min read'],
+}
+const post = (id, d, author, pub=true) => ({id, d, author, pub})
+
+/* ------------------------------------------------------------------ decisions, kept across resets */
+const DECISIONS = [
+  ['A','Does the claim page need a beta invite?', [['open','No invite'],['gate','Behind the invite screen']]],
+  ['B','After a claim, whom does the feed name on new items?', [['stay','The byline, resolved when read'],['move','The contributor’s identity']]],
+  ['C','What does the cost line say?', [['estimate','An estimate'],['covered','Covered'],['old','“Claiming costs you nothing”']]],
+  ['D','What does the contributor see before Agree?', [['list','Every post'],['count','A count']]],
+  ['E','What do authors call it?', [['kept','Kept byline'],['stand','Stand-in']]],
+  ['F','Does the owner hear about Not now?', [['off','No'],['on','“Jane Doe said not now”']]],
+  ['G','Does the owner hear the byline was given back?', [['off','No'],['on','“Jane Doe gave it back”']]],
+]
+let D = Object.fromEntries(DECISIONS.map(d => [d[0], d[2][0][0]]))
+const UI = {width:'full', cache:true, rail:false, jump:true, recs:true, dec:true}
+const W = () => D.E==='kept' ? {one:'kept byline', One:'Kept byline', Many:'Kept bylines'} : {one:'stand-in', One:'Stand-in', Many:'Stand-ins'}
+
+/* ------------------------------------------------------------------ state */
+let S
+const start = () => ({
+  person:'owner', t:0, eas:true, away:false, copyFails:false, failNext:false, state:'',
+  ids:['rosa','staff','stand'], me:'new',
+  asks:[], claims:[], said:{},
+  posts:[ post('tide','14 Dec 2026','stand'), post('edit','10 Dec 2026','rosa'), post('wall','2 Dec 2026','stand'), post('desk','27 Nov 2026','staff'),
+          post('ferry','19 Nov 2026','stand'), post('cake','8 Nov 2026','stand') ],
+  o:{screen:'ids', dialog:null, menu:null, busy:false},
+  feed:{mode:'hold', held:0},
+  c:{screen:'msgs', ask:null, fault:null, on:false, step:'read', pick:'new', name:NAME, run:null, dialog:false, closed:false},
+  r:{page:'post:tide', from:false, shown:null},
+  cache:{}, toast:null,
+})
+/* Every page was opened by someone an hour before the story starts, so each has a cached copy. */
+function reset(){ stopTimers(); S = start(); for (const k of ['post:tide','post:wall','post:ferry','post:cake','stand','dir']) S.cache[k] = {snap:snap(), at:-3600, max:maxOf(k), swr:true} }
+
+/* ------------------------------------------------------------------ the records' rules (0293) */
+const askOf = id => S.asks.find(a => a.id===id)
+const firstClaim = askId => S.claims.find(c => c.ask===askId)
+function live(){
+  for (let i=S.claims.length-1; i>=0; i--){ const c=S.claims[i]
+    if (c.off) continue
+    if (c.ask===null) return c
+    if (!askOf(c.ask).off && firstClaim(c.ask)===c) return c }
+  return null }
+const openAsk = () => [...S.asks].reverse().find(a => !a.off && !firstClaim(a.id)) || null
+const op = {
+  ask(){ S.asks.forEach(a => a.off=true); const a={id:S.asks.length+1, off:false, uid:['0x3f8a…c1e2','0xb204…77d0','0x5ce9…10af','0xe61d…9b34'][S.asks.length%4]}; S.asks.push(a); S.t+=10; return a },
+  claim(ask, identity, by){ S.claims.push({ask, identity, by, off:false}); S.t+=10 },
+  end(){ S.asks.forEach(a => a.off=true); S.claims.forEach(c => { if (c.ask===null) c.off=true }); S.t+=5 },
+  giveBack(){ const c=live(); if (c) { c.off=true; c.back=true } S.t+=5 },
+  makeId(name){ IDENT.mine={name, hue:152, by:'me', url:slug(name)+'-7c41', bio:''}; if (!S.ids.includes('mine')) S.ids.push('mine'); S.t+=10 },
+  returning(){ S.me='old'; if (!S.ids.includes('jd')){ S.ids.push('jd','tide'); S.posts.push(post('own','26 Oct 2026','jd',false)) } S.c.pick='jd' },
+  other(){ if (!S.ids.includes('janet')) S.ids.push('janet') ; op.claim(openAsk().id,'janet','other') },
+  item(id, d=TODAY){ const c=live(); S.posts.unshift(post(id, d, D.B==='move' && c ? c.identity : 'stand')); S.t+=10 },
+}
+const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'identity'
+const standPosts = () => S.posts.filter(p => p.author==='stand')
+
+/* What the contributor's link leads to. */
+function linkState(){
+  const c=S.c
+  if (c.run && !c.closed) return c.run.end || 'running'
+  if (c.fault) return c.fault
+  if (!S.eas) return 'error'
+  const a=askOf(c.ask), f=firstClaim(a.id), mine = f && f.by==='me'
+  if (mine && c.on) return a.off ? 'ended' : f.off ? 'back' : 'done'
+  if (f) return a.off && f.by!=='me' ? 'cancelled' : 'used'
+  if (a.off) return 'cancelled'
+  if (c.step==='notnow') return 'notnow'
+  return c.on ? 'choose' : 'read' }
+
+/* ------------------------------------------------------------------ the Reader's cache (Phase 1 times) */
+const maxOf = k => k.startsWith('post:') ? 60 : 15
+const snap = () => ({claim: S.eas && live() ? live().identity : null, posts: S.posts.map(p => ({...p})), ids:[...S.ids]})
+function serve(key){
+  const fresh = () => ({snap:snap(), at:S.t, max:S.eas ? maxOf(key) : 15, swr:S.eas})
+  const c = S.cache[key]; let how, got
+  if (!UI.cache || !c) { got=S.cache[key]=fresh(); how='fresh' }
+  else if (S.t-c.at < c.max) { got=c; how='cached' }
+  else if (c.swr) { got=c; how='stale'; S.cache[key]=fresh() }
+  else { got=S.cache[key]=fresh(); how='fresh' }
+  return {snap:got.snap, how, age:S.t-got.at, left:Math.max(0, got.max-(S.t-got.at))} }
+function open(page){
+  S.person='reader'; S.r.from=false; S.t+=1
+  let g=serve(page)
+  if (page==='stand' && g.snap.claim){ page='id:'+g.snap.claim; S.r.from=true; g=serve(page) }
+  S.r.page=page; S.r.shown=g }
+
+/* ------------------------------------------------------------------ marks */
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')
+const SEAL = `<span class="seal" role="img" aria-label="Attested on network"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M7.5 1L13.5 4.2V10.8L7.5 14L1.5 10.8V4.2L7.5 1Z" fill="#0F6FDE"/><circle cx="7.5" cy="7.5" r="1.65" fill="#fff"/></svg></span>`
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()
+const ground = id => `hsl(${IDENT[id].hue} 46% 36%)`
+const av = (id, n=40) => `<span class="av" aria-hidden="true" style="width:${n}px;height:${n}px;font-size:${Math.round(n*.4)}px;background:${ground(id)}">${esc(initials(IDENT[id].name))}</span>`
+const sq = n => `<span class="sq" aria-hidden="true" style="width:${n}px;height:${n}px;font-size:${Math.round(n*.5)}px;border-radius:${n/4}px">S</span>`
+const B = (cls, label, act, arg='', more='') => `<button type="button" class="${cls}" data-act="${act}" data-arg="${esc(arg)}" ${more}>${label}</button>`
+const nm = id => esc(IDENT[id].name)
+
+/* ------------------------------------------------------------------ owner */
+function ownerRow(){
+  if (!S.eas) return 'failed'
+  const c=live(); if (c) return c.ask===null ? 'own' : 'claimed'
+  if (openAsk()) return S.away ? 'away' : 'asked'
+  const last=S.claims[S.claims.length-1]
+  return last && last.back ? 'back' : 'none' }
+function janeRow(){
+  const st=ownerRow(), c=live(), a=openAsk(), since=`Kept by ${PUB} since 3 Oct 2026.`
+  const ask = B('act',`Ask ${NAME} to claim it`,'dlg','ask')
+  const own = `${B('verb','It’s one of mine','menu','own',`aria-expanded="${S.o.menu==='own'}"`)}${S.o.menu==='own' ? `<div class="menu"><div class="hd">Whose posts are these?</div>${['rosa','staff'].map(i=>B('',`${av(i,20)}That’s ${nm(i)} ${SEAL}`,'dlg','own:'+i)).join('')}</div>`:''}`
+  const said = a && D.F==='on' && S.said[a.id]
+  const m = {
+    none:  [`${since} Not claimed.`, ask+own],
+    back:  S.claims.length && [D.G==='on' ? `<b>${nm(S.claims[S.claims.length-1].identity)} gave it back</b> ${TODAY}. Not claimed.` : `${since} Not claimed.`, ask+own],
+    asked: [`<b>${said ? `${NAME} said not now</b> ${TODAY}. The link still works.` : `Asked to claim</b> ${TODAY}. Waiting for ${NAME}.`}`, B('act','Copy link','copy')+B('verb','Cancel ask','cancelAsk')],
+    away:  [`<b>Asked to claim</b> ${TODAY}. The link isn’t on this device.`, B('act','Ask again','dlg','ask')+B('verb','Cancel ask','cancelAsk')],
+    claimed: c && [`<b>Claimed by ${nm(c.identity)}</b> · <span class="mono">${WALLET[c.by]}</span> · ${TODAY}.`, B('verb','View page','open','id:'+c.identity)+B('verb','End the claim','end')],
+    own:   c && [`<b>Claimed by ${nm(c.identity)}</b>, your identity · ${TODAY}.`, B('verb','View page','open','id:'+c.identity)+B('verb','End the claim','end')],
+    failed:[since, B('act','Try again','eas')],
+  }[st]
+  return `<li>${av('stand')}<div><div class="t">${NAME} ${SEAL}</div><div class="m">${m[0]}</div></div><div class="r">${m[1]}</div></li>` }
+function ownerIds(){
+  const w=W()
+  return `<div class="col"><div class="ph"><div><h1>Identities on OP Sepolia</h1>
+      <p>All the identities available for <span class="mono">${WALLET.owner}</span>. Drafts are not yet published and are only stored on this device.</p></div>${B('btn','Create identity','inert')}</div>
+    <ul class="rows">
+      ${['rosa','staff'].map(i=>`<li>${av(i)}<div><div class="t">${nm(i)} ${SEAL}</div><div class="m">Created 3 months ago</div></div><div class="r"><span class="tag pub">Published</span></div></li>`).join('')}
+    </ul>
+    <h2 class="sech">${w.Many}</h2><p class="fact">${D.E==='kept' ? 'Names your publications print for contributors until they claim them.' : 'Stand-ins are bylines your publications keep for contributors until they claim them.'}</p>
+    <ul class="rows">${janeRow()}
+      ${S.ids.includes('pat') ? `<li>${av('pat')}<div><div class="t">Pat Imani ${SEAL}</div><div class="m">Kept by ${PUB} since ${TODAY}. Not claimed.</div></div><div class="r">${B('act','Ask Pat Imani to claim it','inert')}</div></li>`:''}
+    </ul></div>` }
+const MODES = () => ({hold:'Hold the item until it points to someone', name:'Publish with the name as printed', stand:`Publish under a new ${W().one}`})
+function ownerMap(){
+  const w=W(), c=live(), n=S.posts.filter(p=>['tide','wall','ferry','cake','drain','light'].includes(p.id)).length
+  const jane = D.B==='move' && c ? `${av(c.identity,24)}<span><span class="n">${nm(c.identity)}</span></span>${SEAL}`
+    : `${av('stand',24)}<span><span class="n">${NAME}</span><span class="m">${!S.eas ? `${w.One} · kept by ${PUB}` : c ? `Claimed by ${nm(c.identity)}` : `${w.One} · kept by ${PUB}`}</span></span>${SEAL}`
+  const pat = S.ids.includes('pat') ? `<span class="tgt">${av('pat',24)}<span><span class="n">Pat Imani</span><span class="m">${w.One} · kept by ${PUB}</span></span>${SEAL}</span>`
+    : `<span class="tgt none"><span></span><span class="n">Choose an identity</span>${S.feed.held?`<span class="chip">Holding ${S.feed.held}</span>`:''}</span>`
+  const showPat = S.ids.includes('pat') || S.feed.held || S.posts.some(p=>p.author==='name')
+  return `<div class="col"><div class="ph"><div><h1>Saltline weekly</h1><p>On. New items publish to ${PUB}.</p></div></div>
+    <h2 class="sech">Authors in the feed</h2><p class="fact">${showPat && !S.ids.includes('pat') ? '1 needs an identity' : 'Each points to an identity'}</p>
+    <ul class="names">
+      <li><span><code>${NAME}</code><span class="m">${n} items</span></span><span class="ar" aria-hidden="true">→</span><span class="tgt">${jane}</span></li>
+      <li><span><code>Rosa Quint</code><span class="m">1 item</span></span><span class="ar" aria-hidden="true">→</span><span class="tgt">${av('rosa',24)}<span class="n">Rosa Quint</span>${SEAL}</span></li>
+      <li><span><code>Saltline Desk</code><span class="m">1 item</span></span><span class="ar" aria-hidden="true">→</span><span class="tgt">${av('staff',24)}<span class="n">Saltline Staff</span>${SEAL}</span></li>
+      ${showPat ? `<li><span><code>Pat Imani</code><span class="m">1 item</span></span><span class="ar" aria-hidden="true">→</span>${pat}</li>`:''}
+    </ul>
+    <div class="fall"><div class="q">When a new author appears in the feed
+        ${S.feed.mode==='stand' ? `<span>${PUB} publishes a public ${w.one} for each new name, with nobody checking it first, and keeps it until that person claims it. Their posts move to them when they do, and nothing is republished.</span>`:''}</div>
+      ${B('sel',MODES()[S.feed.mode]+' ▾','menu','mode',`aria-expanded="${S.o.menu==='mode'}"`)}
+      ${S.o.menu==='mode' ? `<div class="menu">${Object.entries(MODES()).map(([k,v])=>B('',`${v}${S.feed.mode===k?'<span class="ck">✓</span>':''}`,'mode',k)).join('')}</div>`:''}</div></div>` }
+function appShell(nav, wallet, body){
+  return `<div class="topbar"><span class="wm">PermaPress</span><span class="wallet">${wallet}</span></div>
+    <div class="shell"><nav class="side" aria-label="PermaPress">${['Publications','Posts','Identities','Portfolios','Auto-publish'].map(n=>B(n===nav?'on':'',n,'nav',n)).join('')}</nav><main class="main">${body}</main></div>` }
+const cost = what => {
+  const words = {ask:'record the ask', own:'record the claim', new:'publish your identity and record the claim', old:'record the claim'}[what]
+  if (D.C==='covered') return 'Covered. A community wallet pays.'
+  if (D.C==='old') return what==='new' ? 'About $0.01 to publish your identity. Claiming itself costs you nothing.' : what==='old' ? 'Claiming costs you nothing.' : ''
+  return `About $0.01 to ${words}.` }
+function ownerDialog(){
+  const d=S.o.dialog; if (!d) return ''
+  const busy=S.o.busy, wrap = b => `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dh">${b}</div></div>`
+  if (d==='copyfail') return wrap(`<h2 id="dh">Send ${NAME} the link</h2><p>The ask is recorded. Your browser didn’t let PermaPress copy the link, so copy it here.</p>
+    <p>One wallet can use it, once.</p><div class="foot">${B('act','Close','close')}${B('btn','Copy link','copy')}</div>`)
+  if (d==='ask') return wrap(`<h2 id="dh">Ask ${NAME} to claim this byline…</h2>
+    <p>Your wallet records the ask now. When ${NAME} agrees, their identity is shown on your posts by ${NAME} and on your next ones. No post is republished.</p>
+    <p>Send the link however you reach ${NAME}. One wallet can use it, once. If the wrong person claims it, you can end the claim.</p>
+    ${openAsk() ? `<p><b>The link you sent before stops working.</b></p>`:''}
+    <div class="foot"><span class="fact cost">${cost('ask')}</span>${B('act','Cancel','close','',busy?'disabled':'')}${B('btn',busy?'<span class="spin"></span>Recording the ask':'Sign and copy link','signAsk','',busy?'disabled':'')}</div>`)
+  const id=d.slice(4)
+  return wrap(`<h2 id="dh">${NAME} is ${nm(id)}…</h2><p>Your wallet records the claim now. ${nm(id)} is shown on your posts by ${NAME} and on your next ones. No post is republished.</p>
+    <p>You can end the claim later.</p><div class="foot"><span class="fact cost">${cost('own')}</span>${B('act','Cancel','close','',busy?'disabled':'')}${B('btn',busy?'<span class="spin"></span>Recording the claim':'Sign','signOwn',id,busy?'disabled':'')}</div>`) }
+
+/* ------------------------------------------------------------------ contributor */
+const BYLINE = () => `<div class="whose">${av('stand',44)}<div><b>${NAME}</b><span class="fact">byline kept by ${PUB}</span></div></div>`
+function postsBlock(){
+  const ps=standPosts()
+  if (D.D==='count') return `<h2>The posts</h2><p class="body">${ps.length} posts.</p>`
+  return `<h2>The posts</h2><ul class="plist">${ps.map(p=>`<li>${B('txt',TEXT[p.id][0],'open','post:'+p.id)}<span class="k">${p.d}</span></li>`).join('')}</ul>` }
+const DOES = `<h2>What claiming does</h2><p class="body">Your identity is shown on these posts, and on ${PUB}’s next posts by ${NAME}. The posts stay ${PUB}’s: you can’t edit or unpublish them. You can give the byline back later, and so can ${PUB}.</p>
+  <p class="body">It covers every post above. If you didn’t write all of them, talk to ${PUB} before you agree.</p>`
+function gate(){ return `<div class="topbar"><span class="wm">PermaPress</span></div><div class="gate"><h1>Private beta</h1>
+    <p style="margin:8px 0 26px;color:var(--ink-2)">PermaPress is invite-only while we work with a small first group. Enter the code from your approval email.</p>
+    <label class="flab" for="code" style="margin:0">Invite code</label><input class="in" id="code" autocomplete="off">
+    ${B('btn','Enter the beta','noInvite','','style="width:100%"')}<p class="fact" style="margin-top:22px;font-size:13.5px">No code yet? <b style="color:var(--ink)">Apply for the beta</b>.</p></div>` }
+function messages(){
+  return `<div class="msgs"><h1 style="font-size:17px">Messages from Rosa Quint</h1>
+    ${S.asks.length===0 ? `<p class="fact" style="margin-top:10px">Nothing yet. ${NAME} hears from ${PUB} only when Rosa sends the link.</p>`:''}
+    ${[...S.asks].reverse().map((a,i)=>`<div class="msg"><div class="from">${i===0?'Rosa Quint · today':'Rosa Quint · earlier'}</div>
+      <p>${a.id===1?`Hi Jane, we’ve been publishing your pieces on our new site. This link puts your own name on them:`:`Hi Jane, here’s a new link for your byline:`}</p>
+      <div class="lk">${B('act','Open the link','link',a.id)}<span class="fact mono">app.permapress.xyz/claim/…</span></div></div>`).join('')}</div>` }
+const lineFor = {
+  used:      [`This link was already used.`, `If you used it, connect to see your claim. If you didn’t, ask ${PUB} for a new link.`, 'on'],
+  cancelled: [`${PUB} cancelled this ask.`, `Its posts by ${NAME} still say “byline kept by ${PUB}”. If you want the byline, ask ${PUB} for a new link.`],
+  ended:     [`${PUB} ended this claim.`, `Its posts by ${NAME} say “byline kept by ${PUB}” again. Your identity is still yours. To claim the byline again, ask ${PUB} for a new link.`],
+  back:      [`You gave this byline back.`, `${PUB}’s posts by ${NAME} say “byline kept by ${PUB}” again. Your identity is still yours. To claim the byline again, ask ${PUB} for a new link.`],
+  nokey:     [`This link is missing its last part.`, `Some apps cut a link short. Ask for it again, or copy the whole link into your browser.`],
+  notfound:  [`There’s no ask here.`, `Check the link, or ask whoever sent it for a new one.`],
+}
+function claimPage(){
+  const st=linkState(), c=S.c
+  if (D.A==='gate' && S.me==='new') return gate()
+  const head=`<div class="topbar"><span class="wm">PermaPress</span>${c.on ? `<span class="wallet">${WALLET.me}</span>` : B('wallet','Connect','dlgC')}</div>`
+  let b
+  if (st==='error') b=`<h1>Couldn’t read this ask.</h1><p class="lede">The network that holds it didn’t answer. Your link is fine.</p><div class="answer">${B('btn','Try again','eas')}</div>`
+  else if (st==='read') b=`<h1>${PUB} asks you to claim a byline</h1><p class="lede">${PUB} publishes posts under your name on PermaPress, where each post is a public record anyone can check. If you’re this ${NAME}, you can put your own identity on them.</p>
+      ${BYLINE()}${postsBlock()}${DOES}<div class="answer">${B('btn','Connect to answer','dlgC')}</div><p class="fact" style="margin-top:10px">One wallet can use this link, once.</p>`
+  else if (st==='choose'){
+    const mine=S.ids.filter(i=>IDENT[i].by==='me'), any=mine.length>0, isNew=c.pick==='new'
+    b=`<h1>Claim ${NAME}</h1><p class="lede">Choose the identity ${PUB}’s posts should name.</p>${BYLINE()}${postsBlock()}
+      <h2>Your identity</h2><div style="border-top:1px solid var(--rule);margin-top:8px">
+      ${mine.map(i=>`<label class="choice"><input type="radio" name="who" data-pick="${i}" ${c.pick===i?'checked':''}>${av(i,32)}<span><span class="t">${nm(i)} ${SEAL}</span></span></label>`).join('')}
+      <div class="choice" style="cursor:default">${any?`<input type="radio" name="who" id="pnew" data-pick="new" ${isNew?'checked':''}>`:''}<div style="flex:1"><label class="t" ${any?'for="pnew"':''}>Make my identity</label>
+        <span class="fact">${any?'':'You don’t have one yet. '}It’s public the moment it’s published.</span>
+        ${isNew?`<label class="flab" for="nn">Name</label><input id="nn" class="fld" autocomplete="off" value="${esc(c.name)}">`:''}</div></div></div>
+      ${DOES}<div class="answer">${B('btn','Agree','agree','',isNew&&!c.name.trim()?'disabled':'')}${B('verb','Not now','notNow')}</div><p class="fact" style="margin-top:10px">${cost(isNew?'new':'old')}</p>` }
+  else if (st==='running'){ const r=c.run, steps=[...(r.isNew?[`Publishing ${esc(r.name)}`]:[]),'Recording the claim','Checking that the byline is yours'], at=r.isNew?r.i:r.i-1
+    b=`<h1>Claiming ${NAME}</h1><p class="lede">${r.resumed ? `Picked up where it stopped.${r.isNew&&r.i>0?` ${esc(r.name)} is already published.`:''} `:''}Keep this tab open until it finishes. If it closes, open the link again and it carries on.</p>
+      <ol class="steps">${steps.map((s,i)=>`<li class="${i===at?'now':''}">${i===at?'<span class="spin"></span>':`<span class="o ${i<at?'f':''}"></span>`}${s}${i<at?'<span class="d">Done</span>':''}</li>`).join('')}</ol>` }
+  else if (st==='failed') b=`<h1>Couldn’t record the claim.</h1><p class="lede">${c.run.isNew?`Your identity ${nm('mine')} is published and won’t be published again. `:''}The byline hasn’t changed.</p><div class="answer">${B('btn','Try again','retry')}</div>`
+  else if (st==='lost') b=`<h1>Someone else used this link first.</h1><p class="lede">${PUB}’s posts by ${NAME} name them, not you.${c.run.isNew?` Your identity ${nm('mine')} is published and is yours.`:''} Tell ${PUB}: they can end that claim and send you a new link.</p>
+      ${c.run.isNew?`<div class="answer">${B('act','View my page','open','id:mine')}</div>`:''}`
+  else if (st==='notnow') b=`<h1>Nothing was recorded.</h1><p class="lede">The link still works if you change your mind.${D.F==='on'?` ${PUB} can see that you said not now.`:''}</p><div class="answer">${B('act','Back to the ask','again')}</div>`
+  else if (st==='done'){ const id=firstClaim(c.ask).identity
+    b=`<h1>You claimed this byline</h1><p class="lede">${PUB}’s posts by ${NAME} now name your identity, ${nm(id)}, and its next ones will too. A page someone opened before may show the old byline once more; reload it.</p>
+      ${postsBlock()}<div class="answer">${B('btn','View my page','open','id:'+id)}${B('verb','Give back the byline','giveBack')}</div>
+      <p class="fact" style="margin-top:14px">Keep the link. It’s where you can give the byline back.</p>
+      <p class="fact" style="margin-top:14px">${B('verb','Open PermaPress','openApp')}</p>` }
+  else { const l=lineFor[st]; b=`<h1>${l[0]}</h1><p class="lede">${st==='used'&&c.on?`Another wallet used it. If that wasn’t you, ask ${PUB} for a new link.`:l[1]}</p>${l[2]&&!c.on?`<div class="answer">${B('btn','Connect','dlgC')}</div>`:''}` }
+  return head+`<main class="claim">${b}</main>` }
+function myApp(){
+  if (S.me==='new') return gate()
+  const c=live(), mine=c&&c.by==='me' ? c.identity : null, id=mine||'jd'
+  return appShell('Identities', WALLET.me, `<div class="col"><div class="ph"><div style="display:flex;gap:13px;align-items:center">${av(id,48)}<div><h1>${nm(id)} ${SEAL}</h1><p style="margin:0">permapress.xyz/identities/${IDENT[id].url}</p></div></div>${B('act','View page','open','id:'+id)}</div>
+    <h2 class="sech">Claimed bylines</h2>
+    ${mine ? `<ul class="rows"><li>${sq(40)}<div><div class="t">${NAME}</div><div class="m">${PUB}’s posts by ${NAME} name ${nm(mine)} since ${TODAY}.</div></div><div class="r">${B('verb','Give back the byline','giveBack')}</div></li></ul>`
+      : `<p class="fact" style="margin-top:6px">None. A publication that keeps a byline for you can send you a link to claim it.</p>`}</div>`) }
+const signIn = () => `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dh"><h2 id="dh">Connect</h2><p>You come back to this page when you’re signed in.</p>
+  <div class="signin">${B('act','Continue with email','signin')}${B('act','Continue with Google','signin')}${B('act','Use a wallet I have','signin')}</div><div class="foot">${B('verb','Close','close')}</div></div></div>`
+
+/* ------------------------------------------------------------------ reader */
+function byline(p, sn){
+  if (p.author==='name') return {id:null, name:'Pat Imani'}
+  const kept = IDENT[p.author].kept
+  if (p.author==='stand' && sn.claim) return {id:sn.claim, name:IDENT[sn.claim].name}
+  return {id:p.author, name:IDENT[p.author].name, kept} }
+const host = `<div class="mast">PermaPress<span class="ap">Apply for the beta</span></div>`
+function readerPage(){
+  const sn=S.r.shown.snap, pg=S.r.page
+  if (pg.startsWith('post:')){ const p=sn.posts.find(x=>x.id===pg.slice(5)) || S.posts.find(x=>x.id===pg.slice(5)), t=TEXT[p.id], a=byline(p,sn)
+    return `<div class="mast">${p.pub?`${sq(28)}${PUB}`:'PermaPress'}<span class="ap">Apply for the beta</span></div><article class="post"><h1>${t[0]}</h1><p class="dek">${t[1]}</p>
+      <div class="by">${a.id?av(a.id,32):''}<div><div class="n">${a.id?B('txt',esc(a.name),'open',a.kept?(a.id==='stand'?'stand':'id:pat'):'id:'+a.id):esc(a.name)}</div>${a.kept?`<div class="k">byline kept by ${PUB}</div>`:''}<div class="k">Published ${p.d} · ${t[2]}</div></div></div>
+      <div class="prose"><p>The cannery has been shut for eleven years, but at low tide its pilings still mark out the old loading bay, and the gulls work the mud as if the boats might come back.</p><p>Nobody in town agrees on what should go there next.</p></div></article>` }
+  if (pg==='dir'){ const seen=new Map(); for (const p of sn.posts){ const a=byline(p,sn); if (a.id && !seen.has(a.id)) seen.set(a.id,p.d) }
+    return host+`<div class="dir"><h1>Identities</h1><p style="margin:8px 0 28px;color:var(--ink-2)">Writers who have published at least one post on this host.</p><div style="border-top:1px solid var(--rule)">
+      ${[...seen].map(([id,d])=>B('rw',`${av(id)}<span><span class="t">${nm(id)}</span>${IDENT[id].bio?`<br><span class="m">${IDENT[id].bio}</span>`:''}</span><span class="d">${d}</span>`,'open',id==='stand'?'stand':'id:'+id)).join('')}</div></div>` }
+  const id = pg==='stand' ? 'stand' : pg.slice(3), kept=IDENT[id].kept, ps=sn.posts.filter(p=>byline(p,sn).id===id)
+  return host+`<div class="band" style="background:linear-gradient(115deg,hsl(${IDENT[id].hue} 42% 88%) 0 34%,hsl(${IDENT[id].hue} 42% 80%) 34% 61%,hsl(${IDENT[id].hue} 42% 84%) 61%)"></div>
+    <div class="idh">${av(id,96)}<h1>${nm(id)}</h1>${kept?`<p class="ln">kept by ${PUB}, not claimed yet.</p>`:IDENT[id].bio?`<p class="ln">${IDENT[id].bio}</p>`:''}
+      <p class="ft"><b>${ps.length}</b> ${ps.length===1?'post':'posts'}${ps.some(p=>p.pub)?` · <b style="color:var(--pub-1)">${PUB}</b>`:''}</p></div>
+    <div class="arch"><p class="lab">Posts</p>${ps.length?ps.map(p=>`<div class="card"><div class="k">${p.pub?`<b>${sq(14)}${PUB}</b> · `:''}${p.d} · ${TEXT[p.id][2]}</div>${B('txt t',TEXT[p.id][0],'open','post:'+p.id)}<p style="color:var(--ink-2);margin-top:4px">${TEXT[p.id][1]}</p></div>`).join('')
+      :`<p style="font-weight:700;margin-top:30px">No posts yet</p><p style="color:var(--ink-2)">When this name publishes a post, it will collect here.</p>`}</div>` }
+
+/* ------------------------------------------------------------------ what each screen is for */
+function where(){
+  if (S.person==='owner'){ const d=S.o.dialog
+    if (d) return 'o.'+(d.startsWith('own:')?'signown':d==='ask'?'dlg':d)
+    return S.o.screen==='map' ? 'o.map' : 'o.'+ownerRow() }
+  if (S.person==='me'){ const s=S.c.screen
+    if (s==='msgs') return S.c.closed && S.c.run ? 'c.closed' : 'c.msgs'
+    if (S.me==='new' && (s==='app' || D.A==='gate')) return s==='app' ? 'c.appgate' : 'c.gate'
+    return s==='app' ? 'c.app' : 'c.'+linkState() }
+  const p=S.r.page, sn=S.r.shown.snap, truth=live()?live().identity:null
+  if (sn.claim!==truth && S.r.shown.how!=='fresh') return 'r.old'
+  return p.startsWith('post:')?'r.post':p==='dir'?'r.dir':p==='stand'?'r.stand':S.r.from?'r.moved':'r.id' }
+/* decisions on this screen · what it shows · a question it raises */
+const NOTES = {
+  'o.none':['E','A contributor with no identity. Ask them, or say the name is one of your own identities.','You have two identities, so “That’s {identity}” needs a choice. Drawn as <i>It’s one of mine</i>, then <i>That’s Rosa Quint</i> or <i>That’s Saltline Staff</i>.'],
+  'o.back':['E G','The contributor gave the byline back. The row returns to Not claimed.','Without G, nothing tells the owner it happened. The fact is on EAS, so the row can say it without a server.'],
+  'o.dlg':['C','One confirm. It attests the Ask and makes the link.','The Ask is an attestation, so it has a cost too. Should this confirm print it?'],
+  'o.copyfail':['','The ask landed but the browser refused the clipboard. Some do when the copy comes seconds after the click.','Should every ask end on this step, so that copying is always its own click?'],
+  'o.asked':['F','Waiting. The link can be copied again on the device that made it.','Cancel ask waits out the same 4-second Undo as ending a claim. Agreed?'],
+  'o.away':['','The link’s key is only in the link and on the device that made it. Here the owner can only ask again.','Asking again kills the first link. The confirm now says so. Is that warning enough?'],
+  'o.claimed':['','The byline is claimed. End the claim is here in case the wrong person used the link.','If their identity has the same name as the byline, only the wallet tells the owner who claimed it. Is that enough to spot the wrong person?'],
+  'o.own':['','Your own identity took the byline, with no link.',''],
+  'o.signown':['C','One confirm, no link: both sides are you.','The button says only “Sign”. Is there a better verb?'],
+  'o.failed':['','EAS didn’t answer. The row says what it knows and drops “Not claimed”.',''],
+  'o.map':['B E','The feed. Change what happens to a new author, then send an item from “Things that can happen”.','A claimed row reads “Claimed by {name}”. With B moved, it points straight at the identity.'],
+  'c.msgs':['','What the contributor has: a message with a link, sent by Rosa. PermaPress sends nothing itself.',''],
+  'c.closed':['','The tab closed partway. The link is still in the messages.',''],
+  'c.gate':['A','The contributor followed a link they were sent and has no code. This is a dead end.',''],
+  'c.read':['A D','The link, opened signed out by someone who has never heard of PermaPress.','The second half of the first sentence, saying what PermaPress is, is new. So is the line about posts you didn’t write: “My grandmother’s harbour cake” is by another Jane Doe.'],
+  'c.choose':['C D','Signed in. A new person makes an identity; a returning one picks from theirs.','“My grandmother’s harbour cake” isn’t theirs. The only choices are all the posts or none. Is telling Saltline Press enough?'],
+  'c.running':['','Two records, then a check. Close the tab at any step from the browser bar above, then open the link again.','The app’s usual sentence points to a sidebar this page doesn’t have, so this one has its own.'],
+  'c.failed':['','The identity was published and the claim wasn’t. Try again only records the claim.','This state wasn’t described anywhere before.'],
+  'c.lost':['','Someone else used the link while this person was agreeing. Their new identity still exists.','Until now this shared “This link was already used”, which says nothing about the identity they just published.'],
+  'c.done':['D','Claimed. View my page, or open a post to see the byline.','Without an invite, this link is the only place to give the byline back, so the page says to keep it. Is that acceptable? The headline is new too: “posts by Jane Doe now name Jane Doe” said nothing when the names match.'],
+  'c.notnow':['F','Nothing is recorded, and the link still works.',''],
+  'c.used':['','A spent link. Signed out, the page can’t tell the person who used it from anyone else, so it offers Connect.',''],
+  'c.cancelled':['','The owner cancelled, or asked again with a new link.','After asking again, the old link says “cancelled”. Should it say a newer link was sent?'],
+  'c.ended':['','The owner ended the claim. The contributor learns it only by coming back here.','This used to read “cancelled this ask”, which is wrong for someone who had the byline.'],
+  'c.back':['','They gave it back. A new claim needs a new link.',''],
+  'c.nokey':['','The part after the # was lost on the way.',''],
+  'c.notfound':['','The address names no ask.',''],
+  'c.error':['','EAS didn’t answer. Not the same as “no ask”.',''],
+  'c.appgate':['A','Open PermaPress leads a contributor without an invite here, right after they made an identity.','They can’t add a bio or portrait, or reach Give back the byline on their identity page. Leave the button out until they have an invite?'],
+  'c.app':['','The identity’s page in the app, for someone with an invite.',''],
+  'r.post':['','The post as readers get it.',''],
+  'r.stand':['','The byline’s own page, with the publication that keeps it.',''],
+  'r.moved':['','The old address sent the reader here. The posts are listed with the person’s own.',''],
+  'r.id':['D','The contributor’s page.','While a claim is live this lists all the posts, the other Jane Doe’s harbour cake included.'],
+  'r.dir':['','One row per person. A claimed byline folds into the identity.','A byline nobody claimed looks like any other person here. Should the row say who keeps it, as the post does?'],
+  'r.old':['','This copy was made before the change. The next load is right.','The first person to open a page after a claim or an ending always gets the old copy if anyone opened it in the past day. That is often the contributor, straight after Agree.'],
+}
+
+/* the guide's one or two next steps */
+function nexts(){
+  const k=where(), n=[], add=(l,a,g='')=>n.push([l,a,g]), asked=openAsk()
+  if (S.person==='owner'){
+    if (['o.none','o.back'].includes(k)) add(`Ask ${NAME} to claim it`,'dlg','ask')
+    if (k==='o.asked'||k==='o.away') add('Be the contributor and open the link','sent')
+    if (k==='o.claimed'||k==='o.own') { add('Read the post as a reader','open','post:tide'); add('A new item by Jane Doe arrives','item') }
+    if (k==='o.map' && !S.ids.includes('pat')) { if (S.feed.mode!=='stand') add(`Set it to “Publish under a new ${W().one}”`,'mode','stand'); add('An item by a new author arrives','patItem') } }
+  else if (S.person==='me'){
+    if (k==='c.msgs') asked ? add('Open the link','link',asked.id) : add('Be the owner and ask them','person','owner')
+    if (k==='c.closed') add('Open the link again','link',S.c.run.ask)
+    if (k==='c.gate') add('Take the invite screen away','decide','A:open')
+    if (k==='c.done') { add('Open a post','open','post:tide'); add('See the owner’s row','person','owner') }
+    if (['c.used','c.cancelled','c.ended','c.back','c.lost','c.notnow'].includes(k)) add('See the owner’s row','person','owner')
+    if (k==='c.running' && S.c.run.hold) add('Let it go on','unhold') }
+  else { if (k==='r.old') add('Reload the page','reload')
+    add(k==='r.post'||k==='r.old'?'Open the byline’s own address':'Open the post','open',k==='r.post'||k==='r.old'?'stand':'post:tide'); if (k!=='r.dir') add('Open the directory','open','dir') }
+  return n }
+
+/* ------------------------------------------------------------------ every state, directly */
+const J = (g,id,label,fn) => ({g,id,label,fn})
+const claimBy = who => { const a=op.ask(); S.c.ask=a.id; if (who==='other') op.other(); else { if (!S.ids.includes('mine') && S.me==='new') op.makeId(S.c.name); op.claim(a.id, S.me==='new'?'mine':'jd','me') } S.c.on=who!=='other' }
+const atLink = () => { S.person='me'; S.c.screen='claim' }
+const asked = () => { S.c.ask=op.ask().id }
+const past = () => { S.t+=3600 }
+const JUMPS = [
+  J('Owner','row','Not claimed',()=>{}),
+  J('Owner','ask','Ask confirm',()=>{S.o.dialog='ask'}),
+  J('Owner','copy-refused','The browser refused to copy the link',()=>{asked();S.o.dialog='copyfail'}),
+  J('Owner','asked','Asked, waiting',()=>{asked()}),
+  J('Owner','other-device','Asked, link on another device',()=>{asked();S.away=true}),
+  J('Owner','said-not-now','Asked, and they said not now (F)',()=>{asked();S.said[S.c.ask]=true;D.F='on'}),
+  J('Owner','claimed','Claimed',()=>claimBy('me')),
+  J('Owner','wrong-person','Claimed by the wrong person',()=>claimBy('other')),
+  J('Owner','own-confirm','That’s Rosa Quint: confirm',()=>{S.o.dialog='own:rosa'}),
+  J('Owner','own','Claimed as your own identity',()=>op.claim(null,'rosa','owner')),
+  J('Owner','given-back','They gave it back (G)',()=>{claimBy('me');op.giveBack();D.G='on'}),
+  J('Owner','owner-eas','EAS not answering',()=>{S.eas=false}),
+  J('Owner','feed','Feed map: new author choice',()=>{S.o.screen='map';S.feed.mode='stand'}),
+  J('Owner','feed-claimed','Feed map: a claimed author',()=>{claimBy('me');S.o.screen='map'}),
+  J('Contributor','message','The message with the link',()=>{asked();S.person='me'}),
+  J('Contributor','invite','Blocked by the invite screen (A)',()=>{asked();atLink();D.A='gate'}),
+  J('Contributor','signed-out','Link opened, signed out',()=>{asked();atLink()}),
+  J('Contributor','new-person','Signed in, no identity yet',()=>{asked();atLink();S.c.on=true}),
+  J('Contributor','returning','Signed in, has identities',()=>{op.returning();asked();atLink();S.c.on=true}),
+  J('Contributor','running','Agree: publishing the identity',()=>{asked();atLink();S.c.on=true;S.c.run={ask:S.c.ask,isNew:true,name:NAME,i:0,hold:true}}),
+  J('Contributor','running-claim','Agree: recording the claim',()=>{asked();atLink();S.c.on=true;op.makeId(NAME);S.c.run={ask:S.c.ask,isNew:true,name:NAME,i:1,hold:true}}),
+  J('Contributor','closed','Tab closed partway',()=>{asked();S.person='me';S.c.on=true;op.makeId(NAME);S.c.run={ask:S.c.ask,isNew:true,name:NAME,i:1};S.c.closed=true}),
+  J('Contributor','claim-failed','The claim couldn’t be recorded',()=>{asked();atLink();S.c.on=true;op.makeId(NAME);S.c.run={ask:S.c.ask,isNew:true,name:NAME,i:1,end:'failed'}}),
+  J('Contributor','done','Done',()=>{claimBy('me');atLink()}),
+  J('Contributor','not-now','Not now',()=>{asked();atLink();S.c.on=true;S.c.step='notnow';S.said[S.c.ask]=true}),
+  J('Contributor','gave-back','Gave the byline back',()=>{claimBy('me');op.giveBack();atLink()}),
+  J('Contributor','identity-page','Their identity in the app',()=>{op.returning();claimBy('me');S.person='me';S.c.screen='app'}),
+  J('Dead ends','used','Link already used',()=>{claimBy('other');atLink()}),
+  J('Dead ends','lost','Someone else got there first',()=>{asked();op.makeId(NAME);op.other();atLink();S.c.on=true;S.c.run={ask:S.c.ask,isNew:true,name:NAME,i:1,end:'lost'}}),
+  J('Dead ends','cancelled','Ask cancelled',()=>{asked();op.end();atLink()}),
+  J('Dead ends','ended','Claim ended by the owner',()=>{claimBy('me');op.end();atLink()}),
+  J('Dead ends','no-key','Link missing its key',()=>{asked();atLink();S.c.fault='nokey'}),
+  J('Dead ends','no-ask','No such ask',()=>{asked();atLink();S.c.fault='notfound'}),
+  J('Dead ends','eas','EAS not answering',()=>{asked();atLink();S.eas=false}),
+  J('Reader','post-before','Post, before a claim',()=>open('post:tide')),
+  J('Reader','post-cached','Post, claimed, old copy from cache',()=>{claimBy('me');open('post:tide')}),
+  J('Reader','post-claimed','Post, claimed',()=>{claimBy('me');open('post:tide');open('post:tide')}),
+  J('Reader','post-ended','Post, after the claim ends',()=>{claimBy('me');past();open('post:tide');op.end();past();open('post:tide');open('post:tide')}),
+  J('Reader','byline-page','The byline’s page, before a claim',()=>open('stand')),
+  J('Reader','redirect','The byline’s old address, claimed',()=>{claimBy('me');open('stand');open('stand')}),
+  J('Reader','identity','The contributor’s page, claimed',()=>{op.returning();claimBy('me');open('id:jd')}),
+  J('Reader','identity-ended','The contributor’s page, after it ends',()=>{claimBy('me');op.end();open('id:mine')}),
+  J('Reader','directory','Directory, before a claim',()=>open('dir')),
+  J('Reader','directory-claimed','Directory, claimed',()=>{claimBy('me');open('dir');open('dir')}),
+  J('Reader','during','Published during a claim that ended (B)',()=>{claimBy('me');op.item('drain');op.end();open('post:drain')}),
+]
+/* A state that needs a decision turned borrows it until you leave the state. */
+function giveBackD(){ if (UI.lent) D=UI.lent; UI.lent=null }
+function jump(id){ const j=JUMPS.find(x=>x.id===id); if (!j) return false
+  giveBackD(); reset(); if (id==='owner-eas') asked(); const own={...D}; j.fn(); if (JSON.stringify(own)!==JSON.stringify(D)) UI.lent=own; S.state=id; history.replaceState(null,'','#state='+id); return true }
+
+/* ------------------------------------------------------------------ render */
+const $ = id => document.getElementById(id)
+const PEOPLE = {owner:'Owner', me:'Contributor', reader:'Reader'}
+const ago = s => s<60 ? `${s} s` : s<3600 ? `${Math.round(s/60)} min` : `${Math.round(s/3600)} h`
+function browser(){
+  const tab=(l,a,g,on)=>B('',l,a,g,`aria-pressed="${on}"`)
+  if (S.person==='owner') return `<div class="tabs">${tab('Identities','oscreen','ids',S.o.screen==='ids')}${tab('Feed map','oscreen','map',S.o.screen==='map')}</div><div class="addr"><span class="u">app.permapress.xyz/${S.o.screen==='ids'?'identities':'auto-publish/saltline-weekly'}</span></div>`
+  if (S.person==='me'){ const c=S.c, onLink=c.ask&&c.screen==='claim', busy=onLink&&c.run&&!c.closed&&!c.run.end
+    return `<div class="tabs">${tab('Messages','cscreen','msgs',c.screen==='msgs')}${c.ask&&!c.closed?tab('The link','cscreen','claim',c.screen==='claim'):''}${tab('Their app','cscreen','app',c.screen==='app')}</div>
+      <div class="addr"><span class="u">${c.screen==='msgs'?'Messages on Jane’s phone':c.screen==='app'?'app.permapress.xyz/identities':`app.permapress.xyz/claim/${c.fault==='notfound'?'0x0000…0000':askOf(c.ask).uid}`}</span>${onLink?B('mini',busy?'Close the tab now':'Close the tab','closeTab'):''}</div>` }
+  const r=S.r, who=S.claims.length?S.claims[S.claims.length-1].identity:S.me==='old'?'jd':S.ids.includes('mine')?'mine':null, g=r.shown
+  const u = r.page.startsWith('post:')?`saltline-press-8d21/${slug(TEXT[r.page.slice(5)][0])}-5e0a`:r.page==='dir'?'identities':'identities/'+IDENT[r.page==='stand'?'stand':r.page.slice(3)].url
+  return `<div class="tabs">${tab('Post','open','post:tide',r.page.startsWith('post:'))}${tab('The byline’s address','open','stand',r.page==='stand'||r.from)}${who?tab(`${nm(who)}’s own page`,'open','id:'+who,r.page==='id:'+who&&!r.from):''}${tab('Directory','open','dir',r.page==='dir')}</div>
+    <div class="addr"><span class="u">${r.from?'jane-doe-1a2b → ':''}permapress.xyz/${u}</span>${B('mini','Reload','reload')}</div>
+    <div class="copyinfo"><span>${{fresh:'Made for this visit.',cached:`A copy made ${ago(g.age)} ago. Good for ${g.left} s more.`,stale:`An old copy, made ${ago(g.age)} ago, served one last time. The next load is new.`}[g.how]}</span>${g.how==='cached'?B('mini','Let a minute pass','minute'):''}</div>` }
+function rail(){
+  const k=where(), n=NOTES[k]||['','',''], a=openAsk(), c=live()
+  const events=[
+    ['item','A new item by Jane Doe arrives in the feed', !S.posts.some(p=>p.id==='light')],
+    ['patItem','An item by a new author, Pat Imani, arrives', !S.posts.some(p=>p.id==='smoke') && !S.feed.held],
+    ['other','Someone else uses the link first', !!a && S.eas],
+    ['toggle:away',S.away?'Owner: back on the first device':'Owner: switch to another device', true],
+    ['toggle:eas',S.eas?'EAS stops answering':'EAS answers again', true],
+    ['toggle:copyFails',S.copyFails?'Allow copying again':'Browser refuses the next copy', true],
+    ['toggle:failNext',S.failNext?'Let the next claim work':'Make the next claim fail', true],
+    ['who',S.me==='new'?'Contributor: someone who already has identities':'Contributor: someone new', !S.claims.some(x=>x.by==='me') && !S.c.run && !S.ids.includes('mine')],
+    ['toggle:cache',UI.cache?'Reader: turn the cache off':'Reader: turn the cache on', true],
+  ]
+  const recs=[...S.asks.map(x=>[`Ask ${x.id}`, x.off?'revoked':firstClaim(x.id)?'used':'live', x.off]), ...S.claims.map((x,i)=>[`Claim ${i+1} by ${IDENT[x.identity].name}`, x.off?'revoked':x===c?'live':'has no effect', x.off])]
+  return `${B('gb','Back to the page','rail','','id="railclose" style="color:var(--ink);border-color:var(--ink)"')}
+  <section><h2>This screen</h2><p class="say">${n[1]}</p>${n[2]?`<div class="ask"><b>To settle</b>${n[2]}</div>`:''}
+    <div class="stack">${nexts().map(x=>B('go',x[0],x[1],x[2])).join('')}</div></section>
+  <section><details ${UI.dec?'open':''} data-ui="dec"><summary>Decisions</summary><div style="margin-top:6px">${DECISIONS.map(d=>`<div class="dec ${n[0].includes(d[0])?'here':''}"><div class="q">${d[0]}. ${d[1]}</div><div class="opts">${d[2].map(o=>B('',o[1],'decide',d[0]+':'+o[0],`aria-pressed="${D[d[0]]===o[0]}"`)).join('')}</div></div>`).join('')}
+    <p style="margin-top:6px">The first choice in each is the one recommended, except G, which is new. Amounts are made up, and who pays is undecided.</p></div></details></section>
+  <section><h2>Things that can happen</h2><div class="stack" style="margin-top:4px">${events.map(e=>B('ev',e[1],e[0].split(':')[0],e[0].split(':')[1]||'',e[2]?'':'disabled')).join('')}</div></section>
+  <section><details ${UI.recs?'open':''} data-ui="recs"><summary>On EAS now</summary>${recs.length?`<ul class="recs" style="margin-top:6px">${recs.map(r=>`<li><span class="${r[2]?'off':''}">${esc(r[0])}</span><span class="s">${S.toast&&S.toast.undo&&r[2]&&S.toast.fresh.includes(r[0])?'not sent yet':r[1]}</span></li>`).join('')}</ul>`:'<p style="margin-top:6px">No ask and no claim. The posts never change.</p>'}</details></section>
+  <details class="jump" ${UI.jump?'open':''} data-ui="jump"><summary>Jump to a state</summary>${[...new Set(JUMPS.map(j=>j.g))].map(g=>`<h3>${g}</h3>${JUMPS.filter(j=>j.g===g).map(j=>B('',j.label,'jump',j.id,`aria-current="${S.state===j.id}"`)).join('')}`).join('')}</details>` }
+let lastView=''
+function render(){
+  if (S.person==='reader' && !S.r.shown) open(S.r.page)
+  const f=document.activeElement, fk=f&&f.dataset&&f.dataset.act ? [f.dataset.act,f.dataset.arg,f.closest('#rail,#view,#browser,#over,#gbar')?.id] : null
+  $('gbar').innerHTML=`<span class="ttl">Claiming a byline</span><span class="seg" role="group" aria-label="Who you are">${Object.entries(PEOPLE).map(([k,v])=>B('',v,'person',k,`aria-pressed="${S.person===k}"`)).join('')}</span>
+    <span class="r"><span class="seg" id="widthseg" role="group" aria-label="Page width">${B('','Full','width','full',`aria-pressed="${UI.width==='full'}"`)}${B('','Phone','width','phone',`aria-pressed="${UI.width==='phone'}"`)}</span>${B('gb','Reset','restart')}${B('gb','Guide','rail','','id="railbtn"')}</span>`
+  $('wrap').classList.toggle('phone',UI.width==='phone')
+  $('browser').innerHTML=browser()
+  const v = S.person==='owner' ? appShell(S.o.screen==='ids'?'Identities':'Auto-publish',WALLET.owner,S.o.screen==='ids'?ownerIds():ownerMap())
+    : S.person==='me' ? {msgs:messages,claim:claimPage,app:myApp}[S.c.screen]() : readerPage()
+  $('view').innerHTML=v
+  $('over').innerHTML=(S.person==='owner'?ownerDialog():S.person==='me'&&S.c.dialog?signIn():'')
+    +(S.toast?`<div class="toast" role="status"><span>${S.toast.msg}</span>${S.toast.undo?B('verb','Undo','undo')+`<i class="drain" style="animation-delay:-${Date.now()-S.toast.at}ms"></i>`:''}</div>`:'')
+  $('rail').innerHTML=rail(); $('rail').classList.toggle('open',UI.rail)
+  const key=[S.person,S.o.screen,S.c.screen,S.r.page,S.person==='me'&&S.c.screen==='claim'?linkState():''].join(); if (key!==lastView){ $('view').scrollTop=0; lastView=key }
+  const dlg=document.querySelector('#over .dialog')
+  if (dlg && !(fk&&fk[2]==='over')) (dlg.querySelector('.btn:not(:disabled),button:not(:disabled)')||dlg).focus?.()
+  else if (fk){ const el=[...document.querySelectorAll(`#${fk[2]} [data-act="${fk[0]}"]`)].find(e=>e.dataset.arg===fk[1]); if (el) el.focus({preventScroll:true}) } }
+
+/* ------------------------------------------------------------------ behaviour */
+let timers=[]
+function stopTimers(){ timers.forEach(clearTimeout); timers=[]; clearTimeout(toastT) }
+const later=(ms,fn)=>{ const s=S; timers.push(setTimeout(()=>{ if (S===s){ fn(); render() } },ms)) }
+let toastT
+function say(msg, undo, fresh=[]){ clearTimeout(toastT); S.toast={msg,undo,fresh,at:Date.now()}; const s=S; toastT=setTimeout(()=>{ if (S===s){ S.toast=null; render() } },4000) }
+/* Nothing is sent until the 4 seconds are up; leaving the screen sends it. */
+function withUndo(msg, act){
+  const a=S.asks.map(x=>({...x})), c=S.claims.map(x=>({...x})), names=()=>[...S.asks.filter(x=>x.off).map(x=>`Ask ${x.id}`),...S.claims.map((x,i)=>x.off?`Claim ${i+1} by ${IDENT[x.identity].name}`:'').filter(Boolean)], before=names()
+  act(); say(msg, ()=>{ S.asks=a; S.claims=c }, names().filter(n=>!before.includes(n))) }
+function advance(){ const r=S.c.run; if (!r || r.end || S.c.closed || r.hold) return
+  later(2200,()=>{ if (S.c.run!==r || S.c.closed || r.hold) return
+    if (r.i===0){ op.makeId(r.name); r.i=1 }
+    else if (r.i===1){ const a=askOf(r.ask), f=firstClaim(r.ask)
+      if (S.failNext || !S.eas){ S.failNext=false; r.end='failed'; return }
+      if (f && f.by!=='me'){ r.end='lost'; return }
+      if (a.off){ S.c.run=null; return }
+      if (!f) op.claim(r.ask, r.isNew?'mine':r.pick, 'me'); r.i=2 }
+    else { S.c.run=null; return }
+    advance() }) }
+const X = {
+  person(p){ S.toast=null; clearTimeout(toastT); if (p==='reader') open(S.r.page); S.person=p; S.o.menu=null },
+  width(w){ UI.width=w }, rail(){ UI.rail=!UI.rail }, restart(){ giveBackD(); reset(); history.replaceState(null,'',location.pathname) },
+  jump(id){ jump(id); UI.rail=false; if (S.c.run) advance() },
+  decide(a){ const [k,v]=a.split(':'); D[k]=v; UI.lent=null },
+  inert(){ say('Only Jane Doe’s row works in this mockup.') },
+  nav(n){ if (S.person!=='owner') return X.inert2(); if (n==='Identities') X.oscreen('ids'); else if (n==='Auto-publish') X.oscreen('map'); else X.inert2() },
+  inert2(){ say('Not part of this mockup.') },
+  noInvite(){ say('The contributor has no code. This is as far as they get.') },
+  oscreen(s){ S.o.screen=s; S.o.menu=null; S.o.dialog=null },
+  menu(m){ S.o.menu=S.o.menu===m?null:m },
+  mode(m){ S.feed.mode=m; S.o.menu=null; if (m!=='hold' && S.feed.held) say('The held item stays held. This applies to the next one.') },
+  dlg(d){ S.o.dialog=d; S.o.menu=null; S.toast=null },
+  close(){ if (S.o.busy) return; S.o.dialog=null; S.c.dialog=false },
+  signAsk(){ S.o.busy=true; later(1500,()=>{ S.o.busy=false; op.ask(); S.away=false
+    if (S.copyFails){ S.copyFails=false; S.o.dialog='copyfail' } else { S.o.dialog=null; say(`Asked. Link copied: send it to ${NAME}.`) } }) },
+  signOwn(id){ S.o.busy=true; later(1500,()=>{ S.o.busy=false; S.o.dialog=null; S.asks.forEach(a=>a.off=true); op.claim(null,id,'owner'); say(`${PUB}’s posts by ${NAME} now name ${nm(id)}.`) }) },
+  copy(){ S.o.dialog=null; say('Link copied.') },
+  cancelAsk(){ withUndo('Ask cancelled. The link no longer works.', op.end) },
+  end(){ withUndo(`Claim ended. ${PUB}’s posts by ${NAME} show the ${W().one} again.`, op.end) },
+  giveBack(){ withUndo(`Byline given back. ${PUB}’s posts by ${NAME} say “byline kept by ${PUB}” again.`, op.giveBack) },
+  undo(){ const u=S.toast&&S.toast.undo; clearTimeout(toastT); S.toast=null; if (u) u() },
+  eas(){ S.eas=true },
+  sent(){ X.person('me'); S.c.screen='msgs'; const a=openAsk(); if (a) X.link(a.id) },
+  cscreen(s){ S.c.screen=s; S.c.dialog=false; if (s==='claim'&&!S.c.ask) S.c.screen='msgs' },
+  link(id){ const c=S.c; id=+id; c.screen='claim'; c.fault=null; S.toast=null
+    if (c.run && c.run.ask===id){ if (c.closed){ c.closed=false; c.run.resumed=true; c.run.hold=false; advance() } }
+    else { c.run=null; c.closed=false; if (c.ask!==id) c.step='read' } c.ask=id },
+  closeTab(){ const c=S.c; c.screen='msgs'; if (c.run && !c.run.end) c.closed=true; else { c.run=null; c.step='read'; c.fault=null } },
+  dlgC(){ S.c.dialog=true }, signin(){ S.c.dialog=false; S.c.on=true },
+  agree(){ const c=S.c; if (c.run) return; const isNew=c.pick==='new'; c.run={ask:c.ask,isNew,name:c.name.trim(),pick:c.pick,i:isNew?0:1}; advance() },
+  retry(){ delete S.c.run.end; S.eas=true; advance() }, unhold(){ S.c.run.hold=false; advance() },
+  notNow(){ S.c.step='notnow'; S.said[S.c.ask]=true }, again(){ S.c.step='read' },
+  openApp(){ S.c.screen='app' },
+  open(p){ S.toast=null; clearTimeout(toastT); open(p) },
+  reload(){ S.r.from ? open('stand') : open(S.r.page) }, minute(){ S.t+=60; X.reload() },
+  item(){ const id=S.posts.some(p=>p.id==='drain')?'light':'drain'; op.item(id); say(`“${TEXT[id][0]}” by ${NAME} was published.`) ; if (S.person==='reader') open('post:'+id) },
+  patItem(){ const m=S.feed.mode
+    if (m==='hold'){ S.feed.held=1; say('Held. Pat Imani points to nobody yet.') }
+    else { if (m==='stand') S.ids.push('pat'); S.posts.unshift(post('smoke',TODAY,m==='stand'?'pat':'name')); say(m==='stand'?`Published by Pat Imani, a new ${W().one}.`:'Published with the name as printed.') } },
+  other(){ op.other(); say('Janet Dole used the link.') },
+  toggle(k){ if (k==='cache') UI.cache=!UI.cache; else S[k]=!S[k]; if (S.person==='reader') X.reload() },
+  who(){ if (S.me==='new') op.returning(); else { S.me='new'; S.ids=S.ids.filter(i=>i!=='jd'&&i!=='tide'); S.posts=S.posts.filter(p=>p.id!=='own'); S.c.pick='new' } },
+}
+document.addEventListener('click', e => {
+  const t=e.target.closest('[data-act]')
+  if (!t){ if (S.o.menu && !e.target.closest('.menu')){ S.o.menu=null; render() } return }
+  if (t.disabled) return
+  const inRail=t.closest('#rail'), a=t.dataset.act
+  S.state = a==='jump' ? t.dataset.arg : ['decide','rail','width'].includes(a) ? S.state : ''
+  X[a](t.dataset.arg)
+  if (inRail && !['decide','rail'].includes(a)) UI.rail=false
+  render() })
+document.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.ui) UI[e.target.dataset.ui]=e.target.open }, true)
+document.addEventListener('change', e => { if (e.target.dataset.pick){ S.c.pick=e.target.dataset.pick; render() } })
+document.addEventListener('input', e => { if (e.target.id==='nn'){ S.c.name=e.target.value; const b=document.querySelector('[data-act="agree"]'); if (b) b.disabled=!S.c.name.trim() } })
+document.addEventListener('keydown', e => { if (e.key==='Escape'){ if (S.o.menu) S.o.menu=null; else if (UI.rail) UI.rail=false; else X.close(); render() } })
+addEventListener('hashchange', () => { const m=location.hash.match(/^#state=(.+)$/); if (m && jump(m[1])) render() })
+
+UI.jump = innerWidth>1000
+reset(); { const m=location.hash.match(/^#state=(.+)$/); if (m) jump(m[1]) }
+render()
+</script>
+</body>
+</html>

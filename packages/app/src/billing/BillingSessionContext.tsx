@@ -9,15 +9,16 @@ import {
   type ReactNode,
 } from 'react'
 import { failureToast } from '~/helpers/toast'
-import { signLoginPayload } from 'thirdweb/auth'
-import { useActiveWallet, useActiveWalletChain } from 'thirdweb/react'
 import * as billingApi from '~/helpers/billingApi'
 import type { BillingStatusResponse } from '~/helpers/billingApi'
 import { ApiError, isBillingEnabled } from '~/helpers/permapressApi'
+import { setPublishSession } from '~/helpers/publishPass'
 import { decodeJwtPayloadSub, isJwtExpired } from '~/helpers/jwtPayload'
-import { getAppChain } from '~/helpers/chain'
 import { readUserChoseDisconnect } from '~/helpers/syncInAppWalletAuthToken'
 import { clearBillingToken, readBillingToken, writeBillingToken } from '~/billing/billingToken'
+import { useWalletSession } from '~/wallet'
+import { createLoginMessage } from '~/wallet/loginMessage'
+import { connectedManagedAddress } from '~/wallet/seedAccount'
 
 /**
  * Wallets that have had a subscription in this browser. Survives disconnect (unlike the JWT) so
@@ -93,25 +94,31 @@ const noop: BillingSessionValue = {
   resumeSessionOnConnect: () => {},
 }
 
+/** A read of the billing status that has ended, with the token it was made with. */
+type StatusAnswer = { token: string; status: BillingStatusResponse | null; error: string | null }
+
 const BillingSessionContext = createContext<BillingSessionValue>(noop)
 
 export function BillingSessionProvider({ children }: { children: ReactNode }) {
-  const wallet = useActiveWallet()
-  const chain = useActiveWalletChain()
-  const account = wallet?.getAccount()
-  const address = account?.address
+  const session = useWalletSession()
+  const address = session?.address
 
   const billingEnabled = useMemo(() => isBillingEnabled(), [])
 
   const [token, setToken] = useState<string | null>(readBillingToken)
-  const [status, setStatus] = useState<BillingStatusResponse | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const currentToken = useRef(token)
+  currentToken.current = token
+  const [answer, setAnswer] = useState<StatusAnswer | null>(null)
+  /** The token whose status is being read. */
+  const [readingFor, setReadingFor] = useState<string | null>(null)
+  const [signingIn, setSigningIn] = useState(false)
+  /** Why a sign-in failed, or the session ended. */
+  const [sessionError, setSessionError] = useState<string | null>(null)
   const [resumePending, setResumePending] = useState(false)
 
   const clearToken = useCallback(() => {
     setToken(null)
-    setStatus(null)
+    setAnswer(null)
     clearBillingToken()
   }, [])
 
@@ -125,7 +132,7 @@ export function BillingSessionProvider({ children }: { children: ReactNode }) {
         clearToken()
         return
       }
-      setStatus(null)
+      setAnswer(null)
       return
     }
     if (!tokenMatchesWallet(token, address)) clearToken()
@@ -133,22 +140,29 @@ export function BillingSessionProvider({ children }: { children: ReactNode }) {
 
   const refreshStatus = useCallback(async () => {
     if (!token || !tokenMatchesWallet(token, address)) {
-      setStatus(null)
+      setAnswer(null)
       return
     }
-    setLoading(true)
-    setError(null)
+    setReadingFor(token)
+    setSessionError(null)
+    setAnswer((held) => held && { ...held, error: null })
     try {
-      const s = await billingApi.fetchBillingStatus(token)
-      setStatus(s)
-      if (s.status !== 'none' && address) rememberSubscriberWallet(address)
+      const status = await billingApi.fetchBillingStatus(token)
+      if (status.status !== 'none' && address) rememberSubscriberWallet(address)
+      // An answer for a session that has ended says nothing about the one open now.
+      if (token === currentToken.current) setAnswer({ token, status, error: null })
     } catch (e) {
-      // An expired or rejected session: sign in again rather than retry with it.
-      if (e instanceof ApiError && e.status === 401) clearToken()
-      setError(e instanceof Error ? e.message : String(e))
-      setStatus(null)
+      if (token !== currentToken.current) return
+      const message = e instanceof Error ? e.message : String(e)
+      if (e instanceof ApiError && e.status === 401) {
+        // An expired or rejected session: sign in again rather than retry with it.
+        clearToken()
+        setSessionError(message)
+      } else {
+        setAnswer({ token, status: null, error: message })
+      }
     } finally {
-      setLoading(false)
+      setReadingFor((reading) => (reading === token ? null : reading))
     }
   }, [token, address, clearToken])
 
@@ -159,31 +173,36 @@ export function BillingSessionProvider({ children }: { children: ReactNode }) {
   }, [billingEnabled, address, token, refreshStatus])
 
   const refreshSession = useCallback(async (): Promise<string | null> => {
-    if (!account || !address) return null
-    setLoading(true)
-    setError(null)
+    if (!session) return null
+    setSigningIn(true)
+    setSessionError(null)
     try {
-      const payload = await billingApi.fetchBillingAuthPayload(address, chain?.id)
-      const { signature, payload: signedPayload } = await signLoginPayload({ payload, account })
-      const newToken = await billingApi.loginBillingSession(signedPayload, signature)
+      const payload = await billingApi.fetchBillingAuthPayload(session.address, session.chain?.id)
+      const signature = await session.signMessage(createLoginMessage(payload))
+      const newToken = await billingApi.loginBillingSession(payload, signature)
       setToken(newToken)
       writeBillingToken(newToken)
       return newToken
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
-      setError(msg)
+      setSessionError(msg)
       failureToast(msg)
       return null
     } finally {
-      setLoading(false)
+      setSigningIn(false)
     }
-  }, [account, address, chain?.id])
+  }, [session])
 
   const ensureSession = useCallback(async (): Promise<string | null> => {
     if (!address) return null
     if (token && tokenMatchesWallet(token, address)) return token
     return refreshSession()
   }, [address, token, refreshSession])
+
+  // A publish asks for its upload pass outside React, and may do so after the wallet changed (0354).
+  const latestEnsureSession = useRef(ensureSession)
+  latestEnsureSession.current = ensureSession
+  useEffect(() => setPublishSession(() => latestEnsureSession.current()), [])
 
   // Once per sign-in, tell the API which managed account attests this wallet's records, so
   // PermaPress support can read them by attester (0219). Best effort: nothing waits on it.
@@ -194,8 +213,7 @@ export function BillingSessionProvider({ children }: { children: ReactNode }) {
     reportedManagedFor.current = token
     void (async () => {
       try {
-        const { getConnectedManagedAccountAddress } = await import('@seedprotocol/publish/thirdweb')
-        const managed = await getConnectedManagedAccountAddress(getAppChain())
+        const managed = await connectedManagedAddress()
         if (managed) await billingApi.reportManagedAccount(token, managed)
       } catch (err) {
         console.warn('reportManagedAccount failed', err)
@@ -208,17 +226,24 @@ export function BillingSessionProvider({ children }: { children: ReactNode }) {
   // Runs once the provider sees the connected address, not inside onConnect itself: signing
   // against a stale address would have its fresh token cleared by the wallet-match effect above.
   useEffect(() => {
-    if (!resumePending || !billingEnabled || !address || !account) return
+    if (!resumePending || !billingEnabled || !address) return
     setResumePending(false)
     if (tokenMatchesWallet(token, address)) return
     if (!isSubscriberWallet(address)) return
     void refreshSession()
-  }, [resumePending, billingEnabled, address, account, token, refreshSession])
+  }, [resumePending, billingEnabled, address, token, refreshSession])
 
   const sessionAddress = useMemo(
     () => (token ? decodeJwtPayloadSub(token)?.toLowerCase() ?? null : null),
     [token],
   )
+
+  // Shown only for the token it was read for, while that token's wallet is the connected one.
+  const mine =
+    answer && answer.token === token && sessionAddress === address?.toLowerCase() ? answer : null
+  const status = mine?.status ?? null
+  const error = sessionError ?? mine?.error ?? null
+  const loading = signingIn || (token !== null && readingFor === token)
 
   const value = useMemo((): BillingSessionValue => {
     if (!billingEnabled) {

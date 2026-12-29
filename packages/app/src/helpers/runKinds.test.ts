@@ -1,19 +1,28 @@
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { RUN_KINDS, RUN_NEEDS_SENTENCE } from './runKinds'
+import { isLive } from 'durable-runs'
+import { isRunWorking, RUN_KINDS, RUN_NEEDS_SENTENCE } from './runKinds'
+import { createStandInClaimRun } from '~/claim/claimRun'
 import { createAddWorkRun } from '~/services/addPortfolioWork/addPortfolioWorkRun'
 import { createFeedMapAuthorsRun } from '~/services/feedMapClose/feedMapAuthorsRun'
 import { createFeedMapCloseRun } from '~/services/feedMapClose/feedMapCloseRun'
 import { createSupportRequestRun } from '~/services/supportRequest/supportRequestRun'
 
 describe('run kinds (0262)', () => {
+  test('a waiting run is live but isn’t working', () => {
+    const all = ['pending', 'running', 'waiting', 'completed', 'failed', 'interrupted', 'stopped'] as const
+    expect(all.filter(isLive)).toEqual(['pending', 'running', 'waiting'])
+    expect(all.filter(isRunWorking)).toEqual(['pending', 'running'])
+  })
+
   test('each kind says what it needs, in words', () => {
     const kinds = [
       createAddWorkRun({} as never).kind,
       createFeedMapCloseRun({} as never).kind,
       createFeedMapAuthorsRun({} as never).kind,
       createSupportRequestRun({} as never).kind,
+      createStandInClaimRun({} as never).kind,
     ]
     for (const kind of kinds) expect(RUN_NEEDS_SENTENCE[RUN_KINDS[kind]?.needs as string as 'tab']).toBeTruthy()
   })

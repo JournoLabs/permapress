@@ -1,6 +1,6 @@
 import { getContract, readContract } from 'thirdweb'
 import { getClient, isSmartWalletDeployed } from '@seedprotocol/publish/thirdweb'
-import { getAppChain } from '~/helpers/chain'
+import { getAppChain } from '~/wallet/thirdweb/appChain'
 
 export type ManagedAccountAdminStatus = {
   admin: boolean

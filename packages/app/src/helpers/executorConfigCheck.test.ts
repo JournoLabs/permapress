@@ -17,7 +17,7 @@ mock.module('@seedprotocol/publish', () => ({
 }))
 
 mock.module('~/helpers/chain', () => ({
-  getAppChain: () => ({ id: 11155420 }),
+  appChainProfile: { id: 11155420 },
 }))
 
 const errorSpy = spyOn(console, 'error').mockImplementation(() => {})

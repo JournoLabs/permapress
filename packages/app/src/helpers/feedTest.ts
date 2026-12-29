@@ -133,7 +133,7 @@ export function skipReason(when: PublishWhen, unmet: number[], sources: SourceNo
 export function answerReason(answer: FeedTestAnswer): string | null {
   if (answer.outcome === 'publish' && answer.newStandIns?.length) {
     const names = answer.newStandIns
-    return `Under ${names.length === 1 ? 'a new stand-in' : 'new stand-ins'}: ${names.join(', ')}.`
+    return `Under ${names.length === 1 ? 'a new kept byline' : 'new kept bylines'}: ${names.join(', ')}.`
   }
   return answer.outcome === 'skip' ? answer.skipReason : answer.reason
 }

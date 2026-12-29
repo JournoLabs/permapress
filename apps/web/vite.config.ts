@@ -76,6 +76,10 @@ export default defineConfig(({ mode }) => {
       target: permapressApiOrigin,
       changeOrigin: true,
     },
+    '/api/publish': {
+      target: permapressApiOrigin,
+      changeOrigin: true,
+    },
     '/api/support-requests': {
       target: permapressApiOrigin,
       changeOrigin: true,

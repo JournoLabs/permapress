@@ -186,7 +186,7 @@ const FeedMapPublishConfirm: FC<Props> = ({
                 <span className="font-semibold tracking-tight">{record.name}</span>
                 <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-3">
                   {!run ? (
-                    record.standIn ? 'Stand-in' : record.kind
+                    record.standIn ? 'Kept byline' : record.kind
                   ) : published ? (
                     <>
                       <Seal label="Has a record" />
@@ -289,11 +289,12 @@ const FeedMapPublishConfirm: FC<Props> = ({
                 size="verb"
                 disabled={busy}
                 onClick={() => {
-                  for (const row of perItemRef.current) {
-                    rememberPublishCost(row.seedLocalId, {
-                      youPay: row.youPay,
-                      networkUsd: row.networkUsd,
-                    })
+                  for (const { seedLocalId } of copy.records) {
+                    const quoted = perItemRef.current.find((row) => row.seedLocalId === seedLocalId)
+                    rememberPublishCost(
+                      seedLocalId,
+                      quoted ? { youPay: quoted.youPay, networkUsd: quoted.networkUsd } : null,
+                    )
                   }
                   onConfirm()
                 }}

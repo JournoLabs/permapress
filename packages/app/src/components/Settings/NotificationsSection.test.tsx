@@ -60,7 +60,7 @@ const last = () => [...host.querySelectorAll<HTMLElement>('[role="switch"]')].at
 test('Held for a link says what it sends, and turns off', async () => {
   await draw()
   expect(host.textContent).toContain(
-    'An email when new items are held because their site doesn’t link to your PermaPress page.',
+    'An email when items are held because their site doesn’t link to your PermaPress page.',
   )
   await act(async () => last().click())
   expect(wrote).toEqual([{ feedLink: false }])

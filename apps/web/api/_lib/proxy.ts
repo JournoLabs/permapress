@@ -15,6 +15,18 @@ const FORWARDED_HEADERS = [
 ]
 
 /**
+ * The visitor's address, for the API's limits: it sees every request coming from Vercel. The secret
+ * shows the API that this function wrote it. Vercel overwrites `x-forwarded-for`, so a browser can't
+ * choose it.
+ */
+function visitorHeaders(req: VercelRequest): Record<string, string> {
+  const secret = process.env.WEB_PROXY_SECRET?.trim()
+  const address = req.headers['x-forwarded-for']
+  if (!secret || typeof address !== 'string' || !address) return {}
+  return { 'X-Permapress-Client-IP': address, 'X-Permapress-Proxy-Secret': secret }
+}
+
+/**
  * Forward a request to Django at PERMAPRESS_API_ORIGIN under its own path. Every function in `api/`
  * calls this, so the files there are the list of forwarded paths; vercelRoutes.test.ts checks they
  * cover what the app calls. Does not proxy Stripe webhooks (those hit api.permapress.xyz directly).
@@ -39,7 +51,7 @@ export async function proxyBillingRequest(
   const path = rewritten ? `/api/${rewritten}` : incoming.pathname
   const target = `${origin}${path}${incoming.search}`
 
-  const headers = new Headers()
+  const headers = new Headers(visitorHeaders(req))
   const auth = req.headers.authorization
   if (typeof auth === 'string') headers.set('Authorization', auth)
   const contentType = req.headers['content-type']

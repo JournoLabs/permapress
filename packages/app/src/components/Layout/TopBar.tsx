@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetTitle } from '~/components/ui/sheet'
 import { NavBody } from '~/components/Nav/LeftNav'
 import { RunningChip } from '~/components/Running/RunningCard'
 import { useRunningCard } from '~/hooks/useRunningCard'
-import ImprintConnectButton from '~/components/Wallet/ImprintConnectButton'
+import { WalletButton } from '~/wallet/WalletButton'
 
 const TopBar: FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -38,7 +38,7 @@ const TopBar: FC = () => {
           <div className="min-w-0 flex-1" aria-hidden="true" />
           <RunningChip card={card} onOpen={() => setMobileOpen(true)} />
           <div className="imprint-connect-slot flex shrink-0 items-center">
-            <ImprintConnectButton />
+            <WalletButton />
           </div>
         </div>
       </div>

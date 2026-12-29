@@ -57,12 +57,12 @@ function lede(actions: SupportRequestAction[]): string {
 const SupportRequestModal: FC = () => {
   const { request, modalOpen } = useSupportRequestState()
   const run = useSupportRequestRuns(request?.id)[0] ?? null
-  // A run that ended in this load keeps its words after the request closes.
+  // A run from this load keeps its words after the request closes, or the session ends under it.
   const [lastRun, setLastRun] = useState<typeof run>(null)
   useEffect(() => {
     if (run) setLastRun(run)
   }, [run])
-  const shown = run ?? (request === null ? lastRun : null)
+  const shown = run ?? (request ? null : lastRun)
 
   const actions: SupportRequestAction[] =
     request?.actions ?? (shown ? supportRequestInput(shown).actions : [])

@@ -11,6 +11,7 @@ import SeedImageOrMark from '~/components/Page/SeedImageOrMark'
 import { useSetPreviewStatus } from '~/components/Preview/PreviewGuest'
 import { isFilePropertyValueResolved } from '~/helpers/filePropertyValue'
 import { isValidEasAttestationUid } from '~/helpers/easAttestationUrl'
+import { hostClaimers } from '~/helpers/hostListings'
 import { relationIds } from '~/helpers/relationIds'
 
 /**
@@ -29,20 +30,25 @@ function hasImage(property: IItemProperty<any> | undefined): property is IItemPr
   return typeof property?.value === 'string' && property.value !== ''
 }
 
-/** Each author Identity as the byline reads it, in the Post's order, with its local portrait. */
+/**
+ * Each author Identity as the byline reads it, in the Post's order, with its local portrait. A
+ * claimed stand-in is its claimer, as the host prints it (0348).
+ */
 function usePreviewAuthors(authors: unknown) {
   const ids = relationIds(authors)
   return useQuery({
     queryKey: ['post-preview', 'authors', ids],
     queryFn: async (): Promise<PostAuthorSeed[]> => {
       const seeds: PostAuthorSeed[] = []
+      const keptUids: string[] = []
       for (const id of ids) {
         const { localId, uid } = getCorrectId(id)
         const identity = (await Item.find({ modelName: 'Identity', seedLocalId: localId, seedUid: uid })) as
-          | { seedUid?: string; seedLocalId?: string; displayName?: unknown; accent?: unknown; allProperties?: Record<string, IItemProperty<any>> }
+          | { seedUid?: string; seedLocalId?: string; displayName?: unknown; accent?: unknown; keptFor?: unknown; allProperties?: Record<string, IItemProperty<any>> }
           | null
           | undefined
         if (!identity) continue
+        if (identity.keptFor && identity.seedUid) keptUids.push(identity.seedUid)
         const avatar = identity.allProperties?.avatarImage
         const seed = {
           seedUid: identity.seedUid || identity.seedLocalId || id,
@@ -64,7 +70,15 @@ function usePreviewAuthors(authors: unknown) {
           ) : undefined,
         })
       }
-      return seeds
+      const claimers = await hostClaimers(keptUids)
+      const named = new Map<string, PostAuthorSeed>()
+      for (const seed of seeds) {
+        const claimer = claimers.get(seed.seedUid.toLowerCase())
+        // One of the author's own identities keeps its local portrait.
+        const today = claimer ? (seeds.find((s) => s.seedUid.toLowerCase() === claimer.seedUid.toLowerCase()) ?? claimer) : seed
+        if (!named.has(today.seedUid.toLowerCase())) named.set(today.seedUid.toLowerCase(), today)
+      }
+      return [...named.values()]
     },
   })
 }

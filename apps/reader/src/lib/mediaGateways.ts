@@ -75,7 +75,7 @@ type Probe = 'found' | 'missing' | 'failed'
 
 /**
  * `GET {base}/raw/{tx}`, body cancelled once the headers arrive. A 404 is an answer, so it closes
- * the circuit like a 2xx; a timeout, a network error or a 5xx counts against the gateway. A
+ * the circuit like a 2xx; a timeout, a network error or a 5xx counts against the gateway, and a 429 doesn't. A
  * half-open gateway is probed by every request, not only the first: the SDK would report it open
  * to all the others on the page while that one is in flight.
  */
@@ -87,6 +87,8 @@ async function probe(baseUrl: string, txId: string): Promise<Probe> {
       signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
     })
     await res.body?.cancel().catch(() => {})
+    // Our gateway's limit per address, which all our readers share. The next request may pass.
+    if (res.status === 429) return 'failed'
     if (res.ok || res.status === 404) recordGatewayHostSuccess(baseUrl)
     else recordGatewayHostFailure(baseUrl)
     return res.ok ? 'found' : res.status === 404 ? 'missing' : 'failed'

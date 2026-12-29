@@ -1,6 +1,6 @@
 import type { FC } from 'react'
 import { Loader2 } from 'lucide-react'
-import { useActiveAccount } from 'thirdweb/react'
+import { useWalletSession } from '~/wallet'
 import EmptyList from '~/components/Page/EmptyList'
 import { Button } from '~/components/ui/button'
 
@@ -17,12 +17,12 @@ type Props = {
 
 /** A list page's empty state with its one create button (0079). */
 const ListCreateNew: FC<Props> = ({ nouns, lede, action, onCreate, isCreating, error }) => {
-  const account = useActiveAccount()
+  const session = useWalletSession()
   return (
     <EmptyList
       title={`No ${nouns} yet`}
       lede={lede}
-      connectStrip={account ? undefined : `Connect an account to download ${nouns} you’ve already published.`}
+      connectStrip={session ? undefined : `Connect an account to download ${nouns} you’ve already published.`}
       error={error}
     >
       <Button

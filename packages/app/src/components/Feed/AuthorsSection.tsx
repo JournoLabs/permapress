@@ -6,6 +6,7 @@ import {
   normalizeLookupKey,
   type LookupSeparator,
 } from '@seedprotocol/mapping'
+import { UNNAMED } from '@permapress/imprint'
 import { Button, underlineActionClass } from '~/components/ui/button'
 import {
   Command,
@@ -18,6 +19,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '~/components/ui/popover'
 import { Switch } from '~/components/ui/switch'
 import { Seal } from '~/components/imprint'
+import { useStandInClaims } from '~/claim/useStandInClaims'
 import { IdentityAvatar } from '~/components/Identity/IdentityAvatar'
 import { keptByLine, NO_KEEPER_FACT } from '~/components/Feed/AuthorSlots'
 import { identityForRef, type OwnedIdentity, type StandInKeeper } from '~/hooks/useOwnedIdentityRows'
@@ -30,7 +32,13 @@ import {
   type PersonRow,
 } from '~/helpers/authorsSection'
 import { createIdentity } from '~/helpers/createIdentity'
-import { unassignedAuthorFact, type UnassignedAuthor, type UnassignedAuthorMode } from '~/helpers/unassignedAuthor'
+import { useFeature } from '~/helpers/features'
+import {
+  offeredUnassignedModes,
+  unassignedAuthorFact,
+  type UnassignedAuthor,
+  type UnassignedAuthorMode,
+} from '~/helpers/unassignedAuthor'
 import {
   bylineOf,
   namedParts,
@@ -48,7 +56,7 @@ const FIND_PAST = 12
 const MODE_LABEL: Record<Exclude<UnassignedAuthorMode, 'as_identity'>, string> = {
   hold: 'Hold the item until it points to someone',
   name_only: 'Publish with the name as printed',
-  as_stand_in: 'Publish under a new stand-in',
+  as_stand_in: 'Publish under a new kept byline',
 }
 
 type Props = {
@@ -135,14 +143,14 @@ const IdentityMenu: FC<MenuProps> = ({ part, current, identities, saved, canCrea
         <CommandEmpty>No identity matches.</CommandEmpty>
         {suggestion ? <CommandGroup heading="Suggested">{option(suggestion)}</CommandGroup> : null}
         {own.length > 0 ? <CommandGroup heading="Your identities">{own.map(option)}</CommandGroup> : null}
-        {standIns.length > 0 ? <CommandGroup heading="Stand-ins">{standIns.map(option)}</CommandGroup> : null}
+        {standIns.length > 0 ? <CommandGroup heading="Kept bylines">{standIns.map(option)}</CommandGroup> : null}
       </CommandList>
       {!part || exists ? null : canCreate && keeper === null ? (
         <p className="border-t border-rule px-3 py-2.5 text-[12.5px] text-ink-3">{NO_KEEPER_FACT}</p>
       ) : canCreate ? (
         <button type="button" className="block w-full border-t border-rule px-3 py-2.5 text-left hover:bg-wash" onClick={onNew}>
           <span className="block text-[13.5px] font-bold text-ink">
-            New {keeper ? 'stand-in' : 'identity'} “{part}”
+            New {keeper ? 'kept byline' : 'identity'} “{part}”
           </span>
           <span className="block text-[12px] text-ink-3">
             {keeper ? keptByLine(keeper, part) : 'For someone without one yet.'} Published {saved ? 'when you choose it' : 'when you save'}.
@@ -197,7 +205,7 @@ const PersonPicker: FC<PersonPickerProps> = ({ row, identities, saved, canCreate
           }`}
         >
           <span className="min-w-0 flex-1 truncate font-semibold">
-            {choice.kind === 'new' ? `New ${keeper ? 'stand-in' : 'identity'} “${part}”` : picked ? picked.name : `Choose who “${part}” is`}
+            {choice.kind === 'new' ? `New ${keeper ? 'kept byline' : 'identity'} “${part}”` : picked ? picked.name : `Choose who “${part}” is`}
           </span>
           <ChevronDown className="size-3.5 shrink-0 text-ink-3" aria-hidden />
         </button>
@@ -226,11 +234,13 @@ type TargetProps = {
   canCreate: boolean
   keeper?: StandInKeeper | null
   disabled?: boolean
+  /** The identity whose live claim answers for the stand-in this name points to (0348). */
+  claimedBy?: string
   onPoint: (refs: string[] | null) => void
 }
 
 /** The right side of a row: the identity this author points to, and the menu to change it (0294). */
-const Target: FC<TargetProps> = ({ name, entries, identities, saved, canCreate, keeper, disabled, onPoint }) => {
+const Target: FC<TargetProps> = ({ name, entries, identities, saved, canCreate, keeper, disabled, claimedBy, onPoint }) => {
   const [open, setOpen] = useState(false)
   const [people, setPeople] = useState<PersonRow[]>([])
   const [busy, setBusy] = useState(false)
@@ -268,7 +278,7 @@ const Target: FC<TargetProps> = ({ name, entries, identities, saved, canCreate, 
       setOpen(false)
       onPoint(next.filter((ref, i) => next.indexOf(ref) === i))
     } catch (err) {
-      setError(err instanceof Error ? err.message : keeper ? 'Couldn’t create that stand-in.' : 'Couldn’t create that identity.')
+      setError(err instanceof Error ? err.message : keeper ? 'Couldn’t create that kept byline.' : 'Couldn’t create that identity.')
     } finally {
       setBusy(false)
     }
@@ -277,7 +287,7 @@ const Target: FC<TargetProps> = ({ name, entries, identities, saved, canCreate, 
   const held = name.held > 0 ? <Chip>{name.entry ? `${name.held} held` : `Holding ${name.held}`}</Chip> : null
   const only = pointed.length === 1 ? pointed[0]! : undefined
   const draft = only && !only.published
-  const kind = only?.keptFor ? 'stand-in' : 'identity'
+  const kind = only?.keptFor ? 'kept byline' : 'identity'
   const face = name.entry ? (
     <>
       <Avatars people={pointed} />
@@ -291,9 +301,11 @@ const Target: FC<TargetProps> = ({ name, entries, identities, saved, canCreate, 
           <span className="block truncate text-[11.5px] text-ink-3">
             {saved ? `Draft ${kind}` : `New ${kind} · published when you save`}
           </span>
+        ) : claimedBy ? (
+          <span className="block truncate text-[11.5px] text-ink-3">Claimed by {claimedBy}</span>
         ) : only?.keptFor ? (
           <span className="block truncate text-[11.5px] text-ink-3">
-            {keeper?.ref === only.keptFor ? `Stand-in · kept by ${keeper.name}` : 'Stand-in'}
+            {keeper?.ref === only.keptFor ? `Byline kept by ${keeper.name}` : 'Kept byline'}
           </span>
         ) : null}
       </span>
@@ -460,12 +472,14 @@ const PersonRowPicker: FC<PersonPickerProps & { lead: string }> = ({ lead, ...pr
 type FallbackProps = {
   unassigned: UnassignedAuthor
   identities: OwnedIdentity[]
+  /** Whether a stand-in can be claimed here. */
+  claims: boolean
   disabled?: boolean
   onChange: (next: UnassignedAuthor) => void
 }
 
 /** What an item does when its author points to nobody yet (0184), as one menu (0294). */
-const FallbackMenu: FC<FallbackProps> = ({ unassigned, identities, disabled, onChange }) => {
+const FallbackMenu: FC<FallbackProps> = ({ unassigned, identities, claims, disabled, onChange }) => {
   const [open, setOpen] = useState(false)
   const fallback = identityForRef(identities, unassigned.ref)
   const label =
@@ -495,9 +509,8 @@ const FallbackMenu: FC<FallbackProps> = ({ unassigned, identities, disabled, onC
         <Command>
           <CommandList>
             <CommandGroup>
-              {/* A new stand-in is offered once claims ship, because its fact promises them (0251). */}
-              {(Object.keys(MODE_LABEL) as (keyof typeof MODE_LABEL)[])
-                .filter((mode) => mode !== 'as_stand_in' || unassigned.mode === mode)
+              {offeredUnassignedModes(unassigned.mode, claims)
+                .filter((mode) => mode !== 'as_identity')
                 .map((mode) => (
                   <CommandItem key={mode} value={mode} onSelect={() => choose({ mode })}>
                     <span>{MODE_LABEL[mode]}</span>
@@ -552,6 +565,18 @@ const AuthorsSection: FC<Props> = ({
   focusName = null,
 }) => {
   const support = useSupportSession()
+  const claims = useFeature('stand-in-claims') && keeper !== undefined
+  // The stand-ins these names point to; the entries keep naming them while a claim is live (0348).
+  const standInOf = (entry: LookupEntry | undefined) => {
+    const only = entry?.refs.length === 1 ? identityForRef(identities, entry.refs[0]!) : undefined
+    return claims && only?.keptFor && only.published ? only.seedUid : undefined
+  }
+  const claimed = useStandInClaims([...new Set(entries.flatMap((entry) => standInOf(entry) ?? []))])
+  const claimedBy = (entry: LookupEntry | undefined) => {
+    const claim = claimed.claims.get(standInOf(entry) ?? '')
+    if (!claim || claim === 'failed' || claim.state.kind !== 'claimed') return undefined
+    return claim.claimer?.name ?? UNNAMED.Identity
+  }
   const splitLabel = useId()
   const [added, setAdded] = useState<string[]>([])
   const [adding, setAdding] = useState(false)
@@ -662,6 +687,7 @@ const AuthorsSection: FC<Props> = ({
               canCreate={!support.active}
               keeper={keeper}
               disabled={disabled}
+              claimedBy={claimedBy(name.entry)}
               onPoint={(refs) => point(name, refs)}
             />
           </li>
@@ -758,6 +784,7 @@ const AuthorsSection: FC<Props> = ({
           <FallbackMenu
             unassigned={unassigned}
             identities={identities}
+            claims={claims}
             disabled={disabled}
             onChange={onUnassignedChange}
           />

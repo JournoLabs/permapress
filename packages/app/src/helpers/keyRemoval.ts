@@ -13,7 +13,7 @@ export type RemovalDeps = {
 
 export type RemovalOutcome = { kind: 'done' } | { kind: 'failed'; message: string } | { kind: 'unconfirmed' }
 
-type RevokeSdk = {
+export type RevokeSdk = {
   revokePublishAutomation(p: {
     managedAddress: string
     sessionKeyAddress: string
@@ -54,37 +54,6 @@ export async function revokeFor(k: KeyToRemove, sdk: RevokeSdk): Promise<void> {
     } catch (err) {
       console.warn(`keyRemoval: revoking authorization ${uid} failed; it stays live until it expires`, err)
     }
-  }
-}
-
-/** Seed's calls behind `revokeFor`, signed by the connected managed account as Seed's disconnect is. */
-export async function loadRevokeSdk(): Promise<RevokeSdk> {
-  const [thirdweb, publish, eas] = await Promise.all([
-    import('@seedprotocol/publish/thirdweb'),
-    import('@seedprotocol/publish'),
-    import('@seedprotocol/eas'),
-  ])
-  return {
-    revokePublishAutomation: (p) => thirdweb.revokePublishAutomation(p),
-    removeAutomationSessionKey: (p) => thirdweb.removeAutomationSessionKey(p),
-    liveAuthorizationUids: async ({ managedAddress, sessionKeyAddress }) => {
-      const rows = await eas.getPublishAuthorizationFromEas({
-        identities: [managedAddress],
-        sessionKeys: [sessionKeyAddress],
-        excludeRevoked: true,
-      })
-      return rows.map((row) => row.id)
-    },
-    revokeAuthorization: async (uid) => {
-      const managedWallet = thirdweb.getManagedAccountWallet()
-      await managedWallet.autoConnect({ client: thirdweb.getClient(), chain: thirdweb.getPublishThirdwebChain() })
-      const account = managedWallet.getAccount()
-      if (!account) throw new Error('Could not connect the managed publishing account.')
-      await publish.revokePublishAuthorization({
-        wallet: thirdweb.fromThirdwebAccount(account, { kind: 'smart' }),
-        uid,
-      })
-    },
   }
 }
 

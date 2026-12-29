@@ -1,4 +1,5 @@
 import { EventObject, fromCallback, }                   from 'xstate'
+import { ApiError, }                                    from '~/helpers/permapressApi'
 import { fetchText, fetchTextNeedsSession, }            from '~/platform/fetch'
 import { FromCallbackInput, ImportPostMachineContext, } from '~/types/machines'
 
@@ -31,7 +32,9 @@ export const requestHtml = fromCallback<EventObject, FromCallbackInput<ImportPos
       return
     }
     sendBack({ type : 'htmlReceived', html, },)
-  },).catch(() => {
-    sendBack({ type : 'requestHtmlFailure', },)
+  },).catch(( err, ) => {
+    // Too many imports for now: the page is fine, and only waiting helps.
+    const message = err instanceof ApiError && err.status === 429 ? err.message : undefined
+    sendBack({ type : 'requestHtmlFailure', message, },)
   },)
 },)

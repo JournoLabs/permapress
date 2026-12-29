@@ -13,7 +13,7 @@ mock.module('@seedprotocol/publish/thirdweb', () => ({
   isSmartWalletDeployed: (...args: unknown[]) => isSmartWalletDeployedMock(...args),
 }))
 
-mock.module('~/helpers/chain', () => ({
+mock.module('~/wallet/thirdweb/appChain', () => ({
   getAppChain: () => ({ id: 31337 }),
 }))
 

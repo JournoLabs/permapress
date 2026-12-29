@@ -208,10 +208,10 @@ const PublishHeadActions: FC<Props> = ({
     !publishButtonBusy &&
     (showPublishPill || publishPending)
 
-  const remember = () => {
-    // The run keeps what this Publish costs, never a remembered stale one.
-    if (seedLocalId && liveEstimate) rememberPublishCost(seedLocalId, snapshotPublishCost(liveEstimate))
-  }
+  // Called as the run starts, after any question. The run keeps what this Publish costs, never a
+  // remembered stale one or the last run's.
+  const remember = (quoted: PublishCostEstimate | null) =>
+    rememberPublishCost(seedLocalId, quoted ? snapshotPublishCost(quoted) : null)
 
   const hasPreview = preview != null
   useEffect(() => {
@@ -234,7 +234,6 @@ const PublishHeadActions: FC<Props> = ({
       onClick={() => {
         // The act itself answers the first-time note (0194).
         startStore.seeNote('publish')
-        remember()
         onPress()
       }}
       disabled={publishDisabled}
@@ -259,10 +258,14 @@ const PublishHeadActions: FC<Props> = ({
         askUpload.current = choice
         setAskOpen(true)
       } else {
+        remember(liveEstimate)
         onPublish(choice)
       }
     })
-  const runAskedPublish = () => onPublish(askUpload.current)
+  const runAskedPublish = () => {
+    remember(liveEstimate)
+    onPublish(askUpload.current)
+  }
   const closeAsk = () => setAskOpen(false)
 
   // The question opens from the pill: a popover under it, or a bottom sheet on a narrow screen.
@@ -477,8 +480,12 @@ const PublishHeadActions: FC<Props> = ({
         onOpenChange={setNewVersionOpen}
         estimate={estimate}
         onConfirm={() => {
-          remember()
-          afterUploadAnswer(onNewVersion)
+          // Read at the press: closing this dialog switches the estimate back to a patch.
+          const quoted = liveEstimate
+          afterUploadAnswer((choice) => {
+            remember(quoted)
+            onNewVersion(choice)
+          })
         }}
       />
       <PublishUploadDialog

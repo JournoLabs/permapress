@@ -26,7 +26,7 @@ let listFails = false
 const asked: string[] = []
 const toasts: string[] = []
 
-mock.module('thirdweb/react', () => ({ useActiveAccount: () => account }))
+mock.module('~/wallet', () => ({ useWalletSession: () => account ?? null }))
 mock.module('~/billing/BillingSessionContext', () => ({
   // As BillingSessionProvider: no session without a wallet.
   useBillingSession: () => ({
@@ -189,6 +189,8 @@ test('nothing is said of a page before the device has answered', async () => {
   expect(await tab()).toContain('Loading…')
 })
 
+/** Comes back from Checkout and polls without the pauses until the outcome is said. A fixed wait
+ *  runs out on a busy machine, and the late toast lands in the next test. */
 const polls = async () => {
   const timeout = dom.window.setTimeout
   dom.window.setTimeout = ((fn: () => void) => timeout(fn, 0)) as never
@@ -196,7 +198,10 @@ const polls = async () => {
   holder = 'nobody'
   try {
     await draw()
-    await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 150))))
+    const deadline = Date.now() + 4000
+    while (toasts.length === 0 && Date.now() < deadline) {
+      await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 5))))
+    }
   } finally {
     dom.window.setTimeout = timeout
   }

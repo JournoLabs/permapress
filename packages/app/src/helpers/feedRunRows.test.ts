@@ -108,8 +108,8 @@ test('an unpublished post has no page link', () => {
 
 test('a published run names the stand-ins it made (0251)', () => {
   expect(runRowState(run(8), true).detail).toBeNull()
-  expect(runRowState(run(8, { newStandIns: ['Jane Doe'] }), true).detail).toBe('by Jane Doe, a new stand-in')
-  expect(runRowState(run(8, { newStandIns: ['A', 'B', 'C'] }), true).detail).toBe('by A, B and C, new stand-ins')
+  expect(runRowState(run(8, { newStandIns: ['Jane Doe'] }), true).detail).toBe('by Jane Doe, a new kept byline')
+  expect(runRowState(run(8, { newStandIns: ['A', 'B', 'C'] }), true).detail).toBe('by A, B and C, new kept bylines')
 })
 
 test('an item waiting for its site to be read again says so', () => {

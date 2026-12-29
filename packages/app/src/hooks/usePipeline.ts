@@ -5,7 +5,7 @@ import {
   upsertFeedPipeline,
   type FeedPipelineResponse,
 } from '~/helpers/autoPublishApi'
-import { enrollAutomation } from '~/helpers/enrollAutomation'
+import { enrollAutomation } from '~/wallet/seedAccount'
 import { PAUSED_FACT } from '~/helpers/feedPipelineFacts'
 import { parsePublishWhen } from '~/helpers/feedMapWhen'
 import { useDisconnectAutomation } from '~/hooks/useDisconnectAutomation'

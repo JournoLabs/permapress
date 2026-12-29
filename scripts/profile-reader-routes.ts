@@ -40,7 +40,11 @@ async function runRoute(route: Route): Promise<string> {
   const { siteGetSeed } = await import(`${lib}/query`)
   const { relationUid, relationUids } = await import('@permapress/imprint')
   const postByline = resolve.postAuthors
-    ? async (post: { data: Record<string, unknown> }) => ({ authors: await resolve.postAuthors(post) })
+    ? async (post: { data: Record<string, unknown> }) => {
+        const read = await resolve.postAuthors(post)
+        // An array before claims (0348), then `{ authors, claimsUnread }`.
+        return { authors: Array.isArray(read) ? read : read.authors }
+      }
     : (resolve.postByline ??
       (async (post: { data: Record<string, unknown> }) => {
         const authors = []
@@ -61,7 +65,7 @@ async function runRoute(route: Route): Promise<string> {
     case '/publications':
       return `${(await listings.publicationDirectory()).length} rows`
     case '/identities':
-      return `${(await listings.identityDirectory()).length} rows`
+      return `${(await listings.identityDirectory()).rows.length} rows`
     case 'post': {
       const post = ok(await resolve.resolveHostPost(segments.post), 'post')
       const { authors } = await postByline(post)
@@ -76,7 +80,7 @@ async function runRoute(route: Route): Promise<string> {
     case 'publication': {
       const pub = ok(await resolve.resolvePublicationSegment(segments.pub, publicationPath), 'pub')
       const posts = await listings.postsForPublication(pub)
-      const people = await listings.publicationPeople(pub, posts)
+      const { people } = await listings.publicationPeople(pub, posts)
       return `${posts.length} posts, ${people.length} people`
     }
     case 'identity': {

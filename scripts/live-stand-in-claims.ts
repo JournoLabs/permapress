@@ -4,6 +4,8 @@
  *
  *   bun run live:stand-in-claims                 steps 1-5, about a minute
  *   bun run live:stand-in-claims --session-key   step 6: a stand-in an Auto-publish session key made
+ *   bun run live:stand-in-claims --asks          step 7: several Asks, and a link used twice. It leaves a
+ *                                                claimed stand-in with a post, for the Reader
  *
  * They can run at the same time, but share the twin's one node, so each takes longer than alone.
  *
@@ -155,13 +157,15 @@ publish.initPublish({
 await publish.PublishManager.ready()
 
 const { getClaims, claimsByIdentity } = await import('@seedprotocol/query')
-const { CLAIM_ASK_SCHEMA_UID, CLAIM_SCHEMA_UID } = await import('@seedprotocol/eas')
+const { CLAIM_ASK_SCHEMA_UID, CLAIM_SCHEMA_UID, getAttestationsFromEas } = await import('@seedprotocol/eas')
 const { privateKeyToAccount: thirdwebAccount, smartWallet } = await import('thirdweb/wallets')
-const { toPublishWallet } = await import('../packages/app/src/helpers/walletAdminAccount.ts')
+const { toPublishWallet } = await import('../packages/app/src/wallet/thirdweb/walletAdminAccount.ts')
 const { createIdentity, keepStandInFor } = await import('../packages/app/src/helpers/createIdentity.ts')
+const { setAndSave } = await import('../packages/app/src/helpers/propertySave.ts')
 const { runPublish } = await import('../packages/app/src/helpers/runPublish.ts')
 const { ensureAutomationSchemas } = await import('../packages/app/src/helpers/automationSchemas.ts')
 type PublishWallet = import('@seedprotocol/publish').PublishWallet
+type SavableProperty = import('../packages/app/src/helpers/propertySave.ts').SavableProperty
 
 // Seed logs every send's gas as `[seed:gas]`; the results are what this prints.
 const info = console.info
@@ -270,7 +274,7 @@ async function publishItem(modelName: string, seedLocalId: string, managed: stri
   const result = await runPublish({
     item: item as never,
     publishMode: 'patch',
-    activeAccount: undefined,
+    session: undefined,
     getAddressForPublish: async () => managed,
   })
   if (result.outcome !== 'started') throw new Error(`${modelName} didn't start: ${JSON.stringify(result)}`)
@@ -442,8 +446,80 @@ async function sessionKeyMain(): Promise<void> {
   check('and the contributor’s Claim is live', same((await liveClaimOn(keyStandInUid))?.claimUid, keyClaim.uid))
 }
 
+/** The app's own reads and writes. Its managed wallet and the page's address are stood in for. */
+async function appFunctions(owner: User, contributor: User, standInUid: string, identityUid: string): Promise<void> {
+  let sender = owner
+  const seedAccount = await import('~/wallet/seedAccount')
+  mock.module('~/wallet/seedAccount', () => ({ ...seedAccount, connectManagedWallet: async () => sender.managedWallet }))
+  const keys = await import('~/claim/claimKeys')
+  mock.module('~/claim/claimKeys', () => ({ ...keys, claimLink: (uid: string, key: string) => `/claim/${uid}#${key}` }))
+  const app = await import('~/claim/standInClaims')
+  const state = async () => (await app.readStandInClaims([standInUid])).get(standInUid)!
+
+  await app.askToClaim(standInUid)
+  const { askUid, link } = await app.askToClaim(standInUid)
+  const asked = await state()
+  check('askToClaim leaves one Ask, with its link', asked.kind === 'asked' && asked.link === link && asked.askUids.length === 1, JSON.stringify({ ...asked, link: null }))
+  const answered = await publish.attestClaim({ wallet: contributor.managedWallet, identityUid, askUid, askKey: keys.claimKeyFor(askUid)! })
+  await indexed(() => claimOn(standInUid), (c) => same(c?.claimUid, answered.uid))
+  check('readClaimLink says who claimed it', (await app.readClaimLink(askUid)).kind === 'claimed')
+  sender = contributor
+  await app.giveBack(answered.uid)
+  check('giveBack: the owner reads who gave it back', JSON.stringify(await state()).includes(identityUid) && (await state()).kind === 'none')
+  check('and the link says so', (await app.readClaimLink(askUid)).kind === 'givenBack')
+  sender = owner
+  const next = await app.askToClaim(standInUid)
+  await publish.attestClaim({ wallet: contributor.managedWallet, identityUid, askUid: next.askUid, askKey: keys.claimKeyFor(next.askUid)! })
+  await indexed(() => claimOn(standInUid), (c) => !!c)
+  await app.endAsOwner(standInUid)
+  check('endAsOwner ends the claim', !(await indexed(() => claimOn(standInUid), (c) => !c)))
+  check('and the link says so', (await app.readClaimLink(next.askUid)).kind === 'ended')
+}
+
+/** Why ending a claim revokes every live Ask (0348), and what a second Claim on one Ask does. */
+async function asksMain(): Promise<void> {
+  const [owner, first, second] = await Promise.all([user(), user(), user()])
+  step('7. Two Asks on one stand-in, and a link used twice')
+  const publicationUid = await publishPublication(owner)
+  const standInUid = await standInFor(owner, publicationUid, 'Jane Doe', false)
+  const draft = await Item.create({ modelName: 'Post', title: 'Low tide at the old cannery' } as never)
+  const written = await Item.find({ modelName: 'Post', seedLocalId: draft.seedLocalId, waitForReady: true })
+  if (!written) throw new Error('no post draft')
+  const fields = (written as unknown as { allProperties: Record<string, SavableProperty> }).allProperties
+  await setAndSave(fields.authors!, [standInUid])
+  await setAndSave(fields.publication!, publicationUid)
+  const postUid = await publishItem('Post', draft.seedLocalId, owner.managed)
+  const firstUid = await publishIdentity(first, 'Jane D.')
+  const secondUid = await publishIdentity(second, 'Not Jane')
+  await publish.ensureClaimSchemas(owner.managedWallet)
+
+  const asks = [
+    await publish.attestClaimAsk({ wallet: owner.managedWallet, standInUid }),
+    await publish.attestClaimAsk({ wallet: owner.managedWallet, standInUid }),
+  ] as const
+  const older = await publish.attestClaim({ wallet: first.managedWallet, identityUid: firstUid, askUid: asks[0].uid, askKey: asks[0].askKey })
+  const newer = await publish.attestClaim({ wallet: second.managedWallet, identityUid: secondUid, askUid: asks[1].uid, askKey: asks[1].askKey })
+  const liveIs = (uid: string) => indexed(() => claimOn(standInUid), (c) => same(c?.claimUid, uid))
+  check('with a claim on each Ask, the newer one is live', same((await liveIs(newer.uid))?.claimUid, newer.uid))
+  await publish.revokeClaimAsk({ wallet: owner.managedWallet, uid: asks[1].uid })
+  check('revoking only the newer Ask brings the older claim back', same((await liveIs(older.uid))?.claimUid, older.uid))
+  await publish.revokeClaimAsk({ wallet: owner.managedWallet, uid: asks[0].uid })
+  check('revoking both leaves none', !(await indexed(() => claimOn(standInUid), (c) => !c)))
+
+  await appFunctions(owner, first, standInUid, firstUid)
+
+  const ask = await publish.attestClaimAsk({ wallet: owner.managedWallet, standInUid })
+  const used = await publish.attestClaim({ wallet: first.managedWallet, identityUid: firstUid, askUid: ask.uid, askKey: ask.askKey })
+  await liveIs(used.uid)
+  const again = await publish.attestClaim({ wallet: second.managedWallet, identityUid: secondUid, askUid: ask.uid, askKey: ask.askKey })
+  // Wait for the indexer to have the second Claim, or the first being live would prove nothing.
+  await indexed(() => getAttestationsFromEas({ schemaUids: [CLAIM_SCHEMA_UID], ids: [again.uid] }), (found) => found.length === 1)
+  check('a second Claim on a used Ask is accepted by EAS and never live', same((await claimOn(standInUid))?.claimUid, used.uid))
+  console.log(`     left for the Reader: stand-in ${standInUid}, claimed by ${firstUid}, post ${postUid}, publication ${publicationUid}`)
+}
+
 try {
-  await (process.argv.includes('--session-key') ? sessionKeyMain() : main())
+  await (process.argv.includes('--session-key') ? sessionKeyMain() : process.argv.includes('--asks') ? asksMain() : main())
 } catch (e) {
   failures++
   console.error(`live:stand-in-claims: ${e instanceof Error ? (e.stack ?? e.message) : String(e)}`)

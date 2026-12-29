@@ -18,13 +18,15 @@ const calls: string[] = []
 let refusals: Record<string, 'attempt_open' | 'in_progress'> = {}
 /** A started run that ends in this state, by seedLocalId; success when absent. */
 let endStates: Record<string, string> = {}
+/** What the failed run's error was caused by, as Seed wraps it. */
+let failureCause: Error | undefined
 
 const realPublish = await import('@seedprotocol/publish')
 mock.module('@seedprotocol/publish', () => ({
   ...realPublish,
   waitForPublishActor: async (actor: ActorRef<any, any>) => {
     const { value } = actor.getSnapshot() as { value: string }
-    if (value !== 'success') throw new Error(value)
+    if (value !== 'success') throw new Error(`Publish of f1 failed at authorizing: ${value}`, { cause: failureCause })
   },
   PublishManager: {
     ...realPublish.PublishManager,
@@ -49,12 +51,13 @@ describe('runPublish', () => {
     calls.length = 0
     refusals = {}
     endStates = {}
+    failureCause = undefined
   })
 
   const params = (extra: Partial<Parameters<typeof runPublish>[0]> = {}) => ({
     item: fakeItem('root', 'Portfolio'),
     publishMode: 'new_version' as const,
-    activeAccount: null,
+    session: null,
     getAddressForPublish: async () => '0xabc',
     ...extra,
   })
@@ -131,6 +134,21 @@ describe('runPublish', () => {
         detail: 'Couldn’t publish the edited sections and clips first, so this wasn’t published. Try Publish again.',
       })
       expect(calls).toEqual(['start:f1:patch'])
+    })
+
+    test('the allowance stopping one says why, not to try again', async () => {
+      endStates = { f1: 'failure' }
+      const words = 'This publish needs 12 MB and you have 4 MB left. Nothing was uploaded.'
+      for (const [cause, detail] of [
+        [new realPublish.PublishNotAuthorizedError('f1', new Error(words)), words],
+        [
+          new Error('Batch upload failed: 402'),
+          'This publish is larger than what is left of your publishing allowance.',
+        ],
+      ] as const) {
+        failureCause = cause
+        expect(await runPublish(params({ publishFirst: [fakeItem('f1')] }))).toEqual({ outcome: 'failed', detail })
+      }
     })
 
     test('already publishing', async () => {

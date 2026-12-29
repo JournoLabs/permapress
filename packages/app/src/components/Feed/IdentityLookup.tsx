@@ -21,10 +21,12 @@ import {
   type LookupEntry,
 } from '~/helpers/feedMapLookup'
 import {
+  offeredUnassignedModes,
   unassignedAuthorFact,
   type UnassignedAuthor,
   type UnassignedAuthorMode,
 } from '~/helpers/unassignedAuthor'
+import { useFeature } from '~/helpers/features'
 import { outcomeToast } from '~/helpers/toast'
 import { useSupportSession } from '~/support/SupportSessionContext'
 import { identityForRef, type OwnedIdentity } from '~/hooks/useOwnedIdentityRows'
@@ -39,7 +41,7 @@ const MODE_LABEL: Record<UnassignedAuthorMode, string> = {
   hold: 'hold the item for me',
   as_identity: 'publish it as',
   name_only: 'publish it with the name only',
-  as_stand_in: 'publish it under a new stand-in',
+  as_stand_in: 'publish it under a new kept byline',
 }
 
 const SEPARATOR_LABEL: Record<LookupSeparator, string> = { and: '“ and ”', '&': '“ & ”', ',': '“, ”' }
@@ -57,8 +59,11 @@ type Props = {
   onSplitChange: (separators: LookupSeparator[] | null) => void
   unassigned: UnassignedAuthor
   onUnassignedChange: (next: UnassignedAuthor) => void
-  /** *New identity for each* is a first-visit tool, before the pipeline exists. */
-  offerBulk: boolean
+  /**
+   * The feed's authors list is saved, so a change is written at once, and a draft identity is
+   * published from a confirm rather than by Save. *New identity for each* is offered only before.
+   */
+  saved: boolean
   disabled?: boolean
   /** From `useOwnedIdentityRows`, read once by the page. */
   identities: OwnedIdentity[]
@@ -88,11 +93,13 @@ const IdentityLookup: FC<Props> = ({
   onSplitChange,
   unassigned,
   onUnassignedChange,
-  offerBulk,
+  saved,
   disabled,
   identities,
 }) => {
   const support = useSupportSession()
+  const standIns = useFeature('stand-ins')
+  const claims = useFeature('stand-in-claims') && standIns
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showAll, setShowAll] = useState(false)
@@ -219,11 +226,11 @@ const IdentityLookup: FC<Props> = ({
       assign(row.value, refs)
       if (made > 0) {
         outcomeToast(
-          `${made} draft identit${made === 1 ? 'y' : 'ies'} named from the feed. Published when you Save.`,
+          `${made} draft identit${made === 1 ? 'y' : 'ies'} named from the feed.${saved ? '' : ' Published when you Save.'}`,
         )
       }
     },
-    [assign, createDraft],
+    [assign, createDraft, saved],
   )
 
   const createForEach = useCallback(async () => {
@@ -395,7 +402,7 @@ const IdentityLookup: FC<Props> = ({
             onChange={(e) => setQuery(e.target.value)}
           />
         ) : null}
-        {offerBulk && !support.active && bulkable.length > 1 ? (
+        {!saved && !support.active && bulkable.length > 1 ? (
           <Button
             type="button"
             variant="outline"
@@ -600,10 +607,7 @@ const IdentityLookup: FC<Props> = ({
               }
             }}
           >
-            {/* Offered once claims ship, because its fact promises them (0251). */}
-            {(Object.keys(MODE_LABEL) as UnassignedAuthorMode[])
-              .filter((mode) => mode !== 'as_stand_in' || unassigned.mode === mode)
-              .map((mode) => (
+            {offeredUnassignedModes(unassigned.mode, claims).map((mode) => (
               <option
                 key={mode}
                 value={mode}

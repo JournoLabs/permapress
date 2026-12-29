@@ -6,6 +6,7 @@ import {
   emptyPublishWhen,
   isWhenActive,
   originWhenFields,
+  whenFieldChoices,
   whenNeedsValue,
   whenSampleFact,
   whenSentence,
@@ -103,7 +104,7 @@ const WhenSection: FC<WhenSectionProps> = ({
               disabled={disabled}
               onChange={(e) => setCondition(index, { field: e.target.value })}
             >
-              {fields.map((field) => (
+              {whenFieldChoices(cond.field, sources).map((field) => (
                 <option key={field.id} value={field.id}>
                   {field.label}
                 </option>

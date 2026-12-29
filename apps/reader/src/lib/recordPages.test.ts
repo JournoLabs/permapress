@@ -2,11 +2,15 @@
 // (0135), so what differs between them is only what the title decides.
 import { beforeEach, expect, mock, test } from 'bun:test'
 import type { SeedRecord } from './query'
-import { bodyUnreadCacheHeaders, postPageCacheHeaders } from './cacheHeaders'
+import { bodyUnreadCacheHeaders, liveIndexCacheHeaders, postPageCacheHeaders } from './cacheHeaders'
 
 const uid = (c: string) => `0x${c.repeat(64)}`
 let failed = false
 let bodyUnread = false
+/** EAS didn't answer for claims, so a claimed stand-in prints as itself (0348). */
+let claimsUnread = false
+/** Who the post's byline names today. */
+let authors: SeedRecord[] = []
 /** The title keeping the identity, when it is a stand-in (0246). */
 let keeper: SeedRecord | null = null
 /** What the shown version said, where it differs from the post now. */
@@ -16,15 +20,15 @@ const view = { publish, previous: null, current: true, before: null }
 
 mock.module('./listings', () => ({
   portfolioListing: async () => null,
-  postsForIdentity: async () => [],
+  postsForIdentity: async () => ({ posts: [], claimsUnread }),
   postsForPublication: async () => [],
-  publicationPeople: async () => [],
+  publicationPeople: async () => ({ people: [], claimsUnread }),
   publicationsByUid: async () => new Map(),
   publicationsFromPosts: () => [],
 }))
 mock.module('./resolve', () => ({
   identityKeeper: async () => keeper,
-  postAuthors: async () => [],
+  postAuthors: async () => ({ authors, claimsUnread }),
   postBodyUnread: () => bodyUnread,
 }))
 mock.module('./postHistory', () => ({
@@ -34,7 +38,7 @@ mock.module('./postHistory', () => ({
     version === 'known' ? { ...view, read: versionData ? { ...post, data: versionData } : post } : null,
 }))
 
-const { loadIdentityPage, loadPostPage, loadPostVersionPage } = await import('./recordPages')
+const { loadIdentityPage, loadPostPage, loadPostVersionPage, loadPublicationPage } = await import('./recordPages')
 
 const seed = (c: string, data: Record<string, unknown>) =>
   ({ seedUid: uid(c), timeCreated: 100, data }) as unknown as SeedRecord
@@ -44,6 +48,8 @@ const title = (data: Record<string, unknown> = {}) => seed('b', { name: 'Field N
 beforeEach(() => {
   failed = false
   bodyUnread = false
+  claimsUnread = false
+  authors = []
   versionData = null
   keeper = null
 })
@@ -124,4 +130,35 @@ test('a post or a title that hides earlier versions has no version pages', async
     loadPostVersionPage(of, publication, { version: 'known', changes: false })
   expect(await load(seed('a', { ...post.data, ...hidden }), null)).toBe('not_found')
   expect(await load(post, title(hidden))).toBe('not_found')
+})
+
+test("a version page prints today's claim", async () => {
+  // The version is from before the claim; its byline is whoever postAuthors names now.
+  versionData = { title: 'Tide tables', authors: [uid('e')] }
+  authors = [seed('9', { displayName: 'Jane D.' })]
+  const page = await loadPostVersionPage(post, null, { version: 'known', changes: false })
+  if (typeof page === 'string') throw new Error(page)
+  expect(page.authors.map((a) => a.seedUid)).toEqual([uid('9')])
+  expect(page.cache).toEqual(postPageCacheHeaders())
+})
+
+test('an unread claim takes the short cache headers on every page that prints a byline', async () => {
+  const caches = async () => {
+    const version = await loadPostVersionPage(post, null, { version: 'known', changes: false })
+    if (typeof version === 'string') throw new Error(version)
+    return [
+      (await loadPostPage(post, null)).cache,
+      version.cache,
+      (await loadIdentityPage(seed('c', { displayName: 'Jane Doe' }))).cache,
+      (await loadPublicationPage(title(), { host: 'example.com' })).cache,
+    ]
+  }
+  expect(await caches()).toEqual([postPageCacheHeaders(), postPageCacheHeaders(), liveIndexCacheHeaders(), liveIndexCacheHeaders()])
+  claimsUnread = true
+  expect(await caches()).toEqual(Array(4).fill(bodyUnreadCacheHeaders()))
+})
+
+test("an identity page takes the short headers when its address's claim was unread", async () => {
+  const page = await loadIdentityPage(seed('c', { displayName: 'Jane Doe' }), { claimsUnread: true })
+  expect(page.cache).toEqual(bodyUnreadCacheHeaders())
 })

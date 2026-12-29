@@ -150,7 +150,7 @@ const NotificationsSection: FC = () => {
           {feedLinkOn && preferences.feedLink !== undefined ? (
             <SettingRow
               label="Held for a link"
-              sentence="An email when new items are held because their site doesn’t link to your PermaPress page."
+              sentence="An email when items are held because their site doesn’t link to your PermaPress page."
               checked={preferences.feedLink}
               onCheckedChange={(next) =>
                 void flip({

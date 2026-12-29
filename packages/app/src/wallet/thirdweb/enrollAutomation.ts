@@ -10,7 +10,7 @@ import {
   prepareAutomationGrant,
 } from '~/helpers/autoPublishApi'
 import { ensureAutomationSchemas } from '~/helpers/automationSchemas'
-import { getAppChain } from '~/helpers/chain'
+import { getAppChain } from '~/wallet/thirdweb/appChain'
 
 /**
  * Enrolls the session key Auto-publish signs with, or does nothing for an active grant. Safe to run

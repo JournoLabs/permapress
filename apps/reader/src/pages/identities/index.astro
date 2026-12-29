@@ -7,11 +7,11 @@ import { DirectoryRow, HostFooter } from '@permapress/reader-ui'
 import DirectoryNav from '../../components/public/DirectoryNav.astro'
 import { identityDirectory } from '../../lib/listings'
 import { identityPath } from '@permapress/imprint'
-import { applyCache, liveIndexCacheHeaders } from '../../lib/cacheHeaders'
+import { applyCache, indexCacheHeaders } from '../../lib/cacheHeaders'
 
-applyCache(Astro, liveIndexCacheHeaders())
+const { rows, claimsUnread } = await identityDirectory()
 
-const rows = await identityDirectory()
+applyCache(Astro, indexCacheHeaders({ claimsUnread }))
 ---
 
 <PublicLayout title="Identities · PermaPress" description="A directory of bylines on PermaPress.">

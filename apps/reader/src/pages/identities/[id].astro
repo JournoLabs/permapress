@@ -4,11 +4,7 @@ export const prerender = false
 import IdentityView from '../../components/public/IdentityView.astro'
 import { resolveIdentitySegment } from '../../lib/resolve'
 import { loadIdentityPage } from '../../lib/recordPages'
-import {
-  applyCache,
-  liveIndexCacheHeaders,
-  negativeCacheHeaders,
-} from '../../lib/cacheHeaders'
+import { applyCache, negativeCacheHeaders, redirectCacheHeaders } from '../../lib/cacheHeaders'
 
 const { id } = Astro.params
 if (!id) {
@@ -20,12 +16,12 @@ if (resolved.status === 'not_found') {
   return new Response(null, { status: 404, headers: negativeCacheHeaders() })
 }
 if (resolved.status === 'redirect') {
-  return Astro.redirect(resolved.location, 301)
+  return new Response(null, { status: 301, headers: { ...redirectCacheHeaders(), Location: resolved.location } })
 }
 
-const page = await loadIdentityPage(resolved.seed)
+const page = await loadIdentityPage(resolved.seed, { claimsUnread: resolved.claimsUnread })
 
-applyCache(Astro, liveIndexCacheHeaders())
+applyCache(Astro, page.cache)
 ---
 
 <IdentityView page={page} />

@@ -21,7 +21,7 @@ let prompts = 0
 let ensureSession = async () => token
 const asked: string[] = []
 
-mock.module('thirdweb/react', () => ({ useActiveAccount: () => ({ address: '0xada' }) }))
+mock.module('~/wallet', () => ({ useWalletSession: () => ({ address: '0xada' }) }))
 mock.module('~/billing/BillingSessionContext', () => ({
   useBillingSession: () => ({ token, status: null, error: null, ensureSession }),
 }))

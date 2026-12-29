@@ -3,6 +3,7 @@
  * the owner allows and where the limit comes from.
  */
 import { shortenHex } from '@permapress/imprint'
+import { ApiError } from '~/helpers/permapressApi'
 
 /** Above the page, while acting for the owner. */
 export function supportLine(ownerAddress: string): string {
@@ -35,13 +36,15 @@ export const SUPPORT_NEEDS_PREMIUM =
  */
 export type SupportRefusal = 'access_off' | 'ended'
 
-/** A refusal code the API sends support (views._support_refused, _actor_from_request). */
+/** Whether an API error refuses support: a 401 whatever its words, or the owner's switch being off. */
 export function supportRefusalFor(err: unknown): SupportRefusal | null {
-  const message = err instanceof Error ? err.message : String(err)
-  if (message === 'support_access_off') return 'access_off'
-  if (/^(Invalid token|Unauthorized)$/.test(message)) return 'ended'
+  if (err instanceof Error && err.message === 'support_access_off') return 'access_off'
+  if (err instanceof ApiError && err.status === 401) return 'ended'
   return null
 }
+
+/** The first load got no answer, so nothing is known about the session. A reload asks again. */
+export const SUPPORT_LOAD_FAILED = 'Couldn’t load the owner’s Auto-publish. Reload to try again.'
 
 /** The page is read-only from here; the unsaved edit stays on screen (0219). */
 export function supportRefusalLine(refusal: SupportRefusal): string {

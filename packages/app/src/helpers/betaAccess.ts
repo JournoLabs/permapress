@@ -1,5 +1,5 @@
 import { DEFAULT_PUBLIC_HOST } from '@permapress/imprint'
-import { apiFetch } from '~/helpers/permapressApi'
+import { ApiError, apiFetch } from '~/helpers/permapressApi'
 import { isDesktopRuntime, readRuntimeEnv } from '~/platform/runtimeEnv'
 
 export const BETA_JWT_STORAGE_KEY = 'permapress_beta_jwt'
@@ -59,14 +59,20 @@ export async function redeemBetaInvite(code: string): Promise<{ token: string }>
   return { token: data.token }
 }
 
-export async function fetchBetaStatus(token: string): Promise<{ unlocked: true }> {
-  const data = await apiFetch<{ unlocked?: boolean }>('/api/beta/status', {
-    api: 'beta',
-    token,
-    fallback: 'Invite session is no longer valid.',
-  })
-  if (data.unlocked !== true) {
-    throw new Error('Invite session is no longer valid.')
+/**
+ * Whether the server still accepts this token: false only when it refused it. Throws when the check
+ * got no answer (offline, a proxy error, a 5xx), which says nothing about the token.
+ */
+export async function fetchBetaStatus(token: string): Promise<boolean> {
+  try {
+    const data = await apiFetch<{ unlocked?: boolean }>('/api/beta/status', {
+      api: 'beta',
+      token,
+      what: 'Invite check',
+    })
+    return data.unlocked === true
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) return false
+    throw err
   }
-  return { unlocked: true }
 }

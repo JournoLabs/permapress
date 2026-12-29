@@ -9,6 +9,15 @@ export type UnassignedAuthor = {
   name?: string
 }
 
+/**
+ * The choices to list, in order. Publishing under a new stand-in is offered where a stand-in can be
+ * claimed, because its fact promises that (0251); a feed already set to it keeps it listed.
+ */
+export const offeredUnassignedModes = (current: UnassignedAuthorMode, claims: boolean): UnassignedAuthorMode[] =>
+  (['hold', 'as_identity', 'name_only', 'as_stand_in'] as const).filter(
+    (mode) => mode !== 'as_stand_in' || claims || current === mode,
+  )
+
 export const HOLD_UNASSIGNED: UnassignedAuthor = { mode: 'hold' }
 
 export function parseUnassignedAuthor(input: {
@@ -74,7 +83,7 @@ export const republishDefault = (choice: UnassignedAuthor): UnassignedAuthor =>
 export function unassignedAuthorFact(choice: UnassignedAuthor, publicationName = 'This publication'): string {
   switch (choice.mode) {
     case 'as_stand_in':
-      return `${publicationName} publishes a public stand-in for each new name, with nobody checking it first, and keeps it until that person claims it. Their posts move to them when they do, and nothing is republished.`
+      return `${publicationName} publishes a public identity for each new name, with nobody checking it first, and keeps that byline until the person claims it. Their posts then show the identity they claimed it with. No post changes.`
     case 'as_identity':
       return 'The byline is that identity, for good: a published version can’t change. Assigning the real author later changes their next items, not that one.'
     case 'name_only':
@@ -105,7 +114,7 @@ export function unassignedNamesFact(
       : choice.mode === 'name_only'
         ? 'their items will publish with the name only'
         : choice.mode === 'as_stand_in'
-          ? 'their items will publish under new stand-ins'
+          ? 'their items will publish under new kept bylines'
           : 'their items will be held for you when they arrive'
   return `${names} assigned yet; ${then}.`
 }

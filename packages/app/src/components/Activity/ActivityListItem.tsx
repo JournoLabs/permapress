@@ -3,13 +3,14 @@ import { Link } from 'react-router'
 import { PublishManager, deletePublishProcessById } from '@seedprotocol/publish'
 import { CircleStop, MoreVertical, Trash2 } from 'lucide-react'
 import { outcomeToast } from '~/helpers/toast'
-import { isRecoverableAttestationRecord } from '~/components/PublishProcess/publishRunSteps'
+import { canStopPublish, isRecoverableAttestationRecord } from '~/components/PublishProcess/publishRunSteps'
 import {
   isAttestationOutcomeUnknownRecord,
   publishStatusLabel,
   PublishStatusIcon,
 } from '~/helpers/publishStatus'
 import { easSyncStatusLabel, EasSyncStatusIcon } from '~/helpers/easSyncStatus'
+import { publishStateValue } from '~/helpers/persistedSnapshot'
 import { activityDetailHref, type ActivityProcessRecord } from '~/helpers/activityProcesses'
 import {
   DropdownMenu,
@@ -33,14 +34,23 @@ const ActivityListItem: FC<ActivityListItemProps> = ({ activity }) => {
   const displayAsCanceled = publishRecord?.status === 'interrupted'
   const isRecoverableAttestation = isRecoverableAttestationRecord(publishRecord)
 
+  // Stopping one of these leaves its attempt open and blocks the next Publish (0275).
+  const isLivePublish = publishRecord?.status === 'in_progress'
+  const canStop =
+    isLivePublish && !isRecoverableAttestation && canStopPublish(publishStateValue(publishRecord.persistedSnapshot))
+
   const handleCancel = useCallback(() => {
     if (!publishRecord || publishRecord.status !== 'in_progress') return
     PublishManager.stopPublish(publishRecord.seedLocalId)
     outcomeToast('Publish canceled.')
   }, [publishRecord])
 
-  // Deleting a run that waits for Retry strands its attempt, and the next Publish is refused (0275).
-  const deleteHeld = isRecoverableAttestation
+  // Delete stops a live run first, so it is held where Stop is.
+  const deleteHeld = !isLivePublish || canStop
+    ? undefined
+    : isRecoverableAttestation
+      ? 'Open the run and Retry or Dismiss it first.'
+      : 'Checking whether the last attestation landed. Delete is back when that finishes.'
 
   const handleDelete = useCallback(() => {
     if (!publishRecord || deleteHeld) return
@@ -50,9 +60,6 @@ const ActivityListItem: FC<ActivityListItemProps> = ({ activity }) => {
     void deletePublishProcessById(publishRecord.id)
   }, [publishRecord, deleteHeld])
 
-  // Canceling a run that waits for Retry leaves its attempt open and blocks the next Publish.
-  const showCancel =
-    publishRecord != null && publishRecord.status === 'in_progress' && !isRecoverableAttestation
   const showMenu = isPublish
 
   const detailHref = activityDetailHref(activity)
@@ -116,18 +123,18 @@ const ActivityListItem: FC<ActivityListItemProps> = ({ activity }) => {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              {showCancel && (
+              {canStop && (
                 <DropdownMenuItem onSelect={handleCancel}>
                   <CircleStop className="mr-2 h-4 w-4" />
                   Stop
                 </DropdownMenuItem>
               )}
-              {showCancel && <DropdownMenuSeparator />}
+              {canStop && <DropdownMenuSeparator />}
               <DropdownMenuItem
                 className="text-danger focus:text-danger"
                 onSelect={handleDelete}
-                disabled={deleteHeld}
-                title={deleteHeld ? 'Open the run and Retry or Dismiss it first.' : undefined}
+                disabled={deleteHeld != null}
+                title={deleteHeld}
               >
                 <Trash2 className="mr-2 h-4 w-4" />
                 Delete

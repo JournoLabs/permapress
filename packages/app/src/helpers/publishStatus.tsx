@@ -16,13 +16,18 @@ export function isAttestationOutcomeUnknownRecord(
 
 export function publishStatusLabel(
   status: PublishProcessStatus,
-  options?: { isRecoverableAttestation?: boolean; isOutcomeUnknown?: boolean },
+  options?: {
+    isRecoverableAttestation?: boolean
+    isOutcomeUnknown?: boolean
+    /** No tab has the run, so there is no Retry to click. */
+    noRetry?: boolean
+  },
 ): string {
   if (status === 'in_progress' && options?.isOutcomeUnknown) {
-    return 'Not confirmed yet — click Retry'
+    return options.noRetry ? 'Not confirmed yet' : 'Not confirmed yet — click Retry'
   }
   if (status === 'in_progress' && options?.isRecoverableAttestation) {
-    return 'Attestation failed — click Retry'
+    return options.noRetry ? 'Attestation failed' : 'Attestation failed — click Retry'
   }
   switch (status) {
     case 'in_progress':

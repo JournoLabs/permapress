@@ -3,10 +3,10 @@ import {
   isManagedAccountPublishError,
   type CreatePublishOptions,
 } from '@seedprotocol/publish'
-import { ensureSmartWalletThenPublish } from '@seedprotocol/publish/thirdweb'
-import type { Account } from 'thirdweb/wallets'
 import type { ActorRef } from 'xstate'
 import { formatPublishFailureMessage } from '~/helpers/formatPublishFailureMessage'
+import type { WalletSession } from '~/wallet'
+import { publishFromSeedAccount } from '~/wallet/seedAccount'
 
 /** Why a Publish didn't start. */
 export type PublishRefusal =
@@ -41,15 +41,16 @@ export type StartPublishResult =
 
 /**
  * Starts a publish (Seed's modular executor path, 0228) and names why one didn't start. Every
- * publish the app starts comes through here; the App-Name tag is set once in `initPublish`.
+ * publish the app starts comes through here; the App-Name tag is set once in `initPublish`. The
+ * session isn't read yet: every session is a Seed account, whose wallet Seed finds itself.
  */
 export async function startPublish(
   item: Item<any>,
-  activeAccount: Account | null | undefined,
+  _session: WalletSession | null | undefined,
   getAddressForPublish: () => Promise<string | null>,
   options?: CreatePublishOptions,
 ): Promise<StartPublishResult> {
-  const result = await ensureSmartWalletThenPublish(item, activeAccount, getAddressForPublish, options)
+  const result = await publishFromSeedAccount(item, getAddressForPublish, options)
   switch (result.outcome) {
     case 'started':
       return { outcome: 'started', publish: result.publish }

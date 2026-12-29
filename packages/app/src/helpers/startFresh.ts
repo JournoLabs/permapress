@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import Dexie from 'dexie'
 import { getClient } from '@seedprotocol/sdk'
-import { clearInAppPublishSession } from '@seedprotocol/publish/thirdweb'
+import { clearPublishWallet } from '@seedprotocol/publish'
 import { BETA_JWT_STORAGE_KEY } from '~/helpers/betaAccess'
 import { getSeedChainConfig } from '~/helpers/chain'
 import { RUNS_DATABASE } from '~/services/runs/runsDatabase'
@@ -101,7 +101,7 @@ export async function startFresh(): Promise<void> {
   }
   const steps: Array<[string, () => Promise<void> | void]> = [
     [`opfs/${LEGACY_MOUNT_NAME}`, removeLegacyMount],
-    ['wallet session', clearInAppPublishSession],
+    ['wallet session', clearPublishWallet],
     ['runs', () => Dexie.delete(RUNS_DATABASE)],
     ['web storage', clearWebStorage],
   ]

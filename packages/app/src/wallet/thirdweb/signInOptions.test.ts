@@ -2,7 +2,7 @@
 import { expect, test } from 'bun:test'
 import { initPublish, type PublishConfig } from '@seedprotocol/publish'
 import { getWalletsForConnectButton } from '@seedprotocol/publish/thirdweb'
-import { SIGN_IN_OPTIONS, withSignInOptions } from './signInOptions'
+import { SIGN_IN_OPTIONS, withSignInOptions } from '../signInOptions'
 
 const SEED_DEFAULT = ['farcaster', 'email', 'passkey', 'phone']
 

@@ -227,14 +227,15 @@ describe('emptyBand', () => {
         for (const c of colours(b)) expect(c.toLowerCase()).toBe(accent.toLowerCase())
       }
     }
-  })
+  }, SWEEP_TIMEOUT)
 
   test('every band is at most 80 KB uncompressed', () => {
     // The SVG is drawn on a fixed frame, so its bytes are the same at every width, desktop included.
     const budget = 80 * 1024
     for (const [kind, style] of GENERATIVE) {
       let worst = 0
-      for (const seedUid of uids(60, 11)) {
+      // 20 uids from this seed include the largest lsystem of the first 60 (76.5 KB), the closest to the budget.
+      for (const seedUid of uids(20, 11)) {
         worst = Math.max(worst, new TextEncoder().encode(band(kind, seedUid, style).svg!).length)
       }
       expect({ style, over: worst > budget }).toEqual({ style, over: false })

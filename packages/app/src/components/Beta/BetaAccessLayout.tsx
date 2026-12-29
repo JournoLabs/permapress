@@ -1,7 +1,7 @@
 import { type FC, useEffect, useState } from 'react'
 import { Outlet, useSearchParams } from 'react-router'
 import { useBetaAccess } from '~/beta/BetaAccessContext'
-import BetaInviteGate from '~/components/Beta/BetaInviteGate'
+import BetaInviteGate, { BetaInviteUnchecked } from '~/components/Beta/BetaInviteGate'
 import LoadingScreen from '~/components/LoadingScreen'
 
 /**
@@ -9,12 +9,13 @@ import LoadingScreen from '~/components/LoadingScreen'
  * When disabled (or desktop), pass through immediately.
  */
 const BetaAccessLayout: FC = () => {
-  const { gateEnabled, unlocked, checking, error, redeem } = useBetaAccess()
+  const { gateEnabled, unlocked, checking, unchecked, error, redeem, checkAgain } = useBetaAccess()
   const [searchParams, setSearchParams] = useSearchParams()
   const [autoRedeeming, setAutoRedeeming] = useState(false)
 
   useEffect(() => {
-    if (!gateEnabled || unlocked || checking) return
+    // A kept token may still be good, so an invite link waits until it has been checked.
+    if (!gateEnabled || unlocked || checking || unchecked) return
     const invite = searchParams.get('invite')?.trim()
     if (!invite) return
 
@@ -32,10 +33,15 @@ const BetaAccessLayout: FC = () => {
     return () => {
       cancelled = true
     }
-  }, [gateEnabled, unlocked, checking, searchParams, setSearchParams, redeem])
+  }, [gateEnabled, unlocked, checking, unchecked, searchParams, setSearchParams, redeem])
 
   if (!gateEnabled) {
     return <Outlet />
+  }
+
+  // Ahead of the loading screen: the gate stays while Try again asks.
+  if (unchecked) {
+    return <BetaInviteUnchecked checking={checking} onTryAgain={checkAgain} />
   }
 
   if (checking || autoRedeeming) {

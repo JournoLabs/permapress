@@ -193,15 +193,16 @@ Who pays for each half is open question 24.
 `Identity.keptFor`, an optional Relation to Publication, is in schema v10: set when the stand-in is
 made and never changed. It counts only when the same attester made both seeds (0132's rule).
 
-There are no Ask or Claim schemas
+Seed 0.8.5 has the Ask and Claim schemas, and reads and writes them
 ([0293](./decisions/0293-a-claim-answers-an-ask-attestation.md)). The Ask is attested by the
 stand-in's attester, refUID the stand-in, with `address key`. The Claim is attested by the
 contributor, refUID the Ask (or the stand-in, when the stand-in's attester claims for their own
-identity), with `bytes32 identity` and `bytes key_signature`. Both are revocable. Hosts need to read
-the live Claim by stand-in uid and by identity uid:
-"Request: read claims on stand-in identities".
+identity), with `bytes32 identity` and `bytes key_signature`. Both are revocable. Hosts read the live
+Claim by stand-in uid with `getClaims` and by identity uid with `claimsByIdentity`. Neither takes a
+time, so a version pinned in another title prints today's claim.
 
-Host rows, not records: a *said not now* note per Ask uid.
+There are no host rows: **Not now** is noted nowhere
+([0348](./decisions/0348-a-claim-is-answered-in-the-app-and-moves-no-entry.md)).
 
 Who pays the Ask and the Claim is open question 24, as for Inclusion and Staff.
 
@@ -231,10 +232,11 @@ honest site-side filters:
   remote reads exclude revoked attestations by default
 
 Prefer extending `@seedprotocol/query` over filtering a huge `queryBySchema` page in `apps/reader`.
-`QueryBySchemaOptions` still offers only `limit` and `skip`.
+`QueryBySchemaOptions` filters by `attesters` and `uidPrefix`, not by a relation such as `publication`.
 
-**Phase 1 (site-side):** `apps/reader/src/lib/listings.ts` filters posts by publication / author and
-builds directory rows sorted by latest child seal, over a capped page. Until Inclusion exists the
+**Phase 1 (site-side):** `packages/imprint/src/listings.ts` reads a title's archive by its wallet, with
+no cap, and keeps the posts in it. Identity pages filter the newest 500 posts by author, and the
+directories build rows sorted by latest child seal from the same 500. Until Inclusion exists the
 archive is the owner’s own posts only. Replace with query helpers when available.
 
 ### Publication seed uid → account claim

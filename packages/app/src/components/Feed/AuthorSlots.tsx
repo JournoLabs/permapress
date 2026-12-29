@@ -16,12 +16,12 @@ import { IdentityAvatar } from '~/components/Identity/IdentityAvatar'
 import { bylineOf, namedParts } from '~/helpers/feedMapLookup'
 import { identityForRef, type OwnedIdentity, type StandInKeeper } from '~/hooks/useOwnedIdentityRows'
 
-/** The line under **New stand-in** (0246). */
+/** The line under **New kept byline** (0246). */
 export const keptByLine = (keeper: StandInKeeper, name: string) =>
   `Kept by ${keeper.name} until ${name} claims it with an identity of their own.`
 
-/** In place of **New stand-in** while the map has no publication (0246). */
-export const NO_KEEPER_FACT = 'Choose a publication to make a stand-in. A publication keeps it.'
+/** In place of **New kept byline** while the map has no publication (0246). */
+export const NO_KEEPER_FACT = 'Choose a publication to keep a byline. A publication keeps it.'
 
 export const quietButton = 'text-[12.5px] font-semibold text-ink-3 hover:text-ink disabled:opacity-50'
 
@@ -37,7 +37,7 @@ type PickerProps = {
   onAssign: (identity: OwnedIdentity) => void
   /** Absent in support mode: the owner creates identities (0219). */
   onCreate?: () => void
-  /** The name **New identity** or **New stand-in** uses. The string, or this person's part of a joint one. */
+  /** The name **New identity** or **New kept byline** uses. The string, or this person's part of a joint one. */
   createName?: string
   /**
    * Who keeps a new stand-in, null until there is a publication (0246). Absent while stand-ins are
@@ -173,7 +173,7 @@ export const AuthorPicker: FC<PickerProps> = ({
             >
               <span className="flex items-baseline justify-between gap-3 text-[13.5px] font-bold text-ink">
                 <span className="truncate">
-                  New {keeper ? 'stand-in' : 'identity'} “{createName}”
+                  New {keeper ? 'kept byline' : 'identity'} “{createName}”
                 </span>
                 <span className="text-[12px] font-medium text-ink-3">Draft</span>
               </span>

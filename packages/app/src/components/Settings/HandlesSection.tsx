@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FC } from 'react'
 import { useSearchParams } from 'react-router'
-import { useActiveAccount } from 'thirdweb/react'
+import { useWalletSession } from '~/wallet'
 import { Button, underlineActionClass } from '~/components/ui/button'
 import { HandleSheet, type HandleSheetIntent } from '~/components/Handles/HandleSheet'
 import RetireHandleDialog from '~/components/Handles/RetireHandleDialog'
@@ -236,7 +236,7 @@ function offerLine(standing: HandlesStanding, list: HandlesList): string {
 
 /** Settings › Handles (0285, 0303): the allowance, the rows, Claim a handle, and the check field. */
 const HandlesSection: FC = () => {
-  const account = useActiveAccount()
+  const session = useWalletSession()
   const handles = useHandles()
   const { list, standing, token, error, signIn, refresh } = handles
   const targets = useHandleTargets()
@@ -248,7 +248,7 @@ const HandlesSection: FC = () => {
   const [retiring, setRetiring] = useState<HandleRow | null>(null)
   const claimedOnReturn = useCheckoutReturn(handles, setSheet)
 
-  if (!account) {
+  if (!session) {
     return <p className="m-0 text-[14px] text-ink-3">Connect your wallet in the header to manage handles.</p>
   }
   if (!token) {

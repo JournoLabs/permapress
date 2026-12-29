@@ -1,5 +1,5 @@
-import type { LoginPayload } from 'thirdweb/auth'
 import { apiFetch, apiResponse } from '~/helpers/permapressApi'
+import type { LoginPayload } from '~/wallet/loginMessage'
 
 export type BillingStatusResponse =
   | {
@@ -81,6 +81,37 @@ export async function createBillingPortal(token: string, returnUrl: string): Pro
   return data.url
 }
 
+/** What a wallet has uploaded in the last 30 days, and may (0354). */
+export type PublishAllowance = {
+  usedBytes: number
+  limitBytes: number
+  /** When its oldest upload stops counting; null when none counts. */
+  freesAt: string | null
+}
+
+/** Null where there is no allowance. */
+export async function fetchPublishAllowance(token: string): Promise<PublishAllowance | null> {
+  const res = await apiResponse('/api/publish/allowance', {
+    token,
+    what: 'Publishing allowance',
+    pass: [404],
+  })
+  if (res.status === 404) return null
+  return res.json() as Promise<PublishAllowance>
+}
+
+/** The pass one publish uploads with; null where there is no allowance. */
+export async function requestPublishPass(token: string, bytes?: number): Promise<string | null> {
+  const res = await apiResponse('/api/publish/passes', {
+    token,
+    body: { bytes },
+    what: 'Upload pass',
+    pass: [404],
+  })
+  if (res.status === 404) return null
+  return ((await res.json()) as { pass: string }).pass
+}
+
 /** The owner's switches over PermaPress support (0219). */
 export type SupportAccessResponse = {
   enabled: boolean
@@ -118,7 +149,7 @@ export function updateSupportAccess(
 export type NotificationsResponse = {
   address: string | null
   /**
-   * `republish`: when a Re-publish finishes, or the server pauses it. `feedLink`: when new items are
+   * `republish`: when a Re-publish finishes, or the server pauses it. `feedLink`: when items are
    * held because their site doesn't link back (0345). Absent on older servers.
    */
   preferences: { supportChanges: boolean; supportRequests: boolean; republish?: boolean; feedLink?: boolean }

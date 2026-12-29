@@ -1,5 +1,7 @@
 import { createRuns, type RunEvent } from 'durable-runs'
 import { dexieStore } from 'durable-runs/dexie'
+import { createStandInClaimRun } from '~/claim/claimRun'
+import { claimRunDeps } from '~/claim/claimRunDeps'
 import { createAddWorkRun } from '~/services/addPortfolioWork/addPortfolioWorkRun'
 import { addWorkDeps } from '~/services/addPortfolioWork/addWorkDeps'
 import { feedMapAuthorsDeps, feedMapCloseDeps } from '~/services/feedMapClose/feedMapCloseDeps'
@@ -32,6 +34,7 @@ export const RUN_DEFINITIONS = [
   createFeedMapCloseRun(feedMapCloseDeps),
   createFeedMapAuthorsRun(feedMapAuthorsDeps),
   createSupportRequestRun(supportRequestDeps),
+  createStandInClaimRun(claimRunDeps),
 ]
 
 /** Above the routes, so no run depends on a page (0262). */

@@ -80,7 +80,8 @@ title (any revocation) is always free.
 Since [0302](./decisions/0302-inclusion-and-staff-are-attestation-pairs.md), every Offer, Ask,
 Accept and Agree, for posts and for masthead names, attests an Inclusion or Staff half, and
 [0293](./decisions/0293-a-claim-answers-an-ask-attestation.md)’s claim Ask and Claim are
-attestations too. Withdraw, Cancel, Remove and Leave are revocations.
+attestations too. Withdraw, Cancel, Remove and Leave are revocations. Until this is decided the claim
+screens show the cost line any publish shows, and none says claiming is free ([0348](./decisions/0348-a-claim-is-answered-in-the-app-and-moves-no-entry.md)).
 
 The working option is a thirdweb server verifier: an endpoint in `permapress-api` that decodes each
 user operation and sponsors inclusion attestations only for premium accounts. It works, but it makes
@@ -89,7 +90,8 @@ protocol-level answer worked out with the Seed Protocol developer**, possibly wi
 
 - an EAS schema resolver that enforces the pairing rules (and possibly fees) on-chain. 0302 and 0293 register
   their schemas with the zero resolver, so a resolver means new schema UIDs;
-- a verifying paymaster that reads an on-chain allowance or subscription registry;
+- a verifying paymaster that reads an on-chain allowance or subscription registry. It has to work with
+  EntryPoint v0.6, which our ManagedAccounts use;
 - per-title gas allowances funded by the title.
 
 Until then, decide nothing in the product that assumes who pays. The estimate beside the verb
@@ -274,7 +276,8 @@ post that names the stand-in to the contributor's identity. A feed that printed 
 different people, or for a desk that Jane only sometimes wrote, gives the contributor a choice between
 claiming posts they didn't write and claiming none. **Decide whether a claim can name a subset of
 posts (by version, which makes it a per-post record), or whether the owner splits the stand-in first
-and asks for each part.**
+and asks for each part.** The first version claims the whole stand-in ([0348](./decisions/0348-a-claim-is-answered-in-the-app-and-moves-no-entry.md)):
+the claim page lists the posts before **Agree**, and either side can end the claim.
 
 ### 40. What to call a stand-in
 
@@ -283,6 +286,9 @@ and asks for each part.**
 Save confirm. Readers never see it: they see *byline kept by {publication}*. **Decide the
 author-facing word before stand-ins ship.** It names a record the owner keeps for someone else, so
 it shouldn't read as a placeholder the reader is meant to ignore, or as the contributor's own identity.
+
+**Decided in [0348](./decisions/0348-a-claim-is-answered-in-the-app-and-moves-no-entry.md): authors see *kept byline*.** Code, schemas and the decision
+records keep *stand-in*.
 
 ## Smaller, but decided by default if ignored
 
@@ -394,16 +400,16 @@ refused.
 
 ### 18. Paymaster balance and Donate
 
-**Raised in study 22 §11.** Closed for copy by
-[0130](./decisions/0130-covered-still-names-the-dollars.md): the panel names
-a community wallet. It does not show a balance or offer Donate.
+**Raised in study 22 §11. Parked 2026-12-28.** No community wallet exists and none is being built,
+so the cost panel names no payer
+([0353](./decisions/0353-covered-does-not-say-who-pays.md)) and shows neither a balance nor Donate.
 
-What remains is the later surface: an observable wallet balance, and Donate
-from the connected wallet into that shared balance. Both are refused until
-the product can observe the number and perform the transfer (principles 14
-and 15). When they ship they live in this panel, not a new slot. The address
-becomes a checkable link (principle 08), not a hover `0x`. Write a record
-before drawing either.
+This reopens if a shared wallet that pays for publishing is built and covers the accounts PermaPress
+publishes from. Both stay refused until the product can observe the number and perform the transfer
+(principles 14 and 15). A wallet that releases donations in fixed amounts has two numbers, what it
+holds and what it can spend now, and the panel would need both. When they ship they live in this
+panel, not a new slot. The address becomes a checkable link (principle 08), not a hover `0x`. Write a
+record before drawing either.
 
 ### 26. A share link for an unpublished post
 

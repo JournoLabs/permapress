@@ -68,6 +68,15 @@ export function isPublishAwaitingRetry(value: string | null | undefined): boolea
   return describePublishRun(value ?? undefined).awaitingRetry
 }
 
+/**
+ * Whether Stop may end a run in this state. Stop removes the run and leaves its attestation attempt
+ * open, which blocks the next Publish until Seed lets a new run take the attempt over. So no Stop
+ * while Retry is the way on, nor while Seed reconciles an attempt or checks one before giving up.
+ */
+export function canStopPublish(value: string | null | undefined): boolean {
+  return !isPublishAwaitingRetry(value) && value !== 'reconcilingAttestations' && value !== 'checkingGiveUp'
+}
+
 /** The fields of a saved publish row that say whether it waits for Retry. */
 export type PublishRecordLike = {
   status: PublishProcessStatus

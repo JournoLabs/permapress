@@ -8,8 +8,9 @@ import {
   confirmRunFrom,
   feedMapRunCardRow,
   reconcilePublish,
-  type FeedMapCloseDeps,
-} from '~/services/feedMapClose/feedMapCloseRun'
+  type PublishRecordDeps,
+} from '~/services/feedMapClose/feedMapRunShared'
+import type { RunPlace } from '~/services/runs/stepAt'
 
 /**
  * Assigning a name to a draft identity on a saved feed (0185), as a durable run (0262): each draft
@@ -41,13 +42,15 @@ export type FeedMapAuthorsOutput = {
   pipeline: FeedPipelineResponse
 }
 
-export type FeedMapAuthorsDeps = Pick<
-  FeedMapCloseDeps,
-  'publishState' | 'retryPublish' | 'restoreGaveUp' | 'publishRecord' | 'sleep'
-> & {
+export type FeedMapAuthorsDeps = PublishRecordDeps & {
   /** A saved pipeline's entries, written at once and never pausing it (0185). */
   writeAuthors: (token: string, pipelineId: number, entries: LookupEntry[]) => Promise<FeedPipelineResponse>
 }
+
+/** An authors run's input and output. The engine keeps both as plain JSON, so their types are named here. */
+export const authorsInputOf = (run: Pick<RunRow, 'input'>) => run.input as unknown as FeedMapAuthorsInput
+/** Undefined until the run completes. */
+export const authorsOutputOf = (run: Pick<RunRow, 'output'>) => run.output as unknown as FeedMapAuthorsOutput | undefined
 
 export const FEED_MAP_AUTHORS_KIND = 'feed-map-authors'
 
@@ -96,13 +99,13 @@ const namesOf = (input: FeedMapAuthorsInput) => input.records.map((record) => re
 
 /** The confirm's run (0242). */
 export function authorsConfirmRunOf(input: {
-  run: RunRow
+  run: RunRow & RunPlace
   steps: StepRow[]
   hidden: boolean
   publishStepIndex: number
   closingStepIndex: number
 }): FeedMapConfirmRun {
-  const authors = input.run.input as unknown as FeedMapAuthorsInput
+  const authors = authorsInputOf(input.run)
   const names = namesOf(authors)
   return confirmRunFrom({
     ...input,
@@ -117,8 +120,8 @@ export function authorsConfirmRunOf(input: {
 }
 
 /** The run as a Running card row (0262). */
-export function authorsCardRun(run: RunRow & Partial<Pick<RunView, 'heldBy'>>, loadedAt: number): CardRun | null {
-  const input = run.input as unknown as FeedMapAuthorsInput
+export function authorsCardRun(run: RunRow & Partial<Pick<RunView, 'heldBy' | 'steps'>>, loadedAt: number): CardRun | null {
+  const input = authorsInputOf(run)
   const names = namesOf(input)
   return feedMapRunCardRow(run, loadedAt, {
     href: `/auto-publish/${input.pipelineId}`,

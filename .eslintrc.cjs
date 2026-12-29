@@ -34,13 +34,13 @@ module.exports = {
     {
       // One file names chains; everything else reads the chain profile.
       files: ['packages/**/*.{ts,tsx}', 'apps/**/*.{ts,tsx}'],
-      excludedFiles: ['packages/app/src/helpers/chain.ts'],
+      excludedFiles: ['packages/app/src/helpers/chain.ts', 'packages/app/src/wallet/thirdweb/appChain*.ts'],
       rules: {
         'no-restricted-imports': [
           'error',
           {
             paths: [
-              { name: 'thirdweb/chains', message: "Use getAppChain() from '~/helpers/chain'." },
+              { name: 'thirdweb/chains', message: "Use getAppChain() from '~/wallet/thirdweb/appChain'." },
               { name: 'viem/chains', message: "Use the chain profile from '~/helpers/chain'." },
             ],
           },

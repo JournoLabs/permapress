@@ -17,6 +17,8 @@ export type ImportPostMachineContext = {
   getSession: () => Promise<string | null>
   /** The step a failed import stopped at. */
   failedStep?: ImportPostFailedStep
+  /** What the server said about the failure, when the author can act on it. */
+  failureMessage?: string
 }
 
 export type FromCallbackInput<T, P = undefined> = {

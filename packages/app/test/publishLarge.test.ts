@@ -67,7 +67,7 @@ async function publish(h: PublishHarness, item: Item<any>, extra: Partial<RunPub
   const result: RunPublishResult = await runPublish({
     item,
     publishMode: 'patch',
-    activeAccount: h.account,
+    session: h.account,
     getAddressForPublish: () => h.getAddress(),
     ...extra,
   })

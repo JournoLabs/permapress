@@ -1,9 +1,11 @@
 import type { FC, ReactNode } from 'react'
 import { useParams, Navigate, Link } from 'react-router'
-import { usePublishProcessById } from '@seedprotocol/publish'
+import { usePublishProcessById, type PublishProcessRecord } from '@seedprotocol/publish'
 import { useEasSyncProcessById } from '@seedprotocol/react'
 import PageContainer from '~/components/Page/PageContainer'
 import PageHeader from '~/components/Page/PageHeader'
+import { PublishRunWayOnActions, PublishRunWayOnNote } from '~/components/PublishProcess/PublishRunWayOn'
+import { usePublishRun, type PublishRun } from '~/components/PublishProcess/usePublishRun'
 import { errorStepToLabel, isRecoverableAttestationRecord } from '~/components/PublishProcess/publishRunSteps'
 import {
   isAttestationOutcomeUnknownRecord,
@@ -14,6 +16,7 @@ import { easSyncStatusLabel, EasSyncStatusIcon } from '~/helpers/easSyncStatus'
 import {
   formatPublishRecordFailure,
   publishRecordTechnicalDetail,
+  withoutRetrySentences,
 } from '~/helpers/formatPublishFailureMessage'
 import { publishRecordItemHref } from '~/helpers/publishRecordRoutes'
 import type { ActivityProcessType } from '~/helpers/activityProcesses'
@@ -48,6 +51,9 @@ const ActivityDetailPage: FC = () => {
     isValidId && resolvedType === 'easSync' ? id : undefined,
   )
 
+  // Keyed by seed, so it is this run's only when this is the seed's newest.
+  const seedRun = usePublishRun(publishResult.record?.seedLocalId ?? '')
+
   // /activity/:recordId is the old short form of a publish run's page; old links still use it.
   if (processType == null && recordId) {
     return <Navigate to={`/activity/publish/${recordId}`} replace />
@@ -78,6 +84,13 @@ const ActivityDetailPage: FC = () => {
 
   const itemHref = publishRecord ? publishRecordItemHref(publishRecord) : null
   const isRecoverableAttestation = isRecoverableAttestationRecord(publishRecord)
+  const waitingRun =
+    isRecoverableAttestation && seedRun.latestRecord?.id === publishRecord?.id && seedRun.isRecoverable
+      ? seedRun
+      : null
+  /** No Retry here or in another tab, so nothing on the page names it. */
+  const noRetry = isRecoverableAttestation && (waitingRun?.noRetry ?? true)
+  const publishError = publishRecord ? formatPublishRecordFailure(publishRecord) : ''
   const easStatus = easSyncRecord?.status ?? 'failed'
   const failedAt =
     publishRecord && (publishRecord.status === 'failed' || isRecoverableAttestation)
@@ -126,6 +139,7 @@ const ActivityDetailPage: FC = () => {
                 {publishStatusLabel(publishRecord.status, {
                   isRecoverableAttestation,
                   isOutcomeUnknown: isAttestationOutcomeUnknownRecord(publishRecord),
+                  noRetry,
                 })}
               </>
             ) : (
@@ -141,15 +155,17 @@ const ActivityDetailPage: FC = () => {
           )}
           {record.errorMessage != null && record.errorMessage !== '' && (
             <Field label="Error" wide className="text-ink-2">
-              {publishRecord ? formatPublishRecordFailure(publishRecord) : record.errorMessage}
+              {publishRecord ? (noRetry ? withoutRetrySentences(publishError) : publishError) : record.errorMessage}
             </Field>
           )}
           {failedAt !== '' && (
-            <Field label={isRecoverableAttestation ? 'Retry available at' : 'Failed at'} wide>
+            <Field label={isRecoverableAttestation && !noRetry ? 'Retry available at' : 'Failed at'} wide>
               {failedAt}
             </Field>
           )}
         </dl>
+
+        {publishRecord && waitingRun && <WaitingRun record={publishRecord} run={waitingRun} />}
 
         {easSyncRecord && (
           <>
@@ -173,6 +189,23 @@ const ActivityDetailPage: FC = () => {
         )}
       </div>
     </PageContainer>
+  )
+}
+
+/** What the author can do with a run that waits for them (0275), or why they can't here. */
+function WaitingRun({ record, run }: { record: PublishProcessRecord; run: PublishRun }) {
+  if (run.waitsInOtherTab) return <PublishRunWayOnNote run={run} className="text-sm" />
+  return (
+    <div className="space-y-3">
+      {/* The fields above have the row's own error. */}
+      {!record.errorMessage && <p className="text-sm text-ink-2">{run.failureMessage}</p>}
+      <PublishRunWayOnNote run={run} className="text-sm" />
+      {run.publishProcess != null && (
+        <div className="flex flex-wrap items-center gap-2">
+          <PublishRunWayOnActions run={run} />
+        </div>
+      )}
+    </div>
   )
 }
 

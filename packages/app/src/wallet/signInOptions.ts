@@ -1,7 +1,8 @@
 import type { PublishConfig } from '@seedprotocol/publish'
-import type { InAppWalletAuth } from 'thirdweb/wallets'
 import { featureOn } from '~/helpers/features'
 import type { PermapressEnv } from '~/helpers/features'
+
+type SignInOption = NonNullable<NonNullable<PublishConfig['thirdweb']>['authOptions']>[number]
 
 /**
  * The **Sign in with Seed** modal's options, behind the `sign-in-options` flag. Seed passes
@@ -13,7 +14,7 @@ import type { PermapressEnv } from '~/helpers/features'
 // thirdweb-held key the account's admin, as email does. An author who later signs in with that same
 // wallet as their own admin would get a second account ("Change request: publish and unpublish with the author's own wallet as the account's admin").
 // Thirdweb draws these in a fixed order (email, then passkey), whatever the order here.
-export const SIGN_IN_OPTIONS: readonly InAppWalletAuth[] = ['email', 'passkey']
+export const SIGN_IN_OPTIONS: readonly SignInOption[] = ['email', 'passkey']
 
 /**
  * `thirdweb` for `initPublish`, with our sign-in options where `sign-in-options` is on. Where it is

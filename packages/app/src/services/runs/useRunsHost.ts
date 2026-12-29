@@ -1,16 +1,16 @@
 import { useEffect } from 'react'
-import { useActiveAccount } from 'thirdweb/react'
 import { useBillingSession } from '~/billing/BillingSessionContext'
-import { getAppChain } from '~/helpers/chain'
+import { appChainProfile } from '~/helpers/chain'
 import { useIsClientReady } from '~/hooks/useIsClientReady'
 import { runs } from '~/services/runs/appRuns'
 import { runAccess } from '~/services/runs/runAccess'
 import { useSupportSession } from '~/support/SupportSessionContext'
+import { useWalletSession } from '~/wallet'
 
 /** Hosted once, in `App`: tells the runs who this session is, and what has arrived. */
 export function useRunsHost(): void {
-  const account = useActiveAccount()
-  const address = account?.address?.toLowerCase()
+  const session = useWalletSession()
+  const address = session?.address.toLowerCase()
   const { token, ensureSession } = useBillingSession()
   const supportSession = useSupportSession()
   const support = supportSession.active
@@ -25,13 +25,13 @@ export function useRunsHost(): void {
   }, [token, supportToken, ensureSession])
 
   useEffect(() => {
-    runAccess.account = account ?? null
-    if (account) void runs.nudge('wallet')
-  }, [account])
+    runAccess.account = session
+    if (session) void runs.nudge('wallet')
+  }, [session])
 
   useEffect(() => {
     // Another account's or support mode's work doesn't resume under this session.
-    runAccess.scope = `${getAppChain().id}:${address ?? 'signed-out'}${support ? ':support' : ''}`
+    runAccess.scope = `${appChainProfile.id}:${address ?? 'signed-out'}${support ? ':support' : ''}`
     void runs.sweep()
   }, [address, support])
 

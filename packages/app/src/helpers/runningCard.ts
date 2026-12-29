@@ -24,7 +24,17 @@ export type CardRun = {
   elsewhere?: boolean
   /** Stopped until this tab's wallet publishes as the run's address; a reload doesn't help. */
   waitsForWallet?: boolean
+  /** A publish waiting for Retry: it hasn't ended, and the page it opens has Retry. */
+  waitsForRetry?: boolean
   startedAt: number
+}
+
+/**
+ * Opening a row that has ended is how it's put away (0159). One that is live, waits for the next
+ * load (0295) or waits for Retry hasn't ended, so it stays until it does or is dismissed.
+ */
+export function leavesWhenOpened(run: CardRun): boolean {
+  return run.phase !== 'live' && run.phase !== 'stopped' && !run.waitsForRetry
 }
 
 export type CardRow = CardRun & { text: string }

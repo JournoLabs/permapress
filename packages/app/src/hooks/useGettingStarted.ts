@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import type { IItem } from '@seedprotocol/sdk'
-import { useActiveAccount } from 'thirdweb/react'
+import { useWalletSession } from '~/wallet'
 import { useOwnedItems } from '~/hooks/useOwnedList'
 import { isValidEasAttestationUid } from '~/helpers/easAttestationUrl'
 import { startStore, useStartStore, type StartPath } from '~/helpers/gettingStarted'
@@ -25,7 +25,7 @@ function postRef(item: IItem<any>): PostRef {
  */
 export function useGettingStarted() {
   const store = useStartStore()
-  const account = useActiveAccount()
+  const session = useWalletSession()
   const { billingEnabled, isPremium, loading: billingLoading } = usePremiumEntitlement()
   const { items: visible, isLoading } = useOwnedItems('Post')
   const loaded = !isLoading
@@ -34,7 +34,7 @@ export function useGettingStarted() {
 
   const hasPublished = published != null
   const hasPost = visible.length > 0
-  const connected = account?.address != null
+  const connected = session != null
 
   useEffect(() => {
     if (loaded && hasPublished) startStore.observeLive()
@@ -74,7 +74,7 @@ export function useGettingStarted() {
     hasPost,
     hasPublished,
     connected,
-    address: account?.address ?? null,
+    address: session?.address ?? null,
     isPremium,
     billingLoading,
     /** The post the author would open next: a draft, else the latest published one. */

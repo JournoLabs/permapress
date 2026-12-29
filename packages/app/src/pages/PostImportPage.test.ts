@@ -19,8 +19,9 @@ const React = await import('react')
 const { act } = React
 
 const imported: string[] = []
+let failure: { status?: string; failedStep?: string; failureMessage?: string } = {}
 mock.module('~/services/importPost/useImportPost', () => ({
-  useImportPost: () => ({ importPost: async (url: string) => void imported.push(url), isLoading: false }),
+  useImportPost: () => ({ importPost: async (url: string) => void imported.push(url), isLoading: false, ...failure }),
 }))
 
 const { createRoot } = await import('react-dom/client')
@@ -33,6 +34,7 @@ afterEach(() => {
   root = null
   document.body.innerHTML = ''
   imported.length = 0
+  failure = {}
 })
 
 async function open() {
@@ -77,4 +79,17 @@ test('Import sends the trimmed address once', async () => {
   await press()
   expect(imported).toEqual(['https://example.com/a'])
   expect(alertText()).toBeNull()
+})
+
+test('a failed fetch says what the server said, or else that the page couldn’t be fetched', async () => {
+  const said = () => document.querySelector('[role="status"]')?.textContent
+  failure = { status: 'failure', failedStep: 'fetch', failureMessage: 'Too many requests. Try again later.' }
+  await open()
+  expect(said()).toBe('Too many requests. Try again later.')
+  act(() => root!.unmount())
+  document.body.innerHTML = ''
+
+  failure = { status: 'failure', failedStep: 'fetch' }
+  await open()
+  expect(said()).toBe('This page couldn’t be fetched. Nothing was saved.')
 })

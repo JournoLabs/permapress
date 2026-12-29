@@ -2,9 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { getCorrectId, type Item } from '@seedprotocol/sdk'
 import { useItem } from '@seedprotocol/react'
 import { useItemPublishStatus, type PublishMode } from '@seedprotocol/publish'
-import { useActiveWallet } from 'thirdweb/react'
 import { buttonVariants } from '~/components/ui/button'
-import { SIGN_IN_TITLE, useImprintSignIn } from '~/components/Wallet/ImprintConnectButton'
 import { settleOrphanedAttempts } from '~/helpers/attestationFailure'
 import { hasPublishedAnchorForPatch } from '~/helpers/easAttestationUrl'
 import { requestPublishPendingDiffRefresh } from '~/helpers/requestPublishPendingDiffRefresh'
@@ -13,6 +11,7 @@ import { useIsItemOwned } from '~/hooks/useIsItemOwned'
 import { usePortfolioPublishGraph } from '~/hooks/usePortfolio'
 import { usePublishHandler } from '~/hooks/usePublishHandler'
 import { usePublishPendingDiff } from '~/hooks/usePublishPendingDiff'
+import { SIGN_IN_TITLE, signIn, useWalletSession } from '~/wallet'
 
 type Options = {
   modelName: 'Post' | 'Publication' | 'Identity' | 'Portfolio'
@@ -79,14 +78,14 @@ export function useManagePublish({ modelName, routeId, beforePublish, publishEdi
   const diffLoading = pendingDiffLoading || publishGraphLoading
   const patchBlockedByNoPending = hasPublishedAnchor && !diffLoading && pendingCount === 0
 
-  const account = useActiveWallet()?.getAccount()
-  const getAddressForPublish = useCallback(async () => account?.address ?? null, [account?.address])
+  const session = useWalletSession()
+  const getAddressForPublish = useCallback(async () => session?.address ?? null, [session?.address])
 
   const { handlePublish, isPublishStarting, publishError, publishErrorDetail, clearPublishError } = usePublishHandler({
     item,
     modelName,
     seedLocalId,
-    activeAccount: account,
+    session,
     getAddressForPublish,
     isPublishActive: publishWorkActive,
     beforePublish,
@@ -102,12 +101,11 @@ export function useManagePublish({ modelName, routeId, beforePublish, publishEdi
     },
   })
 
-  const { signIn } = useImprintSignIn()
   /** The last Publish pressed, so Publish anyway repeats it. */
   const lastPublish = useRef<{ publishMode: PublishMode; upload?: { confirmUpload?: boolean } } | null>(null)
   const publish = (publishMode: PublishMode, upload?: { confirmUpload?: boolean }) => {
     lastPublish.current = { publishMode, upload }
-    if (!account?.address) {
+    if (!session?.address) {
       void signIn(`${SIGN_IN_TITLE} to publish`)
       return
     }
@@ -134,13 +132,13 @@ export function useManagePublish({ modelName, routeId, beforePublish, publishEdi
   const publishAnyway = async () => {
     const last = lastPublish.current
     if (!seedLocalId || !last) return
-    if (!account?.address) {
+    if (!session?.address) {
       void signIn(`${SIGN_IN_TITLE} to publish`)
       return
     }
     setPublishingAnyway(true)
     try {
-      if (!(await settleOrphanedAttempts(seedLocalId, account.address))) return
+      if (!(await settleOrphanedAttempts(seedLocalId, session.address))) return
       clearPublishError()
       publish(last.publishMode, last.upload)
     } finally {

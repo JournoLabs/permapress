@@ -1,7 +1,7 @@
 import type { PublishLockHolder, PublishProcessRecord } from '@seedprotocol/publish'
 import type { RunView } from 'durable-runs'
 import { isRecoverableAttestationRecord } from '~/components/PublishProcess/publishRunSteps'
-import { RUN_KINDS } from '~/helpers/runKinds'
+import { isRunWorking, RUN_KINDS } from '~/helpers/runKinds'
 
 /**
  * A run that is doing something now (0262): a Seed publish in progress and not waiting for Retry,
@@ -57,7 +57,7 @@ export function workingRuns(
     })
   }
   for (const run of appRuns) {
-    if (run.status !== 'pending' && run.status !== 'running') continue
+    if (!isRunWorking(run.status)) continue
     const intent = (run.input as { intent?: unknown } | undefined)?.intent
     out.push({
       kind: run.kind,

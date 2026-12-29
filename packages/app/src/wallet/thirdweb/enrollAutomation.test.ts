@@ -28,7 +28,7 @@ mock.module('@seedprotocol/publish/thirdweb', () => ({
   },
 }))
 mock.module('~/helpers/automationSchemas', () => ({ ensureAutomationSchemas: async () => {} }))
-mock.module('~/helpers/chain', () => ({ getAppChain: () => ({ id: 11155420 }) }))
+mock.module('~/wallet/thirdweb/appChain', () => ({ getAppChain: () => ({ id: 11155420 }) }))
 mock.module('~/helpers/autoPublishApi', () => ({
   prepareAutomationGrant: async () => {
     calls.push('prepare')

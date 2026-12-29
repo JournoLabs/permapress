@@ -465,4 +465,47 @@ describe('what the screens show', () => {
       support_access_on: 'waiting',
     })
   })
+
+  test('waiting for an account: what is done stays done, and the next action waits', async () => {
+    const actions = [words('support_access_on'), words('renew_automation'), words('retry_failed')]
+    const runs = engine(world(new EffectLedger()), { resources: { ...resources, wallet: () => null } })
+    const { id } = await runs.start('support-request', { ...INPUT, actions })
+    expect((await runs.wait(id)).waitingFor).toBe('wallet')
+    const [view] = await runs.list()
+    expect(actionStates(view!, actions)).toEqual({
+      support_access_on: 'done',
+      renew_automation: 'running',
+      retry_failed: 'waiting',
+    })
+    runs.close()
+  })
+
+  test('a reconnect nobody can confirm fails its own row', async () => {
+    const store = memoryStore()
+    // Left open mid-step: each engine has its own locks, so to the second one this tab is gone.
+    const closedTab = engine(world(new EffectLedger(), { renew: () => new Promise(() => {}) }), { store })
+    const { id } = await closedTab.start('support-request', INPUT)
+    while ((await closedTab.get(id))?.run.currentStep?.key !== 'renew_automation') await Bun.sleep(5)
+    const runs = engine(world(new EffectLedger(), { actionDone: async () => null }), { store })
+    await runs.sweep()
+    expect((await runs.wait(id)).waitingFor).toBe('answer')
+    const [view] = await runs.list()
+    expect(actionStates(view!, INPUT.actions)).toEqual({
+      remove_old_key: 'done',
+      renew_automation: 'failed',
+      turn_feeds_on: 'waiting',
+      retry_failed: 'waiting',
+      support_access_on: 'waiting',
+    })
+    runs.close()
+  })
+
+  test('between two steps, finished actions stay done', () => {
+    const steps = [{ key: 'remove_old_key', status: 'completed', attempt: 1, startedAt: 1 }]
+    expect(actionStates(row({ currentStep: null, steps }), INPUT.actions)).toMatchObject({
+      remove_old_key: 'done',
+      renew_automation: 'running',
+      turn_feeds_on: 'waiting',
+    })
+  })
 })

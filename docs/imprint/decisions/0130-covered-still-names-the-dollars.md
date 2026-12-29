@@ -1,6 +1,6 @@
 # 0130 — Covered still names the dollars
 
-- **Status** — Accepted
+- **Status** — Accepted; the sentences naming a community wallet superseded by [0353](./0353-covered-does-not-say-who-pays.md)
 - **Date** — 2026-09-25
 - **Argued in** — study 22 §11
 - **Supersedes** — [0129](./0129-estimate-is-a-fact-beside-publish.md)’s clause that a $0.00 you-pay omits the fact, and the panel’s omission of a covered leg’s dollars

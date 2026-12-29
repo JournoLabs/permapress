@@ -1,6 +1,6 @@
 import { setPublishWallet, type PublishWallet } from '@seedprotocol/publish'
 import type { Account, Wallet } from 'thirdweb/wallets'
-import { toPublishWallet } from '~/helpers/walletAdminAccount'
+import { toPublishWallet } from '~/wallet/thirdweb/walletAdminAccount'
 import { readPublishHoldersAgain } from '~/hooks/usePublishLockHolders'
 
 /**
