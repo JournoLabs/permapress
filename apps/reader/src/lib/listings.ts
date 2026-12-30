@@ -30,6 +30,7 @@ export const {
     titles: siteConfig().scope === 'titles' ? siteScope.titles : undefined,
     keep: siteScope.keep,
     hides: siteScope.hides,
+    origin: siteConfig().origin,
   },
 )
 

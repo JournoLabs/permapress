@@ -52,6 +52,9 @@ const { createSiteScope } = await import('./siteScope')
 const scopeOf = (more: Record<string, string>) =>
   createSiteScope(readSiteSettings({ SITE_ADDRESS: 'words.example.org', ...more }), reads as never)
 let scope = createSiteScope(PERMAPRESS_SITE, reads as never)
+/** The site the pages are on, which decides whose address a title's own can stand in for (0361). */
+let site = PERMAPRESS_SITE
+mock.module('./siteConfig', () => ({ siteConfig: () => site }))
 mock.module('./siteScope', () => ({
   siteScope: {
     shows: (s: SeedRecord) => scope.shows(s),
@@ -84,6 +87,7 @@ beforeEach(() => {
   authors = []
   versionData = null
   keeper = null
+  site = PERMAPRESS_SITE
   scope = createSiteScope(PERMAPRESS_SITE, reads as never)
   scopeReads = []
   scopeDown = false
@@ -157,6 +161,55 @@ test('a version page names the same canonical page as the post page (0343)', asy
       expect(version.canonicalPath).toBe(current.canonicalPath)
     }
   }
+})
+
+const OWN = 'https://words.example.org'
+const OWN_TITLE = `${OWN}/field-notes-bbbbbbbb`
+const OWN_POST = `${OWN_TITLE}/tide-tables-aaaaaaaa`
+const networkSite = readSiteSettings({ SITE_ADDRESS: 'net.example.org', SITE_SCOPE: 'network' })
+const shelfSite = readSiteSettings({ SITE_ADDRESS: 'shelf.example.net', SITE_SCOPE: 'titles', SITE_TITLES: uid('b') })
+
+/** What a title's page, its post's page and that post's version pages name as canonical. */
+async function canonicals(publication: SeedRecord, of = post) {
+  const versions = await Promise.all(
+    [false, true].map(async (changes) => {
+      const page = await loadPostVersionPage(of, publication, { version: 'known', changes })
+      if (typeof page === 'string') throw new Error(page)
+      return page.canonicalUrl
+    }),
+  )
+  const current = (await loadPostPage(of, publication)).canonicalUrl
+  expect(versions).toEqual([current, current])
+  return { title: (await loadPublicationPage(publication, { host: 'example.com' })).canonicalUrl, post: current }
+}
+
+test("a title's own site is canonical for its page, its posts and their versions (0361)", async () => {
+  for (const on of [PERMAPRESS_SITE, networkSite]) {
+    site = on
+    expect(await canonicals(title({ homeAddress: OWN }))).toEqual({ title: OWN_TITLE, post: OWN_POST })
+  }
+})
+
+test("a post's original page comes before its title's own site, which a post without one names", async () => {
+  const both = title({ homeAddress: OWN, canonicalHome: 'source' })
+  expect(await canonicals(both)).toEqual({ title: OWN_TITLE, post: 'https://example.com/' })
+  const noOriginal = seed('a', { title: 'Tide tables', slug: 'tide-tables' })
+  expect(await canonicals(both, noOriginal)).toEqual({ title: OWN_TITLE, post: OWN_POST })
+})
+
+test('an address cleared or that is no https origin, and a post in no title, keep the page here', async () => {
+  const none = { title: undefined, post: undefined }
+  for (const homeAddress of ['http://words.example.org', '']) {
+    expect(await canonicals(title({ homeAddress }))).toEqual(none)
+  }
+  expect((await loadPostPage(post, null)).canonicalUrl).toBeUndefined()
+})
+
+test('a titles site names itself, whatever address its title has, but for an original page', async () => {
+  site = shelfSite
+  expect(await canonicals(title({ homeAddress: OWN }))).toEqual({ title: undefined, post: undefined })
+  const both = title({ homeAddress: OWN, canonicalHome: 'source' })
+  expect(await canonicals(both)).toEqual({ title: undefined, post: 'https://example.com/' })
 })
 
 test('a post or a title that hides earlier versions has no version pages', async () => {

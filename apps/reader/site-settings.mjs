@@ -12,6 +12,7 @@ export const PERMAPRESS_SITE = Object.freeze({
   scope: 'network',
   titles: Object.freeze([]),
   hidden: new Set(),
+  indexed: new Set(),
   index: true,
   credit: false,
   permapress: true,
@@ -28,6 +29,8 @@ export class SiteSettingsError extends Error {
 
 /** The one setting allowed beside `SITE_PERMAPRESS=on`: a secret, which is no part of the above. */
 const BESIDE_PERMAPRESS = ['SITE_PERMAPRESS', 'SITE_PROFILE_TOKEN']
+
+const RECORD_ID = /^0x[0-9a-f]{64}$/i
 
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 
@@ -67,7 +70,7 @@ export function readSiteSettings(env) {
     for (const item of (value(setting) ?? '').split(',')) {
       const given = item.trim()
       if (!given) continue
-      if (/^0x[0-9a-f]{64}$/i.test(given)) ids.add(given.toLowerCase())
+      if (RECORD_ID.test(given)) ids.add(given.toLowerCase())
       else {
         problems.push(
           `${setting} has "${given}", which is not a full record ID. Write 0x and 64 hex digits, ` +
@@ -127,7 +130,25 @@ export function readSiteSettings(env) {
     )
   }
 
-  const index = onOrOff('SITE_INDEX', false)
+  const indexing = value('SITE_INDEX') ?? 'off'
+  const index = indexing === 'on'
+  const indexed = new Set()
+  if (!index && indexing !== 'off') {
+    const items = indexing.split(',').map((item) => item.trim()).filter(Boolean)
+    if (!items.length || !items.every((item) => RECORD_ID.test(item))) {
+      problems.push(
+        `SITE_INDEX is "${indexing}". Write on, off, or the full record IDs of the titles to index, ` +
+          'with commas between them.',
+      )
+    } else {
+      for (const item of items) indexed.add(item.toLowerCase())
+    }
+  }
+  for (const id of indexed) {
+    if (scope === 'network' && hidden.has(id)) {
+      problems.push(`${id} is in both SITE_INDEX and SITE_HIDDEN. Remove it from one of them.`)
+    }
+  }
   if (scope === 'titles' && value('SITE_INDEX') !== undefined) {
     problems.push(
       'SITE_INDEX is only for SITE_SCOPE=network. Remove it: with SITE_SCOPE=titles, search ' +
@@ -144,6 +165,7 @@ export function readSiteSettings(env) {
     scope,
     titles,
     hidden,
+    indexed,
     index,
     credit,
     permapress: false,

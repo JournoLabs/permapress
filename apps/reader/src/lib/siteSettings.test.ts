@@ -33,6 +33,7 @@ describe('readSiteSettings', () => {
       scope: 'titles',
       titles: [ONE],
       hidden: new Set(),
+      indexed: new Set(),
       index: false,
       credit: true,
       permapress: false,
@@ -144,19 +145,38 @@ describe('readSiteSettings', () => {
   })
 
   test('lets a network site ask to be indexed', () => {
-    expect(readSiteSettings({ ...network, SITE_INDEX: 'on' }).index).toBe(true)
-    expect(readSiteSettings({ ...network, SITE_INDEX: 'off' }).index).toBe(false)
+    for (const [SITE_INDEX, index] of [['on', true], ['off', false], ['', false]] as const) {
+      expect(readSiteSettings({ ...network, SITE_INDEX })).toMatchObject({ index, indexed: new Set() })
+    }
+  })
+
+  test('takes the titles a network site asks to have indexed', () => {
+    expect(readSiteSettings({ ...network, SITE_INDEX: ONE })).toMatchObject({ index: false, indexed: new Set([ONE]) })
+    const pasted = ` 0X${TWO.slice(2).toUpperCase()} , ${ONE},`
+    expect(readSiteSettings({ ...network, SITE_INDEX: pasted }).indexed).toEqual(new Set([TWO, ONE]))
+  })
+
+  test.each(['yes', '6d3f9a21', `on,${ONE}`, `${ONE},6d3f9a21`])('refuses SITE_INDEX=%s', (SITE_INDEX) => {
+    expect(problem({ ...network, SITE_INDEX })).toBe(
+      `SITE_INDEX is "${SITE_INDEX}". Write on, off, or the full record IDs of the titles to index, with commas between them.`,
+    )
+  })
+
+  test('refuses a title that is both indexed and hidden', () => {
+    expect(problem({ ...network, SITE_INDEX: `${TWO},${ONE}`, SITE_HIDDEN: ONE })).toBe(
+      `${ONE} is in both SITE_INDEX and SITE_HIDDEN. Remove it from one of them.`,
+    )
   })
 
   test('refuses SITE_INDEX on a site that lists titles', () => {
-    for (const SITE_INDEX of ['on', 'off']) {
+    for (const SITE_INDEX of ['on', 'off', ONE]) {
       expect(problem({ ...titles, SITE_INDEX })).toContain('SITE_INDEX')
     }
   })
 
-  test.each(['SITE_CREDIT', 'SITE_INDEX'])('takes on or off for %s', (setting) => {
-    const found = problem({ ...network, [setting]: 'no' })
-    expect(found).toContain(setting)
+  test('takes on or off for SITE_CREDIT', () => {
+    const found = problem({ ...network, SITE_CREDIT: 'no' })
+    expect(found).toContain('SITE_CREDIT')
     expect(found).toContain('on or off')
   })
 
@@ -180,6 +200,7 @@ describe('readSiteSettings', () => {
       scope: 'network',
       titles: [],
       hidden: new Set(),
+      indexed: new Set(),
       index: true,
       credit: false,
       permapress: true,

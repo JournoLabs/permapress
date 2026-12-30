@@ -1,6 +1,6 @@
 import type { CSSProperties, FC, ReactNode } from 'react'
 import { clipYear, portfolioClipAspect, portfolioClipTitle, type PortfolioOrder } from '@permapress/imprint'
-import PortfolioCard, { PortfolioMedia, type PortfolioCardClip } from './PortfolioCard'
+import PortfolioCard, { isElsewhere, PortfolioMedia, type PortfolioCardClip } from './PortfolioCard'
 
 type ViewProps = { clips: PortfolioCardClip[] }
 
@@ -79,13 +79,14 @@ export const PortfolioGallery: FC<ViewProps> = ({ clips }) => (
 
 /**
  * A photograph opens full size; anything else in a gallery opens where its card's action would. A
- * post the site doesn't show (0357) opens nothing, not even at the clip's own address.
+ * post the site doesn't show opens on its title's own site (0361), else nothing (0357), not even at the
+ * clip's own address.
  */
 const PortfolioGalleryLink: FC<{ clip: PortfolioCardClip; children: ReactNode }> = ({ clip, children }) => {
   const own = clip.imageUrl ?? (clip.kind === 'image' ? clip.fileUrl : null)
   const href = clip.kind === 'image' ? own : clip.post ? clip.post.href : clip.url || null
   if (!href) return <>{children}</>
-  const external = clip.kind !== 'image' && !clip.post
+  const external = clip.kind !== 'image' && (!clip.post || isElsewhere(href))
   return (
     <a
       href={href}

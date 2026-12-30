@@ -812,6 +812,40 @@ assert.deepEqual(
   assert.deepEqual(unlinked.post, { ...(await clipped()).featured[1]!.post!, href: null })
   assert.equal(unlinked.post!.title, 'The tender that never happened')
   assert.equal(portfolioClipTitle(unlinked), 'The tender that never happened')
+
+  // Unless its title has a site of its own that isn't this one (0361).
+  const [pinned] = [...fxSeeds.values()].filter((seed) => seed.schemaName === 'post')
+  const titleUid = `0x${'e'.repeat(64)}`
+  const pinnedHref = async (homeAddress: string | undefined, scope: ListingsScope, attester = pinned!.attester) => {
+    const seeds = new Map(fxSeeds)
+    seeds.set(pinned!.seedUid.toLowerCase(), { ...pinned!, data: { ...pinned!.data, publication: titleUid } })
+    seeds.set(titleUid, {
+      seedUid: titleUid,
+      schemaName: 'publication',
+      attester,
+      timeCreated: 1,
+      data: { name: 'Field Notes', slug: 'field-notes', homeAddress },
+    })
+    const lists = createListings(
+      {
+        ...noClaims,
+        queryBySchema: async () => ({ items: [], hasMore: false }),
+        getSeeds: fakeGetSeeds((uid) => seeds.get(uid.toLowerCase())),
+      },
+      { origin: 'https://shelf.example.net', ...scope },
+    )
+    return (await lists.portfolioListing(fx.portfolio)).featured[1]!.post!.href
+  }
+  const notShown: ListingsScope = { keep: async () => [] }
+  const underTitle = '/field-notes-eeeeeeee/the-tender-d0000000'
+  assert.equal(await pinnedHref('https://words.example.org', notShown), `https://words.example.org${underTitle}`)
+  for (const address of [undefined, 'https://words.example.org/blog', 'https://shelf.example.net']) {
+    assert.equal(await pinnedHref(address, notShown), null)
+  }
+  // Another wallet's title, which the post only points at.
+  assert.equal(await pinnedHref('https://words.example.org', notShown, other), null)
+  // Shown here, it is read here.
+  assert.equal(await pinnedHref('https://words.example.org', {}), underTitle)
 }
 
 // A redirect isn't kept by browsers: a claim can end (0348).

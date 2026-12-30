@@ -14,6 +14,7 @@ import {
 import { claimersOf, claimsOr, isIdentity, resolveClaimed, standInsClaimedBy, type ClaimReads } from './claims'
 import { everySeed, type SeedPage, type SeedPageOptions } from './everySeed'
 import { sealTimeMs } from './format'
+import { homeAddressOf } from './homeAddress'
 import { postPath } from './paths'
 import {
   orderPortfolioClips,
@@ -61,6 +62,8 @@ export type ListingsScope = {
   keep?: (seeds: ListedSeed[]) => Promise<ListedSeed[]>
   /** Lowercase uids of the seeds the owner hid, apart from those only not listed. It rejects when it can't tell. */
   hides?: (seeds: ListedSeed[]) => Promise<ReadonlySet<string>>
+  /** This site's origin, so that a title whose own site this is isn't linked as another (0361). */
+  origin?: string
 }
 
 /** What a portfolio's public page lists: Featured, then each section's clips in its order (0200). */
@@ -189,6 +192,7 @@ export function createListings(query: ListingsQuery, scope: ListingsScope = {}) 
     titles: onlyTitles,
     keep = async (seeds: ListedSeed[]) => seeds,
     hides = async (): Promise<ReadonlySet<string>> => new Set<string>(),
+    origin,
   } = scope
 
   /**
@@ -321,7 +325,8 @@ export function createListings(query: ListingsQuery, scope: ListingsScope = {}) 
    * on its own words. The card prints a title, a summary and a link, so nothing is hydrated: no
    * post body or title cover is downloaded. Two calls: the heads (attester, path, publication),
    * then the pinned versions with the publications, plus one for each further pin of a post that
-   * two clips pin differently. A post the site doesn't show keeps its words and has no link (0357);
+   * two clips pin differently. A post the site doesn't show keeps its words, and links to its page on
+   * its title's own site, if that is another site, else nowhere (0357, 0361);
    * a clip that pins one the owner hid is named in `hiddenClips`, whoever attested the post.
    */
   async function pinnedPosts(
@@ -377,10 +382,13 @@ export function createListings(query: ListingsQuery, scope: ListingsScope = {}) 
       const home = publication
         ? homePublication(head, new Map([[publication.seedUid.toLowerCase(), publication]]))
         : null
+      const path = postPath(head, home)
+      const ownSite = homeAddressOf(home?.data)
+      const elsewhere = ownSite && ownSite !== origin ? `${ownSite}${path}` : null
       out.set(clipUid, {
         title: postTitle(post.data),
         summary: postSummary(post.data),
-        href: linked.has(postUid) ? postPath(head, home) : null,
+        href: linked.has(postUid) ? path : elsewhere,
       })
     }
     return { posts: out, hiddenClips }

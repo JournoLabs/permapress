@@ -38,20 +38,48 @@ test('Preview (specimen) and manage (no record) draw no History', () => {
   }
 })
 
-test("a clip whose post the site doesn't show prints the post's words, and no link in any view (0357)", () => {
+/** A clip that pins a post, in a gallery and then as each card. */
+const drawPostClip = (href: string | null) => {
   const url = 'https://permapress.xyz/posts/tide-tables-aaaaaaaa'
-  const clip = (href: string | null) =>
-    portfolioClipFromData('0xclip', { kind: 'post', url }, { title: 'Tide tables', summary: 'High water at six.', href })
-  const draw = (href: string | null) => [
-    renderToStaticMarkup(<PortfolioGallery clips={[clip(href)]} />),
-    ...(['row', 'tile', 'featured'] as const).map((layout) =>
-      renderToStaticMarkup(<PortfolioCard clip={clip(href)} layout={layout} />),
+  const clip = portfolioClipFromData(
+    '0xclip',
+    { kind: 'post', url },
+    { title: 'Tide tables', summary: 'High water at six.', href },
+  )
+  return {
+    gallery: renderToStaticMarkup(<PortfolioGallery clips={[clip]} />),
+    cards: (['row', 'tile', 'featured'] as const).map((layout) =>
+      renderToStaticMarkup(<PortfolioCard clip={clip} layout={layout} />),
     ),
-  ]
-  for (const html of draw('/posts/tide-tables-aaaaaaaa')) expect(html).toContain('href="/posts/tide-tables-aaaaaaaa"')
-  for (const html of draw(null)) {
+  }
+}
+
+test("a clip whose post the site doesn't show prints the post's words, and no link in any view (0357)", () => {
+  const { gallery, cards } = drawPostClip(null)
+  for (const html of [gallery, ...cards]) {
     expect(html).toContain('Tide tables')
     expect(html).not.toContain('<a ')
     expect(html).not.toContain('>Read<')
   }
+})
+
+test('a clip whose post is here opens it in the same tab', () => {
+  const { gallery, cards } = drawPostClip('/posts/tide-tables-aaaaaaaa')
+  for (const html of [gallery, ...cards]) {
+    expect(html).toContain('href="/posts/tide-tables-aaaaaaaa"')
+    expect(html).not.toContain('target=')
+  }
+  for (const html of cards) expect(html).toContain('>Read</a>')
+})
+
+test("a clip whose post is on its title's own site opens it there, in a new tab (0361)", () => {
+  const href = 'https://words.example.org/field-notes-bbbbbbbb/tide-tables-aaaaaaaa'
+  const { gallery, cards } = drawPostClip(href)
+  for (const html of [gallery, ...cards]) {
+    const link = /<a [^>]*>/.exec(html)?.[0]
+    expect(link).toContain(`href="${href}"`)
+    expect(link).toContain('target="_blank"')
+    expect(link).toContain('rel="noopener noreferrer"')
+  }
+  for (const html of cards) expect(html).toContain('>Read ↗</a>')
 })

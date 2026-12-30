@@ -50,12 +50,12 @@ the app gives it. Lists of IDs are separated by commas.
 
 | Variable | Example | Purpose |
 |----------|---------|---------|
-| `SITE_ADDRESS` | `words.example.org` | Required. The site's host name, with no `https://`, port or path. Canonical links, share images and the addresses pages print use it |
+| `SITE_ADDRESS` | `words.example.org` | Required. The site's host name, with no `https://`, port or path. Canonical links, share images and the addresses pages print use it. On a `network` site, the canonical links of a title with its own site, and of its posts, name that site instead ([0361](../../docs/imprint/decisions/0361-a-title-names-its-own-site-as-the-original.md)) |
 | `SITE_SCOPE` | `titles` | Required. `network` shows everything on the chain. `titles` shows the titles in `SITE_TITLES` and what belongs to them |
 | `SITE_TITLES` | `0x…, 0x…` | With `titles` only, and required there. The titles to show. `/` redirects to a single one, or lists several in this order |
 | `SITE_NAME` | `Example Words` | The name in the header, footer and page titles. Unset: the address |
 | `SITE_HIDDEN` | `0x…` | Records the site leaves out, in either scope: a title and its posts, a post, a person's page or a portfolio. An ID can't also be in `SITE_TITLES` |
-| `SITE_INDEX` | `on` | With `network` only. Lets search engines index pages; `off` when unset. A `titles` site is indexed but for people's pages |
+| `SITE_INDEX` | `on`, or `0x…, 0x…` | With `network` only. `on` lets search engines index every page. Title IDs let them index those titles and their posts, and nothing else ([0362](../../docs/imprint/decisions/0362-a-network-sites-owner-lists-the-titles-to-index.md)); an ID can't also be in `SITE_HIDDEN`. `off` when unset. A `titles` site is indexed but for people's pages |
 | `SITE_CREDIT` | `off` | `off` removes **Built with PermaPress** from the footer. `on` when unset |
 | `SITE_BRANDING_DIR` | `/srv/branding` | A folder holding `logo.svg` or `logo.png` for the header and `icon.png` for the tab, each up to 1 MiB and each optional. Read by the running server, so a build doesn't record it and a Vercel function has no folder to read |
 | `SITE_PERMAPRESS` | `on` | For `permapress.xyz` itself, in place of the ones above. `scripts/deploy-vercel` and CI set it |

@@ -658,10 +658,12 @@ follow the head.
 
 **74 — A post may be in many titles. The path picks the masthead; the author’s home is the canonical.**
 The home is the author’s own title, else `/posts/…`, and never moves because another title included
-or removed the piece. Exclusivity is a promise the product cannot keep, so it is not offered. The
-record panel lists each live Inclusion as a checkable record.
+or removed the piece. A title can name its author's own site as the original (0361). Exclusivity is a
+promise the product cannot keep, so it is not offered. The record panel lists each live Inclusion as a
+checkable record.
 `Review` · [`0135`](./decisions/0135-a-post-may-be-in-many-titles.md),
-[`0101`](./decisions/0101-host-posts-have-a-path.md)
+[`0101`](./decisions/0101-host-posts-have-a-path.md),
+[`0361`](./decisions/0361-a-title-names-its-own-site-as-the-original.md)
 
 **75 — Revoking an Inclusion is a run behind an Undo window. A title’s answer is remembered.**
 Remove and Leave wait out a four-second Undo before anything is sent. Runs name only steps that
