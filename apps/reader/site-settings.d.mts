@@ -9,7 +9,9 @@ export type SiteSettings = {
   titles: readonly string[]
   /** Lowercase full record IDs the site does not show. */
   hidden: ReadonlySet<string>
-  /** Network scope: may search engines index the pages. */
+  /** Network scope: lowercase full record IDs of the titles search engines may index, when only those. */
+  indexed: ReadonlySet<string>
+  /** Network scope: may search engines index every page. */
   index: boolean
   credit: boolean
   /** permapress.xyz itself: handles, its links, wordmark, icons and share card. */

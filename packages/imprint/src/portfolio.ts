@@ -62,7 +62,10 @@ export function portfolioOrder(value: unknown): PortfolioOrder {
 export type PortfolioClipPost = {
   title: string
   summary: string
-  /** Null when the site doesn't show the post (0357): the clip prints its words and links nowhere. */
+  /**
+   * A path here, or, for a post the site doesn't show, its `https://` address on its title's own site
+   * (0361). Null when there is neither: the clip prints its words and links nowhere (0357).
+   */
   href: string | null
 }
 

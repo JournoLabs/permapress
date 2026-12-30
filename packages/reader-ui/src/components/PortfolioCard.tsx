@@ -167,6 +167,9 @@ function external(href: string, label: string): ReactNode {
   )
 }
 
+/** Whether a pinned post's page is on its title's own site rather than here (0361). */
+export const isElsewhere = (href: string) => href.startsWith('https://')
+
 function own(href: string | null, label: string): ReactNode {
   return href ? (
     <a href={href} className={ACTION}>
@@ -209,8 +212,9 @@ export const PortfolioActions: FC<{ clip: PortfolioCardClip; className?: string 
       break
     case 'post':
       if (clip.post) {
-        // A post the site doesn't show has no page to read (0357).
-        if (clip.post.href) actions.push(own(clip.post.href, 'Read'))
+        // A post the site doesn't show may have no page to read (0357).
+        const { href } = clip.post
+        if (href) actions.push(isElsewhere(href) ? external(href, 'Read') : own(href, 'Read'))
       } else if (clip.url) actions.push(external(clip.url, `View on ${source}`))
       break
     case 'site':

@@ -1,6 +1,9 @@
 # 0357 — A Reader shows the whole network or the titles its owner lists
 
-- **Status** — Accepted
+- **Status** — Accepted; *links nowhere*, of a clip whose post the site doesn't show, **superseded by
+  [0361](./0361-a-title-names-its-own-site-as-the-original.md)** when the post's title has its own site;
+  *every page unless the owner sets `SITE_INDEX=on`* **superseded by
+  [0362](./0362-a-network-sites-owner-lists-the-titles-to-index.md)**, which adds a list of titles
 - **Date** — 2026-12-29
 - **Argued in** — no study — decided in review
 - **Supersedes** — —

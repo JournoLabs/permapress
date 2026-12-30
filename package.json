@@ -122,7 +122,7 @@
     "test:tester-features": "bun test --preload ./scripts/test-network-guard.mjs packages/app/src/helpers/testerFeatures.test.ts",
     "test:empty-band": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/band.test.ts",
     "test:cover-focal": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/coverFocal.test.ts",
-    "test:canonical-home": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/canonicalHome.test.ts packages/app/src/components/Post/PostSource.test.ts",
+    "test:canonical-home": "bun test --preload ./scripts/test-network-guard.mjs packages/imprint/src/canonicalHome.test.ts packages/imprint/src/homeAddress.test.ts packages/app/src/components/Post/PostSource.test.ts",
     "test:claim-keys": "bun test --preload ./scripts/test-network-guard.mjs packages/app/src/claim/claimKeys.test.ts",
     "test:stand-in-row": "bun test --preload ./scripts/test-network-guard.mjs packages/app/src/components/Identity/StandInRow.test.tsx",
     "test:publish-market-rates": "bun test --preload ./scripts/test-network-guard.mjs packages/app/src/helpers/publishMarketRates.test.ts",

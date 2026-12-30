@@ -26,7 +26,13 @@ const fields = postArticleFields(view.read)
 const diff = view.before ? diffPost(postArticleFields(view.before), fields) : null
 ---
 
-<PublicLayout kind="post" {...page.social} canonicalPath={path} canonicalUrl={page.canonicalUrl}>
+<PublicLayout
+  kind="post"
+  {...page.social}
+  canonicalPath={path}
+  canonicalUrl={page.canonicalUrl}
+  titleUid={page.publication?.seedUid}
+>
   <PostMasthead publication={page.publication} />
   {
     diff && view.previous ? (

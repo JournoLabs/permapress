@@ -1,6 +1,7 @@
 import {
   portfolioName,
   earlierVersionsShown,
+  homeAddressOf,
   homePublication,
   identityPath,
   portfolioDates,
@@ -13,6 +14,7 @@ import {
   stringField,
 } from '@permapress/imprint'
 import type { SeedRecord } from './query'
+import { siteConfig } from './siteConfig'
 import { siteScope } from './siteScope'
 import {
   portfolioListing,
@@ -47,14 +49,29 @@ function withLinks<T extends Parameters<typeof siteScope.showsNamed>[0]>(people:
   return people.map((person) => ({ ...person, linked: siteScope.showsNamed(person) }))
 }
 
+/** What both post routes decide by: the title in the path, or null at `/posts/…` (0132, 0135). */
+type PostTitle = SeedRecord | null
+
+/**
+ * A page's address on its title's own site, which search engines are told has the original (0361).
+ * Undefined without one, and on a `titles` site, which is its owner's own site for what it lists.
+ */
+function ownSiteUrl(publication: PostTitle, path: string): string | undefined {
+  if (siteConfig().scope === 'titles') return undefined
+  const home = homeAddressOf(publication?.data)
+  return home ? `${home}${path}` : undefined
+}
+
 export async function loadPublicationPage(
   publication: SeedRecord,
   { host, time = untimed }: { host: string; time?: Time },
 ) {
   const posts = await time('posts', postsForPublication(publication))
   const { people, claimsUnread } = await time('people', publicationPeople(publication, posts))
+  const canonicalPath = publicationPath(publication)
   return {
-    canonicalPath: publicationPath(publication),
+    canonicalPath,
+    canonicalUrl: ownSiteUrl(publication, canonicalPath),
     social: socialMetaForPublication(publication),
     publication,
     address: publicationHostAddress(publication, host),
@@ -109,18 +126,17 @@ export async function loadPortfolioPage(portfolio: SeedRecord) {
   }
 }
 
-/** What both post routes decide by: the title in the path, or null at `/posts/…` (0132, 0135). */
-type PostTitle = SeedRecord | null
-
 /**
  * The page search should index, for a post's page and its version pages alike (0334, 0343): the
- * post's page here, unless the title names its original page. Always read from the post as it is
- * now, never from the version shown.
+ * post's page here, unless the title names its original page, or its own site (0361). Always read
+ * from the post as it is now, never from the version shown.
  */
 function postCanonical(post: SeedRecord, publication: PostTitle) {
+  const canonicalPath = postPath(post, publication)
   return {
-    canonicalPath: postPath(post, publication),
-    canonicalUrl: postCanonicalUrl({ post: post.data, publication: publication?.data }) ?? undefined,
+    canonicalPath,
+    canonicalUrl:
+      postCanonicalUrl({ post: post.data, publication: publication?.data }) ?? ownSiteUrl(publication, canonicalPath),
   }
 }
 

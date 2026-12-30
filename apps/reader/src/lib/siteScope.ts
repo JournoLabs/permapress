@@ -197,12 +197,16 @@ export type PageKind = 'title' | 'post' | 'person' | 'portfolio' | 'list' | 'mis
 
 /**
  * Whether search engines may index a page (0357): permapress.xyz's always, an owner's network site's
- * only with `SITE_INDEX=on`, and a titles site's but for people's pages. Its 404 never.
+ * with `SITE_INDEX=on`, or when it is a title listed there or a post in one (0362), and a titles
+ * site's but for people's pages. Its 404 never. `titleUid` is the title a `title` or `post` page is
+ * of. What a title says of itself has no part in this: anyone's can claim this site's address.
  */
-export function pageIndexed(site: SiteSettings, kind: PageKind): boolean {
+export function pageIndexed(site: SiteSettings, kind: PageKind, titleUid?: string | null): boolean {
   if (site.permapress) return true
   if (kind === 'missing') return false
-  return site.scope === 'network' ? site.index : kind !== 'person'
+  if (site.scope === 'titles') return kind !== 'person'
+  if (site.index) return true
+  return (kind === 'title' || kind === 'post') && !!titleUid && site.indexed.has(key(titleUid))
 }
 
 /**

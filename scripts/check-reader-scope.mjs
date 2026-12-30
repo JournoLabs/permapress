@@ -110,8 +110,11 @@ identity('hid', STRANGER, 'Harriet Hidden')
 identity('fred', STRANGER, 'Fred Filler')
 
 record('a', 'publication', OWNER, 'Alpha Review', 100, { admin_identity_ids: [uid('ada')] })
-record('b', 'publication', OWNER, 'Beta Quarterly', 101)
-record('t', 'publication', STRANGER, 'Stranger Times', 102)
+// Beta has a site of its own, which search engines are told has the originals (0361).
+const BETA_SITE = 'https://beta.example.com'
+record('b', 'publication', OWNER, 'Beta Quarterly', 101, { home_address: BETA_SITE })
+// The stranger's title claims an address that some sites below are at.
+record('t', 'publication', STRANGER, 'Stranger Times', 102, { home_address: 'https://net.example.org' })
 record('h', 'publication', STRANGER, 'Hushed Herald', 103)
 
 post('inA', OWNER, 'Alpha dispatch', 200, { publication: uid('a'), author_identity_ids: [uid('ana'), uid('ada')] })
@@ -192,9 +195,9 @@ async function get(baseUrl, path) {
  * Requests each page of `expectations.pages` in order and returns what didn't hold. A page is
  * `{ path }` with any of: `status` (200 when left out; `'error'` for any 5xx), `cache`, `location`, `has` and
  * `lacks` (strings or patterns), `order` (strings, in that order), `within` (a tag's name to what
- * its elements hold), `noindex`, `origin` (of canonical, og:url and og:image), and `card` (its
- * share image is a PNG). `expectations.every` is checked of every HTML page, after `strip`
- * is taken out of it.
+ * its elements hold), `noindex`, `origin` (of canonical, og:url and og:image), `canonical` (the
+ * exact address of canonical and og:url), and `card` (its share image is a PNG).
+ * `expectations.every` is checked of every HTML page, after `strip` is taken out of it.
  */
 export async function checkSite(baseUrl, { pages, every = {} }) {
   const failures = []
@@ -236,6 +239,11 @@ export async function checkSite(baseUrl, { pages, every = {} }) {
       if (page.origin) {
         for (const name of ['canonical', 'og:url', 'og:image']) {
           if (!meta(body, name)?.startsWith(`${page.origin}/`)) fail(`${name} is ${meta(body, name)}`)
+        }
+      }
+      if (page.canonical) {
+        for (const name of ['canonical', 'og:url']) {
+          if (meta(body, name) !== page.canonical) fail(`${name} is ${meta(body, name)}, expected ${page.canonical}`)
         }
       }
       if (page.card) {
@@ -581,9 +589,9 @@ export function titlesPages(name, origin) {
     own({
       path: portfolioAt('portfolio'),
       within: { title: name },
-      // B isn't listed, so its pinned post keeps its words and has no link.
-      has: [linkTo(paths.inA), 'Beta dispatch', 'Buried dispatch', 'A note on the buried one'],
-      lacks: [anyLinkTo('inB')],
+      // B isn't listed, so its pinned post links to B's own site (0361).
+      has: [linkTo(paths.inA), 'Beta dispatch', linkTo(BETA_SITE + paths.inB), 'Buried dispatch', 'A note on the buried one'],
+      lacks: [linkTo(paths.inB), linkTo(host('inB'))],
       noindex: false,
       card: true,
     }),
@@ -602,6 +610,13 @@ export function titlesPages(name, origin) {
     { path: '/og/site.png' },
   ]
 }
+
+/** Beta's pages on a site that isn't its own and shows the network. */
+const namesBetasSite = [
+  { path: paths.b, canonical: BETA_SITE + paths.b },
+  { path: paths.inB, canonical: BETA_SITE + paths.inB },
+  { path: paths.inB + earlier('inB'), canonical: BETA_SITE + paths.inB },
+]
 
 const ICON = readFileSync(file('../apps/reader/branding-default/icon.png'))
 export const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 10"><rect width="40" height="10"/></svg>'
@@ -624,6 +639,7 @@ function networkPages() {
     { path: '/publications', has: ['Stranger Times'], lacks: hidden },
     { path: '/identities', has: ['Fred Filler'], lacks: ['Harriet Hidden', ...hidden] },
     { path: paths.t, has: ['Harriet column', 'Stranger bulletin'] },
+    ...namesBetasSite,
     { path: paths.a, has: ['Alpha dispatch'], lacks: hidden },
     // A person's page reads the newest 500 posts, where Fred's include one in the hidden title.
     { path: person('fred'), has: ['Filler 509'], lacks: hidden },
@@ -676,6 +692,15 @@ const sites = [
       if (!readsAll()) failures.push(`${person('ada')}: no read of the titles' posts was seen`)
       return failures
     },
+  },
+  {
+    // Beta's own address, which doesn't list Beta: a clip mustn't link to a 404 here (0361).
+    name: "titles, at an unlisted title's address",
+    settings: { SITE_ADDRESS: new URL(BETA_SITE).host, SITE_SCOPE: 'titles', SITE_TITLES: uid('a') },
+    pages: [
+      ...gone(paths.inB),
+      { path: portfolioAt('portfolio'), has: ['Beta dispatch', linkTo(paths.inA)], lacks: [anyLinkTo('inB')] },
+    ],
   },
   {
     name: 'titles, credit off',
@@ -740,6 +765,24 @@ const sites = [
     pages: [
       { path: paths.inA, noindex: false, origin: 'https://net.example.org' },
       { path: host('loose'), noindex: false },
+    ],
+  },
+  {
+    name: 'network, one title indexed',
+    settings: { SITE_ADDRESS: 'net.example.org', SITE_SCOPE: 'network', SITE_INDEX: uid('a') },
+    pages: [
+      ...[paths.a, paths.inA, paths.inA + earlier('inA')].map((path) => ({
+        path,
+        noindex: false,
+        origin: 'https://net.example.org',
+      })),
+      // Stranger Times says this site is its own, which changes nothing (0362).
+      ...[paths.b, paths.inB, paths.t, paths.inT, paths.inT + earlier('inT'), host('loose')].map((path) => ({
+        path,
+        noindex: true,
+      })),
+      ...['/', '/posts', person('ada'), portfolioAt('portfolio')].map((path) => ({ path, noindex: true })),
+      { path: '/nothing', status: 404, noindex: true },
     ],
   },
   {
@@ -813,6 +856,7 @@ sites.push({
         has: pattern === '/404' ? ['Not found'] : [],
       })),
     { path: paths.a, origin: 'https://permapress.xyz', card: true },
+    ...namesBetasSite,
     // The Node build's alone.
     { path: '/health', status: 404 },
     { path: '/network', has: ['Apply for the beta', linkTo('/publications'), linkTo('/posts'), linkTo('/identities')] },
@@ -955,7 +999,8 @@ const badSettings = [
   [{ ...titles, SITE_HIDDEN: ONE }, `${ONE} is in both SITE_TITLES and SITE_HIDDEN`],
   [{ ...network, SITE_TITLES: ONE }, 'SITE_TITLES is only for SITE_SCOPE=titles'],
   [{ ...titles, SITE_INDEX: 'on' }, 'SITE_INDEX is only for SITE_SCOPE=network'],
-  [{ ...network, SITE_INDEX: 'yes' }, 'SITE_INDEX is "yes". Write on or off'],
+  [{ ...network, SITE_INDEX: 'yes' }, 'SITE_INDEX is "yes". Write on, off, or the full record IDs'],
+  [{ ...network, SITE_INDEX: ONE, SITE_HIDDEN: ONE }, `${ONE} is in both SITE_INDEX and SITE_HIDDEN`],
   [{ ...network, SITE_CREDIT: 'no' }, 'SITE_CREDIT is "no". Write on or off'],
 ]
 

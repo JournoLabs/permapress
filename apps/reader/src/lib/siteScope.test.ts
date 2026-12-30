@@ -83,7 +83,7 @@ const hiding = (...ns: number[]) => ({ SITE_HIDDEN: ns.map(uid).join(', ') })
 
 // `siteScope` and the Reader's lists are made for one site as they load.
 mock.module('./siteConfig', () => ({ siteConfig: () => titlesSite }))
-const { createSiteScope, ROUTES, routeAllowed } = await import('./siteScope')
+const { createSiteScope, pageIndexed, ROUTES, routeAllowed } = await import('./siteScope')
 const ownLists = await import('./listings')
 
 const scopeOf = (settings = titles()) => createSiteScope(settings, query as never)
@@ -482,6 +482,30 @@ describe('routes', () => {
       for (const pattern of ['/drafts', '/_image', '/constructor', '/toString', 'toString', '']) {
         expect(routeAllowed(settings, pattern)).toBe(false)
       }
+    }
+  })
+})
+
+describe('a network site that lists the titles to index (0362)', () => {
+  const ONE = `0x${'ab'.repeat(32)}`
+  const listing = () => site({ SITE_INDEX: ONE })
+
+  test('those titles and their posts are indexed, in either case of the ID', () => {
+    for (const kind of ['title', 'post'] as const) {
+      expect(pageIndexed(listing(), kind, ONE)).toBe(true)
+      expect(pageIndexed(listing(), kind, ONE.toUpperCase().replace('0X', '0x'))).toBe(true)
+    }
+  })
+
+  test('no other title is, nor a post in none', () => {
+    for (const kind of ['title', 'post'] as const) {
+      for (const titleUid of [uid(1), null, undefined]) expect(pageIndexed(listing(), kind, titleUid)).toBe(false)
+    }
+  })
+
+  test('nor is any other page', () => {
+    for (const kind of ['person', 'portfolio', 'list', 'missing'] as const) {
+      expect(pageIndexed(listing(), kind)).toBe(false)
     }
   })
 })

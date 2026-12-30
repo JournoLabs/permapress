@@ -185,6 +185,7 @@ export {
 } from './earlierVersions'
 
 export { canonicalHomeOf, postCanonicalUrl, postOriginalUrl, type CanonicalHome } from './canonicalHome'
+export { homeAddressFrom, homeAddressOf } from './homeAddress'
 
 export {
   changesSinceFirst,

@@ -1,6 +1,7 @@
 # 0334 — A publication names its posts' home: the original page or the PermaPress page
 
-- **Status** — Accepted
+- **Status** — Accepted; *anything else keeps the PermaPress page* **superseded by
+  [0361](./0361-a-title-names-its-own-site-as-the-original.md)** for a title with an address of its own
 - **Date** — 2026-12-19
 - **Argued in** — no study — decided in review
 - **Supersedes** — 0256, its *`rel=canonical` is unchanged* clause
