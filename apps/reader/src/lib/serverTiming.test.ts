@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, jest, spyOn, test } from 'bun:test'
+import { afterEach, beforeAll, describe, expect, jest, spyOn, test } from 'bun:test'
 import { serverTiming, timeRequest } from './serverTiming'
 
 describe('serverTiming', () => {
@@ -35,6 +35,11 @@ describe('serverTiming', () => {
 })
 
 describe('timeRequest', () => {
+  // Use up the first request, whose lines also name the Node version.
+  beforeAll(async () => {
+    await timeRequest('/', async () => new Response(null), () => {})
+  })
+
   afterEach(() => {
     jest.useRealTimers()
   })
@@ -94,5 +99,25 @@ describe('timeRequest', () => {
     )
     expect(response.status).toBe(301)
     expect(lines[0]).toContain('status=301')
+  })
+
+  test("only an instance's first request names the Node version, and only in the log", async () => {
+    // A copy of the module that has served nothing yet. A variable, as tsc can't resolve the query.
+    const unserved = './serverTiming?unserved'
+    const fresh: typeof import('./serverTiming') = await import(unserved)
+    const lines: string[] = []
+    const request = () =>
+      fresh.timeRequest('/posts', async () => new Response('ok'), (line) => lines.push(line))
+
+    const first = await request()
+    await first.text()
+    await (await request()).text()
+
+    expect(lines).toHaveLength(4)
+    expect(lines[0]).toEndWith(`#1 node=${process.version}`)
+    expect(lines[1]).toEndWith(`#1 node=${process.version}`)
+    expect(lines[2]).toEndWith('#2')
+    expect(lines[3]).toEndWith('#2')
+    expect(first.headers.get('Server-Timing')).not.toContain('node')
   })
 })
