@@ -50,6 +50,9 @@ export const publishFirstFailed = (done: number) =>
 export const FIRST_IN_PROGRESS =
   'An edited section or clip is already publishing, so this wasn’t published. Try Publish again once it finishes.'
 
+export const FIRST_STOPPED =
+  'Publishing an edited section or clip was stopped before it started, so this wasn’t published. Publish again when you’re ready.'
+
 /** The run stopped on an attestation Seed can't confirm, or on another run's open attempt. */
 function isUnsettledAttestation(actor: ActorRef<any, any>): boolean {
   const snapshot = actor.getSnapshot() as { value?: unknown; context?: { error?: unknown } } | undefined
@@ -87,6 +90,7 @@ async function publishItemsFirst(items: Item<any>[], deps: FirstDeps): Promise<s
         // `in_progress`: this tab or another holds the child's publish.
         if (result.refusal === 'in_progress') return FIRST_IN_PROGRESS
         if (result.refusal === 'attempt_open') return UNSETTLED_FIRST
+        if (result.refusal === 'stopped') return FIRST_STOPPED
         return publishFirstFailed(done)
       }
       actor = result.publish

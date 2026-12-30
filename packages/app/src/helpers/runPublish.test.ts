@@ -15,7 +15,7 @@ const fakeItem = (seedLocalId: string, modelName = 'PortfolioSection') =>
 
 const calls: string[] = []
 /** Each item's start refusal, by seedLocalId; started when absent. */
-let refusals: Record<string, 'attempt_open' | 'in_progress'> = {}
+let refusals: Record<string, 'attempt_open' | 'in_progress' | 'stopped'> = {}
 /** A started run that ends in this state, by seedLocalId; success when absent. */
 let endStates: Record<string, string> = {}
 /** What the failed run's error was caused by, as Seed wraps it. */
@@ -42,9 +42,8 @@ mock.module('~/helpers/startPublish', () => ({
   },
 }))
 
-const { runPublish, publishFirstFailed, UNSETTLED_FIRST, FIRST_RETRACTION_FAILED, FIRST_IN_PROGRESS } = await import(
-  './runPublish'
-)
+const { runPublish, publishFirstFailed, UNSETTLED_FIRST, FIRST_RETRACTION_FAILED, FIRST_IN_PROGRESS, FIRST_STOPPED } =
+  await import('./runPublish')
 
 describe('runPublish', () => {
   beforeEach(() => {
@@ -157,6 +156,15 @@ describe('runPublish', () => {
         outcome: 'failed',
         detail: FIRST_IN_PROGRESS,
       })
+    })
+
+    test('stopped before it started, and the next one doesn’t start', async () => {
+      refusals = { f1: 'stopped' }
+      expect(await runPublish(params({ publishFirst: [fakeItem('f1'), fakeItem('f2')] }))).toEqual({
+        outcome: 'failed',
+        detail: FIRST_STOPPED,
+      })
+      expect(calls).toEqual(['start:f1:patch'])
     })
 
     test('an open attempt says to Retry', async () => {
