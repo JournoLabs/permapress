@@ -43,7 +43,9 @@ const TICK_MS = 20
  * much of that time the event loop was blocked, measured as how late a 20 ms timer fires.
  * Synchronous work anywhere in the function (ours, the Seed SDK's, a render) counts as blocked;
  * waiting on the network does not. `instance=a1b2#1` is the first request a function instance
- * served, so a cold start shows as `#1`. Appends `response` and `blocked` to `Server-Timing`.
+ * served, so a cold start shows as `#1`, and that request's lines end with the Node version the
+ * instance runs, `node=v22.24.0`. The version stays out of the headers, which anyone can read.
+ * Appends `response` and `blocked` to `Server-Timing`.
  *
  * Astro keeps rendering after the Response exists, so the body is passed through and a second
  * line, `body=`, logs when its last byte left: total time, bytes, blocked time and the heap.
@@ -55,6 +57,7 @@ export async function timeRequest(
 ): Promise<Response> {
   const start = performance.now()
   const n = ++served
+  const servedBy = `instance=${instance}#${n}${n === 1 ? ` node=${process.version}` : ''}`
   let last = start
   let blocked = 0
   let maxLag = 0
@@ -78,7 +81,7 @@ export async function timeRequest(
   try {
     response = await handle(start)
   } catch (err) {
-    done(`timing ${path} response=${ms()}ms blocked=${Math.round(blocked)}ms status=error instance=${instance}#${n}`)
+    done(`timing ${path} response=${ms()}ms blocked=${Math.round(blocked)}ms status=error ${servedBy}`)
     throw err
   }
   lagSince(performance.now())
@@ -93,7 +96,7 @@ export async function timeRequest(
   }
   log(
     `timing ${path} response=${Math.round(ready)}ms blocked=${Math.round(blocked)}ms ` +
-      `maxlag=${Math.round(maxLag)}ms status=${response.status} instance=${instance}#${n}`,
+      `maxlag=${Math.round(maxLag)}ms status=${response.status} ${servedBy}`,
   )
   if (!response.body) {
     clearInterval(tick)
@@ -107,7 +110,7 @@ export async function timeRequest(
     done(
       `timing ${path} body=${ms()}ms bytes=${bytes} blocked=${Math.round(blocked)}ms ` +
         `maxlag=${Math.round(maxLag)}ms end=${end} heap=${mb(heapUsed)}MB rss=${mb(rss)}MB ` +
-        `instance=${instance}#${n}`,
+        servedBy,
     )
   }
   const reader = response.body.getReader()
