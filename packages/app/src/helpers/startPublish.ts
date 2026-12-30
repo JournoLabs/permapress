@@ -15,6 +15,7 @@ export type PublishRefusal =
   | 'managed_not_ready'
   | 'nothing_to_publish'
   | 'attempt_open'
+  | 'stopped'
 
 export const PUBLISH_REFUSAL_MESSAGES: Record<PublishRefusal, string> = {
   // The edit pages open sign-in instead (0195); this shows only if the account went away mid-click.
@@ -27,6 +28,8 @@ export const PUBLISH_REFUSAL_MESSAGES: Record<PublishRefusal, string> = {
   // Seed refuses it before any upload (0.8.3).
   attempt_open:
     'An earlier publish of this may still be landing, so this one didn’t start. Wait for it to finish, or open it in Activity and click Retry.',
+  // A sign-out or an account change stops every publish, one still looking up its wallet included.
+  stopped: 'This publish was stopped before it started. Publish again when you’re ready.',
 }
 
 export type StartPublishResult =
@@ -75,6 +78,9 @@ export async function startPublish(
     // is in that tab. Same refusal as a publish running there.
     case 'parked_in_other_tab':
       return { outcome: 'refused', refusal: 'in_progress' }
+    // Stopped while Seed was still looking up the wallet (0.8.7); nothing is running.
+    case 'stopped':
+      return { outcome: 'refused', refusal: 'stopped' }
     // `already_publishing` (Seed SDK after 0.7.4): this tab or another holds the seed's publish.
     default:
       return { outcome: 'refused', refusal: 'in_progress' }

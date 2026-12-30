@@ -157,7 +157,7 @@ publish.initPublish({
 await publish.PublishManager.ready()
 
 const { getClaims, claimsByIdentity } = await import('@seedprotocol/query')
-const { CLAIM_ASK_SCHEMA_UID, CLAIM_SCHEMA_UID, getAttestationsFromEas } = await import('@seedprotocol/eas')
+const { CLAIM_ASK_SCHEMA_UID, CLAIM_SCHEMA_UID } = await import('@seedprotocol/eas')
 const { privateKeyToAccount: thirdwebAccount, smartWallet } = await import('thirdweb/wallets')
 const { toPublishWallet } = await import('../packages/app/src/wallet/thirdweb/walletAdminAccount.ts')
 const { createIdentity, keepStandInFor } = await import('../packages/app/src/helpers/createIdentity.ts')
@@ -511,10 +511,11 @@ async function asksMain(): Promise<void> {
   const ask = await publish.attestClaimAsk({ wallet: owner.managedWallet, standInUid })
   const used = await publish.attestClaim({ wallet: first.managedWallet, identityUid: firstUid, askUid: ask.uid, askKey: ask.askKey })
   await liveIs(used.uid)
-  const again = await publish.attestClaim({ wallet: second.managedWallet, identityUid: secondUid, askUid: ask.uid, askKey: ask.askKey })
-  // Wait for the indexer to have the second Claim, or the first being live would prove nothing.
-  await indexed(() => getAttestationsFromEas({ schemaUids: [CLAIM_SCHEMA_UID], ids: [again.uid] }), (found) => found.length === 1)
-  check('a second Claim on a used Ask is accepted by EAS and never live', same((await claimOn(standInUid))?.claimUid, used.uid))
+  // Seed refuses it before sending since 0.8.7.
+  await refused('a second Claim on a used Ask is refused', /already answered by Claim/, () =>
+    publish.attestClaim({ wallet: second.managedWallet, identityUid: secondUid, askUid: ask.uid, askKey: ask.askKey }),
+  )
+  check('and the first one is still live', same((await claimOn(standInUid))?.claimUid, used.uid))
   console.log(`     left for the Reader: stand-in ${standInUid}, claimed by ${firstUid}, post ${postUid}, publication ${publicationUid}`)
 }
 
