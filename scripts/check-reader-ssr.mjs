@@ -26,6 +26,10 @@
  * The function must also be set to run on Node 22, which the build pins (`astro.config.mjs`): left
  * alone, the adapter names the runtime that ran the build.
  *
+ * The checks above run on the machine that built the function, where that machine's native binaries
+ * load. Vercel's is x64 Linux, so each native package must have its binary for that too. A plain
+ * build on a Mac fails this; scripts/deploy-vercel installs both.
+ *
  * Run after `SITE_PERMAPRESS=on bun run build:reader` (or `vercel build`):
  *   bun run check:reader-ssr [path/to/.vercel/output]
  * With no path it uses .vercel/output, then apps/reader/.vercel/output.
@@ -36,7 +40,7 @@ import { builtinModules, createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { findReaderFunction } from './reader-function.mjs'
+import { findReaderFunction, missingLinuxBinaries } from './reader-function.mjs'
 
 const built = findReaderFunction(process.argv[2])
 
@@ -194,6 +198,11 @@ for (const { path, status, cache, errorPage } of probed.failures) {
   if (status === 500 && cache === 'no-store' && errorPage) continue
   refusals.push(
     `${path}, unread, answered ${status}, Cache-Control ${cache ?? 'unset'}${errorPage ? '' : ', without the error page'} (expected 500, no-store)`,
+  )
+}
+for (const name of missingLinuxBinaries(funcDir)) {
+  refusals.push(
+    `${name} isn't in the function, so Vercel can't load it. Install with --os=linux --cpu=x64 beside this machine's (see scripts/deploy-vercel)`,
   )
 }
 if (probed.image.status !== 404) refusals.push(`/_image answered ${probed.image.status} (expected 404)`)

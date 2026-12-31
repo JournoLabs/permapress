@@ -15,7 +15,8 @@
 # reader: the build must pass scripts/check-reader-ssr.mjs, and the deployment must pass
 # scripts/smoke-public-pages.mjs (0218), which reads VERCEL_AUTOMATION_BYPASS_SECRET. That secret
 # is kept out of the CLI's and the builds' environment. The build's Root Directory is set to
-# apps/reader here, because the project's own setting may still name the Reader's old folder.
+# apps/reader here, because the project's own setting may still name the Reader's old folder, and its
+# Install Command to one that takes Linux's native binaries as well as this machine's.
 #
 # Vercel: VERCEL_TOKEN, else the CLI's login (production only). VERCEL_ORG_ID defaults to the
 # JournoLabs team, and production always uses that team.
@@ -81,7 +82,10 @@ fi
 rm -rf .vercel
 vercel pull --yes --environment="$env" >&2
 if [ "$app" = reader ]; then
-  jq '.settings.rootDirectory = "apps/reader"' .vercel/project.json > .vercel/project.json.tmp
+  # The function runs on x64 Linux, and an install takes native binaries only for the machine it
+  # runs on. Production builds on a person's Mac, so name both: the build needs its own machine's.
+  install="bun install $(node -p '`--os=${process.platform} --cpu=${process.arch}`') --os=linux --cpu=x64"
+  jq --arg install "$install" '.settings.rootDirectory = "apps/reader" | .settings.installCommand = $install' .vercel/project.json > .vercel/project.json.tmp
   mv .vercel/project.json.tmp .vercel/project.json
   # The Reader's build records its site settings, and fails without them. Staging names
   # permapress.xyz as canonical too.

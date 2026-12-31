@@ -256,6 +256,8 @@
     "test:seed-sdk-check": "bun test --preload ./scripts/test-network-guard.mjs scripts/seed-sdk-check.test.ts",
     "test:main-guard": "bun test --preload ./scripts/test-network-guard.mjs scripts/main-guard.test.ts",
     "test:self-host-files": "bun test --preload ./scripts/test-network-guard.mjs scripts/self-host-files.test.ts",
+    "test:reader-function": "bun test --preload ./scripts/test-network-guard.mjs scripts/reader-function.test.ts",
+    "test:smoke-public-pages": "bun test --preload ./scripts/test-network-guard.mjs scripts/smoke-public-pages.test.ts",
     "test:reader-release": "bun test --preload ./scripts/test-network-guard.mjs scripts/reader-release.test.ts",
     "test:release-gate": "(cd scripts/release-gate && bun install --frozen-lockfile) && node --import ./scripts/test-network-guard.mjs scripts/test-release-gate.mjs",
     "live:publish-large": "bun scripts/live-publish-large.ts",

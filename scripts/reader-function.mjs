@@ -3,9 +3,10 @@
  * for `check-reader-ssr.mjs` and `check-reader-scope.mjs`. Run as a program it serves the handler
  * named by its argument on a free loopback port, and prints the port.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { join, resolve } from 'node:path'
+import { createRequire } from 'node:module'
+import { join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 /** The function under the output folder given, or wherever a build leaves it. Exits without one. */
@@ -20,6 +21,39 @@ export function findReaderFunction(output) {
   }
   const { handler, runtime } = JSON.parse(readFileSync(join(funcDir, '.vc-config.json'), 'utf8'))
   return { funcDir, handler: join(funcDir, handler), runtime }
+}
+
+/** Whether a file is a binary for x64 Linux: an ELF header naming that machine. */
+function isLinuxX64(file) {
+  const header = readFileSync(file).subarray(0, 20)
+  return header.length === 20 && header.readUInt32BE(0) === 0x7f454c46 && header.readUInt16LE(18) === 0x3e
+}
+
+/**
+ * The native packages Vercel's x64 Linux needs that the function doesn't have. A package with a
+ * native binary lists one optional dependency per platform, and an install takes only those of the
+ * machine it runs on, so a function built on a Mac loads there and throws on Vercel.
+ */
+export function missingLinuxBinaries(funcDir) {
+  const root = realpathSync(funcDir)
+  const missing = new Set()
+  for (const file of readdirSync(root, { recursive: true })) {
+    if (!/(?:^|[\\/])node_modules[\\/].*package\.json$/.test(file)) continue
+    // Where the package is, not a link to it: its platforms' packages are installed beside it.
+    const manifest = realpathSync(join(root, file))
+    const { optionalDependencies = {} } = JSON.parse(readFileSync(manifest, 'utf8'))
+    for (const name of Object.keys(optionalDependencies)) {
+      if (!/linux-x64(?:-gnu)?$/.test(name)) continue
+      const dir = createRequire(manifest)
+        .resolve.paths(name)
+        .filter((path) => path.startsWith(root + sep))
+        .map((path) => join(path, name))
+        .find((path) => existsSync(path))
+      const binaries = dir ? readdirSync(dir).filter((entry) => entry.endsWith('.node')) : []
+      if (!binaries.some((entry) => isLinuxX64(join(dir, entry)))) missing.add(name)
+    }
+  }
+  return [...missing].sort()
 }
 
 export async function serveReaderFunction(handlerPath) {
