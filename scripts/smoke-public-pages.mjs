@@ -17,6 +17,9 @@
  * rendered. A read that quietly returns nothing (an unconfigured Seed client falls back to its
  * defaults without an error) shows as an empty index, not a crash. Staging and production attest
  * on the same chain, so both always have records.
+ *
+ * The publication's and the identity's share image must be a PNG. A page names its image without
+ * drawing it, so a Reader that can't load the renderer still serves every page.
  */
 
 const origin = process.argv[2]?.replace(/\/$/, '')
@@ -38,6 +41,8 @@ const KINDS = [
   { kind: 'publication', index: '/publications', pattern: /^\/[a-z0-9-]+-[0-9a-f]{8}$/ },
   { kind: 'identity', index: '/identities', pattern: /^\/identities\/[^/]+$/ },
 ]
+
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
 const failures = []
 
@@ -92,13 +97,37 @@ function firstHref(html, pattern) {
   return null
 }
 
+/**
+ * Requests the share image a page names, from this deployment: the page gives its address on the
+ * site's own domain, which another deployment may be serving.
+ */
+async function renderShareImage(route, html) {
+  const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
+  const path = image && new URL(image, origin).pathname
+  if (!path?.startsWith('/og/')) {
+    failures.push(`${route}: names no share image of its own (${image ?? 'no og:image'})`)
+    return
+  }
+  try {
+    const res = await fetch(origin + path, { headers, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) })
+    const bytes = Buffer.from(await res.arrayBuffer())
+    if (res.status !== 200) failures.push(`${path}: ${res.status}, the share image of ${route}`)
+    else if (!bytes.subarray(0, 8).equals(PNG_SIGNATURE)) failures.push(`${path}: 200, but not a PNG`)
+    else console.log(`✓ ${path}`)
+  } catch (error) {
+    failures.push(`${path}: ${error.name === 'TimeoutError' ? `no response in ${TIMEOUT_MS / 1000}s` : error.message}`)
+  }
+}
+
 await render('/network')
 for (const { kind, index, pattern } of KINDS) {
   const html = await render(index)
   if (html === null) continue
   const href = firstHref(html, pattern)
-  if (href) await render(href)
-  else failures.push(`${index}: lists no ${kind}, so its reads returned nothing`)
+  if (href) {
+    const page = await render(href)
+    if (page !== null && kind !== 'post') await renderShareImage(href, page)
+  } else failures.push(`${index}: lists no ${kind}, so its reads returned nothing`)
 }
 
 if (failures.length > 0) {

@@ -147,7 +147,7 @@ esac
       stderr: 'pipe',
       stdout: 'pipe',
     })
-    const project = JSON.parse(readFileSync(built, 'utf8')) as { settings: { rootDirectory?: string; framework?: string } }
+    const project = JSON.parse(readFileSync(built, 'utf8')) as { settings: { rootDirectory?: string; framework?: string; installCommand?: string } }
     return { code: run.exitCode, err: run.stderr.toString(), settings: project.settings, deployed: existsSync(deployed) }
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -157,8 +157,12 @@ const readerBuild = fakeDeploy('reader', 1)
 assert.notEqual(readerBuild.code, 0, 'the fake build fails, so deploy-vercel must stop')
 assert.deepEqual(
   readerBuild.settings,
-  { rootDirectory: 'apps/reader', framework: 'astro' },
-  'the Reader builds from apps/reader whatever the project says, and other settings are kept',
+  {
+    rootDirectory: 'apps/reader',
+    framework: 'astro',
+    installCommand: `bun install --os=${process.platform} --cpu=${process.arch} --os=linux --cpu=x64`,
+  },
+  "the Reader builds from apps/reader whatever the project says, with Linux's binaries, and other settings are kept",
 )
 // The tree has neither check, so each app must stop on its missing check instead of skipping it.
 for (const [app, check] of [['web', 'ensure-chain-schemas.ts'], ['reader', 'check-reader-ssr.mjs']]) {
